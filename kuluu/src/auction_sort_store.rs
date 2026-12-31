@@ -104,14 +104,11 @@ fn load(dir: &Path, char_id: u32) -> AuctionSortMemory {
     AuctionSortMemory::loaded(char_id, keys)
 }
 
-/// Writes a changed choice for the character who made it, then reads the
-/// current character's file if the window opened since the last read. Without
-/// an install (`dir_of` gives `None`) the choices last for the process. A choice that
-/// could not be written stays, and the next open writes it again before it reads.
-fn refresh(
+/// Writes a changed choice for the character who made it. A choice that could not be written
+/// stays, and the next open writes it again before it reads.
+fn write_changed(
     memory: &mut AuctionSortMemory,
     open: bool,
-    char_id: Option<u32>,
     dir_of: impl Fn(u32) -> Option<PathBuf>,
 ) {
     let opening = open && memory.stale;
@@ -125,7 +122,17 @@ fn refresh(
             }
         }
     }
-    if !opening {
+}
+
+/// Reads the current character's file if the window opened since the last read. Without
+/// an install (`dir_of` gives `None`) the choices last for the process.
+fn refresh(
+    memory: &mut AuctionSortMemory,
+    open: bool,
+    char_id: Option<u32>,
+    dir_of: impl Fn(u32) -> Option<PathBuf>,
+) {
+    if !(open && memory.stale) {
         return;
     }
     let Some(id) = char_id else {
@@ -140,40 +147,66 @@ fn refresh(
     }
 }
 
+fn character_dir(dat_root: &ItemDatRoot) -> impl Fn(u32) -> Option<PathBuf> + '_ {
+    move |id| {
+        dat_root
+            .0
+            .as_deref()
+            .map(|root| crate::macro_store::user_dir(root.root(), id))
+    }
+}
+
+fn persist_auction_sorts(dat_root: Res<ItemDatRoot>, mut screen: ResMut<AuctionScreenState>) {
+    let open = screen.active;
+    let memory = &screen.sort_memory;
+    if !(memory.dirty || (open && memory.stale && memory.unsaved)) {
+        return;
+    }
+    write_changed(&mut screen.sort_memory, open, character_dir(&dat_root));
+}
+
 fn sync_auction_sorts(
     scene_state: Res<SceneState>,
     dat_root: Res<ItemDatRoot>,
     mut screen: ResMut<AuctionScreenState>,
 ) {
     let open = screen.active;
-    if !(screen.sort_memory.dirty || (open && screen.sort_memory.stale)) {
+    if !(open && screen.sort_memory.stale) {
         return;
     }
     refresh(
         &mut screen.sort_memory,
         open,
         scene_state.snapshot.self_char_id,
-        |id| {
-            dat_root
-                .0
-                .as_deref()
-                .map(|root| crate::macro_store::user_dir(root.root(), id))
-        },
+        character_dir(&dat_root),
     );
 }
 
-/// Host storage for the auction sort choices.
+fn has_stores(root: Option<Res<ItemDatRoot>>, scene: Option<Res<SceneState>>) -> bool {
+    root.is_some() && scene.is_some()
+}
+
+/// Host storage for the auction sort choices. This member loads them;
+/// [`AuctionSortPersistencePlugin`] writes them.
 pub struct AuctionSortStorePlugin;
 
 impl Plugin for AuctionSortStorePlugin {
     fn build(&self, app: &mut App) {
+        app.init_resource::<AuctionScreenState>()
+            .add_systems(Update, sync_auction_sorts.run_if(has_stores));
+    }
+}
+
+/// The one writer of the auction sort files.
+pub struct AuctionSortPersistencePlugin;
+
+impl Plugin for AuctionSortPersistencePlugin {
+    fn build(&self, app: &mut App) {
         app.init_resource::<AuctionScreenState>().add_systems(
             Update,
-            sync_auction_sorts.run_if(
-                |root: Option<Res<ItemDatRoot>>, scene: Option<Res<SceneState>>| {
-                    root.is_some() && scene.is_some()
-                },
-            ),
+            persist_auction_sorts
+                .before(sync_auction_sorts)
+                .run_if(has_stores),
         );
     }
 }
@@ -191,6 +224,9 @@ mod tests {
     }
 
     fn settle(root: &Path, memory: &mut AuctionSortMemory, char_id: u32) {
+        write_changed(memory, true, |id| {
+            Some(crate::macro_store::user_dir(root, id))
+        });
         refresh(memory, true, Some(char_id), |id| {
             Some(crate::macro_store::user_dir(root, id))
         });

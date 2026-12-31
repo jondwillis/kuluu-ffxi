@@ -6,7 +6,10 @@
 //! member builds. The stores own their paths, formats and defaults, and keep a damaged file
 //! aside as `<name>.damaged`. Disable a `*PersistencePlugin` member to run a domain read-only;
 //! disable its `*ConfigurationPlugin` member too, and the domain touches no file. The marker
-//! domain's pair is `MarkerStorePlugin` and `MarkerPersistencePlugin`.
+//! domain's pair is `MarkerStorePlugin` and `MarkerPersistencePlugin`. Every other store has a
+//! loading member and a persistence member of its own, most of them a
+//! [`StorePersistencePlugin`]. The installed DAT overlay list is written only by the
+//! `//overlay` command.
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
@@ -16,6 +19,7 @@ use kuluu_render::hud_settings::ChatLayout;
 use kuluu_render::{GraphicsSettings, HudSettings, InputFeedbackSettings};
 
 use crate::audio_store::{AudioStateRes, AudioStore};
+use crate::deferred_write::StorePersistencePlugin;
 use crate::graphics_store::{GraphicsStateRes, GraphicsStore, StoredSettings};
 use crate::keybinds_store::{KeybindsStateRes, KeybindsStore};
 use crate::padbinds_store::{PadBindsStore, PadBindsStoreRes};
@@ -251,17 +255,44 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(crate::marker_store::MarkerStorePlugin::default())
             .add(crate::marker_store::MarkerPersistencePlugin)
             .add(crate::item_order_store::ItemOrderStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::item_order_store::ItemOrderStoreRes,
+            >::default())
+            .add(StorePersistencePlugin::<
+                crate::item_order_store::StorageOrderStoreRes,
+            >::default())
             .add(crate::emote_order_store::EmoteOrderStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::emote_order_store::EmoteOrderStoreRes,
+            >::default())
             .add(crate::keybinds_store::KeyAssignmentBindingsPlugin)
             .add(crate::option_store::OptionStorePlugin)
+            .add(StorePersistencePlugin::<crate::option_store::OptionStoreRes>::default())
             .add(crate::ability_order_store::AbilityOrderStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::ability_order_store::AbilityOrderStoreRes,
+            >::default())
             .add(crate::spell_order_store::SpellOrderStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::spell_order_store::SpellOrderStoreRes,
+            >::default())
             .add(crate::style_lock_store::StyleLockStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::style_lock_store::StyleLockStoreRes,
+            >::default())
             .add(crate::view_zoom_store::ViewZoomStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::view_zoom_store::ViewZoomStoreRes,
+            >::default())
+            .add(StorePersistencePlugin::<super::config_pages::ConfigStoreRes>::default())
             .add(crate::macro_store::MacroStorePlugin)
+            .add(crate::macro_store::MacroPersistencePlugin)
             .add(crate::equip_set_store::EquipmentSetStorePlugin)
+            .add(crate::equip_set_store::EquipmentSetPersistencePlugin)
             .add(crate::auction_sort_store::AuctionSortStorePlugin)
+            .add(crate::auction_sort_store::AuctionSortPersistencePlugin)
             .add(crate::recent_tell_store::RecentTellStorePlugin)
+            .add(crate::recent_tell_store::RecentTellPersistencePlugin)
     }
 }
 
@@ -608,6 +639,85 @@ mod tests {
                 assert_eq!(std::fs::read(&path).unwrap(), saved);
             }
             let _ = std::fs::remove_file(&path);
+        }
+    }
+
+    /// The stores in the install's USER folder load with or without their persistence
+    /// member, and only that member writes their files.
+    #[test]
+    fn retail_stores_write_only_with_their_persistence_member() {
+        use crate::auction_sort_store::{AuctionSortPersistencePlugin, AuctionSortStorePlugin};
+        use crate::equip_set_store::{EquipmentSetPersistencePlugin, EquipmentSetStorePlugin};
+        use crate::macro_store::{MacroPersistencePlugin, MacroStorePlugin};
+        use crate::recent_tell_store::{
+            RecentTellPersistencePlugin, RecentTellStorePlugin, RecentTells,
+        };
+        use kuluu_render::hud::auction::sort_memory::SortKey;
+        use kuluu_render::hud::auction::AuctionScreenState;
+        use kuluu_render::hud::equip_set::EquipmentSets;
+        use kuluu_render::hud::item_dat_root::ItemDatRoot;
+        use kuluu_render::hud::macro_bar::MacroLibrary;
+        use kuluu_render::snapshot::SceneState;
+        const CHAR_ID: u32 = 7;
+
+        for persists in [false, true] {
+            let install = tempfile::tempdir().unwrap();
+            std::fs::write(install.path().join("VTABLE.DAT"), [1]).unwrap();
+            std::fs::write(install.path().join("FTABLE.DAT"), [0, 0]).unwrap();
+            let root = ffxi_dat::DatRoot::open(install.path())
+                .unwrap()
+                .with_overlays(Vec::new());
+            let mut scene = SceneState::default();
+            scene.snapshot.self_char_id = Some(CHAR_ID);
+
+            let mut app = App::new();
+            app.add_plugins(bevy::state::app::StatesPlugin)
+                .insert_state(super::super::AppPhase::InGame)
+                .insert_resource(scene)
+                .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
+                .add_plugins((
+                    MacroStorePlugin,
+                    EquipmentSetStorePlugin,
+                    AuctionSortStorePlugin,
+                    RecentTellStorePlugin,
+                ));
+            if persists {
+                app.add_plugins((
+                    MacroPersistencePlugin,
+                    EquipmentSetPersistencePlugin,
+                    AuctionSortPersistencePlugin,
+                    RecentTellPersistencePlugin,
+                ));
+            }
+            app.update();
+
+            let world = app.world_mut();
+            world.resource_mut::<MacroLibrary>().dirty.push(0);
+            world.resource_mut::<EquipmentSets>().dirty_pages.insert(0);
+            world.resource_mut::<RecentTells>().record("Bo");
+            let mut auction = world.resource_mut::<AuctionScreenState>();
+            auction.active = true;
+            auction.sort_memory.stale = true;
+            app.update();
+            app.world_mut()
+                .resource_mut::<AuctionScreenState>()
+                .sort_memory
+                .choose(18, SortKey::Level);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .zone_generation += 1;
+            app.update();
+
+            let dir = crate::macro_store::user_dir(install.path(), CHAR_ID);
+            for file in [
+                crate::macro_store::set_file_name(0),
+                crate::equip_set_store::page_file_name(0),
+                crate::auction_sort_store::FILE_NAME.to_string(),
+                crate::recent_tell_store::FILE_NAME.to_string(),
+            ] {
+                assert_eq!(dir.join(&file).exists(), persists, "{file}");
+            }
         }
     }
 

@@ -6,12 +6,19 @@ use bevy::prelude::{App, Plugin, Res, ResMut, Resource, Update};
 use kuluu_render::hud::emote_list::EmoteListState;
 use kuluu_render::snapshot::SceneState;
 
+use crate::deferred_write::DeferredWrite;
 use crate::item_order_store::ItemOrderStoreRes;
 
 const EMOTE_ORDER_FILE: &str = "emote-order.json";
 
 #[derive(Resource)]
-struct EmoteOrderStoreRes(ItemOrderStoreRes);
+pub(crate) struct EmoteOrderStoreRes(ItemOrderStoreRes);
+
+impl DeferredWrite for EmoteOrderStoreRes {
+    fn write_pending(&mut self) {
+        self.0.write_pending();
+    }
+}
 
 fn sync_emote_order(
     scene_state: Res<SceneState>,
@@ -26,8 +33,8 @@ fn sync_emote_order(
     }
 }
 
-/// Host-side storage for the reference's client-side emote order; omit it to
-/// keep the order session-only.
+/// Loads the reference's client-side emote order from host-side storage. Omit its
+/// persistence member to keep edits session-only.
 pub struct EmoteOrderStorePlugin;
 
 impl Plugin for EmoteOrderStorePlugin {
@@ -43,6 +50,7 @@ impl Plugin for EmoteOrderStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deferred_write::StorePersistencePlugin;
     use crate::item_order_store::ItemOrderStore;
     use bevy::prelude::*;
     use kuluu_snapshot::SceneSnapshot;
@@ -50,6 +58,12 @@ mod tests {
 
     /// One client run of character 7 against the order file at `path`.
     fn client_run(path: &Path) -> App {
+        let mut app = loading_run(path);
+        app.add_plugins(StorePersistencePlugin::<EmoteOrderStoreRes>::default());
+        app
+    }
+
+    fn loading_run(path: &Path) -> App {
         let mut app = App::new();
         app.insert_resource(SceneState {
             snapshot: SceneSnapshot {
@@ -84,5 +98,15 @@ mod tests {
         let second = client_run(&path);
         assert_eq!(second.world().resource::<EmoteListState>().order, [2, 3, 1]);
         std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn without_the_persistence_member_a_move_writes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("emote-order.json");
+        let mut app = loading_run(&path);
+        app.world_mut().resource_mut::<EmoteListState>().order = vec![2, 1];
+        app.update();
+        assert!(!path.exists());
     }
 }

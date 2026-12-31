@@ -152,8 +152,7 @@ fn save(tells: &mut RecentTells, dir_of: impl Fn(u32) -> Option<PathBuf>) {
     }
 }
 
-/// Reads the list when a character enters the world. A later zone load writes
-/// it and ends the Tell mode's name.
+/// Reads the list when a character enters the world. A later zone load ends the Tell mode's name.
 fn follow(
     tells: &mut RecentTells,
     char_id: u32,
@@ -161,7 +160,6 @@ fn follow(
     dir_of: impl Fn(u32) -> Option<PathBuf>,
 ) {
     if tells.owner != Some(char_id) {
-        save(tells, &dir_of);
         *tells = RecentTells {
             owner: Some(char_id),
             zone_generation,
@@ -169,7 +167,6 @@ fn follow(
             ..RecentTells::default()
         };
     } else if tells.zone_generation != zone_generation {
-        save(tells, &dir_of);
         tells.zone_generation = zone_generation;
         tells.mode_name = None;
     }
@@ -199,10 +196,30 @@ fn follow_character(
     follow(&mut tells, id, zone_generation, dir_in(dat_root.as_deref()));
 }
 
+/// Writes the list before [`follow_character`] reads the next character's or ends a zone.
+fn save_before_follow(
+    scene_state: Res<SceneState>,
+    dat_root: Option<Res<ItemDatRoot>>,
+    mut tells: ResMut<RecentTells>,
+) {
+    let snapshot = &scene_state.snapshot;
+    let Some(id) = snapshot.self_char_id else {
+        return;
+    };
+    if tells.owner == Some(id) && tells.zone_generation == snapshot.zone_generation {
+        return;
+    }
+    save(&mut tells, dir_in(dat_root.as_deref()));
+}
+
 /// Leaving the game for the launcher: `/logout`, or a server that ended the
 /// session.
 fn save_on_leave(dat_root: Option<Res<ItemDatRoot>>, mut tells: ResMut<RecentTells>) {
     save(&mut tells, dir_in(dat_root.as_deref()));
+}
+
+/// The list ends with the session.
+fn forget_on_leave(mut tells: ResMut<RecentTells>) {
     *tells = RecentTells::default();
 }
 
@@ -220,6 +237,7 @@ fn save_on_app_exit(
 
 /// Owns the recent Tell list: its file in the install's USER folder, shared
 /// with the reference, and its reset between characters.
+/// This member loads them; [`RecentTellPersistencePlugin`] writes them.
 pub struct RecentTellStorePlugin;
 
 impl Plugin for RecentTellStorePlugin {
@@ -231,7 +249,27 @@ impl Plugin for RecentTellStorePlugin {
                     .run_if(in_state(AppPhase::InGame))
                     .run_if(|scene: Option<Res<SceneState>>| scene.is_some()),
             )
-            .add_systems(OnExit(AppPhase::InGame), save_on_leave)
+            .add_systems(OnExit(AppPhase::InGame), forget_on_leave);
+    }
+}
+
+/// The one writer of the recent Tell files.
+pub struct RecentTellPersistencePlugin;
+
+impl Plugin for RecentTellPersistencePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<RecentTells>()
+            .add_systems(
+                Update,
+                save_before_follow
+                    .before(follow_character)
+                    .run_if(in_state(AppPhase::InGame))
+                    .run_if(|scene: Option<Res<SceneState>>| scene.is_some()),
+            )
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                save_on_leave.before(forget_on_leave),
+            )
             .add_systems(
                 Last,
                 save_on_app_exit
@@ -251,6 +289,19 @@ mod tests {
 
     fn path(root: &Path, id: u32) -> PathBuf {
         crate::macro_store::user_dir(root, id).join(FILE_NAME)
+    }
+
+    /// One entry into a zone with both members: the write, then the read.
+    fn enter(
+        tells: &mut RecentTells,
+        char_id: u32,
+        zone_generation: u64,
+        dir_of: impl Fn(u32) -> Option<PathBuf>,
+    ) {
+        if tells.owner != Some(char_id) || tells.zone_generation != zone_generation {
+            save(tells, &dir_of);
+        }
+        follow(tells, char_id, zone_generation, dir_of);
     }
 
     fn told(names: &[&str]) -> RecentTells {
@@ -315,7 +366,7 @@ mod tests {
             let root = tempfile::tempdir().unwrap();
             crate::atomic_file::write_atomically(&path(root.path(), 17), &damaged).unwrap();
             let mut tells = RecentTells::default();
-            follow(&mut tells, 17, 1, dir_of(root.path()));
+            enter(&mut tells, 17, 1, dir_of(root.path()));
             assert!(tells.names().is_empty());
         }
     }
@@ -324,7 +375,7 @@ mod tests {
     fn the_list_is_written_at_a_zone_load_and_read_back() {
         let root = tempfile::tempdir().unwrap();
         let mut tells = RecentTells::default();
-        follow(&mut tells, 17, 1, dir_of(root.path()));
+        enter(&mut tells, 17, 1, dir_of(root.path()));
         tells.record("Bo");
         tells.record("Cid");
         tells.set_mode_name("Cid".into());
@@ -333,12 +384,12 @@ mod tests {
             "a Tell alone writes nothing"
         );
 
-        follow(&mut tells, 17, 2, dir_of(root.path()));
+        enter(&mut tells, 17, 2, dir_of(root.path()));
         assert_eq!(tells.mode_name(), None);
         assert_eq!(tells.names(), ["Cid", "Bo"]);
 
         let mut relogged = RecentTells::default();
-        follow(&mut relogged, 17, 1, dir_of(root.path()));
+        enter(&mut relogged, 17, 1, dir_of(root.path()));
         assert_eq!(relogged.names(), ["Cid", "Bo"]);
     }
 
@@ -346,15 +397,15 @@ mod tests {
     fn a_failed_write_is_tried_again_at_the_next_zone_load() {
         let root = tempfile::tempdir().unwrap();
         let mut tells = RecentTells::default();
-        follow(&mut tells, 17, 1, dir_of(root.path()));
+        enter(&mut tells, 17, 1, dir_of(root.path()));
         tells.record("Bo");
         // A folder at the file's path fails the write.
         let path = path(root.path(), 17);
         std::fs::create_dir_all(&path).unwrap();
-        follow(&mut tells, 17, 2, dir_of(root.path()));
+        enter(&mut tells, 17, 2, dir_of(root.path()));
         assert_eq!(tells.names(), ["Bo"]);
         std::fs::remove_dir(&path).unwrap();
-        follow(&mut tells, 17, 3, dir_of(root.path()));
+        enter(&mut tells, 17, 3, dir_of(root.path()));
         assert_eq!(load(path.parent().unwrap()), ["Bo"]);
     }
 
@@ -362,14 +413,14 @@ mod tests {
     fn a_character_change_never_carries_the_names() {
         let root = tempfile::tempdir().unwrap();
         let mut tells = RecentTells::default();
-        follow(&mut tells, 17, 1, dir_of(root.path()));
+        enter(&mut tells, 17, 1, dir_of(root.path()));
         tells.record("Bo");
         tells.set_mode_name("Bo".into());
-        follow(&mut tells, 18, 2, dir_of(root.path()));
+        enter(&mut tells, 18, 2, dir_of(root.path()));
         assert!(tells.names().is_empty());
         assert_eq!(tells.mode_name(), None);
         assert!(!path(root.path(), 18).exists());
-        follow(&mut tells, 17, 3, dir_of(root.path()));
+        enter(&mut tells, 17, 3, dir_of(root.path()));
         assert_eq!(tells.names(), ["Bo"]);
     }
 }

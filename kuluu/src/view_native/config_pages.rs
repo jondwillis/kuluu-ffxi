@@ -60,6 +60,7 @@ use kuluu_render::snapshot::SceneState;
 use kuluu_render::{Action, Bindings};
 
 use crate::config_store::ConfigStore;
+use crate::deferred_write::DeferredWrite;
 
 use super::client_options::{
     ChatFilterSwitched, ClientOptions, OptionConsumers, OptionSwitchSet, Switch,
@@ -767,6 +768,8 @@ pub struct ConfigStoreRes {
     /// own takes them. A character with nothing stored is new or was reset, so
     /// it gets the initial values, stored so that it never takes these later.
     inherited: BTreeMap<ConfigKey, u16>,
+    /// The character and values that the persistence member has still to write.
+    pending: Option<(u32, BTreeMap<ConfigKey, u16>)>,
 }
 
 impl ConfigStoreRes {
@@ -777,6 +780,7 @@ impl ConfigStoreRes {
             values: BTreeMap::new(),
             saved: BTreeMap::new(),
             inherited: BTreeMap::new(),
+            pending: None,
         }
     }
 
@@ -791,6 +795,7 @@ impl ConfigStoreRes {
         self.loaded = StoreLoad::Idle;
         self.values.clear();
         self.saved.clear();
+        self.pending = None;
     }
 
     /// No config dir: the values stay session-only.
@@ -809,7 +814,18 @@ impl ConfigStoreRes {
     }
 }
 
-/// Loads the character's values on login or switch, then saves each change.
+impl DeferredWrite for ConfigStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, values)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
+            return;
+        };
+        if let Err(e) = store.save_for(id, &values) {
+            tracing::warn!(path = %store.path().display(), error = %e, "Config: save failed");
+        }
+    }
+}
+
+/// Loads the character's values on login or switch, then records each change for writing.
 pub(super) fn sync_config_store(
     scene: Res<SceneState>,
     mut res: ResMut<ConfigStoreRes>,
@@ -904,12 +920,7 @@ pub(super) fn sync_config_store(
         return;
     }
     res.saved = res.values.clone();
-    let Some(store) = res.store.clone() else {
-        return;
-    };
-    if let Err(e) = store.save_for(id, &res.values) {
-        tracing::warn!(path = %store.path().display(), error = %e, "Config: save failed");
-    }
+    res.pending = Some((id, res.values.clone()));
 }
 
 #[cfg(test)]

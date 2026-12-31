@@ -11,6 +11,8 @@ use anyhow::{anyhow, Context, Result};
 use bevy::prelude::Resource;
 use serde::{Deserialize, Serialize};
 
+use crate::deferred_write::DeferredWrite;
+
 pub const ABILITY_ORDER_FILE_VERSION: u32 = 1;
 
 /// Ability ids in list order, keyed by category page number.
@@ -83,7 +85,7 @@ impl AbilityOrderStore {
     }
 }
 
-/// The store plus what was last loaded or written, so only real changes
+/// The store plus what was last loaded or recorded, so only real changes
 /// save. Without a store the order stays session-only.
 #[derive(Resource, Debug, Clone, Default)]
 pub struct AbilityOrderStoreRes {
@@ -92,6 +94,8 @@ pub struct AbilityOrderStoreRes {
     /// A failed load never saves, so a damaged file stays for inspection.
     load_failed: bool,
     save_issue_notified: bool,
+    /// The character and orders that the persistence member has still to write.
+    pending: Option<(u32, AbilityOrders)>,
 }
 
 impl AbilityOrderStoreRes {
@@ -120,16 +124,22 @@ impl AbilityOrderStoreRes {
         orders
     }
 
-    /// Writes the orders when they differ from the last load or save.
+    /// Records the orders for writing when they differ from the last load or record.
     pub fn save_if_changed(&mut self, char_id: u32, orders: &AbilityOrders) {
         if self.load_failed || *orders == self.saved {
             return;
         }
         self.saved = orders.clone();
-        let Some(store) = self.store.clone() else {
+        self.pending = Some((char_id, orders.clone()));
+    }
+}
+
+impl DeferredWrite for AbilityOrderStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, orders)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
             return;
         };
-        if let Err(e) = store.save_for(char_id, orders) {
+        if let Err(e) = store.save_for(id, &orders) {
             if !self.save_issue_notified {
                 tracing::warn!(path = %store.path().display(), error = %e, "list order: save failed");
                 self.save_issue_notified = true;
@@ -150,8 +160,8 @@ pub fn load_or_default() -> AbilityOrderStoreRes {
     }
 }
 
-/// Persists the Abilities list order per character; omit it to keep the
-/// order session-only.
+/// Holds the Abilities list order per character. Omit its persistence member to
+/// keep changes session-only.
 pub struct AbilityOrderStorePlugin;
 
 impl bevy::prelude::Plugin for AbilityOrderStorePlugin {

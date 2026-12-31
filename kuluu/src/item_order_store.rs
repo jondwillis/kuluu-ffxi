@@ -7,6 +7,8 @@ use kuluu_render::hud::item_detail::SortOptions;
 use kuluu_render::snapshot::SceneState;
 use serde::{Deserialize, Serialize};
 
+use crate::deferred_write::DeferredWrite;
+
 pub const ITEM_ORDER_FILE_VERSION: u32 = 1;
 const ITEM_ORDER_FILE: &str = "item-order.json";
 const STORAGE_ORDER_FILE: &str = "storage-order.json";
@@ -97,6 +99,8 @@ pub struct ItemOrderStoreRes {
     /// The order last loaded or written, so only real edits are saved.
     saved: Vec<u8>,
     save_issue_notified: bool,
+    /// The character and order that the persistence member has still to write.
+    pending: Option<(u32, Vec<u8>)>,
     /// Names the order in log lines.
     label: &'static str,
 }
@@ -108,6 +112,7 @@ impl ItemOrderStoreRes {
             loaded: ItemOrderLoad::Idle,
             saved: Vec::new(),
             save_issue_notified: false,
+            pending: None,
             label: "item order",
         }
     }
@@ -128,8 +133,8 @@ impl ItemOrderStoreRes {
         }
     }
 
-    /// Loads the order of character `id` on login or switch, and saves `order`
-    /// when it changed since. Returns the order to show after a load.
+    /// Loads the order of character `id` on login or switch, and records `order` to be
+    /// written when it changed since. Returns the order to show after a load.
     pub fn sync(&mut self, id: u32, order: &[u8]) -> Option<Vec<u8>> {
         let current = match self.loaded {
             ItemOrderLoad::Idle => None,
@@ -159,19 +164,28 @@ impl ItemOrderStoreRes {
             return None;
         }
         self.saved = order.to_vec();
-        let store = self.store.as_ref()?;
-        if let Err(e) = store.save_for(id, order) {
-            if !self.save_issue_notified {
-                tracing::warn!(path = %store.path().display(), error = %e, "{label}: save failed");
-                self.save_issue_notified = true;
-            }
-        }
+        self.pending = Some((id, order.to_vec()));
         None
     }
 }
 
+impl DeferredWrite for ItemOrderStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, order)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
+            return;
+        };
+        if let Err(e) = store.save_for(id, &order) {
+            if !self.save_issue_notified {
+                let label = self.label;
+                tracing::warn!(path = %store.path().display(), error = %e, "{label}: save failed");
+                self.save_issue_notified = true;
+            }
+        }
+    }
+}
+
 /// Keeps `SortOptions::order` in step with the store: loaded on login or
-/// switch, saved whenever Auto or a Manual move changes it.
+/// switch, recorded for writing whenever Auto or a Manual move changes it.
 pub fn sync_item_order(
     scene_state: Res<SceneState>,
     mut sort: ResMut<SortOptions>,
@@ -218,6 +232,12 @@ impl StorageOrders {
 #[derive(Resource)]
 pub(crate) struct StorageOrderStoreRes(ItemOrderStoreRes);
 
+impl DeferredWrite for StorageOrderStoreRes {
+    fn write_pending(&mut self) {
+        self.0.write_pending();
+    }
+}
+
 /// Keeps [`StorageOrders`] in step with its store, as [`sync_item_order`] does
 /// for the Items order.
 pub(crate) fn sync_storage_order(
@@ -233,9 +253,9 @@ pub(crate) fn sync_storage_order(
     }
 }
 
-/// Persists the Items and storage display orders per character. Host-side
-/// storage for the reference's client-side orders; omit it to keep them
-/// session-only.
+/// Loads the Items and storage display orders per character from the host-side
+/// storage for the reference's client-side orders. Omit its persistence members
+/// to keep edits session-only.
 pub struct ItemOrderStorePlugin;
 
 impl Plugin for ItemOrderStorePlugin {
@@ -263,6 +283,7 @@ fn has_sort_options(sort: Option<Res<SortOptions>>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deferred_write::StorePersistencePlugin;
     use bevy::prelude::*;
     use kuluu_snapshot::SceneSnapshot;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -280,6 +301,12 @@ mod tests {
     }
 
     fn app(path: PathBuf, char_id: u32) -> App {
+        let mut app = loading_app(path, char_id);
+        app.add_plugins(StorePersistencePlugin::<ItemOrderStoreRes>::default());
+        app
+    }
+
+    fn loading_app(path: PathBuf, char_id: u32) -> App {
         let mut app = App::new();
         app.insert_resource(SceneState {
             snapshot: SceneSnapshot {
@@ -378,7 +405,8 @@ mod tests {
                 .insert_resource(StorageOrderStoreRes(ItemOrderStoreRes::new(Some(
                     ItemOrderStore::new(path),
                 ))))
-                .add_systems(Update, sync_storage_order);
+                .add_systems(Update, sync_storage_order)
+                .add_plugins(StorePersistencePlugin::<StorageOrderStoreRes>::default());
             app.update();
             app
         };
@@ -402,5 +430,25 @@ mod tests {
         .unwrap();
         assert!(store.load_for(7).is_err());
         std::fs::remove_file(store.path()).ok();
+    }
+
+    #[test]
+    fn without_the_persistence_members_an_edit_writes_nothing() {
+        let (items, storage) = (tmp_path(), tmp_path());
+        let mut app = loading_app(items.clone(), 7);
+        app.init_resource::<StorageOrders>()
+            .insert_resource(StorageOrderStoreRes(ItemOrderStoreRes::new(Some(
+                ItemOrderStore::new(storage.clone()),
+            ))))
+            .add_systems(Update, sync_storage_order);
+        app.update();
+        app.world_mut().resource_mut::<SortOptions>().order = vec![1, 2];
+        app.world_mut()
+            .resource_mut::<StorageOrders>()
+            .0
+            .insert(1, vec![2, 1]);
+        app.update();
+        assert!(!items.exists());
+        assert!(!storage.exists());
     }
 }

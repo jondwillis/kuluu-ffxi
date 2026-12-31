@@ -5,6 +5,7 @@ use anyhow::{anyhow, Context, Result};
 use bevy::prelude::{App, IntoScheduleConfigs, Plugin, ResMut, Resource, Update};
 use serde::{Deserialize, Serialize};
 
+use crate::deferred_write::DeferredWrite;
 use crate::view_native::client_options::{
     ClientOptions, JobMasteryRecordHandle, KeptOptions, OptionCommandSet, OptionConsumers,
     SavedOptions,
@@ -107,6 +108,8 @@ pub struct OptionStoreRes {
     pub loaded: OptionLoad,
     /// The options last loaded or written, so only real changes are saved.
     saved: Option<KeptOptions>,
+    /// The character and options that the persistence member has still to write.
+    pending: Option<(u32, KeptOptions)>,
 }
 
 impl OptionStoreRes {
@@ -115,6 +118,18 @@ impl OptionStoreRes {
             store,
             loaded: OptionLoad::Idle,
             saved: None,
+            pending: None,
+        }
+    }
+}
+
+impl DeferredWrite for OptionStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, kept)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
+            return;
+        };
+        if let Err(e) = store.save_for(id, &kept.to_saved()) {
+            tracing::warn!(path = %store.path().display(), error = %e, "client options: save failed");
         }
     }
 }
@@ -131,7 +146,7 @@ pub fn load_or_default() -> OptionStoreRes {
     }
 }
 
-/// Restores the character's options on login or switch, then saves them
+/// Restores the character's options on login or switch, then records them for writing
 /// whenever a command or another owner of an option changes one.
 pub fn sync_client_options(
     mut options: ResMut<ClientOptions>,
@@ -179,16 +194,11 @@ pub fn sync_client_options(
         return;
     }
     res.saved = Some(now);
-    let Some(store) = res.store.clone() else {
-        return;
-    };
-    if let Err(e) = store.save_for(id, &now.to_saved()) {
-        tracing::warn!(path = %store.path().display(), error = %e, "client options: save failed");
-    }
+    res.pending = Some((id, now));
 }
 
-/// Keeps client options per character across relaunches. Host-side storage
-/// for the options the reference kept; omit it to keep options session-only.
+/// Loads client options per character from the host-side storage for the options
+/// the reference kept. Omit its persistence member to keep changes session-only.
 pub struct OptionStorePlugin;
 
 impl Plugin for OptionStorePlugin {
@@ -209,6 +219,7 @@ impl Plugin for OptionStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deferred_write::StorePersistencePlugin;
     use crate::view_native::auto_target::AutoAttack;
     use crate::view_native::client_options::{
         OptionCommand, OptionCommandIssued, OptionCommandsPlugin, OptionRequest, Switch,
@@ -234,6 +245,12 @@ mod tests {
     }
 
     fn app(path: PathBuf, char_id: u32) -> App {
+        let mut app = loading_app(path, char_id);
+        app.add_plugins(StorePersistencePlugin::<OptionStoreRes>::default());
+        app
+    }
+
+    fn loading_app(path: PathBuf, char_id: u32) -> App {
         let mut app = App::new();
         app.insert_resource(SceneState {
             snapshot: SceneSnapshot {
@@ -527,5 +544,14 @@ mod tests {
         .unwrap();
         assert!(store.load_for(7).is_err());
         std::fs::remove_file(store.path()).ok();
+    }
+
+    #[test]
+    fn without_the_persistence_member_a_changed_option_writes_nothing() {
+        let path = tmp_path();
+        let mut app = loading_app(path.clone(), 7);
+        app.update();
+        change_options(&mut app);
+        assert!(!path.exists());
     }
 }

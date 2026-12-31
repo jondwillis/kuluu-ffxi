@@ -11,6 +11,7 @@ use std::path::PathBuf;
 use bevy::prelude::{App, Plugin, Resource};
 
 use crate::ability_order_store::{AbilityOrderStore, AbilityOrderStoreRes, AbilityOrders};
+use crate::deferred_write::DeferredWrite;
 
 const SPELL_ORDER_FILE: &str = "spell-order.json";
 
@@ -32,8 +33,8 @@ impl SpellOrderStoreRes {
         self.0.load(char_id).remove(&LIST_KEY).unwrap_or_default()
     }
 
-    /// Writes the order when it differs from the last load or save. After a failed
-    /// load nothing is written, so a damaged file stays for inspection.
+    /// Records the order for writing when it differs from the last load or record. After a
+    /// failed load nothing is recorded, so a damaged file stays for inspection.
     pub fn save_if_changed(&mut self, char_id: u32, order: &[u16]) {
         if !order.is_empty() {
             self.0
@@ -42,8 +43,14 @@ impl SpellOrderStoreRes {
     }
 }
 
-/// Persists the Magic list order per character; omit it to keep the order
-/// session-only.
+impl DeferredWrite for SpellOrderStoreRes {
+    fn write_pending(&mut self) {
+        self.0.write_pending();
+    }
+}
+
+/// Holds the Magic list order per character. Omit its persistence member to keep
+/// changes session-only.
 pub struct SpellOrderStorePlugin;
 
 impl Plugin for SpellOrderStorePlugin {
