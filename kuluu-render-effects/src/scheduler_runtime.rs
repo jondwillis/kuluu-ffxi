@@ -4330,14 +4330,21 @@ fn apply_idle_motion_cue(
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_actor_event_field(
     commands: &mut Commands,
+    state: &mut CutsceneActorState,
     tracked: &kuluu_render_actors::scene::TrackedEntities,
     self_id: Option<u32>,
     actor: kuluu_snapshot::CutsceneActor,
     change: ActorFieldChange,
 ) {
-    let Some(&entity) =
-        cutscene_actor_server_id(self_id, actor).and_then(|id| tracked.by_id.get(&id))
-    else {
+    let Some(id) = cutscene_actor_server_id(self_id, actor) else {
+        return;
+    };
+    match change {
+        ActorFieldChange::Rotation(axes) => state.turn_model(id, axes),
+        ActorFieldChange::ResetRotation => state.reset_model_turn(id),
+        _ => {}
+    }
+    let Some(&entity) = tracked.by_id.get(&id) else {
         return;
     };
     let leader = match change {
@@ -4466,6 +4473,7 @@ fn apply_heading_cue(
     let Some(id) = named.filter(|id| Some(*id) != self_id) else {
         return;
     };
+    state.turn_model(id, [None, Some(heading), None]);
     let Some(&entity) = tracked.by_id.get(&id) else {
         return;
     };
@@ -4647,14 +4655,15 @@ pub fn apply_cutscene_actor_cues(
                 let Some(id) = moved(actor) else {
                     continue;
                 };
-                let Some(&entity) = tracked.by_id.get(&id) else {
-                    continue;
-                };
                 // The event VM grounds an 0x5A spatial walk itself, so its steps keep their height.
                 let translation = if state.is_spatial_walk(id) {
                     event_to_world(x, y, z)
                 } else {
                     placed(&state, id, x, y, z)
+                };
+                state.place_model(id, translation, heading);
+                let Some(&entity) = tracked.by_id.get(&id) else {
+                    continue;
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
                     state.walks_mut().step(id, t.translation, translation);
@@ -4673,10 +4682,11 @@ pub fn apply_cutscene_actor_cues(
                 let Some(id) = moved(actor) else {
                     continue;
                 };
+                let translation = placed(&state, id, x, y, z);
+                state.place_model(id, translation, heading);
                 let Some(&entity) = tracked.by_id.get(&id) else {
                     continue;
                 };
-                let translation = placed(&state, id, x, y, z);
                 if let Ok(mut t) = q_xform.get_mut(entity) {
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
@@ -4724,7 +4734,14 @@ pub fn apply_cutscene_actor_cues(
                 );
             }
             CutsceneCue::ActorEventField { actor, change } => {
-                apply_actor_event_field(&mut commands, &tracked, self_id, actor, change);
+                apply_actor_event_field(
+                    &mut commands,
+                    &mut state,
+                    &tracked,
+                    self_id,
+                    actor,
+                    change,
+                );
             }
             CutsceneCue::ActorStopAction { actor, key } => {
                 let Some(id) = cutscene_actor_server_id(self_id, actor) else {
@@ -14020,6 +14037,54 @@ mod tests {
         push_cue(&mut app, snap_place(1.0));
         app.update();
         assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+    }
+
+    /// Actor 17781060 of zone 245 event 20089: a place, then 0xD8 on each axis.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn place_and_0xd8_cues_pose_a_model_until_the_event_ends() {
+        use kuluu_render_actors::cutscene_actor_state::EventModelPose;
+        let (mut app, _) = floor_snap_app();
+        let pose = |app: &App| {
+            app.world()
+                .resource::<CutsceneActorState>()
+                .model_pose(SNAP_NPC)
+        };
+        push_cue(&mut app, snap_place(1.5));
+        for (axis, value) in [1024, 2040, 432].into_iter().enumerate() {
+            let mut axes = [None; 3];
+            axes[axis] = Some(value);
+            push_cue(
+                &mut app,
+                CutsceneCue::ActorEventField {
+                    actor: snap_actor(),
+                    change: ActorFieldChange::Rotation(axes),
+                },
+            );
+        }
+        app.update();
+        let EventModelPose { translation, turn } = pose(&app).expect("the event posed it");
+        assert_eq!(turn, [Some(1024), Some(2040), Some(432)]);
+        let on_floor = Vec3::new(SNAP_X as f32, FLOOR_Y, -(SNAP_Z as f32));
+        assert!(translation.unwrap().abs_diff_eq(on_floor, 1e-3));
+
+        push_cue(
+            &mut app,
+            CutsceneCue::ActorFace {
+                actor: snap_actor(),
+                heading: 512,
+            },
+        );
+        app.update();
+        let faced = pose(&app).unwrap();
+        assert_eq!(faced.turn, [Some(1024), Some(512), Some(432)]);
+        assert_eq!(faced.translation, translation);
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_eq!(pose(&app), None);
     }
 
     /// The hold is read at the placement, so a hold set after it in the same
