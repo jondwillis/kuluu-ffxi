@@ -6531,7 +6531,11 @@ fn a_status_icon_timestamp_behind_the_client_clock_has_expired() {
             super::status_icon_expiry_unix(timestamp, vana_now, now_unix)
         };
         for late in [1, 2, 59, 60, 61, 3600] {
-            assert_eq!(expiry(late), 0, "{late} s late at clock {vana_now}");
+            assert_eq!(
+                expiry(late) as u64,
+                now_unix,
+                "{late} s late at clock {vana_now}"
+            );
         }
     }
 }

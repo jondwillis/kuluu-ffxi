@@ -30,6 +30,7 @@ fn assets(link_bindings: bool) -> ActionAssets {
             num_triangles: 1,
             material_count: 0,
             texture_name: [0; 16],
+            entries: Vec::new(),
             vertices: [Vec3::NEG_X, Vec3::X, Vec3::Y]
                 .into_iter()
                 .map(|pos| ffxi_dat::d3m::D3mVertex {

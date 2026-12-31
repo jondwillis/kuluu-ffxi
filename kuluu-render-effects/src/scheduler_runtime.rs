@@ -10411,6 +10411,7 @@ mod tests {
             num_triangles: 1,
             material_count: 1,
             texture_name: [b' '; 16],
+            entries: Vec::new(),
             vertices: vec![
                 ffxi_dat::d3m::D3mVertex {
                     pos: [0.0; 3],
@@ -13405,6 +13406,7 @@ mod tests {
                 num_triangles: 0,
                 material_count: 1,
                 texture_name: *texture,
+                entries: Vec::new(),
                 vertices: Vec::new(),
             }
         }

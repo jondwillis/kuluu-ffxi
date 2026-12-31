@@ -346,22 +346,29 @@ const PROJECTED_CHUNK_SORT_STEP: f32 = 1e-4;
 const MESH_PART_SORT_STEP: f32 = 1e-3;
 
 impl FfxiParticleMaterial {
-    /// This material, which draws part 0 of an MMB element mesh, as the material of part
-    /// `index`. That part binds its own `texture` and takes the MMB table that goes with it.
-    pub(crate) fn for_mmb_part(
+    /// This material, which draws part 0 of an element mesh, as the material of part `index`.
+    /// That part binds its own `texture` and draws through the stage table of `path`.
+    ///
+    /// The untextured part of a D3m that also lists materials keeps the full alpha gain at blend
+    /// byte 0x44 and has no specular layer (docs/charts/effects-mesh-entry-textures.md). No
+    /// shipped mesh has such a part at blend byte 0x49, whose blend state is not handled here.
+    pub(crate) fn for_mesh_part(
         &self,
         def: &ParticleGeneratorDef,
         texture: Option<Handle<Image>>,
+        path: D3mDrawPath,
         index: usize,
     ) -> Self {
-        let path = if texture.is_some() {
-            D3mDrawPath::Mmb
-        } else {
-            D3mDrawPath::MmbUntextured
-        };
         let mut part = self.clone();
-        part.data.params.z = f32::from(ignores_texture_alpha(def, path));
-        part.data.params.w = path.stage_selector(def_blend_mode(def, path));
+        // Part 0 of a D3m with a textured part is textured too, so its table is the right one.
+        if path != D3mDrawPath::D3m {
+            part.data.params.z = f32::from(ignores_texture_alpha(def, path));
+            part.data.params.w = path.stage_selector(def_blend_mode(def, path));
+        }
+        if path == D3mDrawPath::D3mUntextured {
+            part = part.with_specular(None);
+        }
+        part.data.depth.y = f32::from(path == D3mDrawPath::D3m && texture.is_none());
         part.texture = texture;
         part.sort_bias += index as f32 * MESH_PART_SORT_STEP;
         part
@@ -1583,6 +1590,51 @@ mod tests {
             PATH_MMB_UNTEXTURED
         );
         assert_eq!(selector(&def, D3mDrawPath::D3m), PATH_D3M_TEXTURED);
+    }
+
+    /// At blend byte 0x44 a D3m without materials halves its alpha gain. The untextured part of a
+    /// D3m with materials does not, and it drops the specular layer.
+    #[test]
+    fn the_later_parts_of_a_d3m_take_their_own_tables() {
+        let def = ParticleGeneratorDef {
+            blend: ParticleBlend::Blend,
+            blend_byte: 0x44,
+            ..Default::default()
+        };
+        let first = FfxiParticleMaterial::for_def(&def, Some(default()), 0, D3mDrawPath::D3m)
+            .with_specular(Some((Handle::default(), ParticleSpecular::default())));
+        let part = |texture, path, index| first.for_mesh_part(&def, texture, path, index);
+
+        let textured = part(Some(default()), D3mDrawPath::D3m, 1);
+        assert_eq!(textured.data.params, first.data.params);
+        assert_eq!(textured.data.depth.y, 0.0);
+        assert!(textured.has_specular_layer());
+
+        let unbound = part(None, D3mDrawPath::D3m, 2);
+        assert_eq!(unbound.data.params.w, PATH_D3M_TEXTURED);
+        assert_eq!(unbound.data.depth.y, 1.0);
+
+        let untextured = part(None, D3mDrawPath::D3mUntextured, 3);
+        assert_eq!(untextured.data.params.w, PATH_D3M_UNTEXTURED);
+        assert_eq!(untextured.data.depth.y, 0.0);
+        assert!(!untextured.has_specular_layer());
+        assert!(first.sort_bias < textured.sort_bias);
+        assert!(textured.sort_bias < unbound.sort_bias);
+        assert!(unbound.sort_bias < untextured.sort_bias);
+    }
+
+    /// A blend byte 0x49 part keeps the table that brightens the destination.
+    #[test]
+    fn a_later_textured_part_keeps_the_destination_colour_table() {
+        let def = ParticleGeneratorDef {
+            blend: ParticleBlend::Additive,
+            blend_byte: ADDITIVE_BLEND_BYTE_49,
+            ..Default::default()
+        };
+        let first = FfxiParticleMaterial::for_def(&def, None, 0, D3mDrawPath::D3m);
+        let later = first.for_mesh_part(&def, Some(default()), D3mDrawPath::D3m, 1);
+        assert!(later.dest_color);
+        assert_eq!(later.data.params.w, PATH_D3M_TEXTURED_DEST_COLOR);
     }
 
     /// A listed texture that did not resolve keeps the textured table and its blend states.

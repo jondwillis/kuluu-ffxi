@@ -493,8 +493,8 @@ pub enum LinkedMesh {
 pub struct ZoneMeshLink {
     pub mesh: LinkedMesh,
     pub texture: Option<DecodedTexture>,
-    /// For an MMB with more than one [`MmbSpriteMesh::parts`], the texture of each part;
-    /// `texture` is then the first. Empty otherwise.
+    /// For an MMB with more than one [`MmbSpriteMesh::parts`] or a D3m with more than one
+    /// [`D3m::entries`], the texture of each; `texture` is then the first. Empty otherwise.
     pub part_textures: Vec<Option<DecodedTexture>>,
     /// The DAT folder path of the bound mesh chunk, for diagnostics.
     pub source: String,
@@ -716,7 +716,18 @@ fn link_d3m(scopes: &ResourceScopes<'_>, found: FoundResource, mut d3m: D3m) -> 
         // (`EffectFileLoad::OutsideZoneLoad`).
         d3m.keep_raw_vertex_colors();
     }
-    let texture = link_texture(scopes, found, Some(d3m.texture_name));
+    let part_textures: Vec<Option<DecodedTexture>> = if d3m.entries.len() > 1 {
+        d3m.entries
+            .iter()
+            .map(|entry| link_texture(scopes, found, entry.texture_name))
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let texture = match part_textures.first() {
+        Some(first) => first.clone(),
+        None => link_texture(scopes, found, Some(d3m.texture_name)),
+    };
     let (source, source_offset) = match scopes.tree(found.tier) {
         Some(tree) => (tree.path(found.node), tree.offset(found.node)),
         None => (String::new(), 0),
@@ -726,7 +737,7 @@ fn link_d3m(scopes: &ResourceScopes<'_>, found: FoundResource, mut d3m: D3m) -> 
         source_offset,
         mesh: LinkedMesh::D3m(d3m),
         texture,
-        part_textures: Vec::new(),
+        part_textures,
         stand_in_for: None,
     }
 }
