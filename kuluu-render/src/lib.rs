@@ -796,7 +796,10 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins(ffxi_particle_material::FfxiParticleMaterialPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(distortion_pass::DistortionPassPlugin);
+        app.add_plugins((
+            distortion_pass::DistortionPassPlugin,
+            kuluu_render_gfx::visible_share::VisibleSharePlugin,
+        ));
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_particles::ZoneParticlesPlugin);

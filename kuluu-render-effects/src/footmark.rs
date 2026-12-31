@@ -273,6 +273,7 @@ fn place_footmarks(
                 ZoneGeneratorOptions {
                     directory,
                     name: Some(name),
+                    at_actor_feet: true,
                     ..default()
                 },
                 &mut meshes,

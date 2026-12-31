@@ -138,6 +138,7 @@ pub(super) fn spawn_links(
         };
         linked.place_in(&BirthFrame::of(source).into());
         linked.take_zone_light(light);
+        linked.actor_light = source.actor_light;
         linked.take_ground(sim.ground.as_ref());
         let index = sim.generators.len();
         sim.generators.push(linked);

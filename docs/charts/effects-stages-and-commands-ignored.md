@@ -26,12 +26,12 @@ An update command and its creation command are one row. The creation command is 
 | Files | Classes | Command | Reference effect | Handler | Kuluu | Bead |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1466 | weapon skill 1076, ability 171, other 137, monster skill 78, monster or model 4 | stage `0x2C` | A coloured ribbon follows the blade of a weapon skill or dance. It uses a kind `0x54` resource. | `0x1005A432` | drawn by `scheduler_runtime/weapon_trace.rs`; no paired trial. See [the ribbon](#the-weapon-trace-ribbon-stage-0x2c) | kuluu-next-dwfc.4.54 |
-| 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | no arm; only `0x90` is handled | kuluu-next-dwfc.4.59 |
+| 681 | zone 305, weapon skill 227, monster or model 70, monster skill 46, other 22, spell 6, ability 3, global 1, item 1 | creation `0x8F` | The part takes the light of the area where its attached actor stands. | `0x1004F40E` | applied since 2026-12-30; no trial. See [the light](#light-at-the-attached-actor-creation-0x8f) | kuluu-next-dwfc.4.59 |
 | 637 | weapon skill 260, monster skill 119, other 108, spell 50, zone 40, item 24, ability 15, monster or model 11, pet skill 9, global 1 | update `0x36` | The highlight on a mesh turns about y with a life track (creation `0x5A`). | `0x1004BDBE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 555 | weapon skill 221, monster skill 150, other 77, ability 74, pet skill 10, monster or model 8, item 7, zone 5, spell 3 | update `0x58` | The z spin rate follows a life track (creation `0x78`). | `0x1004CB85` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 413 | monster or model 400, other 13 | stage `0x9A` | Sets or clears the flag that stops the auto-run effects of a model at its next load. | `0x1005C58B` | Unknown stage, skipped | kuluu-next-dwfc.4.67 |
 | 398 | other 220, monster skill 89, weapon skill 53, monster or model 16, spell 10, item 4, pet skill 3, zone 2, ability 1 | generator life `0x07` | The base radius of the spawn ring follows a track. | `0x10049C86` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | no arm | kuluu-next-dwfc.4.58 |
+| 344 | zone 223, monster or model 70, other 43, weapon skill 7, item 1 | update `0x53` | A glow dims with the hidden share of its centre, or goes out. | `0x1004AFB4` | applied since 2026-12-30; no trial. See [the hidden share](#hidden-share-of-a-glow-update-0x53) | kuluu-next-dwfc.4.58 |
 | 326 | other 179, monster skill 76, weapon skill 44, ability 14, spell 6, pet skill 4, item 3 | generator life `0x0F` | The attach frame turns about y, so the spawn point circles the actor. | `0x1004A236` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 275 | ability 147, other 41, weapon skill 36, zone 22, monster skill 19, monster or model 6, spell 3, pet skill 1 | update `0x55` | The V scroll rate of the texture follows a life track (creation `0x75`). | `0x1004C9DD` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
 | 249 | weapon skill 98, other 67, monster or model 42, monster skill 37, ability 2, zone 1, spell 1, pet skill 1 | update `0x56` | The x spin rate follows a life track (creation `0x76`). | `0x1004CA6B` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.55 |
@@ -42,10 +42,10 @@ An update command and its creation command are one row. The creation command is 
 | 123 | zone 123 | creation `0x6B` | The sound comes from the point of a rail that is nearest to the camera eye: [chart](effects-sound-rail-and-height.md). | `0x100364E0` | follows the rail since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 114 | other 113, event scene 1 | stage `0xB0` | Ends the camera route of the named resource. It stops no sound: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005A12C` | ends the route since 2026-12-30; no trial | kuluu-next-dwfc.4.65 |
 | 92 | other 52, monster skill 15, weapon skill 11, ability 7, zone 2, pet skill 2, spell 1, item 1, monster or model 1 | generator life `0x0C` | The base position y follows a track. | `0x10049FEE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | no arm | kuluu-next-dwfc.4.62 |
+| 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | applied since 2026-12-30; no trial. See [the beam](#beam-end-points-creation-0x7b) | kuluu-next-dwfc.4.62 |
 | 78 | zone 25, other 24, event scene 14, monster skill 7, monster or model 6, item 1, weapon skill 1 | creation `0x92` | A sound counts the height difference once. Without it an attached sound counts it three times: [chart](effects-sound-rail-and-height.md). | `0x10050291` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 76 | monster or model 76 | stage `0xB7` | Sets the animation sub value of a trust and marks it as set by the model. | `0x1005C1FB` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
-| 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part turns with its direction of travel (creation `0x87`). | `0x1004B249` | no arm | kuluu-next-dwfc.4.60 |
+| 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part leans while its path bends (creation `0x87`). See [banking](#banking-creation-0x87-update-0x64). | `0x1004B249` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.60 |
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 43 | monster or model 43 | stage `0x6E` | Moves the body along its heading line at 8 to 12 yalms per second. | `0x1005AEE0` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
@@ -79,7 +79,6 @@ An update command and its creation command are one row. The creation command is 
 
 - Creation `0x72` is only partly handled (5492 files; Bead kuluu-next-dwfc.4.71). On a target actor of a model class, the reference scales the
   order offset by 1 + (actor size - 1) x the second value (`0x10051D23`). Kuluu keeps only the first value.
-- Creation `0x8F` does nothing when the generator has no attached actor. 30 of its 13277 uses have none.
 - Stage `0x7C` and `0x7D` (7 files) start a weather and set the clock (`0x1005801E`, `0x10058005`).
   Only the title and lobby scenes (files 23 to 26, 616, 617 and 619) use them, so no Bead was made.
 - Stage `0x24` (1485 files) starts the swing routine of the current result. Kuluu starts the swing from the action packet.
@@ -192,6 +191,79 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
 
+## Hidden share of a glow (update `0x53`)
+
+Read from: handler `0x1004AFB4`, box and rule `0x1004A870`, depth query `0x1006C280`, `0x1006C300`, `0x1006C530` and `0x1006C8B0`.
+
+- The payload is the half size of a cube and a gain. The cube is around the element, with its faces parallel to the axes of the camera.
+- The eight corners are projected. The test area is the rectangle of whole pixels around them, cut off 256 pixels beyond the screen.
+  The test depth is the depth of the nearest corner.
+- The query compares 64 points in the rectangle with the scene depth, as the sun flare does. The share is the visible count divided by 64.
+  A point off the screen counts as hidden. An empty rectangle has the share 0.
+- With a gain other than 0, the alpha is multiplied by share x gain. It is 0 when the nearest corner is before the near plane.
+- With a gain of 0, the alpha stays while at least one point is visible, and becomes 0 otherwise. All corners must lie between the near and the far plane.
+- The factor starts at 1 in each update. There is no smoothing. An element with alpha 0 does not draw, but it still ages.
+- The depth is that of the present frame: the zone and the actors draw before the elements, and the query waits for its result.
+- 3999 generators have the command. Most have a half size of 0.05 to 0.7 and a gain of 1. 192 have a gain of 0.
+
+Kuluu measures the boxes of all such elements in one draw after the opaque pass (`kuluu-render-gfx/src/visible_share.rs`). Differences:
+
+- The counts come back 1 to 3 frames later. Until then an element takes the last share of its generator, and a new generator draws nothing.
+- One frame measures at most 1023 boxes.
+- Kuluu has no far plane, so the far test for a gain of 0 is absent.
+- The wasm viewer cannot read the depth, so it draws these elements without the factor. The same occurs when no answer comes for 60 frames.
+
+## Beam end points (creation `0x7B`)
+
+Read from: attach refresh `0x10053E60`, frame `0x1003BE10` (table `0x1003C650`), body point `0x1003BA20`, basis `0x1003B980`.
+
+- The payload is two vectors. The first belongs to the body point on the source actor and the second to the one on the target actor.
+  This does not depend on the direction of the beam.
+- Each vector is in game axes, turned about y by the facing of its own actor. It has no scale. y is negative upward.
+- The attach refresh adds the vectors in each update, so a beam follows both actors.
+- Four attach modes in use join the two points. The X axis of the frame then runs from the start point to the end point:
+
+| Mode | Uses with `0x7B` | Start | Length |
+| ---: | ---: | --- | --- |
+| 3 | 75 | source | the distance replaces the X position scale |
+| 6 | 10 | target | the distance replaces the X position scale |
+| 13 | 6 | source | not used |
+| 18 | 85 | target | not used |
+
+- The other modes with the command (1, 2 and 4: 29 uses) pass no vector, so it has no effect there. This includes most parts of file 3165.
+- Before this change Kuluu gave modes 13 and 18 a frame without a turn, at the source point or at a ring point of the target.
+  Now they have the frame of the table, also without `0x7B` (131 and 849 uses).
+- Body references 49, 50 and 51 select the nearest ring point. The reference adds the vector before it compares the distances. Kuluu adds it after.
+- Without a target the reference makes an identity frame. Kuluu uses the caster as the target, as it did before.
+- Not built: modes 16, 17, 19 and 21 to 27, which also join two points. No generator with `0x7B` uses them.
+
+## Light at the attached actor (creation `0x8F`)
+
+- The command multiplies the colour of the new element, as creation `0x90` does (`0x1004F5AC`). The term is the ambient light plus the sun or moon light.
+  The brighter sum wins, and indoors always the sun. Only the source of the light record differs.
+- `0x8F` asks the source actor of the attach record for its area (virtual call `+0x188`) and looks for that area in the list of the zone (`0x10189F90`).
+  An area that is not in the list gives the record of the current area.
+- The source actor is used in each attach mode, so a part at the target (mode 2, 318 uses) also takes the light of the source.
+- Without a source actor the command does nothing. The colour stays as stored.
+- The command runs once, at creation. A live element keeps its colour when the actor changes area or the hour changes.
+- 12821 of 13277 uses have attach mode 1. No generator has both commands.
+- Kuluu reads the light in each tick from the ground record under the actor. Foot marks and water rings have no actor record in Kuluu,
+  so they use the ground under their start point.
+
+## Banking (creation `0x87`, update `0x64`)
+
+- Creation `0x87` (`0x1004FE79`) stores the position of the new element and clears a stored movement.
+- Update `0x64` takes the movement since the update before, in the frame of the generator.
+  Its angle is the bearing of this movement (atan2 of z and x) minus the bearing of the stored movement. Then it stores both.
+- So the command does not turn the element to its heading. It leans the element by the rate of its turn.
+- The payload has three factors: x, y and z. A factor that is not 0 replaces that rotation by factor x angle.
+  A result outside half a turn moves by one whole turn. A factor of 0 leaves that rotation alone.
+- 155 of 173 installed generators have only an x factor: -30 (85), -20 (47) or -10 (23). One has -30 and a y factor of 1. 17 have three zeros.
+  A bird that turns 1 degree in each tick of 1/30 s leans by 30 degrees.
+- A movement of 0 has the bearing 0. So the lean is 0 in that tick, and in the next tick it is factor x the whole bearing.
+  The first tick of an element has no stored movement, and does the same. Kuluu keeps the lean at 0 in both ticks.
+- The angle belongs to one tick of the reference. Kuluu collects shorter steps until a tick is full.
+
 ## No visible effect in the reference
 
 | Files | Command | Why |
@@ -223,7 +295,6 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
 | 61 | creation `0x01`, first word (`0x40000000`) | The same search found no reader. |
 | 10 | stage `0x86`, `0x1005968F` | Sets entity bit `+0x128` `0x80` on the source (Invisible, Hide). No reader was found. |
 
-- The two vectors of creation `0x7B`: which end and which frame each one uses.
 - The code that draws at the `0x9E` anchor, and the camera modes that read the `0xAD` height.
 - The reader of the `0x7F` actor value.
 - Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.

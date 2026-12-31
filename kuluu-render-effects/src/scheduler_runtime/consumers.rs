@@ -189,7 +189,9 @@ impl Plugin for RoutineParticlePlugin {
                     particle_sim::hide_effects_of_actorless_records,
                     particle_sim::track_attached_origins,
                     particle_sim::tick_particle_simulator,
+                    particle_sim::apply_visible_shares,
                     particle_sim::sync_particle_meshes,
+                    particle_sim::request_visible_shares,
                 )
                     .chain()
                     .in_set(RoutineStageSet::ParticleUpdate),

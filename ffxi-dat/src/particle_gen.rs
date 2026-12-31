@@ -2,8 +2,11 @@ use crate::mzb::AreaResourceId;
 use crate::{DatError, Result};
 
 mod bound_tracks;
+mod element_commands;
 use bound_tracks::*;
 pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
+use element_commands::*;
+pub use element_commands::{AttachOffsets, OcclusionBox};
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
 //
@@ -335,6 +338,10 @@ pub mod attach_mode {
     /// target reference
     /// (docs/attach-mode-10-target-matrix-static-read-implement-d433-w308-20261227.json).
     pub const TARGET_REFERENCE_MATRIX: u8 = 10;
+    /// [`SOURCE_TO_TARGET`] without the stretch to the distance.
+    pub const SOURCE_TO_TARGET_UNSCALED: u8 = 13;
+    /// [`TARGET_TO_SOURCE`] without the stretch to the distance.
+    pub const TARGET_TO_SOURCE_UNSCALED: u8 = 18;
     /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
     /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
     pub const VOYAGE_FRAME: u8 = 20;
@@ -923,6 +930,8 @@ pub struct ParticleGeneratorDef {
     pub attach_eid: u8,
     /// The target reference: bits 10-15 of the attach word.
     pub attach_target_reference: u8,
+    /// sec2 0x7B: moves the two points of a two-point attach mode. No other mode reads it.
+    pub attach_offsets: AttachOffsets,
     /// The position-fit nibble (bits 20-23): which actor's size scales element positions.
     pub attach_position_fit: u8,
     /// The model-fit nibble (bits 24-27): which actor's size scales element sprites.
@@ -1173,6 +1182,12 @@ pub struct ParticleGeneratorDef {
     /// sec2 0x74..0x78 keyframe tracks that add to the texture offset and the rotation in each
     /// update, kept only for the channels whose sec3 0x54..0x58 updater is present.
     pub rate_tracks: RateTracks,
+    /// sec3 0x64 with the position that sec2 0x87 saves: each update replaces an angle of the
+    /// element by its factor times the change of the direction of travel since the update before.
+    /// A factor of 0 leaves that angle alone.
+    pub turn_bank: Option<[f32; 3]>,
+    /// sec3 0x53: the alpha follows the visible share of a box around the element.
+    pub occlusion_box: Option<OcclusionBox>,
     pub accel: Option<[f32; 3]>,
     pub rotation_accel: Option<[f32; 3]>,
     pub scale_accel: Option<[f32; 3]>,
@@ -1390,6 +1405,10 @@ pub struct ParticleGeneratorDef {
     /// weather's entity light (`ffxi_dat::weather::EnvironmentLight::term`)
     /// (docs/particle-environment-light-op90-observations-20261129.json).
     pub environment_lit: bool,
+
+    /// sec2 0x8F: like [`Self::environment_lit`], with the light of the area where the attached
+    /// actor stands. An unattached generator takes no light.
+    pub actor_lit: bool,
 
     /// sec3 0x69 on the slot where sec2 0x91 saved the element's colour: each update sets the
     /// element's red, green and blue to the saved colour times the entity light of that moment,
@@ -1974,6 +1993,9 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) rate_tracks: RateTracks,
+    pub(crate) turn_bank: Option<[f32; 3]>,
+    pub(crate) occlusion_box: Option<OcclusionBox>,
+    pub(crate) attach_offsets: AttachOffsets,
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
@@ -2029,6 +2051,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) haze_offset: Option<f32>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
+    pub(crate) actor_lit: bool,
     pub(crate) environment_relit: bool,
     pub(crate) parent_rotate: bool,
     pub(crate) parent_color: bool,
@@ -2269,6 +2292,9 @@ impl ParticleGeneratorDef {
             uv_tracks: s.uv_tracks,
             uv_track_curves: s.uv_track_curves,
             rate_tracks: s.rate_tracks,
+            turn_bank: s.turn_bank,
+            occlusion_box: s.occlusion_box,
+            attach_offsets: s.attach_offsets,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
@@ -2326,6 +2352,7 @@ impl ParticleGeneratorDef {
             haze_offset: s.haze_offset,
             ring: s.ring,
             environment_lit: s.environment_lit,
+            actor_lit: s.actor_lit,
             environment_relit: s.environment_relit,
             parent_rotate: s.parent_rotate,
             parent_color: s.parent_color,
@@ -2530,6 +2557,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut haze_offset = None;
     let mut ring = None;
     let mut environment_lit = false;
+    let mut actor_lit = false;
+    let mut turn_bank_stored = false;
+    let mut occlusion_box = None;
+    let mut attach_offsets = AttachOffsets::default();
+    let mut turn_bank = None;
     let mut saved_color_slot = None;
     let mut parent_rotate = false;
     let mut parent_rotate_add = false;
@@ -2825,6 +2857,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 ));
             }
             SEC2_OPCODE_ENVIRONMENT_LIGHT => environment_lit = true,
+            SEC2_OPCODE_ACTOR_LIGHT => actor_lit = true,
             SEC2_OPCODE_SAVE_COLOR => {
                 saved_color_slot = Some((cfg >> ALLOCATION_SHIFT) & ALLOCATION_MASK);
             }
@@ -3169,6 +3202,10 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 };
             }
             SEC2_OPCODE_GROUND_SNAP => ground_snap = true,
+            SEC2_OPCODE_TURN_BANK_STORE => turn_bank_stored = true,
+            SEC2_OPCODE_ATTACH_OFFSETS if payload + AttachOffsets::LEN <= body.len() => {
+                attach_offsets = AttachOffsets::read(body, payload);
+            }
             SEC2_OPCODE_GROUND_BLEND if payload + 2 <= body.len() => {
                 ground_blend_word = Some(u16_le(body, payload));
             }
@@ -3360,6 +3397,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // not read.
                 SEC3_OPCODE_DRAW_DISTANCE_BAND if payload + 16 <= body.len() => {
                     draw_distance_band = Some(DrawDistanceBand::read(body, payload));
+                }
+                SEC3_OPCODE_OCCLUSION_BOX if payload + OcclusionBox::LEN <= body.len() => {
+                    occlusion_box = Some(OcclusionBox::read(body, payload));
+                }
+                SEC3_OPCODE_TURN_BANK if payload + 12 <= body.len() => {
+                    turn_bank = Some(vec3_le(body, payload));
                 }
                 SEC3_OPCODE_WEIGHT_DISTANCE_BAND if payload + 16 <= body.len() => {
                     weight_distance_band = Some(DrawDistanceBand::read(body, payload));
@@ -3800,6 +3843,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_tracks,
             uv_track_curves,
             rate_tracks: rate_tracks.into(),
+            turn_bank: turn_bank.filter(|_| turn_bank_stored),
+            occlusion_box,
+            attach_offsets,
             accel,
             rotation_accel,
             scale_accel,
@@ -3864,6 +3910,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             haze_offset,
             ring,
             environment_lit,
+            actor_lit,
             environment_relit: saved_color_slot.is_some() && relight_slot == saved_color_slot,
             parent_rotate,
             parent_color,
