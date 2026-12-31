@@ -2303,6 +2303,19 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor or door far from the player: the draw range counts from the view camera, and only opcode 0x94 lifts it",
+   "feature_id": "npc.event-actor-or-door-far-from-the-player-e535c9",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and a static event scan; no client ran. Kuluu measured from the player and exempted every participant; the fix is uncompiled and unseen",
+   "reachability": "!zone 96 then !cs 111 or !cs 101; !zone 82 then !cs 200 is the control with 0x94. Check: build/implement-2d89/checks/g378_farpart.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

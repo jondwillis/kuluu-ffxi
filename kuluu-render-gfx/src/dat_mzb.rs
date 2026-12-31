@@ -4436,25 +4436,20 @@ pub fn cull_mzb_by_distance(
     }
 }
 
-/// Distance-culls the non-self entities. Cutscene-hidden models are owned by
+/// Hides each actor that lies past the actor draw distance. Cutscene-hidden models are owned by
 /// the running event's choreography and server-invisible models by
 /// sync_entities_system, so this pass leaves both untouched (the latter
 /// kind-agnostic on purpose); re-showing either would undo the owning system
 /// mid-scene or every frame.
 ///
-/// A running event's participants ([`kuluu_render_core::components::DistanceCullExempt`])
-/// are never hidden for distance.
-///
-/// While an event scene map is loaded the distance is measured from the view
-/// camera: the scene's actors stand in the scene map's coordinates, far from
-/// the player's zone position (docs/monarch-linn-cs15-scene-camera-20261215.json).
+/// The distance is the depth from the view camera along its axis, so an event can stage actors
+/// far from the player's place. Event opcode 0x94 exempts an actor, as the own player always is
+/// (docs/charts/npc-event-opcodes-stepped-over.md, "A distant participant without 0x94").
 pub fn cull_entities_by_distance(
     draw: Res<DrawDistance>,
     table: Res<EntityTable>,
     scene: Option<Res<SceneState>>,
-    exempt: Option<Res<kuluu_render_core::components::DistanceCullExempt>>,
-    self_q: Query<&GlobalTransform, With<IsSelf>>,
-    view_q: Query<&GlobalTransform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
+    view_q: Query<&Transform, With<kuluu_render_core::view_camera::ZoneViewCamera>>,
     mut ent_q: Query<
         (
             &WorldEntity,
@@ -4465,19 +4460,16 @@ pub fn cull_entities_by_distance(
         Without<IsSelf>,
     >,
 ) {
-    let scene_map = scene
-        .as_deref()
-        .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
-    let origin = if scene_map {
-        view_q.single()
-    } else {
-        self_q.single()
-    };
-    let Ok(origin) = origin else {
+    let Ok(view) = view_q.single() else {
         return;
     };
-    let self_pos = origin.translation();
-    let cull_sq = draw.mob * draw.mob;
+    let axis = view.forward();
+    let exempt = |id: u32| {
+        scene.as_deref().is_some_and(|scene| {
+            let mut actors = scene.snapshot.event_actor_flags.iter();
+            actors.any(|flags| flags.id == id && flags.extra_b)
+        })
+    };
 
     for (ent, ent_t, cutscene_hidden, mut vis) in ent_q.iter_mut() {
         if cutscene_hidden.is_some() {
@@ -4489,17 +4481,9 @@ pub fn cull_entities_by_distance(
         if table.get(ent.id).is_some_and(|r| r.is_invisible()) {
             continue;
         }
-        if matches!(ent.kind, EntityKind::Pc) {
-            if *vis != Visibility::Inherited {
-                *vis = Visibility::Inherited;
-            }
-            continue;
-        }
-        let p = ent_t.translation();
-        let dx = p.x - self_pos.x;
-        let dz = p.z - self_pos.z;
-        let participant = exempt.as_deref().is_some_and(|e| e.0.contains(&ent.id));
-        let want = if !participant && dx * dx + dz * dz > cull_sq {
+        let depth = (ent_t.translation() - view.translation).dot(*axis);
+        let past = !matches!(ent.kind, EntityKind::Pc) && depth > draw.mob && !exempt(ent.id);
+        let want = if past {
             Visibility::Hidden
         } else {
             Visibility::Inherited
@@ -7003,14 +6987,20 @@ mod cull_tests {
         }
     }
 
+    fn view_along_x(eye: Vec3) -> impl Bundle {
+        (
+            kuluu_render_core::view_camera::ZoneViewCamera,
+            Transform::from_translation(eye).looking_to(Vec3::X, Vec3::Y),
+        )
+    }
+
     /// A server-invisible entity (status INVISIBLE) is hidden by sync_entities_system;
     /// distance-culling must not reset its Visibility back to Inherited every frame, or
     /// the model re-appears. Visible entities keep normal cull behavior.
     ///
     /// The cull distance is RETAIL_FALLBACK_DRAW_DISTANCE / 2: at the default
     /// the out-of-range fixture would sit on the boundary (the cull is a strict
-    /// greater-than), so half the default keeps it well out of range; self is
-    /// at the origin because the cull needs exactly one IsSelf.
+    /// greater-than), so half the default keeps it well out of range.
     #[test]
     fn cull_respects_server_invisible_entities() {
         let mut app = App::new();
@@ -7024,10 +7014,7 @@ mod cull_tests {
         .init_resource::<EntityTable>()
         .add_systems(Update, cull_entities_by_distance);
 
-        app.world_mut().spawn((
-            IsSelf,
-            GlobalTransform::from(Transform::from_xyz(0.0, 0.0, 0.0)),
-        ));
+        app.world_mut().spawn(view_along_x(Vec3::ZERO));
 
         let invis = app
             .world_mut()
@@ -7090,109 +7077,64 @@ mod cull_tests {
         );
     }
 
-    /// Monarch Linn event 15 places its actors in the scene map's coordinates, hundreds of
-    /// yalms from the player's zone position: the cull measures from the view camera there.
+    /// Jugner Forest [S] event 200 stages Zogbog 424 yalms from the player, past the 257-yalm draw
+    /// distance of the zone.
     #[test]
-    fn a_scene_map_culls_actors_from_the_view_camera() {
-        let mut app = App::new();
-        app.init_resource::<DrawDistance>()
-            .init_resource::<EntityTable>()
-            .init_resource::<SceneState>()
-            .add_systems(Update, cull_entities_by_distance);
-        app.world_mut().spawn((
-            IsSelf,
-            GlobalTransform::from(Transform::from_xyz(12.5, 0.0, 539.6)),
-        ));
-        app.world_mut().spawn((
-            kuluu_render_core::view_camera::ZoneViewCamera,
-            GlobalTransform::from(Transform::from_xyz(-60.0, 110.0, 20.0)),
-        ));
-        let actor = app
-            .world_mut()
-            .spawn((
-                WorldEntity {
-                    id: 16904370,
-                    act_index: 0xB2,
-                    kind: EntityKind::Npc,
-                },
-                GlobalTransform::from(Transform::from_xyz(-73.2, 132.2, 11.4)),
-                Visibility::Inherited,
-            ))
-            .id();
-
-        app.update();
-        assert_eq!(
-            app.world().get::<Visibility>(actor),
-            Some(&Visibility::Hidden),
-            "zone play culls from the player"
-        );
-
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .event_scene_zone = Some(540);
-        app.update();
-        assert_eq!(
-            app.world().get::<Visibility>(actor),
-            Some(&Visibility::Inherited),
-            "the scene map culls from the view camera"
-        );
-    }
-
-    /// Jugner Forest [S] event 200 places the player beside its second scene and stages
-    /// Zogbog 424 yalms away, past the zone's 257-yalm draw distance.
-    #[test]
-    fn the_cull_keeps_an_event_participant_far_from_the_player() {
+    fn the_cull_measures_the_depth_from_the_view_camera() {
         const ZOGBOG: u32 = 0x0105_2356;
-        const BYSTANDER: u32 = 0x0105_2316;
+        let zogbog = Vec3::new(78.2, 0.0, 316.4);
         let mut app = App::new();
         app.insert_resource(DrawDistance {
             mob: 257.0,
             ..Default::default()
         })
         .init_resource::<EntityTable>()
-        .insert_resource(kuluu_render_core::components::DistanceCullExempt(
-            [ZOGBOG].into(),
-        ))
+        .init_resource::<SceneState>()
         .add_systems(Update, cull_entities_by_distance);
-        app.world_mut().spawn((
-            IsSelf,
-            GlobalTransform::from(Transform::from_xyz(-326.0, 0.0, 444.6)),
-        ));
-        let spawn = |app: &mut App, id| {
+        let camera = app.world_mut().spawn(view_along_x(Vec3::ZERO)).id();
+        let actor = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: ZOGBOG,
+                    act_index: 0,
+                    kind: EntityKind::Npc,
+                },
+                GlobalTransform::from_translation(zogbog),
+                Visibility::Inherited,
+            ))
+            .id();
+        let drawn_from = |app: &mut App, eye: Vec3| {
             app.world_mut()
-                .spawn((
-                    WorldEntity {
-                        id,
-                        act_index: 0,
-                        kind: EntityKind::Npc,
-                    },
-                    GlobalTransform::from(Transform::from_xyz(78.2, 0.0, 316.4)),
-                    Visibility::Inherited,
-                ))
-                .id()
+                .get_mut::<Transform>(camera)
+                .unwrap()
+                .translation = eye;
+            app.update();
+            app.world().get::<Visibility>(actor) == Some(&Visibility::Inherited)
         };
-        let participant = spawn(&mut app, ZOGBOG);
-        let bystander = spawn(&mut app, BYSTANDER);
 
-        app.update();
+        let beside_the_player = Vec3::new(-326.0, 0.0, 444.6);
+        assert!(!drawn_from(&mut app, beside_the_player));
+        assert!(drawn_from(&mut app, zogbog - Vec3::X * 6.0), "scene camera");
+        assert!(
+            drawn_from(&mut app, zogbog + Vec3::Z * 400.0),
+            "distance across the view axis does not count"
+        );
 
-        assert_eq!(
-            app.world().get::<Visibility>(participant),
-            Some(&Visibility::Inherited),
-            "a participant draws at any distance from the player"
-        );
-        assert_eq!(
-            app.world().get::<Visibility>(bystander),
-            Some(&Visibility::Hidden),
-            "another actor keeps the distance cull"
-        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags = vec![kuluu_snapshot::EventActorFlags {
+            id: ZOGBOG,
+            extra_b: true,
+            ..Default::default()
+        }];
+        assert!(drawn_from(&mut app, beside_the_player), "0x94");
     }
 
     /// A model hidden by a running cutscene's EVENT_HIDE cue carries the CutsceneHidden marker;
     /// an in-range cull pass must not reset its Visibility back to Inherited, or event 503's
-    /// knights re-appear mid-scene. Unmarked entities keep normal cull behavior. Self is at
-    /// the origin because the cull needs exactly one IsSelf.
+    /// knights re-appear mid-scene. Unmarked entities keep normal cull behavior.
     #[test]
     fn cull_respects_cutscene_hidden_entities() {
         let mut app = App::new();
@@ -7200,10 +7142,7 @@ mod cull_tests {
             .init_resource::<EntityTable>()
             .add_systems(Update, cull_entities_by_distance);
 
-        app.world_mut().spawn((
-            IsSelf,
-            GlobalTransform::from(Transform::from_xyz(0.0, 0.0, 0.0)),
-        ));
+        app.world_mut().spawn(view_along_x(Vec3::ZERO));
 
         let cs_hidden_in_range = app
             .world_mut()

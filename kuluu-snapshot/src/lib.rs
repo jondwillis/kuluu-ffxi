@@ -3287,7 +3287,7 @@ pub enum EventActorFlag {
     FloorSnapHold,
     /// 0x92: while an event runs, the actor shows no overhead name.
     ExtraA,
-    /// 0x94: a third event bit with no observed effect.
+    /// 0x94: the actor draws at any distance from the view camera, also after the event.
     ExtraB,
     /// 0x2F event bit.
     Op2f,

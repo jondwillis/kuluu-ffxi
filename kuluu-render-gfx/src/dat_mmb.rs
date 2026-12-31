@@ -15,7 +15,7 @@ use ffxi_dat::{mmb, walk, ChunkKind, DatRoot};
 use crate::ffxi_zone_material::FfxiZoneMaterial;
 use crate::zone_texture::decoded_texture_to_image;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
-use kuluu_render_core::schedule_sets::{zone_load_sets, ZoneLoadSet};
+use kuluu_render_core::schedule_sets::{zone_load_sets, CameraSet, ZoneLoadSet};
 use kuluu_render_core::target_state::TrackedEntities;
 
 mod in_flight;
@@ -275,7 +275,8 @@ impl Plugin for DatOverlayPlugin {
                 Update,
                 (
                     crate::dat_mzb::resolve_draw_distance,
-                    crate::dat_mzb::cull_entities_by_distance,
+                    // An event camera cut must not show or hide actors a frame late.
+                    crate::dat_mzb::cull_entities_by_distance.after(CameraSet::FinalView),
                     (
                         crate::dat_mzb::update_active_zone_visibility,
                         crate::dat_mzb::select_zone_mmb_lod,

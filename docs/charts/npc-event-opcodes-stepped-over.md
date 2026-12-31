@@ -229,7 +229,20 @@ Every other mode jumps. The compare stops at the first zero byte.
 - This answers the open point of `docs/event-distant-participant-actors-20261225.json`. A participant without the bit is not drawn past the range.
 - Kuluu exempts all participants from the distance test and has no occlusion test, so the marked actors are drawn too.
 - 44 events name an actor that is not a participant. Only zone 179 event 14 names one that is far away, and that actor is hidden.
-- Kuluu can draw a distant participant that has no 0x94. No event was searched for that opposite case.
+- An actor without the bit follows the rule of the next section.
+
+### A distant participant without 0x94
+
+- Taking part in an event gives no exemption. Each actor but the own player and those with the 0x94 bit has the same range test.
+- The test compares the depth of the actor along the view axis with the draw range: 0x100ac5a0 and the actor frame at 0x100c7d2b.
+  0x1018cec0 gives the range: the far distance of the zone's weather record times the actor factor, with a floor for each zone.
+- The player's place takes no part in the test. Distance across the view axis does not count.
+- So a staged actor draws when the event camera is near it, and it does not draw in a shot from more than the range away.
+- 83 events without a scene map place the player and another actor more than 100 yalms apart, at literal 0xBA places.
+  In 27 of them at least one such actor has no 0x94: for example zone 50 event 872, and zone 96 events 101 and 111.
+- Kuluu drew every participant at any distance, and it measured other actors from the player. A door beside a distant event camera was thus missing.
+  Now Kuluu uses the rule above for every actor (`cull_entities_by_distance`), uncompiled.
+- Difference left: Kuluu keeps other player characters at any depth.
 
 ### 0xAB case 0x11: model release
 
