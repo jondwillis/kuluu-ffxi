@@ -301,13 +301,16 @@ impl StateMark {
         }
     }
 
-    /// The mark's width in digit advances. ON takes an icon cell. The
-    /// reference OFF overhangs its disc to about 23 px against a 9 px digit
-    /// (docs/dialog-symbol-observations.json nvjp6_ef29_ef2a).
+    /// The reference OFF mark's width in digit advances: its disc overhangs to about 23 px
+    /// against a 9 px digit (docs/dialog-symbol-observations.json nvjp6_ef29_ef2a).
+    pub const OFF_CELL_DIGITS: f32 = 23.0 / 9.0;
+
+    /// The mark's width in digit advances. ON takes an icon cell, OFF
+    /// [`Self::OFF_CELL_DIGITS`].
     pub fn cell_digits(self) -> f32 {
         match self {
             Self::On => ElementIcon::CELL_DIGITS,
-            Self::Off => 23.0 / 9.0,
+            Self::Off => Self::OFF_CELL_DIGITS,
         }
     }
 

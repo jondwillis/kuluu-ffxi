@@ -116,6 +116,7 @@ fn open_from_command(
 fn publish_parcel_question(
     screen: Res<kuluu_render::hud::delivery::DeliveryScreenState>,
     prompt: Option<ResMut<kuluu_render::hud::yes_no_prompt::YesNoPrompt>>,
+    mut published: Local<bool>,
 ) {
     use kuluu_render::hud::delivery::ParcelQuestion;
     let Some(mut prompt) = prompt else {
@@ -129,8 +130,12 @@ fn publish_parcel_question(
             if prompt.0.as_ref() != Some(&want) {
                 prompt.0 = Some(want);
             }
+            *published = true;
         }
-        None => {
+        // Linkshell asks "Dispose of this item?" too, so only a prompt this
+        // system published is cleared.
+        None if *published => {
+            *published = false;
             if prompt
                 .0
                 .as_ref()
@@ -139,6 +144,7 @@ fn publish_parcel_question(
                 prompt.0 = None;
             }
         }
+        None => {}
     }
 }
 

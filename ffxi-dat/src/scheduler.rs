@@ -90,8 +90,7 @@ const ACTOR_FADE_TARGET_OPCODE: u8 = 0x2A;
 // task's finish-on-end argument set (docs/charts/effects-routine-colour-stage.md).
 const ACTOR_FADE_FINISH_CASTER_OPCODE: u8 = 0xA0;
 const ACTOR_FADE_FINISH_TARGET_OPCODE: u8 = 0xA1;
-// FFXiMain.dll 30261102_0 handlers 0x1005B1DE, 0x1005BDD8 and 0x1005BDF6
-// (docs/charts/effects-routine-colour-stage.md).
+// The colour lock and the neutral resets (docs/charts/effects-routine-colour-stage.md).
 const ACTOR_COLOUR_LOCK_OPCODE: u8 = 0x88;
 const ACTOR_COLOUR_RESET_CASTER_OPCODE: u8 = 0xB1;
 const ACTOR_COLOUR_RESET_TARGET_OPCODE: u8 = 0xB2;

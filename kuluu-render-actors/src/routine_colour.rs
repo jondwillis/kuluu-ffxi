@@ -241,6 +241,8 @@ pub fn dispatch_routine_colour_stages(
     published: Option<MessageReader<ActorLookPublished>>,
 ) {
     let mut replaced: HashSet<Entity> = HashSet::new();
+    // A neutral reset ends the colour task but keeps the 0x88 lock, unlike a model change.
+    let mut neutral: HashSet<Entity> = HashSet::new();
     if let Some(mut published) = published {
         for look in published.read().filter(|look| look.npc_model_changed) {
             commands
@@ -293,7 +295,7 @@ pub fn dispatch_routine_colour_stages(
                 if !running {
                     started.remove(&owner);
                     commands.entity(owner).try_remove::<RoutineActorColour>();
-                    replaced.insert(owner);
+                    neutral.insert(owner);
                 }
                 continue;
             }
@@ -308,7 +310,7 @@ pub fn dispatch_routine_colour_stages(
                 .flatten()
         });
         let task = started.get(&owner).copied().or_else(|| {
-            (!replaced.contains(&owner))
+            (!replaced.contains(&owner) && !neutral.contains(&owner))
                 .then(|| current.get(owner).ok().copied())
                 .flatten()
         });

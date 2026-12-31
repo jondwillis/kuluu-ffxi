@@ -980,7 +980,8 @@ const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
 /// String writes start below this word of the 0x1700 band, though reads and integer stores
-/// reach all of it (docs/reference-citation-events-vm3-contracts.json).
+/// reach all of it (docs/event-text-name-slot-codes-implement-1462-w47-20261222.json,
+/// `string_banks`).
 const PARAM_EXT_STR_WRITE_LEN: usize = 0x10;
 
 /// Alliance member slots of the reference's party table.
