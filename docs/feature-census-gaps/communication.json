@@ -1140,10 +1140,13 @@
    "family": "communication",
    "scenario": "Nameplate of an event-renamed actor after the event ends (0xB5)",
    "feature_id": "communication.nameplate-of-an-event-renamed-actor-afte-16631b",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.5",
-   "basis": "Static read of pin 4cb22de1: event end does not restore a 0xB5 name; Kuluu restores it. docs/packet-audit-static-answers-implement-2d89-w140-20261228.json"
+   "basis": "Static read of pin 4cb22de1: event end does not restore a 0xB5 name; Kuluu restores it. docs/packet-audit-static-answers-implement-2d89-w140-20261228.json",
+   "scorecard_rows": [
+    "communication: Name that an event gave an NPC (0xB5) after the event is cancelled: nameplate, target window and zone-in"
+   ]
   }
  ]
 }

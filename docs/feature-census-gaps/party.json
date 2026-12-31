@@ -457,7 +457,7 @@
    "owner_bead": "kuluu-next-zdd.6.15",
    "priority": 2,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "lsb"
@@ -469,7 +469,10 @@
     "row labels and greying for a non-alliance-leader",
     "lines from other packet handlers after the server answer"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "party: Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')"
+   ]
   },
   {
    "family": "party",
@@ -480,7 +483,7 @@
    "owner_bead": "kuluu-next-zdd.6.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -493,7 +496,10 @@
     "lines from other packet handlers after the server answer",
     "whether the command window closes on a later party role change"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "party: Party menu Chg. Leader and Rmv. Member on a targeted member: start row, request, lines and party list"
+   ]
   },
   {
    "family": "party",
@@ -504,7 +510,7 @@
    "owner_bead": "kuluu-next-zdd.6.17",
    "priority": 2,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -517,7 +523,10 @@
     "dialog default row, Escape, and callback on No",
     "name flag or icon for the auto party state"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "party: Party menu Autogroup row when solo: toggle, row label and flag"
+   ]
   },
   {
    "family": "party",

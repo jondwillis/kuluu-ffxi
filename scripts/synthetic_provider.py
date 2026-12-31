@@ -856,7 +856,7 @@ def encode_crowd_pc(n, center=(0.0, 0.0, 0.0), spacing=1.5, id_base=900000, inde
     x, y, z, heading = crowd_position(n, center, spacing)
     data[10] = CROWD_SEND_SPAWN
     data[11] = heading
-    struct.pack_into('<fff', data, 12, x, z, y)  # the wire stores x, z, y
+    struct.pack_into('<fff', data, 12, x, y, z)  # the height is the second float, as in `!pos`
     data[28:32] = bytes((40, 40, 100, 0))  # speed, base speed, hp percent, server status
     data[72:90] = crowd_look(n)
     data[90:90 + 16] = f'Crowd{n + 1:03d}'.encode('ascii').ljust(16, b'\0')
@@ -1685,6 +1685,9 @@ def local_acquire(args):
     if problem:
         raise LockError(problem)
     if lock_holder() == owner:
+        # The holder is about to use the stack, so its idle time starts again.
+        if stack_present():
+            started_marker().write_text(f'{time.time():.0f}\n')
         # Exit as a held slot, so `local any` moves on to the next slot.
         print(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
               f'lease.py renew {LOCK_RESOURCE} --owner {owner}', file=sys.stderr)

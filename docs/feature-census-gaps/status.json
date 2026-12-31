@@ -739,7 +739,7 @@
    "family": "status",
    "scenario": "Alter Ego Points as a monipulator outside the Mog House",
    "feature_id": "status.alter-ego-points-as-a-monipulator-outsid-e7d37b",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.27.70.8",
    "residual_of": "status: Alter Ego Points editing as a monipulator inside and outside the Mog House",
@@ -751,7 +751,10 @@
     "Whether a monipulator menu offers the window",
     "Text of message 178 and sound of the refusal function, not read from the DAT"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "status: Alter Ego Points as a monipulator outside the Mog House: dim rows, no question, and the Mog House refusal line"
+   ]
   },
   {
    "family": "status",

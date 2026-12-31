@@ -1450,6 +1450,53 @@
    "bead": "kuluu-next-wws.42",
    "evidence": "artifacts/implement-2d89/s69/wws.42/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player seen running at base speed, 1.5 times and 0.7 times that: run clip rate, and the short walk and idle gaps",
+   "status": "matched",
+   "reason": "Each client watches the other's character run for 8 s in zone 100. Run clip keys a second, Kuluu against reference: 13.7 and 14.6 at base speed, 23.2 and 23.3 at !speed 75, 11.1 and 11.5 at !speed 35, over the same pace. Both show the same short walk and idle gaps where a position report comes late.",
+   "bead": "kuluu-next-fk50.226",
+   "evidence": "artifacts/implement-2d89/s81/gait2/result.txt; artifacts/implement-2d89/s81/gait2/kuluu_75_kuluu.json; artifacts/implement-2d89/s81/gait2/ref_75_ref.json",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player seen moving at half the base speed or less: walk clip rate, and the change between walk and run at half speed",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "At !speed 25 the reference changes between walk and run about every 0.2 s, because its value follows the pulse of the drawn speed between two reports. Kuluu only walks. At !speed 15 both walk, at 11.2 keys a second in Kuluu and 13.2 in the reference. Cause: Kuluu holds the value of a watched player at packet speed over base speed. The ceiling was made for monster forms but applied to every player.",
+   "bead": "kuluu-next-fk50.226",
+   "evidence": "artifacts/implement-2d89/s81/gait2/result.txt; artifacts/implement-2d89/s81/gait2/kuluu_25_kuluu.json; artifacts/implement-2d89/s81/gait2/ref_25_ref.json",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Map refused in a Metalworks lift shaft with the deck at the bottom, in motion and at the top: /map and Commands > Map",
+   "status": "matched",
+   "reason": "Both clients print 'You cannot view maps while riding on elevators.' on each of two /map and two Commands > Map attempts and open no map; the Commands menu stays open. Beside the shaft /map opens the map in both. The script's DIFFERENT verdict counts Kuluu's Commands menu as a map; the pictures decide. Refusal on ships is a static read only.",
+   "bead": "kuluu-next-rvly.60",
+   "evidence": "artifacts/implement-2d89/s81/liftmap/sheet.png; artifacts/implement-2d89/s81/liftmap/result.txt",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placement above a moving lift deck: standing height and chase camera (Metalworks)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference player stands on the deck and rides it with the eye 6.34 yalms above the feet. Kuluu falls past the deck to the pit floor and keeps the eye 15.7 yalms or more above the feet.",
+   "bead": "kuluu-next-dwfc.4.81",
+   "evidence": "artifacts/implement-2d89/s81/dropcamera/result.txt; artifacts/implement-2d89/s81/dropcamera/sheet.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run on at /logout: the character stands still after the next login",
+   "status": "matched",
+   "reason": "Auto-run moved both players 7.7 yalms in 1.5 s before /logout. After the next login neither moves in 3 s without input. A dropped connection was not driven: the reference clears the flag before every world entry (static read), and Kuluu clears it when the in-game phase ends for any cause (unit test).",
+   "bead": "kuluu-next-f6s0.35.18",
+   "evidence": "artifacts/implement-2d89/s81/autorun/result.txt; docs/autorun-clears-and-compact-log-idle-timer-static-read-implement-2d89-w122-20261228.json",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

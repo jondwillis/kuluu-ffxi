@@ -974,6 +974,15 @@
    "scorecard_rows": [
     "audio: Sound of an attached generator while its actor moves: volume follows the actor (Impact, sound 14064, target moved 25 yalms)"
    ]
+  },
+  {
+   "family": "audio",
+   "scenario": "Confirm and refusal sounds in grids, item lists, Trade and Delivery",
+   "feature_id": "audio.confirm-and-refusal-sounds-in-grids-item-547a77",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.27",
+   "basis": "Static read of game 30261102_0 (sound chart on branch implement-2d89-s86): 2 for a confirm, 4 for a dim or refused row. Kuluu is silent there. No client ran."
   }
  ]
 }

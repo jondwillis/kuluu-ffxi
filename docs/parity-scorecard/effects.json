@@ -210,12 +210,11 @@
   {
    "family": "effects",
    "scenario": "Effect mesh with several textures: Avenger's Roll cards show their numerals",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Stage 80, matched camera: the reference draws the numerals I to VI on the inner card faces; Kuluu draws the back texture on every part of the card mesh. Kuluu binds only the first of the mesh's three textures.",
+   "status": "matched",
+   "reason": "Stage 81, one camera, 30 fps film of both windows: six cards with numerals on the faces and the round pattern on the backs, the same fade in, turn, still phase and fade out, and the rolled number in the sphere. Both clients leave out the cards for 1 or 2 frames where the turning set hands over to the still set (reference 3.50 s, Kuluu 3.45 to 3.51 s).",
    "bead": "kuluu-next-dwfc.4.52",
-   "evidence": "artifacts/implement-2d89/s80/avroll/frames.png; artifacts/implement-2d89/s80/avroll/sheet0.png; artifacts/implement-2d89/s80/avroll/sheet1.png",
-   "identity": "implement-2d89-b26ee4180"
+   "evidence": "artifacts/implement-2d89/s81/cards/cards.png; artifacts/implement-2d89/s81/cards/gap.png; artifacts/implement-2d89/s81/cards/result.txt",
+   "identity": "implement-2d89-52824bdae"
   },
   {
    "family": "effects",

@@ -261,7 +261,7 @@ Gaps: `Character Models Displayed threshold` (kuluu-next-ctw2.3) and `Al Zahbi a
 LSB caps the PC spawn list at 32 within 45 yalms and cannot create live PCs, so the fixture injects s2c 0x00D spawns for N fake PCs into each viewer.
 
 - Layout: 124-byte 0x00D, SendFlg 0x1F (Pos, Status, Hp, Name, Look). Offsets are the ones of the live-trialed `pc-look-head-*` fixtures and the Kuluu decoder `ffxi-proto/src/decode/entity.rs`:
-  UniqueNo 4, ActIndex 8, SendFlg 10, Dir 11, X 12, Z 16, Y 20, Speed 28, SpeedBase 29, Hpp 30, ServerStatus 31, GrapIDTbl 72 (face | race<<8, slot i tagged i<<12), Name 90.
+  UniqueNo 4, ActIndex 8, SendFlg 10, Dir 11, X 12, height 16, ground depth 20, Speed 28, SpeedBase 29, Hpp 30, ServerStatus 31, GrapIDTbl 72 (face | race<<8, slot i tagged i<<12), Name 90.
   No reference build was read for this fixture; the encoder is covered by `scripts/test_synthetic_provider.py` (`CrowdPackets`).
 - Members: UniqueNo `--id-base` + n (default 900000), ActIndex 0x600 + n (up to 256). Race cycles 1..8, face changes every 8 members, head alternates bare and model 15, other slots bare. Names `Crowd001`.
   Equipment beyond the head is not varied. Positions are a golden-angle spiral of 1.5 yalm steps around `--center`. The direction byte is arbitrary.

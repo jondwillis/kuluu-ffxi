@@ -5793,7 +5793,7 @@
    "family": "world-render",
    "scenario": "A partial s2c 0x00D for a player the client does not hold: discarded or drawn",
    "feature_id": "world-render.a-partial-s2c-0x00d-for-a-player-the-cli-0ddf50",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.85",
    "confidence": "exists",
@@ -5805,7 +5805,10 @@
     "whether the reference asks for the missing data with c2s 0x016"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json"
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json",
+   "scorecard_rows": [
+    "world-render: A partial s2c 0x00D for a player the client does not hold: no player appears until a packet with all update bits (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -6330,7 +6333,7 @@
    "family": "world-render",
    "scenario": "Particle op 0x0C colour drift rate at frame rates other than 30 FPS",
    "feature_id": "world-render.particle-op-0x0c-colour-drift-rate-at-fr-3cb7dc",
-   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "Static: handler 0x1004d822 truncates once per reference update; Kuluu truncated once per own frame (code read, implement-2d89-w229)",
    "existing_row": null,
@@ -6341,7 +6344,9 @@
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Flurry core colour drift (op 0x0C) at 15, 30 and 60 FPS caps"
+   ]
   },
   {
    "family": "world-render",

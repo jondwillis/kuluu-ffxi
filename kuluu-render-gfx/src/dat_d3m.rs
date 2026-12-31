@@ -122,6 +122,7 @@ mod tests {
             num_triangles,
             material_count: 1,
             texture_name: *b"flame_a\0\0\0\0\0\0\0\0\0",
+            entries: Vec::new(),
             vertices: verts,
         }
     }

@@ -13634,6 +13634,24 @@
    "bead": "kuluu-next-f6s0.30.32",
    "evidence": "artifacts/implement-2d89/s80/mount-start/run.txt",
    "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "world-render",
+   "scenario": "A partial s2c 0x00D for a player the client does not hold: no player appears until a packet with all update bits (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "One 0x00D with flags 0x0F for an unknown player index, 2.5 yalms ahead of the camera: neither client lists or draws the player. One with flags 0x1F for another index: both clients list Crowd002 (it stands behind the camera, so the entity lists decide). Whether the reference then asks with c2s 0x016 was not measured.",
+   "bead": "kuluu-next-fk50.85",
+   "evidence": "artifacts/implement-2d89/s81/partial00d/result.txt; artifacts/implement-2d89/s81/partial00d/sheet.png; docs/charts/world-render-remote-player-appear.md",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell effect particles: Flurry core colour drift (op 0x0C) at 15, 30 and 60 FPS caps",
+   "status": "matched",
+   "reason": "Same drift from white-yellow to amber at the three caps: red minus blue of the core differs by at most 0.083 of full scale, aligned on the flash; flash width 2.38 to 2.44 s. The 30 FPS drift is the one that row 'Spell effect particles: Flurry core colour drift (op 0x0C) and dial rings' compares with the reference.",
+   "bead": "kuluu-next-dwfc.4.49",
+   "evidence": "artifacts/implement-2d89/s81/flurry/aligned.txt; artifacts/implement-2d89/s81/flurry/cap15.png; artifacts/implement-2d89/s81/flurry/cap60.png; docs/effects-particle-paired-observations-20261202.json",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

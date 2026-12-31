@@ -4041,6 +4041,15 @@
    "bead": "kuluu-next-f6s0.27.15.10",
    "evidence": "docs/stage47-checks-implement-d433-w320-20261228.json",
    "identity": "implement-d433-w320-ca1ee1116"
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Zi'Tah grisly trinket lines 7634 to 7641 as zone messages: text and colour mode (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Sent with player:messageSpecial in zone 288, because no event of the zone uses these lines. All eight lines give the same text at mode 142 in both clients, with the name, the lad/lass form and the key item name filled in. With a key item number that does not exist (4112) the reference prints the name of key item 1 and Kuluu prints no name; no server sends that.",
+   "bead": "kuluu-next-f6s0.27.18.3",
+   "evidence": "artifacts/implement-2d89/s81/nazar/result.txt; artifacts/implement-2d89/s81/nazar/sheet.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

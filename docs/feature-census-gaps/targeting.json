@@ -596,10 +596,13 @@
    "family": "targeting",
    "scenario": "Model pulse of the sub-target candidate: red (out of range), party row <stpt>/<stal>, and area members with Area Display OFF",
    "feature_id": "targeting.model-pulse-of-the-sub-target-candidate-718aaf",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.264",
-   "basis": "Reference code sets the pulse with the full-size name mark (fk50.263 chart); Kuluu target_strobe.rs differs in all three cases; not observed live"
+   "basis": "Reference code sets the pulse with the full-size name mark (fk50.263 chart); Kuluu target_strobe.rs differs in all three cases; not observed live",
+   "scorecard_rows": [
+    "targeting: Model pulse of the sub-target candidate: red out of range, party row <stpt>, and area member with Area Display on and off"
+   ]
   },
   {
    "family": "targeting",

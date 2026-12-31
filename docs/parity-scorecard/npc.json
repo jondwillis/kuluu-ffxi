@@ -5562,6 +5562,35 @@
    "bead": "kuluu-next-dwfc.3.11",
    "evidence": "artifacts/implement-2d89/s79/loadwaits/load-ref-cs191.json; artifacts/implement-2d89/s79/loadwaits/load-kuluu-cs191.json; artifacts/implement-2d89/s79/loadwaits/result-load.txt",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that loaded a scene map is cancelled by the server: the map drawn afterwards (zone 256 event 185)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps drawing the event's room 3, 8 and 20 s after s2c 0x052 case 2. Kuluu draws the street at once. The player position is the same in both and does not move.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "docs/charts/npc-event-scene-map-at-end.md; artifacts/implement-2d89/s81/cancelplace/sheet.png; artifacts/implement-2d89/s81/cancelplace/result.txt",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that moves the scene into a building: the interior in the first visible frame of the fade-in (zone 230 !cs 75)",
+   "status": "matched",
+   "reason": "One recorder at 30 fps on both windows. From the last dark frame on, every frame shows the interior in both clients. The start of the fade was not compared, because the two commands were sent one after the other. !cs 523 has no dark span in either client, so it does not test the fade.",
+   "bead": "kuluu-next-dwfc.3.39",
+   "evidence": "artifacts/implement-2d89/s81/interior/result.txt; artifacts/implement-2d89/s81/interior/75_ref_0.png; artifacts/implement-2d89/s81/interior/75_kul_0.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event cancelled by the server while the script holds the camera: the camera when the player walks afterwards",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Adoulin event 185 cancelled by s2c 0x052 case 2, and events 230/75, 230/523 and 246/10010 released by the server, then a walk. Reference: the camera does not follow (0.0 yalms while the player walks 17.5 to 20.3). Kuluu: the camera follows. Rule: docs/charts/npc-event-scene-map-at-end.md.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "artifacts/implement-2d89/s81/eventcamera/release/result.txt; artifacts/implement-2d89/s81/eventcamera/release/sheet.png; artifacts/implement-2d89/s81/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

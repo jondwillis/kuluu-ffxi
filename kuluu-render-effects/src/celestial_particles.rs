@@ -879,6 +879,7 @@ mod tests {
                 num_triangles: 1,
                 material_count: 1,
                 texture_name: *TEXTURE_NAME,
+                entries: Vec::new(),
                 vertices: vec![
                     D3mVertex {
                         pos: [0.0; 3],
@@ -902,6 +903,7 @@ mod tests {
                     rgba,
                 })),
                 zone_local_half: None,
+                later: Vec::new(),
             },
         );
 
