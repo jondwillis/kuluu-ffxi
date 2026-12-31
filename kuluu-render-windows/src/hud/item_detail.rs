@@ -365,26 +365,21 @@ impl DetailCard {
         self.page_of(capacity, instance, |pages| turn.resolve(focus, pages))
     }
 
-    /// The page an event's help window opens at: the first, or the augment page when
-    /// `at_augments` is set and the instance has one.
-    pub fn opening_page(
+    /// The page of an event's help window, turned by `turn`. The window opens at the first
+    /// page, or at the augment page when `at_augments` is set and the instance has one.
+    pub fn event_page(
         &self,
+        turn: &mut ItemDetailPage,
+        focus: Option<(u8, u8, u16)>,
         capacity: usize,
         instance: InstanceDetail,
         at_augments: bool,
     ) -> CardPage {
         let at_augments = at_augments && !instance.page.is_empty();
-        self.page_of(
-            capacity,
-            instance,
-            |pages| {
-                if at_augments {
-                    pages - 1
-                } else {
-                    0
-                }
-            },
-        )
+        self.page_of(capacity, instance, |pages| {
+            let opening = if at_augments { pages - 1 } else { 0 };
+            turn.resolve_from(focus, pages, opening)
+        })
     }
 
     /// The page that `choose` picks from the card's page count.
@@ -505,15 +500,30 @@ impl ItemDetailPage {
         self.turn = true;
     }
 
+    /// Whether a turn waits for the next draw.
+    pub fn turn_requested(&self) -> bool {
+        self.turn
+    }
+
     pub fn reset(&mut self) {
         *self = Self::default();
     }
 
     /// The page to draw for `focus`, which has `pages` pages.
     pub fn resolve(&mut self, focus: Option<(u8, u8, u16)>, pages: usize) -> usize {
+        self.resolve_from(focus, pages, 0)
+    }
+
+    /// [`Self::resolve`] for a card whose new focus opens at page `opening`.
+    fn resolve_from(
+        &mut self,
+        focus: Option<(u8, u8, u16)>,
+        pages: usize,
+        opening: usize,
+    ) -> usize {
         if self.focus != focus {
             self.focus = focus;
-            self.page = 0;
+            self.page = opening;
         }
         let turn = std::mem::take(&mut self.turn);
         if self.page >= pages {
@@ -1189,12 +1199,22 @@ mod tests {
             page: vec!["[1]Attack+5".into()],
             ..Default::default()
         };
+        let focus = Some((0, 0, 4181));
         let rows = |instance: &InstanceDetail, at_augments| {
-            card.opening_page(11, instance.clone(), at_augments).rows
+            let mut turn = ItemDetailPage::default();
+            card.event_page(&mut turn, focus, 11, instance.clone(), at_augments)
+                .rows
         };
         assert_eq!(rows(&augmented, false), ["DMG:1"]);
         assert_eq!(rows(&augmented, true), ["[1]Attack+5"]);
         assert_eq!(rows(&InstanceDetail::default(), true), ["DMG:1"]);
+
+        let mut turn = ItemDetailPage::default();
+        for shown in ["[1]Attack+5", "DMG:1", "[1]Attack+5"] {
+            let page = card.event_page(&mut turn, focus, 11, augmented.clone(), true);
+            assert_eq!(page.rows, [shown], "the key turns on and wraps");
+            turn.request_turn();
+        }
     }
 
     #[test]

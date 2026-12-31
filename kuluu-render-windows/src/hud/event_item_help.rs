@@ -22,9 +22,11 @@ use kuluu_snapshot::{ChatSpanKind, DialogState};
 use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::event_query::BORDER_PX;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_detail::{DetailCard, InstanceDetail, ItemDetailPage};
 use crate::hud::item_screen::{detail_columns_frame, detail_text_style};
 use crate::hud::item_ui::{self, set_icon};
 use crate::hud::style::{self, theme};
+use crate::hud::tinted_text::{write_game_text, TintedText};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::InputMode;
 
@@ -50,7 +52,7 @@ pub struct EventItemHelpName;
 #[derive(Component)]
 pub struct EventItemHelpBody;
 
-/// The right-aligned last rows: the summary field, then `<Item Level:N>` or the page arrow.
+/// The right-aligned last row: `<Item Level:N>` or the page arrow.
 #[derive(Component)]
 pub struct EventItemHelpFooter;
 
@@ -61,6 +63,55 @@ pub struct EventItemHelpCharge;
 #[derive(Component)]
 struct EventItemHelpBadges;
 
+/// A line under the body with its own colour, in the order the window draws them.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+enum HelpLine {
+    Augments,
+    Charge,
+    Summary,
+    Footer,
+}
+
+/// What the help window describes. The reference opens the card anew for another item or
+/// other item data, and closes it with the query, so a move between two rows of one item
+/// without data keeps the page (docs/charts/npc-event-opcodes-stepped-over.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct HelpSource {
+    event_id: u32,
+    query_serial: u32,
+    item: u16,
+    /// The row that holds the item data, if any.
+    data_row: Option<usize>,
+}
+
+/// The page of the help window. The page key turns it
+/// ([`Self::request_turn`]).
+#[derive(Resource, Default, Debug)]
+pub struct EventItemHelpPage {
+    page: ItemDetailPage,
+    source: Option<HelpSource>,
+}
+
+impl EventItemHelpPage {
+    pub fn request_turn(&mut self) {
+        self.page.request_turn();
+    }
+
+    /// Whether a turn waits for the next draw.
+    pub fn turn_requested(&self) -> bool {
+        self.page.turn_requested()
+    }
+
+    /// Resets the page when the window describes something else or closes. A turn asked for
+    /// without a window is dropped.
+    fn follow(&mut self, source: Option<HelpSource>) {
+        if source.is_none() || self.source != source {
+            self.source = source;
+            self.page.reset();
+        }
+    }
+}
+
 /// The item tables and image store that fill the help window.
 #[derive(SystemParam)]
 pub(super) struct ItemArt<'w> {
@@ -68,6 +119,14 @@ pub(super) struct ItemArt<'w> {
     cache: Option<ResMut<'w, ItemIconCache>>,
     images: ResMut<'w, Assets<Image>>,
 }
+
+type HelpLineItem = (
+    &'static HelpLine,
+    &'static mut Text,
+    Option<&'static mut TintedText>,
+    &'static mut Node,
+    &'static mut TextColor,
+);
 
 /// The help window's parts that the update writes.
 #[derive(SystemParam)]
@@ -77,27 +136,16 @@ pub(super) struct HelpParts<'w, 's> {
     bodies: Query<
         'w,
         's,
-        &'static mut crate::hud::tinted_text::TintedText,
+        &'static mut TintedText,
         (With<EventItemHelpBody>, Without<EventItemHelpName>),
     >,
-    footers: Query<
+    lines: Query<
         'w,
         's,
-        (&'static mut Text, &'static mut Node),
+        HelpLineItem,
         (
-            With<EventItemHelpFooter>,
+            Without<EventItemHelpBody>,
             Without<EventItemHelpName>,
-            Without<EventItemHelp>,
-        ),
-    >,
-    charges: Query<
-        'w,
-        's,
-        (&'static mut Text, &'static mut Node),
-        (
-            With<EventItemHelpCharge>,
-            Without<EventItemHelpName>,
-            Without<EventItemHelpFooter>,
             Without<EventItemHelp>,
         ),
     >,
@@ -209,39 +257,89 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                 text.spawn((
                     EventItemHelpBody,
                     FitDetailLines,
-                    crate::hud::tinted_text::TintedText::default(),
+                    TintedText::default(),
                     detail_text_style(),
                     TextColor(theme::TEXT),
                 ));
                 text.spawn((
-                    EventItemHelpCharge,
-                    Text::new(String::new()),
-                    detail_text_style(),
-                    TextColor(theme::TIMER),
-                    TextLayout::no_wrap(),
-                    Node {
-                        align_self: AlignSelf::FlexEnd,
-                        display: Display::None,
-                        ..default()
-                    },
-                ));
-                text.spawn((
-                    EventItemHelpFooter,
-                    Text::new(String::new()),
+                    HelpLine::Augments,
+                    FitDetailLines,
+                    TintedText::default(),
                     detail_text_style(),
                     TextColor(theme::TEXT),
-                    TextLayout {
-                        justify: Justify::Right,
-                        linebreak: LineBreak::NoWrap,
-                    },
                     Node {
-                        align_self: AlignSelf::FlexEnd,
                         display: Display::None,
                         ..default()
                     },
                 ));
+                text.spawn((EventItemHelpCharge, right_line(HelpLine::Charge)));
+                text.spawn(right_line(HelpLine::Summary));
+                text.spawn((EventItemHelpFooter, right_line(HelpLine::Footer)));
             });
         });
+}
+
+fn right_line(line: HelpLine) -> impl Bundle {
+    (
+        line,
+        Text::new(String::new()),
+        detail_text_style(),
+        TextColor(theme::TEXT),
+        TextLayout::no_wrap(),
+        Node {
+            align_self: AlignSelf::FlexEnd,
+            display: Display::None,
+            ..default()
+        },
+    )
+}
+
+/// The text of one card page: the plain rows, and the lines with their own colour.
+#[derive(Debug, Default, PartialEq)]
+struct HelpText {
+    body: String,
+    lines: Vec<(HelpLine, String, Color)>,
+}
+
+impl HelpText {
+    fn new(
+        card: &DetailCard,
+        turn: &mut ItemDetailPage,
+        item: u16,
+        instance: InstanceDetail,
+        at_augments: bool,
+    ) -> Self {
+        let page = card.event_page(turn, Some((0, 0, item)), CARD_ROWS, instance, at_augments);
+        let rows = page.rows_with_arrow();
+        let placed = |line, row: Option<usize>| Some((line, row?..row? + 1));
+        let runs: Vec<(HelpLine, Range<usize>)> = [
+            Some((HelpLine::Augments, page.extra.clone())).filter(|(_, run)| !run.is_empty()),
+            placed(HelpLine::Charge, page.charge),
+            placed(HelpLine::Summary, page.summary),
+            placed(
+                HelpLine::Footer,
+                page.right_aligned_with_arrow()
+                    .filter(|row| page.charge != Some(*row) && page.summary != Some(*row)),
+            ),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+        let plain: Vec<&str> = (0..rows.len())
+            .filter(|row| !runs.iter().any(|(_, run)| run.contains(row)))
+            .map(|row| rows[row].as_str())
+            .collect();
+        Self {
+            body: plain.join("\n"),
+            lines: runs
+                .into_iter()
+                .map(|(line, run)| {
+                    let color = page.row_color(run.start).unwrap_or(theme::TEXT);
+                    (line, rows[run].join("\n"), color)
+                })
+                .collect(),
+        }
+    }
 }
 
 /// Shows the help window for the item under the dialog cursor, and hides it
@@ -253,6 +351,7 @@ pub(super) fn update_event_item_help(
     house_menu: Option<Res<crate::hud::dialog::MogHouseMenuOwned>>,
     mut art: ItemArt,
     mut parts: HelpParts,
+    mut page: ResMut<EventItemHelpPage>,
 ) {
     let item =
         crate::hud::event_query::presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
@@ -260,8 +359,18 @@ pub(super) fn update_event_item_help(
             .and_then(|dialog| {
                 let cursor = mode.dialog_cursor()?;
                 let choice = (cursor.cursor as usize).min(dialog.choices.len() - 1);
-                Some((row_item(dialog, choice)?, row_item_data(dialog, choice)))
+                let item = row_item(dialog, choice)?;
+                let data = row_item_data(dialog, choice);
+                let source = HelpSource {
+                    event_id: dialog.event_id,
+                    query_serial: dialog.query_serial,
+                    item,
+                    data_row: data.map(|_| choice),
+                };
+                Some((source, data))
             });
+    let source = item.map(|(source, _)| source);
+    page.follow(source);
     let want = if item.is_some() {
         Display::Flex
     } else {
@@ -272,105 +381,66 @@ pub(super) fn update_event_item_help(
             node.display = want;
         }
     }
-    let Some((item, data)) = item else {
+    let Some((HelpSource { item, .. }, data)) = item else {
         return;
     };
 
-    let (name, rows, charge, badge_input, icon) =
-        match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
-            (Some(root), Some(cache)) => {
-                let (name, card, _) = item_ui::focus_event_card(item, root, cache);
-                let instance = data
-                    .map(|data| item_ui::event_item_detail(item, &data.extdata, root, cache))
-                    .unwrap_or_default();
-                let at_augments = data.is_some_and(|data| data.opens_at_augments);
-                let page = card.opening_page(CARD_ROWS, instance, at_augments);
-                let mut rows = page.rows_with_arrow();
-                let charge_row = page
-                    .charge
-                    .and_then(|row| (row < rows.len()).then_some(row));
-                let footer_row = page
-                    .right_aligned_with_arrow()
-                    .filter(|row| *row < rows.len() && Some(*row) != charge_row);
-                let charge = charge_row.map(|row| rows[row].clone());
-                // The summary field stands right-aligned above the item level.
-                let summary_row = page.summary.filter(|row| Some(*row) != footer_row);
-                let right: Vec<&str> = [summary_row, footer_row]
-                    .into_iter()
-                    .flatten()
-                    .map(|row| rows[row].as_str())
-                    .collect();
-                let footer = (!right.is_empty()).then(|| right.join("\n"));
-                let mut split: Vec<usize> = [charge_row, summary_row, footer_row]
-                    .into_iter()
-                    .flatten()
-                    .collect();
-                split.sort_unstable();
-                split.dedup();
-                for row in split.into_iter().rev() {
-                    rows.remove(row);
-                }
-                let mut badge_input = item_ui::badge_input(Some(item), root, cache);
-                if let Some(data) = data {
-                    badge_input.augment = [data.extdata[0], data.extdata[1]];
-                }
-                (
-                    name,
-                    (rows, footer),
-                    charge,
-                    badge_input,
-                    cache.ensure(item, root, &mut art.images),
-                )
+    let (name, text, badge_input, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut())
+    {
+        (Some(root), Some(cache)) => {
+            let (name, card, _) = item_ui::focus_event_card(item, root, cache);
+            let instance = data
+                .map(|data| item_ui::event_item_detail(item, &data.extdata, root, cache))
+                .unwrap_or_default();
+            let at_augments = data.is_some_and(|data| data.opens_at_augments);
+            let text = HelpText::new(&card, &mut page.page, item, instance, at_augments);
+            let mut badge_input = item_ui::badge_input(Some(item), root, cache);
+            if let Some(data) = data {
+                badge_input.augment = [data.extdata[0], data.extdata[1]];
             }
-            _ => (
-                ffxi_vocab::item_names::lookup(item)
-                    .map(str::to_string)
-                    .unwrap_or_else(|| format!("Item #{item}")),
-                (Vec::new(), None),
-                None,
-                Default::default(),
-                None,
-            ),
-        };
-    let (rows, footer) = rows;
-    let body = rows.join("\n");
+            (
+                name,
+                text,
+                badge_input,
+                cache.ensure(item, root, &mut art.images),
+            )
+        }
+        _ => (
+            ffxi_vocab::item_names::lookup(item)
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("Item #{item}")),
+            HelpText::default(),
+            Default::default(),
+            None,
+        ),
+    };
     let name = kuluu_render_ui::ui_font::drawable_text(&name).into_owned();
     for mut text in &mut parts.names {
         if text.0 != name {
             text.0.clone_from(&name);
         }
     }
-    for mut text in &mut parts.bodies {
-        if text.0 != body {
-            text.0.clone_from(&body);
+    for mut body in &mut parts.bodies {
+        if body.0 != text.body {
+            body.0.clone_from(&text.body);
         }
     }
-    let charge_display = if charge.is_some() {
-        Display::Flex
-    } else {
-        Display::None
-    };
-    let charge = charge.unwrap_or_default();
-    for (mut text, mut node) in &mut parts.charges {
-        if node.display != charge_display {
-            node.display = charge_display;
+    for (line, mut shown, mut tinted, mut node, mut color) in &mut parts.lines {
+        let want = text.lines.iter().find(|(want, ..)| want == line);
+        let display = if want.is_some() {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
         }
-        if text.0 != charge {
-            text.0.clone_from(&charge);
-        }
-    }
-    let footer_display = if footer.is_some() {
-        Display::Flex
-    } else {
-        Display::None
-    };
-    let footer = footer.unwrap_or_default();
-    for (mut text, mut node) in &mut parts.footers {
-        if node.display != footer_display {
-            node.display = footer_display;
-        }
-        if text.0 != footer {
-            text.0.clone_from(&footer);
+        let Some((_, want, want_color)) = want else {
+            continue;
+        };
+        write_game_text(&mut shown, tinted.as_mut(), want.clone());
+        if color.0 != *want_color {
+            color.0 = *want_color;
         }
     }
     for mut image in &mut parts.icons {
@@ -430,6 +500,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<InputMode>()
+            .init_resource::<EventItemHelpPage>()
             .init_resource::<Assets<Image>>()
             .add_systems(Update, update_event_item_help);
         app.world_mut().spawn((
@@ -616,6 +687,7 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .init_resource::<SceneState>()
             .init_resource::<InputMode>()
+            .init_resource::<EventItemHelpPage>()
             .init_resource::<Assets<Image>>()
             .insert_resource(ItemDatRoot(Some(std::sync::Arc::new(root))))
             .init_resource::<ItemIconCache>()
@@ -648,7 +720,7 @@ mod tests {
         assert_eq!(color.0, theme::TIMER);
         let body = app
             .world_mut()
-            .query_filtered::<&crate::hud::tinted_text::TintedText, With<EventItemHelpBody>>()
+            .query_filtered::<&TintedText, With<EventItemHelpBody>>()
             .single(app.world())
             .expect("one body");
         assert!(
@@ -656,6 +728,57 @@ mod tests {
             "the usage line leaves the body rows: {:?}",
             body.0
         );
+    }
+
+    /// The page key turns the card, and another row's data opens the card anew.
+    #[test]
+    fn the_page_key_turns_the_card_until_its_source_changes() {
+        let card = DetailCard {
+            rows: vec!["DMG:1".into(), "<Item Level:119>".into()],
+            description: 0..1,
+            footer: Some(1),
+            ..default()
+        };
+        let source = |data_row| HelpSource {
+            event_id: 3530,
+            query_serial: 1,
+            item: 4181,
+            data_row,
+        };
+        let mut page = EventItemHelpPage::default();
+        let show = |page: &mut EventItemHelpPage, source: HelpSource| {
+            page.follow(Some(source));
+            let instance = InstanceDetail {
+                summary: Some("Rank:15".into()),
+                summary_capped: true,
+                page: vec!["[1]Attack+5".into()],
+            };
+            HelpText::new(&card, &mut page.page, source.item, instance, false)
+        };
+        let first = show(&mut page, source(Some(0)));
+        assert_eq!(first.body, "DMG:1");
+        assert_eq!(
+            first.lines[0],
+            (HelpLine::Summary, "<Rank:15>".into(), theme::RANK_CAP)
+        );
+        assert_eq!(first.lines[1].0, HelpLine::Footer);
+
+        page.request_turn();
+        let augments = show(&mut page, source(Some(0)));
+        assert_eq!(augments.body, "");
+        assert_eq!(augments.lines[0].0, HelpLine::Augments);
+        assert_eq!(augments.lines[0].1, "[1]Attack+5");
+        assert_ne!(augments.lines[0].2, theme::TEXT);
+
+        assert_eq!(show(&mut page, source(Some(1))), first, "another row");
+        page.request_turn();
+        assert_eq!(show(&mut page, source(Some(1))), augments);
+        page.follow(None);
+        assert_eq!(show(&mut page, source(Some(1))), first, "reopened");
+        page.request_turn();
+        assert_eq!(show(&mut page, source(Some(1))), augments);
+        page.request_turn();
+        assert_eq!(show(&mut page, source(Some(1))), first, "it wraps");
     }
 
     #[test]

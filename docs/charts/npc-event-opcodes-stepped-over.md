@@ -110,7 +110,10 @@ No trial has checked this reading. Kuluu draws footmarks for players only, so an
 - With the cursor on the row, the item card opens with this data. A first half-word of 0xFFFF means no data.
 - Case 5 gives the card the value 2, and case 4 gives 0. The value selects the first page that shows.
   With 2, the card opens once at its page of augment lines, if it has one (0x1013ded0, 0x1013de90). With 0 it opens at page 1.
-- The page key turns the reference card in both cases. Kuluu shows the page arrow in this window but does not turn the page.
+- The page key of the held-item card turns this card too, while the query has the keys (0x1013dfa0, action 0x18).
+  Its keys are Numpad - without Ctrl or Alt, and - with Ctrl or Alt. Only a new press turns the page. Kuluu takes Numpad - only.
+- The card opens anew for another item or for other item data (0x1013fad0). Each row holds its own data.
+  Two rows with one item and no data thus keep the page. A row without an item, an answer and a cancel reset it (0x100b2940).
 - Example: zone 230 `!cs 3530` with parameter 3 = 4. Parameter 1 is the item and parameters 4 to 6 are the data (offset 17803).
 
 ### The interior wait of 0x75 case 1

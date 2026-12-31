@@ -117,6 +117,12 @@ enum PagedCard {
     Equipment,
 }
 
+/// Whether `ev` is the key that turns the page of an item description card.
+pub(super) fn is_card_page_key(ev: &KeyboardInput, bindings: &Bindings) -> bool {
+    ev.key_code == KeyCode::NumpadSubtract
+        && bindings.matches_keycode(Action::OpenMenu, ev.key_code)
+}
+
 fn paged_card(kind: MenuKind) -> Option<PagedCard> {
     match kind {
         MenuKind::Items => Some(PagedCard::Items),
@@ -151,11 +157,7 @@ fn inventory_menu_input_system(
         let Some(card) = stack.current().and_then(|level| paged_card(level.kind)) else {
             continue;
         };
-        if ev.key_code != KeyCode::NumpadSubtract
-            || !writers
-                .bindings
-                .matches_keycode(Action::OpenMenu, ev.key_code)
-        {
+        if !is_card_page_key(ev, &writers.bindings) {
             continue;
         }
         match card {
