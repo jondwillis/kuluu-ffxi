@@ -55,6 +55,9 @@ fn bound_tracks<'a>(
     for (track, curve) in scroll.chain(rates.rotation.iter().zip(&curves.rotation)) {
         out.push((track.map(|t| t.name), curve));
     }
+    for (track, curve) in def.velocity_tracks.iter().zip(&tracks.velocity) {
+        out.push((track.map(|t| t.name), curve));
+    }
     out.push((def.emission_rate_track, &tracks.emission_rate));
     out.push((def.clock_emission_rate_track, &tracks.clock_emission_rate));
     let (names, curves) = (&def.specular_tracks, &tracks.specular);

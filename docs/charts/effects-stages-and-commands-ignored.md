@@ -72,9 +72,9 @@ An update command and its creation command are one row. The creation command is 
 | 8 | other 8 | stage `0xB4` | Raises the name and marker anchor for the duration. | `0x1005C81D` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
 | 7 | monster or model 7 | stage `0x99` | Sets one size factor for all three axes of the body (1.25 or 1.5). | `0x1005C46B` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
 | 7 | monster or model 7 | stage `0xBC` | Forces foot steps for the duration. | `0x1005C601` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
-| 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. | `0x1004FED3` | no arm | kuluu-next-dwfc.4.71 |
-| 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). | `0x1004C392` | parsed, no consumer | kuluu-next-dwfc.4.71 |
-| 6 | other 6 | creation `0x89` | Takes the point list of another resource. | `0x1004EA4D` | no arm | kuluu-next-dwfc.4.71 |
+| 7 | monster skill 3, ability 2, item 2 | creation `0x94` | Takes the point list of the parent generator. No parent in the 7 files has one, so nothing changes. See [the list](#shared-point-lists-creation-0x94-and-0x89). | `0x1004FED3` | not needed; the empty list name is applied since 2026-12-30 | kuluu-next-dwfc.4.71 |
+| 7 | other 4, zone 2, item 1 | update `0x31` | The y velocity follows a life track (creation `0x51`). Only 1 file has the position step it needs. See [velocity tracks](#velocity-tracks-creation-0x50-to-0x52-update-0x30-to-0x32). | `0x1004C392` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.71 |
+| 6 | other 6 | creation `0x89` | Would take the point list of another resource. Its generators never start. See [the list](#shared-point-lists-creation-0x94-and-0x89). | `0x1004EA4D` | not needed | kuluu-next-dwfc.4.71 |
 | 5 | other 5 | stage `0xB6` | Keeps the weapon effect loops (`wep0`) running. | `0x1005BF36` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
 
 - Creation `0x72` scales its order offset by the size of the target: see [the order offset](#order-offset-on-a-large-target-creation-0x72).
@@ -227,8 +227,62 @@ Read from: `0x10051D23`, actor size `0x100D0A80` (slot `+0xA0`), class test agai
   The others with the command have a value 2 of 0, so they scale fully too.
 - An effect with offset -1 on a target of size 3 sorts 3 yalms nearer to the camera, not 1. So it stays in front of a large body.
 - Kuluu scales the offset once, when a routine starts the generator. The reference does it for each element.
-  Auto-run generators of a model and child generators keep value 1. Their target was not read.
-- Not built: creation `0x50` and `0x51` (velocity tracks), `0x94` and `0x89` (shared point lists).
+- The target is that of the generator itself (`0x1003B700`), so the way a generator starts decides:
+
+| Start | Target | Order offset |
+| --- | --- | --- |
+| A routine stage | the target of the routine | scaled |
+| A model that starts its generators by itself (`0x10085060`) | none; the actor is the source | value 1 |
+| A child that a parent element clones (creation `0x44`, `0x53`, `0x6A`; `0x1004EE4A`) | that of the parent | scaled |
+| A linked (creation `0x3C`) or expiry child, which runs in place, with creation `0x45` | copied from the parent (`0x1004F8E5`) | scaled |
+| The same without creation `0x45` (10 links and 8 expiry children with `0x72`) | none | value 1 |
+
+- Not read: the footstep generators and the generator `i900` of an actor (`0x100D63F0`, `0x100D64D0`), whose target is the actor itself.
+
+## Velocity tracks (creation `0x50` to `0x52`, update `0x30` to `0x32`)
+
+Read from: creation `0x1004E986`, `0x1004E9C7`, `0x1004EA09`; update `0x1004C31C`, `0x1004C392`, `0x1004C406`.
+
+- Each update replaces one axis of the element velocity with the sample at the life progress. The first key reads as 0.
+- The velocity belongs to update `0x02`, the position step. Without that command, the track does nothing.
+- 3 files have both: 56593 (y), 70757 and 83915 (x). Files 222, 60905, 60906, 67419, 70881 and 83926 have a track and no position step.
+- Every installed generator puts the position step before the track, so the first step takes the birth velocity.
+- The element keeps no birth velocity or acceleration on a tracked axis.
+- Creation `0x50` and `0x51` also copy the x or y birth velocity to z, which looks like a mistake in the client.
+  The largest copied value is 0.0001 yalms a frame (file 56593). Kuluu does not copy it.
+- Assumed: the third word of the track state, which no command writes, is 0. The update adds it to the sample.
+
+## Shared point lists (creation `0x94` and `0x89`)
+
+Read from: `0x1004FED3`, `0x1004EA4D`, update `0x65`, resource search `0x10048220`.
+
+- `0x94` copies the list of creation `0x4E` from the generator of the parent element, when both have a `0x4E`.
+  In the 7 files no parent has one, and in files 56597 and 56600 the generator has no parent. So the command changes nothing.
+- `0x89` hands a list to the next `0x4E` or `0x4F`. Its generators (`br00`, `br01`, `g000`) are named only by an update `0x65`,
+  and that update does nothing. So they never start, and the command has no effect.
+- What the 7 files with `0x94` do show is their `0x4E` without a list name. See the next section.
+
+## A command without a name
+
+Read from: resource search `0x100722C0`, resolver `0x10048220`.
+
+- The generator loader looks for the resource of each binding command by kind and name. It starts in the directory of the generator
+  and then takes each enclosing directory.
+- A name of zero matches every resource of the kind. So the command takes the first one of the directory in file order.
+- Only a command that the loader resolves without a test follows this rule. Creation `0x54` and `0x55` skip a zero name.
+
+| Files | Command | Effect |
+| ---: | --- | --- |
+| 25 | creation `0x2D` | alpha track. Files 190, 209, 3178 to 3187, 5021, 5024, 5038 and others |
+| 9 | creation `0x2C` | blue track. Files 5078, 33237 and its races, 50288 |
+| 7 | creation `0x4E` | point list: the elements start on the points. Files 4644, 4748, 56597, 56600, 86948, 87269, 87270 |
+| 6 | creation `0x27` | x scale track. Files 3234 to 3238, 49572 |
+| 3 | creation `0x63` | alpha by the time of day. Files 104, 144, 83920 |
+| 1 | creation `0x2A` | red track. File 644 |
+
+- Files 4644, 4748 and 86948 hold the list `3poi`. The other four hold none, so the search goes on outside the file.
+  Kuluu then takes the first list of ROM/0/0.DAT, `sann`. Unknown: whether another loaded file comes first in the reference.
+- Kuluu treated these commands as absent before 2026-12-30. The counts are in `artifacts/implement-2d89-w293/nameless-commands.txt`.
 
 ## Hidden share of a glow (update `0x53`)
 
