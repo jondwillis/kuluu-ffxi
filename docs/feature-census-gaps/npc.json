@@ -2085,6 +2085,15 @@
    ],
    "chart_kuluu": "differs",
    "existing_row": "Event map close: length of the fade and the wait before the script goes on"
+  },
+  {
+   "family": "npc",
+   "scenario": "event opcode 0xB6 case 0x11 gives a ship or lift another model",
+   "feature_id": "npc.event-opcode-0xb6-case-0x11-gives-a-ship-1ed4a1",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.40",
+   "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial."
   }
  ]
 }
