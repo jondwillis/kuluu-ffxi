@@ -77,8 +77,9 @@ The full log scrolls by one message row for each wheel notch and each step. Its 
 - Also joined: the storage panes, the delivery item list, the equipment set pieces, the synthesis lists, the search results and the currencies.
 - The shop list now follows its grip and uses the same rule. Before, eight notches moved its cursor by one row, and only with the pointer on the list.
 - The thumb comes before the 4 px end where both are at one place, because Kuluu's bar has no caps.
-- Open: these lists draw a bar that does not take the pointer yet: the quest journal, Config pages, party members, monster lists,
-  event query, Trust Ascension, automaton equipment and blue magic spells.
+- Joined later: the quest journal, the Config list pages, party members, monster lists, the event choice list, Trust Ascension,
+  automaton equipment and blue magic spells.
+- The field pages of Config keep a bar without the pointer. Only Kuluu's row budget cuts them; the reference never scrolls them.
 
 ## Event windows
 
@@ -88,10 +89,11 @@ Rule:
 
 - Message page: a left release anywhere turns the page, as Enter.
 - Choice list: the wheel moves the cursor by one choice for each notch, as Up and Down. The rows move only when the cursor leaves them.
-- Choice list: a page step on the bar moves the cursor by three choices.
+- Choice list: a page step on the bar moves the cursor by three choices. It stops at the first and the last choice.
+- Choice list: the held grip moves the rows, and the cursor keeps its place on screen. Sound 1 plays only when the choice changes.
 - Right release: sound 3 when the event takes the cancel, and 4 when the choice list refuses it.
 
-Kuluu: the page and the wheel are fixed. The bar of the choice list does not take the pointer.
+Kuluu: the page, the wheel and the bar of the choice list are fixed.
 Kuluu turns the page only when the press was on the page too, so that the click that starts an event does not also turn its first page.
 
 ## Windows with panes
@@ -100,12 +102,16 @@ Question: how does the pointer move the keys to another pane?
 
 Rule: while a pane has the keys, it tests each frame whether the pointer is inside the other pane's window. If so, it acts as on the window key.
 No press is needed, and any place in the window counts. The sound is that of the window key, 13 (4 where the window key plays 4).
-An event that locks the player turns this off.
+An event that locks the player turns this off, and so does a held grip or a middle scroll.
 
-The windows are those of [the window key](ui-menus-window-key-panes.md#every-window). The test is in 24 pane updates.
+The test is in 24 pane updates: Trust Ascension, equipment, the full log, the player trade, the treasure pool, macros, storage, blue magic,
+the synthesis history, items, automaton equipment, the magic, ability and mount lists, emotes, the character selection, and three windows
+that were not named (0x102055f0). The event list filter and the equipment set pieces do not have it: only the window key moves their keys.
 
-Kuluu: the Items list and its Options rows are fixed, with sound 13 both ways. An empty place in the Options box still does nothing.
-Open: storage, macros, emotes, equipment set pieces, event list filter, and the magic and ability Options.
+Kuluu: one system sends the window key when the pointer moves into the pane without the keys. It serves items, storage, both macro windows,
+emotes, the lists with an Options box, Trust Ascension, blue magic and automaton equipment.
+It asks once for each entry and only when the pointer moves. The reference moves its pointer to the focused control after a switch, and Kuluu does not.
+Open: the equipment window, the full log, the player trade, the treasure pool, the synthesis history and the character selection.
 
 ## Count windows
 
@@ -115,11 +121,13 @@ Rule: the window has five controls: the number, more, fewer, all and one.
 
 - A release on the number accepts the count.
 - A release on another control changes the count as its key does. A press held for more than 30 units on more or fewer repeats each frame.
-- The step of a held button grows to 10 as that of a held key does.
+- The step starts at 1. After more than 60 units on one key or button it becomes 10, and it does not grow again.
+- At that time the count goes down to a multiple of 10. A held Up key also adds 10. The count stays between 1 and the maximum.
+- Another key, another direction or a release sets the step back to 1 and starts the 60 units again.
 - When no key or button is held, the cursor goes back to the number.
 
 Kuluu: fixed in the count and gil controls of the shop, trade, synthesis, delivery, storage, retrieve, own bazaar and auction price.
-Each part sends the key that does the same. The held step stays 1, and does not grow to 10.
+Each part sends the key that does the same. The held step stays 1 for the pointer and for the keys.
 In a gil control, Left and Right move the digit cursor as the keys do. The reference gil window was not compared for this.
 
 ## Where it was read
@@ -140,6 +148,7 @@ In a gil control, Left and Right move the digit cursor as the keys do. The refer
 
 - A held press asks for sound 1 twice in one frame for a new row. Whether that is louder than one was not heard.
 - Which of the more, fewer, all and one controls has which drawn picture.
-- The handlers of the Config sliders, the macro windows and the largest custom window (0x1021b850) were not read for the pointer.
+- The handlers of the Config sliders and the macro windows were not read for the pointer.
+- The largest custom window (0x1021b850) was read only in part. It is next to the Help Desk code and has its own confirm and cancel. Its name is not settled.
 - The generic window rule ignores the middle release. The windows with their own handler were not each checked for it.
 - That a held mouse button repeats on the clock of a held key follows from the shared state table. It was not timed.

@@ -204,6 +204,7 @@ pub mod vanabout_list;
 pub mod view_house;
 pub mod weather_icon;
 pub mod window_effect;
+pub mod window_pane;
 pub mod window_pattern;
 pub mod world_commands;
 pub mod zone_flash;

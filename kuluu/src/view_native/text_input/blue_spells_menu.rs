@@ -13,6 +13,7 @@ use kuluu_render::hud::blue_spell_editor::{
 };
 use kuluu_render::hud::catalogue_menu::MagicCategory;
 use kuluu_render::hud::item_dat_root::ItemDatRoot;
+use kuluu_render::hud::list_view::ScrollGripDrag;
 use kuluu_render::hud::menu_navigation::{MenuProviders, MenuRoute};
 use kuluu_render::hud::status_sidebar::{status_sidebar_model, StatusSidebarModel};
 use kuluu_render::hud::status_text::StatusText;
@@ -370,6 +371,7 @@ pub(super) struct EditorData<'w> {
     cmd_tx: Res<'w, CommandTx>,
     status_text: Option<Res<'w, StatusText>>,
     page: Option<Res<'w, BlueSpellPage>>,
+    drag: Option<ResMut<'w, ScrollGripDrag>>,
 }
 
 fn editor_is_open(mode: &InputMode) -> bool {
@@ -410,6 +412,7 @@ pub(super) fn editor_system(
         cmd_tx,
         status_text,
         page,
+        drag,
     } = &mut data;
     // OriginalSpellCatalogPlugin owns the catalog; without it the editor has no spells to show.
     let Some(catalog) = catalog.as_deref() else {
@@ -448,6 +451,9 @@ pub(super) fn editor_system(
     };
     state.cursor.shown_rows = page.as_deref().map(|page| page.0);
     state.cursor.clamp(data.slots, data.rows().len());
+    if let Some(drag) = drag.as_deref_mut() {
+        editor::scroll_by_pointer(&mut state.cursor, data.slots, data.rows().len(), drag);
+    }
     for key in keys {
         let before = state.cursor.clone();
         let result = editor_key(&key, &bindings, &mut state.cursor, &data);

@@ -380,6 +380,16 @@ impl Cursor {
         }
     }
 
+    /// Whether `pane` is without the keys and the window key can give them to it.
+    pub fn pane_waits(&self, pane: Focus) -> bool {
+        let boxed = self.picker.is_some() || self.prompt.is_some();
+        let free = match self.focus {
+            Focus::Slots => self.held.is_none(),
+            Focus::List => self.part_first,
+        };
+        !boxed && free && pane != self.focus
+    }
+
     /// Makes a part wait for its slot; the slots take the keys. A head or a frame fixes the slot.
     /// An attachment goes to the slot `holder` that has it, and never to the head row.
     pub fn hold(&mut self, held: Held, holder: Option<usize>) {

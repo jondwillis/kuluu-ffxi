@@ -2,6 +2,7 @@ use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines, FitDetail
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+use crate::hud::window_pane::WindowPane;
 use bevy::picking::events::{PointerClick, PointerRelease};
 use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
@@ -1224,84 +1225,92 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     };
     n.flex_direction = FlexDirection::Row;
     n.column_gap = pt(4.0);
-    col.spawn((ItemListBox, n, bg, bd)).with_children(|p| {
-        p.spawn(Node {
-            flex_direction: FlexDirection::Column,
-            flex_grow: 1.0,
-            min_width: pt(0.0),
-            row_gap: pt(0.0),
-            ..default()
-        })
-        .with_children(|list| {
-            // The reference draws all ten rows, empty slots included.
-            for i in 0..ITEM_LIST_ROWS {
-                // A zero-height node at the row's top edge. A window that opens
-                // beside a row hangs from it, because the row clips overflow.
-                list.spawn((
-                    ItemRowAnchor(i),
-                    Pickable::IGNORE,
-                    Node {
-                        width: Val::Percent(100.0),
-                        height: Val::ZERO,
-                        flex_shrink: 0.0,
-                        ..default()
-                    },
-                ));
-                list_view::spawn_compact_item_row(
-                    list,
-                    placeholder.clone(),
-                    ItemListRow(i),
-                    ItemRowBar(i),
-                    ItemIcon(IconSlot::ListRow(i)),
-                    ItemText(ItemRole::ListBadge(i)),
-                    ItemText(ItemRole::ListRowText(i)),
-                );
-            }
+    col.spawn((ItemListBox, WindowPane::ItemList, n, bg, bd))
+        .with_children(|p| {
+            p.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                min_width: pt(0.0),
+                row_gap: pt(0.0),
+                ..default()
+            })
+            .with_children(|list| {
+                // The reference draws all ten rows, empty slots included.
+                for i in 0..ITEM_LIST_ROWS {
+                    // A zero-height node at the row's top edge. A window that opens
+                    // beside a row hangs from it, because the row clips overflow.
+                    list.spawn((
+                        ItemRowAnchor(i),
+                        Pickable::IGNORE,
+                        Node {
+                            width: Val::Percent(100.0),
+                            height: Val::ZERO,
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                    ));
+                    list_view::spawn_compact_item_row(
+                        list,
+                        placeholder.clone(),
+                        ItemListRow(i),
+                        ItemRowBar(i),
+                        ItemIcon(IconSlot::ListRow(i)),
+                        ItemText(ItemRole::ListBadge(i)),
+                        ItemText(ItemRole::ListRowText(i)),
+                    );
+                }
+            });
+            p.spawn(list_view::scrollbar_dock()).with_children(|dock| {
+                list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
+            });
         });
-        p.spawn(list_view::scrollbar_dock()).with_children(|dock| {
-            list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
-        });
-    });
 }
 
 fn spawn_options_box(root: &mut ChildSpawnerCommands) {
     let (list, node, bg, border) = menu_list::frame();
-    root.spawn((ItemOptionsPanel, list, node, bg, border))
-        .with_children(|p| {
-            chrome::spawn_title_row(p, |row| {
-                style::spawn_title(row, ItemText(ItemRole::OptionsTitle), OPTIONS_TITLE);
-            });
-            p.spawn(Node {
-                height: menu_list::ROW_HEIGHT.val(),
-                padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
-                align_items: AlignItems::Center,
-                ..default()
-            })
-            .with_children(|row| {
-                style::spawn_outlined(
-                    row,
-                    Node::default(),
-                    ItemText(ItemRole::OptionsSortLabel),
-                    "",
-                    menu_list::LABEL_SIZE,
-                    theme::TEXT,
-                );
-            });
-            menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
-                row.insert(ItemOptionsAction::Sort(SORT_OPTIONS[slot]));
-            });
-            spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
-            for i in 0..CONFIRM_ROWS.len() {
-                p.spawn((
-                    ItemText(ItemRole::ConfirmRow(i)),
-                    ItemOptionsAction::Confirm(i),
-                    Button,
-                    Text::new(""),
-                    text_font(12.0),
-                    TextColor(theme::LIST_TEXT),
-                ));
-            }
+    root.spawn((
+        ItemOptionsPanel,
+        WindowPane::ItemOptions,
+        list,
+        node,
+        bg,
+        border,
+    ))
+    .with_children(|p| {
+        chrome::spawn_title_row(p, |row| {
+            style::spawn_title(row, ItemText(ItemRole::OptionsTitle), OPTIONS_TITLE);
         });
+        p.spawn(Node {
+            height: menu_list::ROW_HEIGHT.val(),
+            padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
+            align_items: AlignItems::Center,
+            ..default()
+        })
+        .with_children(|row| {
+            style::spawn_outlined(
+                row,
+                Node::default(),
+                ItemText(ItemRole::OptionsSortLabel),
+                "",
+                menu_list::LABEL_SIZE,
+                theme::TEXT,
+            );
+        });
+        menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
+            row.insert(ItemOptionsAction::Sort(SORT_OPTIONS[slot]));
+        });
+        spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
+        for i in 0..CONFIRM_ROWS.len() {
+            p.spawn((
+                ItemText(ItemRole::ConfirmRow(i)),
+                ItemOptionsAction::Confirm(i),
+                Button,
+                Text::new(""),
+                text_font(12.0),
+                TextColor(theme::LIST_TEXT),
+            ));
+        }
+    });
 }
 
 /// Room left of each Options bar.

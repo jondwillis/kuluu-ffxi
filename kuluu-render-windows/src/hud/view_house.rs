@@ -2,6 +2,7 @@
 
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
+use crate::hud::window_pane::WindowPane;
 use bevy::ecs::schedule::InternedScheduleLabel;
 use bevy::picking::{events::PointerRelease, hover::Hovered, Pickable};
 use bevy::prelude::*;
@@ -429,6 +430,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             .spawn((
                 ChildOf(panes),
                 surface,
+                WindowPane::StorageList,
                 RowBudget::new(list_view::LIST_ROWS, list_view::ROW_HEIGHT_PX),
                 node,
                 bg,
@@ -506,6 +508,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface::Options,
+            WindowPane::StorageOptions,
             HudPlace::at(HudRegion::RightMenus),
             list,
             options,
@@ -1310,11 +1313,21 @@ fn pointer_intents(
 ) {
     // Drain every frame so a modal transition cannot replay an earlier press.
     let pressed: Vec<_> = releases.read().cloned().collect();
+    // While the box beside the lists has the keys no row takes the pointer, so the row under it
+    // still answers when the keys come back.
+    let beside = screen
+        .active
+        .as_ref()
+        .is_some_and(|view| view.options.is_some());
     let pointed = pointing.take(
         hovered_containers
             .iter()
             .map(|(row, _, over)| (row, over.0))
-            .chain(hovered_storage.iter().map(|(row, _, over)| (row, over.0))),
+            .chain(
+                hovered_storage
+                    .iter()
+                    .map(|(row, _, over)| (row, over.0 && !beside)),
+            ),
     );
     if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
         return;

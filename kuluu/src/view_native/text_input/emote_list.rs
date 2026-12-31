@@ -50,9 +50,11 @@ pub(super) fn handle_emote_list_key(
     let cursor = level.cursor;
     let row = dynamic.rows.get(cursor);
     if bindings.matches_logical(Action::SelectActiveWindow, key) {
-        if state.sort == EmoteSort::Browse {
-            state.sort = EmoteSort::Option;
-        }
+        state.sort = match state.sort {
+            EmoteSort::Browse => EmoteSort::Option,
+            EmoteSort::Option => EmoteSort::Browse,
+            moving => moving,
+        };
         return Some(None);
     }
     if bindings.matches_logical(Action::NavCancel, key) {

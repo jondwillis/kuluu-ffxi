@@ -13,7 +13,7 @@ use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 use super::item_ui::set_icon;
 use super::layout::{HudPlace, HudRegion};
-use super::list_view;
+use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{MainMenuRow, ProviderMenuRow, SET_ROW_TINT};
 use super::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuProjectionKey, MenuRowId, MenuRowSelection};
@@ -95,6 +95,18 @@ impl Default for MonsterListPage {
     }
 }
 
+const GRIP: ScrollGripKey = ScrollGripKey("monster-list");
+
+/// The first row and the cursor row of the open list after the pointer scrolled it.
+pub fn scrolled_by_pointer(
+    drag: &mut ScrollGripDrag,
+    (start, cursor): (usize, usize),
+    total: usize,
+    page: usize,
+) -> Option<(usize, usize)> {
+    drag.page_for(GRIP, start, cursor, total, page)
+}
+
 #[derive(Component)]
 struct ListColumn;
 
@@ -141,6 +153,7 @@ impl Plugin for MonsterListPresentationPlugin {
             app.add_plugins(menu_list::MenuListPlugin);
         }
         super::monster_grid::register(app);
+        list_view::add_scroll_grip(app);
         app.init_resource::<MonsterList>()
             .init_resource::<ItemIconCache>()
             .init_resource::<MonsterListPage>()
@@ -196,7 +209,7 @@ fn spawn_monster_list(mut commands: Commands) {
                             );
                             list.spawn((list_view::scrollbar_dock(), ZIndex(1)))
                                 .with_children(|dock| {
-                                    list_view::spawn_scrollbar(dock, ListTrack, ListThumb)
+                                    list_view::spawn_scrollbar(dock, ListTrack, (ListThumb, GRIP))
                                 });
                         });
                 });

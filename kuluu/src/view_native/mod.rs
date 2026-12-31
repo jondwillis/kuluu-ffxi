@@ -67,6 +67,7 @@ pub mod model_viewer;
 mod motion_trace;
 mod navmesh;
 pub mod navmesh_overlay;
+mod pane_pointer;
 mod particle_census;
 pub mod party_slots;
 pub mod perf_hud;
@@ -856,7 +857,10 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         MousePlugin,
         (
             menu_right_click::MenuRightClickCancelPlugin,
-            count_pointer::CountPointerPlugin,
+            (
+                count_pointer::CountPointerPlugin,
+                pane_pointer::PanePointerPlugin,
+            ),
         ),
         chord_nav::ChordNavPlugin,
         launcher_backdrop::LauncherBackdropPlugin,

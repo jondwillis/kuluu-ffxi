@@ -134,22 +134,24 @@ Scenario: `Maze Monger board: pulse of the rune in hand`.
 Scenario: `Maze Monger board: growing copy over a rune on its own element`.
 
 - A count goes from `0x30` to `0x80` by 2 in each frame: 40 frames for a cycle.
-- From `0x60` on, copies of the rune are drawn that move outward and fade. Read in `0x101FF2D0`, kind 4.
-- Kuluu marks the match with a white edge and a lighter fill.
+- Up to `0x60` (24 frames), one copy lies on the rune with the alpha byte `0x50`. Read in `0x101FF2D0`, kind 4.
+- From `0x60` on (16 frames), two copies move out, one up and left, one down and right. They go from 0 to 5 px and fade from `0x50` to 0.
+- Kuluu draws the same two copies in the color of the element, without the white edge that it had.
+- Kuluu draws both copies while they rest too, so the rune is slightly denser there.
 
 ## Resting pointer code
 
 Scenario: `Menu row under a resting pointer: input code 0x1D after 0.5 s`.
 
-- A pointer that moves to another row moves the cursor there and plays the cursor sound.
-- When it stays on that row for 30 units, the active window gets the input code `0x1D` in each frame (`0x1015F360`).
-- The code goes to the window's own handler (`0x101196F0`). What each window does with it was not read.
-- A press on the row, or a release, starts the count again (`0x1015F420`).
+- The code is not for a resting pointer. `0x1015F360` has one caller, `0x10160FD0`, and runs only while the left button is held.
+- A press held for more than 30 units on the control with the focus sends the code `0x1D` in each frame.
+- The generic window rule (`0x101196F0`) ignores it. The count window (`0x1013BAC0`) steps its count with it.
+- See [every window](input-window-pointer.md#every-window). Kuluu does the same, so a pointer at rest has no timed action in either client.
 
 ## Unknowns
 
 - Whether the text caret of an input line blinks. No frame-time user was found for it, and Kuluu's caret is steady.
-- Which windows use the input code `0x1D`, and for what.
+- Whether a custom window other than the count windows uses the input code `0x1D`.
 - Whether a window that takes the compass's place draws over the leaving compass. In Kuluu it does.
 - The visible opacity of the frames; the texel alpha was not read.
 - Nothing here was run in either client after the changes. `g568_hud_timing.py` checks the log frame and the warning

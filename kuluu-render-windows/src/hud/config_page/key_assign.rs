@@ -25,6 +25,7 @@ use super::presenter::ConfigPageText;
 use super::{open_page, ConfigPageHelp, ConfigPageId, PageKey};
 use crate::hud::chrome::menu_frame;
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::list_view;
 use crate::hud::menu_list::{
     self, MenuList, MenuListRow, MenuListSet, WrappedQuestion, QUESTION_BOX_WIDTH,
 };
@@ -236,6 +237,7 @@ pub(super) fn add_systems(
     app: &mut App,
     spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
 ) {
+    list_view::add_scroll_grip(app);
     app.init_resource::<KeyAssignView>()
         .init_resource::<KeyAssignTables>()
         .add_systems(spawn_schedule, (spawn_list_window, spawn_reset_prompt))
@@ -250,6 +252,7 @@ pub(super) fn add_systems(
 pub(super) fn present_systems() -> impl IntoScheduleConfigs<bevy::ecs::system::ScheduleSystem, ()> {
     (
         show_list_window,
+        drag_grip,
         draw_list_rows,
         draw_reset_prompt,
         publish_help,
@@ -381,6 +384,24 @@ fn show_list_window(
         if text.0 != list.title() {
             text.0 = list.title().to_string();
         }
+    }
+}
+
+/// Scrolls the open key list by the pointer.
+fn drag_grip(
+    mut view: ResMut<KeyAssignView>,
+    tables: Res<KeyAssignTables>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<KeyAssignThumb>>,
+) {
+    let (Some(list), Ok(thumb)) = (view.list(), thumbs.single()) else {
+        return;
+    };
+    let ListCursor { row, top } = view.cursor;
+    let total = tables.rows(list).len();
+    let next = drag.page_for_own_cursor(thumb, top, row, total, view.page_rows());
+    if let Some((top, row)) = next {
+        view.cursor = ListCursor { row, top };
     }
 }
 

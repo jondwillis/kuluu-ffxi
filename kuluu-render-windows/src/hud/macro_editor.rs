@@ -10,6 +10,7 @@
 //! right; the edit window has "+ : Line Edit". While Ctrl or Alt stays down, the
 //! grid's Options act on the whole set, and its Paste and Delete ask first.
 use crate::hud::chat_panel::segment_chat_line;
+use crate::hud::window_pane::WindowPane;
 use bevy::prelude::*;
 
 use crate::hud::chrome::{clear_title, spawn_title_row_at, TitlePlace};
@@ -554,6 +555,7 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             MacroGridRoot,
+            WindowPane::MacroGrid,
             HudPlace::at(HudRegion::LeftStack),
             Node {
                 flex_direction: FlexDirection::Column,
@@ -580,7 +582,7 @@ pub(crate) fn spawn_macro_grid(mut commands: Commands) {
 
     spawn_options_window(
         &mut commands,
-        MacroGridOptions,
+        (MacroGridOptions, WindowPane::MacroGridOptions),
         BUTTON_OPTIONS_DROP,
         BUTTON_EDIT_LABEL,
         BUTTON_EDIT_OPTIONS.len(),
@@ -676,7 +678,7 @@ fn spawn_grid_cell(cells: &mut ChildSpawnerCommands, row: MacroRow, col: u8) {
 /// focus of its own until the keypad plus gives it input.
 fn spawn_options_window(
     commands: &mut Commands,
-    marker: impl Component,
+    marker: impl Bundle,
     drop: Length,
     subtitle: &'static str,
     rows: usize,
@@ -790,6 +792,7 @@ fn spawn_edit_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             EditWindowRoot,
+            WindowPane::MacroLines,
             HudPlace::at(HudRegion::LeftStack),
             node,
             fill,
@@ -840,7 +843,7 @@ fn spawn_edit_window(mut commands: Commands) {
 
     spawn_options_window(
         &mut commands,
-        EditWindowOptions,
+        (EditWindowOptions, WindowPane::MacroLineOptions),
         Length::points(0.0),
         LINE_EDIT_LABEL,
         LINE_EDIT_OPTIONS.len(),

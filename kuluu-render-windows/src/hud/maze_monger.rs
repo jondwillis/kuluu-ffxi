@@ -172,6 +172,12 @@ struct FilterButton(u8);
 /// A held rune's cell, which pulses.
 #[derive(Component)]
 struct HeldCell(Color);
+/// A copy of a rune on its own element, and the side it moves out to.
+#[derive(Component)]
+struct GlowCopy {
+    color: Color,
+    side: f32,
+}
 
 fn element_color(element: u8) -> Color {
     match element {
@@ -217,7 +223,7 @@ impl Plugin for MazeMongerUiPlugin {
             .add_message::<MazeFilterClicked>()
             .add_observer(activate)
             .add_systems(self.spawn_schedule, spawn_roots)
-            .add_systems(Update, (draw, pulse).chain());
+            .add_systems(Update, (draw, pulse, glow).chain());
     }
 }
 
@@ -543,6 +549,7 @@ fn build_cells(parent: &mut ChildSpawnerCommands, window: &Window) {
                     CellButton(cell),
                     Button,
                     Node {
+                        display: Display::Grid,
                         border: UiRect::all(space::BADGE_OVERLAP.val()),
                         ..default()
                     },
@@ -550,20 +557,20 @@ fn build_cells(parent: &mut ChildSpawnerCommands, window: &Window) {
                     BorderColor::all(Color::srgb_u8(72, 68, 60)),
                 ));
                 if let Some(piece) = piece {
-                    let mut color = element_color(piece.element);
-                    if piece.matched {
-                        color = color.mix(&Color::WHITE, 0.3);
-                    }
+                    let color = element_color(piece.element);
                     entry.insert((
                         BackgroundColor(color),
-                        BorderColor::all(if piece.matched {
-                            Color::WHITE
-                        } else {
-                            color.mix(&Color::BLACK, 0.55)
-                        }),
+                        BorderColor::all(color.mix(&Color::BLACK, 0.55)),
                     ));
                     if piece.held {
                         entry.insert(HeldCell(color));
+                    } else if piece.matched {
+                        // The copies move out over the cells beside this one.
+                        entry.insert(ZIndex(1)).with_children(|cell| {
+                            for side in [-1.0, 1.0] {
+                                cell.spawn(glow_copy(color, side));
+                            }
+                        });
                     }
                 }
             }
@@ -685,9 +692,56 @@ fn pulse(time: Res<Time>, mut held: Query<(&HeldCell, &mut BackgroundColor)>) {
     }
 }
 
+fn glow_copy(color: Color, side: f32) -> impl Bundle {
+    (
+        GlowCopy { color, side },
+        Node {
+            // Both copies fill the one place of the cell's grid.
+            grid_row: GridPlacement::start(1),
+            grid_column: GridPlacement::start(1),
+            ..default()
+        },
+        UiTransform::default(),
+        BackgroundColor(Color::NONE),
+        Pickable::IGNORE,
+    )
+}
+
+/// The place of the two copies `secs` into the glow, as points out from the rune, and their
+/// opacity. They stay on the rune for 24 of the 40 frames at 30 a second, then move out and fade
+/// (docs/charts/hud-animation-timing.md#maze-monger-matched-rune).
+fn glow_at(secs: f32) -> (f32, f32) {
+    const CYCLE_FRAMES: f32 = 40.0;
+    const REST_FRAMES: f32 = 24.0;
+    const REACH: f32 = 5.0;
+    const OPACITY: f32 = 80.0 / 128.0;
+    let frame = (secs * 30.0).rem_euclid(CYCLE_FRAMES);
+    let out = ((frame - REST_FRAMES) / (CYCLE_FRAMES - REST_FRAMES)).max(0.0);
+    (REACH * out, OPACITY * (1.0 - out))
+}
+
+fn glow(time: Res<Time>, mut copies: Query<(&GlowCopy, &mut UiTransform, &mut BackgroundColor)>) {
+    let (out, alpha) = glow_at(time.elapsed_secs());
+    for (copy, mut place, mut background) in &mut copies {
+        let offset = Length::points(out * copy.side).val();
+        place.translation = Val2::new(offset, offset);
+        background.0 = copy.color.with_alpha(alpha);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_copies_of_a_matched_rune_rest_then_move_out_and_fade() {
+        assert_eq!(glow_at(0.0), (0.0, 0.625));
+        assert_eq!(glow_at(0.5), (0.0, 0.625));
+        let (out, alpha) = glow_at(32.0 / 30.0);
+        assert!((out - 2.5).abs() < 1e-3 && (alpha - 0.3125).abs() < 1e-3);
+        let (out, alpha) = glow_at(39.9 / 30.0);
+        assert!(out > 4.9 && alpha < 0.01);
+    }
 
     #[test]
     fn the_held_rune_pulses_between_its_low_and_full_strength() {
