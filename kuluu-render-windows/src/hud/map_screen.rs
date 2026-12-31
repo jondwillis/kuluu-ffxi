@@ -474,6 +474,9 @@ pub struct MapScreenState {
     /// The cursor on [`WIDESCAN_ACTIONS`] after the player chooses a Wide Scan
     /// row. `None` while the list owns `cursor`.
     pub widescan_action: Option<usize>,
+    /// When a Track last closed the map; kept on close. The input owner leaves the map open for a
+    /// Track that the send interval refuses.
+    pub last_track: Option<bevy::platform::time::Instant>,
     /// The choice, 0 for Yes and 1 for No, while the stop-tracking prompt is
     /// up over the command menu. `None` otherwise.
     pub stop_tracking_prompt: Option<usize>,
@@ -607,6 +610,7 @@ impl MapScreenState {
             zoom: self.zoom_before_event.unwrap_or(self.zoom),
             opens: self.opens,
             marker_menu_cursor: self.marker_menu_cursor,
+            last_track: self.last_track,
             ..Self::default()
         };
     }

@@ -165,9 +165,11 @@ Bead: `kuluu-next-dwfc.6.16`. A row of either list is tested before its target c
   Status 376 does not waive it. Built, with the same cost in the TP box. A skill above the monster level is dim and
   prints nothing (byte +0x0F); Kuluu does not list such a skill.
 - Typed `/mount` (`0x1007BB90`) has no wait check, so error 76 belongs to the mount list alone. With a name it tests, in
-  order: resting 81, seated 160, mounted 75, status 6 77, synthesis 78, costume 177, Mog House 68. Kuluu tests 81, 160,
-  75 and 177. Without a name it is a command error.
-- 77 needs status 6, which LSB does not send.
+  order (`0x101CD6A0`): resting 81, seated 160, mounted 75, status 6 77, synthesis 78, costume 177, Mog House 68.
+  Synthesis is status 44 exactly. Mog House is the zone-in flag 0x100, so another player's Mog House counts too. Built.
+- The test comes before the name is read, so an unknown mount gets the same line. Without a name it is a command error.
+- 78 is reachable: the state gate that holds typed commands (`0x10087070`) names fishing statuses, not status 44.
+- 77 needs status 6, which LSB does not send. The state gate prints it before `/mount` can.
 
 ## Auction House result lines
 
@@ -189,8 +191,13 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 - A result other than 1 at command 2 opens no menu. Command 2 with 0xFF prints notice 62 twice.
 - The bid handler is `0x101D8FB0` (result table `0x101D906C`, jump table `0x101D905C`).
 - A bid with 0xF5 or 0xFF also prints "unable to buy" in Kuluu. The reference result table gives the same; not compared.
-- Not built: the reference closes the window on 0xFF. What closes it is not read. Command 10 (place a sale) with result 2 prints nothing in the
-  reference, and Kuluu prints "Failed to place merchandise".
+- Not built: command 10 (place a sale) with result 2 prints nothing in the reference, and Kuluu prints "Failed to place
+  merchandise".
+- Result 0xFF of any command prints notice 62 and then closes the first Auction House window by name (`0x100A3AC0`,
+  `0x1015FEE0`). With no such window open it only prints. The close handler of that window (`0x101DB940`) closes every
+  other Auction House window. Not built: LSB sends results 0, 1, 0xC5, 0xE5 and 0xF6, never 0xFF.
+- The same close handler prints a held bid line at once (`0x101D9090`). A bid answer that comes after the close also
+  prints at once (`0x101D8FB0`). Kuluu keeps the full hold in both cases.
 
 Error 176 comes on Enter on a Sell row (`0x101DAE20`, `0x100FECD0`), before the partial stack note and before error 109.
 The item record must have charges (+0x2D), extdata byte 0 must be 1, and byte 3 must have bit 0x10 or 0x20. LSB sets 0x10
@@ -221,6 +228,20 @@ id of the row that opens its list, the command word and its argument. `/bell`, `
 and open a list of 25, 22 and 13 rows. Escape returns to the row that opened the list. A row whose 0x11A bit is clear is
 dim. Enter on such a job emote sends it at once, without the target cursor, and with the error sound. Errors 176 and 194
 also play the error sound.
+
+The row on which a list opens:
+
+- The window keeps the last row of each list, in eight slots of a list id and a row (`0x106681EC`).
+- A cursor move writes the slot of the open list (`0x10226980`). Opening a deeper list (`0x102270B0`) and going back
+  (`0x10227110`) write it too. Moves during Manual Sort do not.
+- Opening from Communication (`0x10226A70`, `0x10226F70`) always shows the first list, on its kept row.
+- A deeper list also opens on its kept row, or on its first row before any visit.
+- A kept row past the end becomes the last row (`0x102231A0`).
+- Each opening scrolls from the top only until the row shows. So row 13 and later are the last visible row (`0x10222F10`).
+- The slots are cleared only when the client makes the window object (`0x10226AE0`).
+
+Built: `EmoteListState::cursors` and `remember_row`. After a Manual Sort the reference keeps the new row at the next move,
+and Kuluu keeps it at once.
 
 ## Confirm boxes
 

@@ -109,6 +109,9 @@ pub struct EditList {
     pub container: u8,
     /// A slot list was opened, so the list beside the grid takes its order.
     pub sorted: bool,
+    /// The row the list stood on when the grid took the keys, counted from the Storage Options
+    /// row. The piece-first order starts there.
+    pub list_row: usize,
     /// The piece-first order, or `None` while a slot is chosen first. The window key switches it
     /// (docs/charts/ui-menus-equipment-set-editor.md, The two orders).
     pub piece_first: Option<PieceFirst>,
@@ -765,7 +768,7 @@ mod tests {
         let chosen = EditList {
             container: wardrobe,
             sorted: true,
-            piece_first: None,
+            ..Default::default()
         };
         assert_eq!(listed(&grid_rows(&snap, chosen, &order)), [(2, false)]);
     }

@@ -97,7 +97,7 @@ pub struct EmoteListState {
     pub top: usize,
     /// The list that is open: 0, or the key of the row that opened it.
     pub list: u8,
-    /// The cursor each list was left on, by list.
+    /// The row each list last stood on, by list. A list opens on its row again.
     pub cursors: std::collections::BTreeMap<u8, usize>,
 }
 
@@ -119,6 +119,7 @@ impl EmoteListState {
     pub fn open_list(&mut self, key: u8, cursor: usize) -> usize {
         self.cursors.insert(self.list, cursor);
         self.list = key;
+        self.top = 0;
         self.cursors.get(&key).copied().unwrap_or(0)
     }
 
@@ -317,6 +318,41 @@ pub fn shown_stack(mode: &InputMode) -> Option<&kuluu_render_ui::input_mode::Men
         _ => return None,
     };
     (stack.current()?.kind == MenuKind::EmoteList).then_some(stack)
+}
+
+/// Opens the window on the row its first list last stood on, and keeps the row of each list while
+/// Manual Sort is not in use
+/// (docs/charts/chat-client-side-lines.md#refusals-of-other-menus).
+fn remember_row(
+    mut mode: ResMut<InputMode>,
+    mut state: ResMut<EmoteListState>,
+    mut was_open: Local<bool>,
+) {
+    let opened = !*was_open;
+    let shown = shown_stack(&mode).and_then(|stack| stack.current());
+    let Some(cursor) = shown.map(|level| level.cursor) else {
+        *was_open = false;
+        return;
+    };
+    *was_open = true;
+    if opened && cursor == 0 {
+        let last = state.open_entries().count().saturating_sub(1);
+        let kept = state.cursors.get(&state.list).copied().unwrap_or(0);
+        let row = kept.min(last);
+        if row == 0 {
+            return;
+        }
+        if let InputMode::Menu(stack) = &mut *mode {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = row;
+            }
+        }
+        return;
+    }
+    if state.sort == EmoteSort::Browse && state.cursors.get(&state.list) != Some(&cursor) {
+        let list = state.list;
+        state.cursors.insert(list, cursor);
+    }
 }
 
 #[derive(Component)]
@@ -557,6 +593,10 @@ impl Plugin for EmoteListUiPlugin {
                 Update,
                 (
                     load_catalogue.before(menu::refresh_dynamic_menu_rows),
+                    remember_row
+                        .run_if(resource_exists::<InputMode>)
+                        .in_set(super::command_menu::CommandMenuMemorySet)
+                        .before(menu::refresh_dynamic_menu_rows),
                     drag_grip
                         .run_if(resource_exists::<InputMode>)
                         .before(update_window),
@@ -654,7 +694,93 @@ mod tests {
         assert_eq!(shown(&state), [ROW_KEY | 99]);
         assert_eq!(state.close_list(5), Some(1));
         assert_eq!(shown(&state), [1, 2]);
+        state.top = 3;
         assert_eq!(state.open_list(2, 1), 5);
+        assert_eq!(state.top, 0, "each list opens from its top");
+    }
+
+    fn emote_menu() -> InputMode {
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(MenuKind::EmoteList);
+        InputMode::Menu(stack)
+    }
+
+    fn memory_app(ids: &[u8]) -> App {
+        let mut app = App::new();
+        app.insert_resource(listed(ids))
+            .insert_resource(emote_menu())
+            .add_systems(Update, remember_row);
+        app.update();
+        app
+    }
+
+    fn cursor(app: &App) -> usize {
+        shown_stack(app.world().resource::<InputMode>())
+            .and_then(|stack| stack.current())
+            .unwrap()
+            .cursor
+    }
+
+    fn move_to_row(app: &mut App, row: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = row;
+        }
+        app.update();
+    }
+
+    fn close(app: &mut App) {
+        app.insert_resource(InputMode::World);
+        app.update();
+    }
+
+    fn open(app: &mut App) {
+        app.insert_resource(emote_menu());
+        app.update();
+    }
+
+    #[test]
+    fn the_window_opens_on_the_row_it_last_stood_on() {
+        let mut app = memory_app(&[1, 2, 3, 4]);
+        assert_eq!(cursor(&app), 0, "the first opening");
+        move_to_row(&mut app, 3);
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(cursor(&app), 3);
+        move_to_row(&mut app, 0);
+        assert_eq!(cursor(&app), 0, "a move to the top is not an opening");
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(cursor(&app), 0);
+    }
+
+    #[test]
+    fn a_shorter_list_opens_on_its_last_row() {
+        let mut app = memory_app(&[1, 2, 3, 4]);
+        move_to_row(&mut app, 3);
+        close(&mut app);
+        app.world_mut()
+            .resource_mut::<EmoteListState>()
+            .catalogue
+            .truncate(2);
+        open(&mut app);
+        assert_eq!(cursor(&app), 1);
+    }
+
+    #[test]
+    fn a_deeper_list_and_manual_sort_leave_the_row_of_the_first_list() {
+        let mut app = memory_app(&[1, 2, 3, 4]);
+        move_to_row(&mut app, 2);
+        app.world_mut().resource_mut::<EmoteListState>().sort = EmoteSort::Source;
+        move_to_row(&mut app, 1);
+        assert_eq!(app.world().resource::<EmoteListState>().cursors[&0], 2);
+
+        app.world_mut().resource_mut::<EmoteListState>().sort = EmoteSort::Browse;
+        app.world_mut()
+            .resource_mut::<EmoteListState>()
+            .open_list(4, 3);
+        move_to_row(&mut app, 1);
+        let kept = &app.world().resource::<EmoteListState>().cursors;
+        assert_eq!((kept[&0], kept[&4]), (3, 1));
     }
 
     #[test]
