@@ -964,7 +964,7 @@ pub fn capture_current_camera(cam_t: &Transform, proj: &Projection) -> Option<Cu
 ///
 /// While [`CutsceneMode::camera_locked`] holds, the route writes the operator camera's transform
 /// and projection itself, and its last frame is held over resolve_camera's chase writes until
-/// CutsceneEnded or DEFCAMERA case 0. Event 503 holds its camera from +037F7 to +04683 across all
+/// the lock ends. Event 503 holds its camera from +037F7 to +04683 across all
 /// its MESWAITs. A lock with no route yet captures the operator state once and freezes it.
 ///
 /// Without the lock the frame goes to [`CutsceneCameraOverride`] and the transform is left to
@@ -1022,6 +1022,12 @@ pub fn advance_cutscene_camera_task(
     let first_global = total.saturating_sub(events.recent.len() as u64);
     for g in (*cursor).max(first_global)..total {
         match &events.recent[(g - first_global) as usize] {
+            // The camera stays where the event left it, with its focal length.
+            kuluu_snapshot::ViewerEvent::CutsceneEnded if mode.camera_kept && mode.camera_locked => {
+                tasks.clear();
+                set_scene_eye(None);
+                *logged_start = false;
+            }
             kuluu_snapshot::ViewerEvent::CutsceneEnded
             | kuluu_snapshot::ViewerEvent::ZoneChanged { .. }
             | kuluu_snapshot::ViewerEvent::Disconnected { .. }

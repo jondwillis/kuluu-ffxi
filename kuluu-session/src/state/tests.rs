@@ -5205,8 +5205,8 @@ fn op_7c_clear_and_event_pass_bits_last_until_event_end() {
     assert_eq!((flags.word_128(), flags.word_12c()), (0x2_0001, 0));
 }
 
-/// 0x34 shows the map its operand reads, and 0x35, event end and a zone
-/// change each give the zone back.
+/// 0x34 shows the map its operand reads. 0x35 and a zone change each give the
+/// zone back, and the end of the event does not.
 #[test]
 fn event_scene_map_tracks_load_restore_end_and_zone_change() {
     let load = AgentEvent::CutsceneCue {
@@ -5227,9 +5227,8 @@ fn event_scene_map_tracks_load_restore_end_and_zone_change() {
 
     s.apply_event(&load);
     s.apply_event(&AgentEvent::CutsceneEnded);
-    assert_eq!(s.event_scene_zone, None);
+    assert_eq!(s.event_scene_zone, Some(744));
 
-    s.apply_event(&load);
     s.apply_event(&AgentEvent::ZoneChanged {
         from: Some(236),
         to: 237,
@@ -5239,8 +5238,8 @@ fn event_scene_map_tracks_load_restore_end_and_zone_change() {
     assert_eq!(s.event_scene_zone, None);
 }
 
-/// 0x75 opens an interior that goes with the scene map: a new map, 0x35,
-/// event end and a zone change each drop it.
+/// 0x75 opens an interior that goes with the scene map: a new map, 0x35 and a
+/// zone change each drop it. Event end drops one that has no scene map.
 #[test]
 fn event_scene_sub_area_goes_with_the_scene_map() {
     let map = AgentEvent::CutsceneCue {
@@ -5273,6 +5272,11 @@ fn event_scene_sub_area_goes_with_the_scene_map() {
         assert!(s.apply_event(&end));
         assert_eq!(s.event_scene_sub_area, None);
     }
+
+    s.apply_event(&map);
+    s.apply_event(&open);
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(s.event_scene_sub_area, Some(329));
 }
 
 /// The zone-in sub-area serves one zone-in: an event's map load or return leaves

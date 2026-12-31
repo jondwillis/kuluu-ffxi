@@ -5035,8 +5035,13 @@ mod tests {
     }
 
     #[test]
-    fn an_event_scene_map_floor_does_not_move_the_wire_pose() {
+    fn an_event_scene_map_floor_moves_the_wire_pose_only_after_the_event() {
         let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
         drive
             .app
             .world_mut()
@@ -5073,6 +5078,16 @@ mod tests {
             let scene = drive.app.world().resource::<SceneState>();
             assert_eq!(scene.snapshot.self_pos.pos.z, 7.5);
         }
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        for _ in 0..60 {
+            drive.tick();
+        }
+        let scene = drive.app.world().resource::<SceneState>();
+        assert!((scene.snapshot.self_pos.pos.z - 3.6).abs() < 1e-3);
     }
 
     #[test]

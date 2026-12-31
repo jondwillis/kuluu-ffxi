@@ -744,6 +744,7 @@ pub fn update_target_panel_system(
     cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     hidden: Option<Res<kuluu_render_core::target_state::TargetMarksHidden>>,
     live_dead: Option<Res<kuluu_render_core::live_dead::LiveDead>>,
+    event_names: Option<Res<kuluu_render_core::cutscene_mode::EventNameOverrides>>,
     mut panel_q: Query<&mut Node, (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
@@ -763,6 +764,7 @@ pub fn update_target_panel_system(
             .is_some_and(|cutscene| cutscene.is_changed())
         && !hidden.as_ref().is_some_and(|hidden| hidden.is_changed())
         && !live_dead.as_ref().is_some_and(|live| live.is_changed())
+        && !event_names.as_ref().is_some_and(|names| names.is_changed())
     {
         return;
     }
@@ -857,7 +859,8 @@ pub fn update_target_panel_system(
         if color.0 != want_color {
             color.0 = want_color;
         }
-        let want = format_header(ent, master_name(snap, ent));
+        let event_name = event_names.as_deref().and_then(|names| names.get(ent.id));
+        let want = format_header(ent, event_name, master_name(snap, ent));
         if **text != want {
             **text = want;
         }
@@ -931,9 +934,10 @@ fn fit_target_name_system(
 }
 
 /// The header is the name, as on the reference, with the master's name in
-/// parentheses on a second line for a pet, Trust or charmed monster.
-fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
-    let raw = ent.name.as_deref().unwrap_or("?");
+/// parentheses on a second line for a pet, Trust or charmed monster. A name that
+/// an event gave the actor replaces its own.
+fn format_header(ent: &WireEntity, event_name: Option<&str>, master: Option<&str>) -> String {
+    let raw = event_name.or(ent.name.as_deref()).unwrap_or("?");
     let name = if ent.is_door() {
         door_name_lines(raw)
     } else {
@@ -1923,10 +1927,44 @@ mod tests {
     #[test]
     fn header_is_the_name_alone() {
         assert_eq!(
-            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None),
+            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None, None),
             "Mandy"
         );
         assert_eq!(EntityKind::Npc.tag(), "npc");
+    }
+
+    #[test]
+    fn a_name_from_an_event_replaces_the_header_until_it_is_removed() {
+        use kuluu_render_core::cutscene_mode::EventNameOverrides;
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<kuluu_render_ui::input_mode::InputMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<kuluu_render_ui::nameplate_color::NameColorTable>()
+            .init_resource::<EventNameOverrides>()
+            .add_systems(Startup, spawn_target_panel)
+            .add_systems(Update, update_target_panel_system);
+        let logan = ent("Logan", EntityKind::Npc, Some(100), 0.0);
+        let id = logan.id;
+        app.world_mut().resource_mut::<SceneState>().snapshot = kuluu_snapshot::SceneSnapshot {
+            entities: vec![logan],
+            ..Default::default()
+        };
+        app.world_mut().resource_mut::<Target>().id = Some(id);
+        let header = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut texts = world.query_filtered::<&Text, With<TargetHeader>>();
+            texts.single(world).unwrap().0.clone()
+        };
+        assert_eq!(header(&mut app), "Logan");
+        let mut names = app.world_mut().resource_mut::<EventNameOverrides>();
+        names.set(id, "Chalvava".into());
+        assert_eq!(header(&mut app), "Chalvava");
+        let mut names = app.world_mut().resource_mut::<EventNameOverrides>();
+        names.remove(id);
+        assert_eq!(header(&mut app), "Logan");
     }
 
     #[test]
@@ -1946,7 +1984,10 @@ mod tests {
             master_act_index: 0x0400,
         });
         let master = master_name(&snap, &hare);
-        assert_eq!(format_header(&hare, master), "Forest Hare\n(Surveyref)");
+        assert_eq!(
+            format_header(&hare, None, master),
+            "Forest Hare\n(Surveyref)"
+        );
 
         hare.kind = EntityKind::Mob;
         assert_eq!(master_name(&snap, &hare), None);

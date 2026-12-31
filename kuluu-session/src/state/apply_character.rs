@@ -1415,8 +1415,7 @@ impl SessionState {
                     || lock_before != self.control_lock
                     || weather_released
                     || self.cs_mount_armed
-                    || self.event_scene_zone.is_some()
-                    || self.event_scene_sub_area.is_some()
+                    || (self.event_scene_zone.is_none() && self.event_scene_sub_area.is_some())
                     || self.event_wind.is_some()
                     || self.event_weather.is_some()
                     || self.fish_ranking.is_some()
@@ -1428,8 +1427,11 @@ impl SessionState {
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
-                self.event_scene_zone = None;
-                self.event_scene_sub_area = None;
+                // A scene map stays, with its interior, until a script loads another map or
+                // the zone changes (docs/charts/npc-event-scene-map-at-end.md).
+                if self.event_scene_zone.is_none() {
+                    self.event_scene_sub_area = None;
+                }
                 let mut released = false;
                 for flags in self.event_actor_flags.values_mut() {
                     let before = *flags;

@@ -1075,7 +1075,8 @@ pub struct SessionState {
 
     /// The map number whose model an event scene map (opcode 0x34 or 0x35)
     /// shows in place of the current zone's. Cleared by a scene start of the
-    /// event's own zone, event end and zone change.
+    /// event's own zone and by a zone change. It outlasts an event that ends
+    /// before that scene start.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
     /// Where a running event draws the player, apart from its own position.
@@ -1089,7 +1090,7 @@ pub struct SessionState {
 
     /// The sub-area interior an event opened (opcode 0x75 case 0), shown in
     /// place of its shell. Cleared with the scene map: by any 0x34 or 0x35
-    /// scene start, event end and zone change.
+    /// scene start and by a zone change. Event end clears one without a scene map.
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
 
@@ -2096,6 +2097,9 @@ pub enum CutsceneCue {
     CameraSeat {
         at_end: bool,
     },
+    /// The server released the running event (s2c 0x052 case 2) while the script held the
+    /// camera, which stays held.
+    CameraKept,
     /// The script put the local player at the event ground position `x`, `z` without a walk.
     SelfPlaced {
         x: i32,

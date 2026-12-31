@@ -90,7 +90,8 @@ pub fn apply_cutscene_hud_hide(
     let cutscene = match mode.hud_event {
         Some(hide) => hide,
         None => {
-            mode.camera_locked
+            mode.active
+                && mode.camera_locked
                 && default.as_deref().copied().unwrap_or_default()
                     == EventHudDefault::HiddenWhileCameraLocked
         }
@@ -171,7 +172,8 @@ const END_SEAT_HOME_YALMS: f32 = 1.0;
 /// the one the event drew. At the end it is the player's own, because an event that seats then
 /// has put the player back. The body can stay at the event's place for a frame after the end, so
 /// that seat repeats until the body is home. First person keeps its view.
-/// [`CutsceneCue::CameraOffset`] seats at the event's offset.
+/// [`CutsceneCue::CameraOffset`] seats at the event's offset. A camera that the event kept is
+/// held again in the frame after its end seat.
 pub fn apply_cutscene_camera_seats(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
@@ -184,7 +186,13 @@ pub fn apply_cutscene_camera_seats(
     q_self: Query<&Transform, With<kuluu_render_core::components::IsSelf>>,
     time: Option<Res<Time>>,
     mut end_seat_left: Local<Option<f32>>,
+    (mut mode, mut end_seat_done): (Option<ResMut<CutsceneMode>>, Local<bool>),
 ) {
+    if std::mem::take(&mut *end_seat_done) {
+        if let Some(mode) = mode.as_deref_mut().filter(|mode| mode.camera_kept) {
+            mode.camera_locked = true;
+        }
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let placed = placement.and_then(|p| p.held());
     #[cfg(target_arch = "wasm32")]
@@ -208,7 +216,7 @@ pub fn apply_cutscene_camera_seats(
             ViewerEvent::CutsceneStarted { .. }
             | ViewerEvent::ZoneChanged { .. }
             | ViewerEvent::Disconnected { .. } => {
-                *end_seat_left = None;
+                *end_seat_done |= end_seat_left.take().is_some();
                 continue;
             }
             _ => continue,
@@ -238,9 +246,13 @@ pub fn apply_cutscene_camera_seats(
         }
     }
 
-    let Some(left) = end_seat_left.take().filter(|_| !first_person) else {
+    let Some(left) = end_seat_left.take() else {
         return;
     };
+    if first_person {
+        *end_seat_done = true;
+        return;
+    }
     let Some(scene) = scene.as_deref() else {
         return;
     };
@@ -256,6 +268,7 @@ pub fn apply_cutscene_camera_seats(
         .is_some_and(|body| body.translation.xz().distance(home.xz()) > END_SEAT_HOME_YALMS);
     let left = left - time.map_or(0.0, |time| time.delta_secs());
     *end_seat_left = (away && left > 0.0).then_some(left);
+    *end_seat_done = end_seat_left.is_none();
 }
 
 /// The resting seat behind `yaw`, with no placement rise, shift or owed turn left over.
@@ -975,6 +988,25 @@ mod tests {
         app.update();
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 201 });
         assert!(!seats_again(&mut app), "a new event owns the camera");
+    }
+
+    #[test]
+    fn a_kept_camera_is_seated_once_and_held_again() {
+        let mut app = seat_app();
+        app.insert_resource(CutsceneMode {
+            camera_kept: true,
+            ..Default::default()
+        });
+        app.world_mut()
+            .spawn((kuluu_render_core::components::IsSelf, Transform::default()));
+        let locked = |app: &App| app.world().resource::<CutsceneMode>().camera_locked;
+        push(&mut app, seat_cue(true));
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_seated(&app, SERVER_HEADING);
+        assert!(!locked(&app), "the seat needs the free camera");
+        assert!(!seats_again(&mut app));
+        assert!(locked(&app));
     }
 
     #[test]
@@ -1751,6 +1783,36 @@ mod tests {
         let hidden = app.world().resource::<HudHidden>();
         assert!(!hidden.cutscene);
         assert!(hidden.manual, "the player's hide survives the event");
+    }
+
+    #[test]
+    fn a_kept_camera_stays_held_with_the_hud_shown_until_a_zone_change() {
+        let mut app = plugin_app(false, true);
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
+        lock(&mut app, true);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::CameraKept,
+            },
+        );
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 1.0);
+        let mode = app.world().resource::<CutsceneMode>();
+        assert!(!mode.active && mode.camera_locked);
+        assert!(!app.world().resource::<HudHidden>().cutscene);
+        push(
+            &mut app,
+            ViewerEvent::ZoneChanged {
+                from: Some(230),
+                to: 231,
+            },
+        );
+        step(&mut app, 1.0);
+        assert_eq!(
+            *app.world().resource::<CutsceneMode>(),
+            CutsceneMode::default()
+        );
     }
 
     #[test]

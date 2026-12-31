@@ -1,5 +1,7 @@
 //! What a running event script has taken from the player: the cutscene mode resource and its
-//! camera gate.
+//! camera gate, and the names it gave to actors.
+
+use std::collections::HashMap;
 
 use bevy::prelude::*;
 
@@ -8,6 +10,9 @@ use bevy::prelude::*;
 pub struct CutsceneMode {
     pub active: bool,
     pub camera_locked: bool,
+    /// The server released an event that held the camera. No event end gives it back: a script
+    /// or a zone change does (docs/charts/npc-event-scene-map-at-end.md).
+    pub camera_kept: bool,
     /// The last 0x67/0x68 the running event staged; `None` until one arrives.
     /// research/XiEvents/OpCodes/0x0067.md
     pub hud_event: Option<bool>,
@@ -22,9 +27,19 @@ pub struct CutsceneMode {
 }
 
 impl CutsceneMode {
-    /// Returns to the idle mode when the event session ends.
+    /// Returns to the idle mode when the event session ends. A kept camera stays.
     pub fn end(&mut self) {
-        *self = Self::default();
+        *self = Self {
+            camera_locked: self.camera_locked && self.camera_kept,
+            camera_kept: self.camera_kept,
+            ..Self::default()
+        };
+    }
+
+    /// Opcode 0x46 cases 0 and 1.
+    pub fn lock_camera(&mut self, lock: bool) {
+        self.camera_locked = lock;
+        self.camera_kept &= lock;
     }
 
     /// True while movement is held: a running event, or the control lock. Opcode 0x20
@@ -57,6 +72,36 @@ impl CutsceneMode {
     }
 }
 
+/// Display names events gave actors (0xB5 case 0, fed by an inline literal or
+/// the s2c 0x005D PENDINGSTR table), keyed by entity server id. The nameplate
+/// and the target window read these ahead of the entity-table record. The
+/// reference writes the name onto the actor, so the event's end keeps it. It goes when the server
+/// writes the name again, when the actor despawns, and at a zone change or
+/// session loss
+/// (docs/packet-audit-static-answers-implement-2d89-w140-20261228.json).
+#[derive(Resource, Debug, Default)]
+pub struct EventNameOverrides {
+    names: HashMap<u32, String>,
+}
+
+impl EventNameOverrides {
+    pub fn set(&mut self, id: u32, name: String) {
+        self.names.insert(id, name);
+    }
+
+    pub fn get(&self, id: u32) -> Option<&str> {
+        self.names.get(&id).map(String::as_str)
+    }
+
+    pub fn remove(&mut self, id: u32) {
+        self.names.remove(&id);
+    }
+
+    pub fn clear(&mut self) {
+        self.names.clear();
+    }
+}
+
 /// True while nothing is holding the camera, so a caller can `run_if` its input systems on
 /// it. `Option` because the mouse-camera systems are also registered by tests and by the
 /// wasm viewer, neither of which builds this plugin.
@@ -76,6 +121,22 @@ mod tests {
             ..Default::default()
         };
         assert!(mode.holds_movement() && mode.holds_player());
+    }
+
+    #[test]
+    fn a_kept_camera_outlasts_the_event_until_a_script_gives_it_back() {
+        let mut mode = CutsceneMode::active_locked();
+        mode.end();
+        assert_eq!(mode, CutsceneMode::default());
+
+        let mut mode = CutsceneMode::active_locked();
+        mode.camera_kept = true;
+        mode.end();
+        assert!(!mode.active && mode.camera_locked);
+        mode.end();
+        assert!(mode.camera_locked, "the start of the next event");
+        mode.lock_camera(false);
+        assert_eq!(mode, CutsceneMode::default());
     }
 
     #[test]

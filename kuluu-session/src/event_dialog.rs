@@ -3651,11 +3651,20 @@ impl CutsceneScope {
         } else if self.open || self.published || self.actors.has_event() {
             self.actors.finish(event_tx);
         }
-        if self.camera_locked {
-            self.camera_locked = false;
-            let _ = event_tx.send(AgentEvent::CutsceneCue {
-                cue: CutsceneCue::CameraLock { lock: false },
-            });
+        let released_by_server = std::mem::take(&mut self.server_released)
+            && !matches!(
+                exit,
+                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+            );
+        if std::mem::take(&mut self.camera_locked) {
+            // No event end gives the camera back in the reference. A script that runs to its
+            // end does it, so the release here covers a script that this client cut short.
+            let cue = if released_by_server {
+                CutsceneCue::CameraKept
+            } else {
+                CutsceneCue::CameraLock { lock: false }
+            };
+            let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
         }
         if seats_camera {
             let _ = event_tx.send(AgentEvent::CutsceneCue {
@@ -3670,12 +3679,7 @@ impl CutsceneScope {
         }
         self.open = false;
         self.published = false;
-        if std::mem::take(&mut self.server_released)
-            && !matches!(
-                exit,
-                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
-            )
-        {
+        if released_by_server {
             let _ = event_tx.send(AgentEvent::CutsceneCue {
                 cue: CutsceneCue::ScreenColourHold,
             });
@@ -13273,6 +13277,38 @@ pub(crate) mod tests {
                 "{exit:?} must close the session last: {events:?}"
             );
             assert!(!scope.is_open(), "{exit:?}");
+        }
+    }
+
+    #[test]
+    fn a_server_release_keeps_the_camera_the_script_took() {
+        for (exit, kept) in [
+            (EventSessionExit::ScriptEnded, true),
+            (EventSessionExit::ZoneChanged, false),
+        ] {
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            scope.push(
+                ResolvedCue::Scene(CutsceneCue::CameraLock { lock: true }),
+                &tx,
+            );
+            scope.server_release();
+            scope.end(exit, &tx);
+            let events = drain(&mut rx);
+            let cues = events
+                .iter()
+                .filter(|event| {
+                    matches!(
+                        event,
+                        AgentEvent::CutsceneCue {
+                            cue: CutsceneCue::CameraKept
+                        }
+                    )
+                })
+                .count();
+            assert_eq!(cues, usize::from(kept), "{exit:?}: {events:?}");
+            assert_eq!(camera_locks(&events).contains(&false), !kept, "{exit:?}");
         }
     }
 

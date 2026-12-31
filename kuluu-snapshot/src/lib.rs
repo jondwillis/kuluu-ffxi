@@ -2077,8 +2077,9 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub myroom: Option<MyRoom>,
 
-    /// `Some(map)` while a running event shows its own scene map (opcode 0x34):
-    /// the map number whose model DAT is drawn in place of the current zone's.
+    /// `Some(map)` while an event's own scene map (opcode 0x34) is loaded: the
+    /// map number whose model DAT is drawn in place of the current zone's. It
+    /// can outlast the event.
     /// It is a zone id, or 744 for the roster map.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
@@ -2089,8 +2090,8 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub area_zone: Option<u16>,
 
-    /// `Some(id)` while a running event shows sub-area interior `id` (opcode
-    /// 0x75 case 0) in place of its shell. It belongs to the scene map when
+    /// `Some(id)` while the interior `id` that an event opened (opcode 0x75 case 0)
+    /// is shown in place of its shell. It belongs to the scene map when
     /// [`Self::event_scene_zone`] is set, else to the current zone.
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
@@ -5484,6 +5485,10 @@ pub enum CutsceneCue {
     /// Opcode 0xAB case 0x11: every actor but the own player fades in again from
     /// [`ViewerEvent::CutsceneEnded`].
     ActorModelsReleased,
+    /// The server released the running event (s2c 0x052 case 2) while the script held the camera.
+    /// The camera stays held past [`ViewerEvent::CutsceneEnded`], until a script's
+    /// `CameraLock { lock: false }`, a zone change or session loss.
+    CameraKept,
 }
 
 /// The text one 0x028 result shows over its target.

@@ -1063,9 +1063,12 @@ pub fn dispatch_movement_system(
     // actor spawns behind and the loading overlay lifts on. A zone with no DAT
     // mapping (effective id None) also holds: with no geometry there is nothing
     // to fall onto, so standing at the server's z is taken as the retail answer (unverified).
-    // An event scene map does not ground the wire pose. Its floor would move the player in
-    // the zone, as the Ancestry Moogle meadow lies 14.2 yalms above the Port Bastok pose.
-    let geometry_ready = state.snapshot.event_scene_zone.is_none()
+    // An event scene map does not ground the wire pose while the event runs. Its floor would
+    // move the player in the zone, as the Ancestry Moogle meadow lies 14.2 yalms above the Port
+    // Bastok pose. A scene map that outlasts its event carries the player and stops them at its
+    // walls (docs/charts/npc-event-scene-map-at-end.md).
+    let geometry_ready = (state.snapshot.event_scene_zone.is_none()
+        || !env.cutscene.holds_player())
         && kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
             .is_some_and(|file| env.collision.source_file_id() == Some(file));
     let mut basis_pos = basis_pos;
