@@ -1039,6 +1039,9 @@ pub enum MenuKind {
 
     /// The Form and Dissolve rows, opened from the leader's Alliance row.
     PartyAlliance,
+    /// The Yes and No rows that the Party row opens while an invitation is
+    /// pending, in place of the Party rows.
+    PartyInvitation,
     /// The party invitation alert sound list.
     PartyAlarmType,
     /// The party search language list.

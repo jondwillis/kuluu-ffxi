@@ -564,6 +564,10 @@ fn entry_help(
             .get(cursor)
             .map_or("", |row| row.help)
             .to_string(),
+        MenuKind::PartyInvitation => crate::hud::party_menu::INVITATION_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
         MenuKind::PartyAlarmType => crate::hud::party_menu::alarm_help(cursor),
         MenuKind::PartyLanguages => crate::hud::party_menu::LANGUAGE_ROWS
             .get(cursor)
@@ -767,6 +771,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         crate::hud::party_menu::LANGUAGES_TITLE
     } else if kind == MenuKind::PartyAlliance {
         crate::hud::party_menu::ALLIANCE_TITLE
+    } else if kind == MenuKind::PartyInvitation {
+        menu::menu_title(MenuKind::Party(Default::default()))
     } else if matches!(kind, MenuKind::Blacklist | MenuKind::BlacklistOptions) {
         crate::hud::blacklist::help_for(kind).0
     } else if matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)) {
@@ -1093,6 +1099,12 @@ pub fn update_menu_help_bar(
                             hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
+                    None if l.kind == MenuKind::PartyInvitation => BarContent {
+                        title: help_bar_title(l.kind).to_string(),
+                        counter: None,
+                        hint: crate::hud::party_menu::invitation_question(&scene.snapshot)
+                            .unwrap_or_else(|| entry_help(l.kind, l.cursor, &dynamic, None)),
+                    },
                     // The macro editor shows its own hint.
                     None if matches!(
                         l.kind,

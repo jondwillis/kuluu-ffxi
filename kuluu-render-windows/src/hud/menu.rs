@@ -949,6 +949,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Party(role) => role.labels(),
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::PartyAlliance => &super::party_menu::ALLIANCE_LABELS,
+        MenuKind::PartyInvitation => &super::party_menu::INVITATION_LABELS,
         MenuKind::PartyAlarmType => &super::party_menu::ALARM_TYPE_LABELS,
         MenuKind::PartyLanguages => &super::party_menu::LANGUAGE_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
@@ -1021,6 +1022,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         | MenuKind::PartyAlliance
         | MenuKind::PartyAlarmType
         | MenuKind::PartyLanguages => "Party",
+        MenuKind::PartyInvitation => super::party_menu::INVITATION_TITLE,
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
         MenuKind::Currencies { .. } => "Currencies",

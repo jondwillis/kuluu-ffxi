@@ -110,7 +110,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.23",
-   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran."
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#bazaar-tax-note and #invitation-window. Both are built and not compared; checks g472_bazaar_tax and g473_invitation_window."
   }
  ]
 }

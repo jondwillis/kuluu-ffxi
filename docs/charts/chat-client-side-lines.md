@@ -289,7 +289,7 @@ The count leaves out the five shared printers and the log's own line wrapper (`0
 | `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
 | `0x101F4690` | Drop of a protected item | Format 48 | Message box | Missing: `kuluu-next-dwfc.6.22` |
 | `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Help line | Missing; built, see [below](#bazaar-tax-note) |
-| `0x10207960` | Window of a pending invitation | Formats 0, 1 | Window text | Missing: `kuluu-next-dwfc.6.23` |
+| `0x10207960` | Window of a pending invitation | Formats 0, 1 | Help line | Missing; built, see [below](#invitation-window) |
 | `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
 | `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
 | `0x101DA5D0`, `0x100A9700`, `0x100CEE00` | No caller found | - | - | Not reachable |
@@ -347,6 +347,20 @@ The help line over another player's wares is entry 47 of 55651 ("Purchase mercha
 
 Kuluu: always showed the plain line. It now follows this rule with the rate of the last listed ware. No zone of the local server
 data sets a tax, so a comparison needs an injected record.
+
+### Invitation window
+
+The Party row of the main menu (`0x10202CF0`) opens window `prtyjoin` while an invitation is pending. Without one it opens the Party rows.
+
+- The frame reads "Accept Invite?" with the rows Yes and No, one above the other (layout and sprites of `ROM/119/51.DAT`). The cursor starts on
+  Yes; a recorded state shows the window over the main menu with row 0 of 2 (`docs/feature-census-layout-witnesses-t17.json`).
+- The help line is format 0 for a party invitation and format 1 for an alliance one, with the inviter's name. The window writes it again
+  after each cursor move (`0x10207960`), so the row helps "Accept invitation." and "Decline invitation." do not stay.
+- Yes sends c2s 0x074 with 1, and No sends 0. Both clear the invitation and close this window (`0x102079E0`). The main menu stays.
+- Escape closes the window and keeps the invitation.
+
+Kuluu: opened the Party rows. It now opens this window. The snapshot has a new field, `party_invite_alliance`. The help-bar title is not read;
+Kuluu keeps "Party" there.
 
 ## Not read
 

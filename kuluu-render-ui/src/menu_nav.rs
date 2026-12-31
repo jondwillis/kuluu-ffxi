@@ -314,6 +314,8 @@ pub enum PartyIntent {
     MemberList,
     /// Open the list of characters asking to join.
     ViewRequest,
+    /// Accept or decline the pending party or alliance invitation.
+    AnswerInvitation { accept: bool },
     /// Raise or lower the seek-party flag (solo Seek Party row).
     SeekParty,
     /// Raise or lower the autogroup flag (solo Autogroup row).

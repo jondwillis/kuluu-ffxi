@@ -310,11 +310,12 @@ pub(super) fn confirm_menu_at_cursor(
             None
         }
         MenuDispatch::OpenSubmenu(submenu) => {
-            // The Party rows depend on the role at the time the menu opens.
+            // The Party rows depend on the role at the time the menu opens, and
+            // a pending invitation opens its question instead.
             let submenu = match submenu {
-                MenuKind::Party(_) => MenuKind::Party(
-                    kuluu_render::hud::party_menu::PartyRole::of(&scene_state.snapshot),
-                ),
+                MenuKind::Party(_) => {
+                    kuluu_render::hud::party_menu::party_row_menu(&scene_state.snapshot)
+                }
                 other => other,
             };
             // Refresh the job-emote/chair unlock bits whenever the Emote List
