@@ -51,16 +51,11 @@ impl Plugin for BaselineEventHudPlugin {
     }
 }
 
-/// Writes only `Visibility`; `yield_compass_and_clock` owns the compass cluster's `Display`.
+/// Hides the status icons, and states the event for the compass, which `yield_compass_and_clock`
+/// hides.
 fn hide_clusters_during_events(
     mode: Option<Res<CutsceneMode>>,
-    mut compass: Query<
-        &mut Visibility,
-        (
-            With<kuluu_render_ui::hud_hide::CompassClockCluster>,
-            Without<kuluu_render_ui::hud_hide::StatusIconCluster>,
-        ),
-    >,
+    mut compass: Query<&mut kuluu_render_ui::hud_hide::CompassHides>,
     mut icons: Query<&mut Visibility, With<kuluu_render_ui::hud_hide::StatusIconCluster>>,
 ) {
     let visibility_while = |hidden: bool| {
@@ -71,8 +66,10 @@ fn hide_clusters_during_events(
         }
     };
     let active = mode.as_ref().is_some_and(|mode| mode.active);
-    for mut visibility in &mut compass {
-        visibility.set_if_neq(visibility_while(active));
+    for mut hides in &mut compass {
+        if hides.event != active {
+            hides.event = active;
+        }
     }
     let holds_camera = mode.is_some_and(|mode| mode.active && mode.camera_locked);
     for mut visibility in &mut icons {
@@ -1553,11 +1550,14 @@ mod tests {
         app.add_plugins(BaselineEventHudPlugin);
         let cluster = app
             .world_mut()
-            .spawn((
-                kuluu_render_ui::hud_hide::CompassClockCluster,
-                Visibility::Inherited,
-            ))
+            .spawn(kuluu_render_ui::hud_hide::CompassClockCluster)
             .id();
+        let event_hides = |app: &App| {
+            app.world()
+                .get::<kuluu_render_ui::hud_hide::CompassHides>(cluster)
+                .unwrap()
+                .event
+        };
         let icons = app
             .world_mut()
             .spawn((
@@ -1566,18 +1566,12 @@ mod tests {
             ))
             .id();
         step(&mut app, 0.0);
-        assert_eq!(
-            *app.world().get::<Visibility>(cluster).unwrap(),
-            Visibility::Inherited
-        );
+        assert!(!event_hides(&app));
         // This fixture leaves the cutscene sets unordered, so allow a frame.
         push(&mut app, ViewerEvent::CutsceneStarted { event_id: 8700 });
         step(&mut app, 0.1);
         step(&mut app, 0.1);
-        assert_eq!(
-            *app.world().get::<Visibility>(cluster).unwrap(),
-            Visibility::Hidden
-        );
+        assert!(event_hides(&app));
         assert_eq!(
             *app.world().get::<Visibility>(icons).unwrap(),
             Visibility::Inherited,
@@ -1592,10 +1586,7 @@ mod tests {
         push(&mut app, ViewerEvent::CutsceneEnded);
         step(&mut app, 0.1);
         step(&mut app, 0.1);
-        assert_eq!(
-            *app.world().get::<Visibility>(cluster).unwrap(),
-            Visibility::Inherited
-        );
+        assert!(!event_hides(&app));
     }
 
     /// With the baseline default a camera lock leaves the HUD; an explicit

@@ -92,6 +92,7 @@ ABSOLUTE_NODE_REASONS = {
         "list_view/plates": "item art and stack count drawn over the slot plate",
         "chrome": "panel chrome layers and the title that straddles the top rule",
         "compass": "compass art placed from the heading",
+        "compass/presence": "the leaving compass drawn at the place of the window that covers it",
         "entity_hover_card": "card follows the pointer",
         "equipment_screen": "slot, badge and icon overlays on their plates, and the scrollbar dock on the frame edge",
         "equipment_screen/captions": "caption glyph art drawn over its cell from glyph coordinates",

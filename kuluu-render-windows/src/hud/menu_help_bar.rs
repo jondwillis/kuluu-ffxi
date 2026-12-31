@@ -1510,7 +1510,18 @@ pub fn update_menu_help_bar(
                         .macro_bar
                         .as_ref()
                         .and_then(|help| help.0.clone())
-                        .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
+                        .or_else(|| {
+                            sources
+                                .objective
+                                .as_ref()
+                                .filter(|_| {
+                                    sources
+                                        .objective_return
+                                        .as_ref()
+                                        .is_none_or(|wait| wait.ready())
+                                })
+                                .and_then(|help| help.0.clone())
+                        })
                 };
                 let line = match sources.death.as_deref() {
                     Some(death) => death.bar_or_else(other),
@@ -1770,6 +1781,7 @@ pub struct HelpSources<'w> {
     config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
     objective: Option<Res<'w, crate::hud::objective_utility::ObjectiveHelpText>>,
+    objective_return: Option<Res<'w, crate::hud::objective_utility::ObjectiveHelpReturn>>,
     // Map presentation providers are not installed on wasm.
     #[cfg(not(target_arch = "wasm32"))]
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
