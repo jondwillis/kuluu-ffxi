@@ -5562,6 +5562,16 @@
    "bead": "kuluu-next-dwfc.3.11",
    "evidence": "artifacts/implement-2d89/s79/loadwaits/load-ref-cs191.json; artifacts/implement-2d89/s79/loadwaits/load-kuluu-cs191.json; artifacts/implement-2d89/s79/loadwaits/result-load.txt",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that loaded a scene map is cancelled by the server: the map drawn afterwards (zone 256 event 185)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps drawing the event's room 3, 8 and 20 s after s2c 0x052 case 2. Kuluu draws the street at once. The player position is the same in both and does not move.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "docs/charts/npc-event-scene-map-at-end.md; artifacts/implement-2d89/s81/cancelplace/sheet.png; artifacts/implement-2d89/s81/cancelplace/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

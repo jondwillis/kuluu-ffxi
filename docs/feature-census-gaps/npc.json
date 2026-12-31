@@ -2103,6 +2103,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.41",
    "basis": "Static reading 2026-12-30: the reference turns the card with the page key, Kuluu shows the arrow only. No trial."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards",
+   "feature_id": "npc.event-that-loaded-a-scene-map-ends-norma-1d1c23",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.21",
+   "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared."
   }
  ]
 }
