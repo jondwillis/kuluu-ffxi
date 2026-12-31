@@ -80,6 +80,18 @@ pub struct MmbDebugInfo {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LookComp(pub EntityLook);
 
+/// The look the server gave an actor whose [`LookComp`] draws another one, such as another
+/// player under PC Armor Display Static. An actor without it draws the server's look.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReplacedLook(pub EntityLook);
+
+impl ReplacedLook {
+    /// The server's look that `drawn` came from.
+    pub fn source(replaced: Option<&Self>, drawn: &LookComp) -> EntityLook {
+        replaced.map_or(drawn.0, |replaced| replaced.0)
+    }
+}
+
 /// The look a model was loaded for, plus whether it was loaded in its mounted
 /// form. Mounting swaps in a whole extra animation DAT, so it re-keys the model
 /// exactly like a gear change does.

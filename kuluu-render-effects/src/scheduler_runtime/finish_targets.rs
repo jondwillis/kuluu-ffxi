@@ -4,12 +4,15 @@
 use super::*;
 use bevy::ecs::system::SystemParam;
 use kuluu_render_actors::ffxi_actor_render::{FfxiRenderRoot, LookChangeGap};
-use kuluu_render_core::components::{BodylessLook, EntityModel, LookComp, WorldEntity};
+use kuluu_render_core::components::{
+    BodylessLook, EntityModel, LookComp, ReplacedLook, WorldEntity,
+};
 use kuluu_render_core::snapshot::SceneState;
 
 type TargetModel = (
     Option<&'static WorldEntity>,
     Option<Ref<'static, LookComp>>,
+    Option<&'static ReplacedLook>,
     Option<&'static EntityModel>,
     Has<FfxiRenderRoot>,
     Has<BodylessLook>,
@@ -83,7 +86,8 @@ impl FinishTargets<'_, '_> {
         caster: Entity,
         q_scheds: &Query<&mut ActiveSchedulers>,
     ) -> TargetState {
-        let Ok((world, look, model, root, bodyless, gap)) = self.models.get(target) else {
+        let Ok((world, look, replaced, model, root, bodyless, gap)) = self.models.get(target)
+        else {
             return TargetState::Ready;
         };
         if target == caster || model.is_none() {
@@ -99,7 +103,8 @@ impl FinishTargets<'_, '_> {
             let entities = &self.scene.as_deref()?.snapshot.entities;
             entities.iter().find(|e| e.id == world.id)?.drawn_look()
         });
-        let changes = look.is_changed() || reported.is_some_and(|reported| reported != look.0);
+        let changes = look.is_changed()
+            || reported.is_some_and(|reported| reported != ReplacedLook::source(replaced, &look));
         let holds = !changes
             || q_scheds
                 .get(target)

@@ -10,7 +10,7 @@ use super::config_pages::{CHARACTER_MODELS, CLIPPING_PLANE};
 const SHADOWS: ConfigKey = ConfigKey::new("shadows");
 const FOOTSTEP_EFFECTS: ConfigKey = ConfigKey::new("footstep_effects");
 /// Value 1 is PC Armor Display Static, which `hidearmor on` selects.
-pub(super) const PC_ARMOR_DISPLAY: ConfigKey = ConfigKey::new("pc_armor_display");
+pub(super) const PC_ARMOR_DISPLAY: ConfigKey = ConfigKey::PC_ARMOR_DISPLAY;
 
 /// `distance` takes 0 to 10; the Clipping Plane slider takes 0 to 25.
 const DISTANCE_MAX: i64 = 10;
