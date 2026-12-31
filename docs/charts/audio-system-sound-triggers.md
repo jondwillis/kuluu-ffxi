@@ -132,7 +132,8 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 - The refusals of OK, in order: a forbidden state, a crystal or a material that is gone or locked (no line), more than eight units
   (Notice 15), no material (Errors 99), a full bag (Errors 140), healing (Errors 81), and a repeat that comes too soon (Errors 100).
 - Kuluu refuses locally for no material and while a request waits for its answer. The second one prints no line yet.
-- The History window was not read for its sounds. Kuluu reports none there.
+- Not read: where the keys go after Escape in the count control. Kuluu gives them to the slot.
+- The History window has its own handlers (0x101e4280 and 0x101e4870), which were read only in part. Kuluu reports no cue of its own there.
 
 ### Monster species and instincts
 

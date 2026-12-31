@@ -1112,7 +1112,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.37",
-   "basis": "The key handler of the filter box was not found by its window name. Its window key plays 13 (docs/charts/ui-menus-window-key-panes.md). The History window of Synthesis was not read for its sounds, and Kuluu reports none there. A Synthesis OK while a request waits prints no line in Kuluu; the reference prints Errors 100.",
+   "basis": "The key handler of the filter box was not found by its window name. Its window key plays 13 (docs/charts/ui-menus-window-key-panes.md). The History window of Synthesis has its own handlers (0x101E4280 list, 0x101E4870 box): a confirm plays 2, and a pane key and the cancel of the box play 13. Its other sounds were not read, and Kuluu reports none there. A Synthesis OK while a request waits prints no line in Kuluu; the reference prints Errors 100.",
    "reachability": "The linkshell concierge list; Synthesis, History with one recipe. Sound log."
   }
  ]
