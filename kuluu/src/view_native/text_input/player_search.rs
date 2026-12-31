@@ -31,7 +31,7 @@ use kuluu_render::hud::row_options::{
 use kuluu_snapshot::{PlayerSearchScope, PlayerSearchState};
 
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
-use crate::view_native::command_surface::{CommandFeedback, MessageResource};
+use crate::view_native::command_surface::{notice_message, CommandFeedback, MessageResource};
 
 /// One player search request, from the area list or a command.
 #[derive(Message, Debug, Clone, PartialEq, Eq)]
@@ -897,6 +897,17 @@ fn result_line(scope: PlayerSearchScope, total: u16) -> CommandFeedback {
     CommandFeedback::numbered_message(MessageResource::Formats, index as u16, u32::from(total))
 }
 
+/// The line after the result line when the list holds fewer people than the
+/// server found.
+fn truncated_line(answer: &kuluu_snapshot::PlayerSearchView) -> Option<CommandFeedback> {
+    (answer.rows.len() < usize::from(answer.total)).then(|| {
+        CommandFeedback::game_message(
+            MessageResource::Notices,
+            notice_message::SEARCH_LIST_TRUNCATED,
+        )
+    })
+}
+
 /// What one frame of reconciliation does.
 #[derive(Debug, PartialEq, Eq)]
 enum Reconciled {
@@ -958,6 +969,9 @@ fn reconcile_player_search(
             Reconciled::Answered { scope, total } => {
                 queries.pending = None;
                 feedback.write(CommandFeedbackEmitted(result_line(scope, total)));
+                if let Some(line) = truncated_line(&scene.snapshot.player_search) {
+                    feedback.write(CommandFeedbackEmitted(line));
+                }
                 if pending.opened {
                     fill_results(&mut mode, pending.revision);
                 } else {
@@ -1497,6 +1511,24 @@ mod tests {
         );
     }
 
+    #[test]
+    fn a_shortened_result_list_is_noted_after_the_count() {
+        let mut view = PlayerSearchView {
+            total: 1,
+            ..Default::default()
+        };
+        assert!(matches!(
+            truncated_line(&view),
+            Some(CommandFeedback::GameMessage {
+                resource: MessageResource::Notices,
+                index: notice_message::SEARCH_LIST_TRUNCATED,
+                ..
+            })
+        ));
+        view.rows.push(Default::default());
+        assert!(truncated_line(&view).is_none());
+    }
+
     fn pending(scope: PlayerSearchScope) -> PendingSearch {
         PendingSearch {
             revision: 3,
@@ -1518,6 +1550,7 @@ mod tests {
                 state,
                 revision,
                 total: 2,
+                rows: vec![Default::default(); 2],
                 ..Default::default()
             },
             ..Default::default()

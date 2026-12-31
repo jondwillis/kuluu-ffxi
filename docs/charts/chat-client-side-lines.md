@@ -238,8 +238,8 @@ Kuluu had the button rows only. It now follows this rule, with 1 second for the 
 | Id | Use | Kuluu |
 | ---: | --- | --- |
 | 130, 132, 133 | Texts that the client sends to the GM (`0x100E3570`), as the calls show: a question in an event, a question that an event cancels, and a cancel | No gap of a printed line. The player sees nothing. Compare the reply of the GM question packet instead |
-| 191 | Below a search list that was cut (`0x1020C240`) | No id. Needs a search with more results than the server returns |
-| 4 | Region Info: an area under no country's control (`0x101E98F0`) | No id |
+| 191 | Below a search list that was cut (`0x1020C240`) | Missing; built. Printed when the rows are fewer than the count. LSB sends 40 rows at most, in frames of 20. Kuluu read the first frame only and now reads all |
+| 4 | Region Info: an area under no country's control (`0x101E98F0`) | Missing; built. It needs owner value 6 in s2c 0x05E (`0x101E96C0`: help kind = owner + 3). LSB never sends 6 |
 | 195 to 209, 213, 214 | Help Desk (`0x10218060`) | `kuluu-next-dwfc.6.17`, worker w304 |
 
 ## Direct prints
@@ -250,12 +250,11 @@ These functions build the text themselves and call the log (`0x10129090`) or the
 
 | Verdict | Functions |
 | --- | ---: |
-| Same | 45 |
-| Different or missing, built here | 4 |
-| Missing, owned by a Bead | 6 |
+| Same | 50 |
+| Different or missing, built here | 6 |
+| Missing, owned by a Bead | 4 |
 | Auction house, not compared here | 2 |
-| Not reachable in play | 9 |
-| Trigger not read | 6 |
+| Not reachable in play | 10 |
 
 The count leaves out the five shared printers and the log's own line wrapper (`0x10137A70`).
 
@@ -290,12 +289,16 @@ The count leaves out the five shared printers and the log's own line wrapper (`0
 | `0x101F4690` | Drop of a protected item | Format 48 | Message box | Missing: `kuluu-next-dwfc.6.22` |
 | `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Help line | Missing; built, see [below](#bazaar-tax-note) |
 | `0x10207960` | Window of a pending invitation | Formats 0, 1 | Help line | Missing; built, see [below](#invitation-window) |
-| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
+| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Formats 28 and 29: same text. Format 27 had a fixed 12; it now has the stack size of the item. Error 176, a charged item that is not full: not compared, `kuluu-next-dwfc.6.16` |
 | `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
 | `0x101DA5D0`, `0x100A9700`, `0x100CEE00` | No caller found | - | - | Not reachable |
 | `0x10098610` | s2c 0x0B7: list of user names and numbers | Formats in the program | Log | Not reachable: a service list |
 | `0x10200EB0`, `0x10200F30`, `0x102010C0`, `0x102023F0` | Friend messages of PlayOnline: failed send, reading | Formats 45, 111, 112 | 123, 18 | Not reachable without PlayOnline |
-| `0x100767C0`, `0x100A1580`, `0x100A2580`, `0x100C3480`, `0x101DED50`, `0x101ED100` | Not read | - | - | Open: `kuluu-next-dwfc.6.23` |
+| `0x100767C0` | s2c 0x05A with a refused text (`0x100A06E0`, through `0x100767F0`): /aim without a ranged weapon | Notice 102 | 121 | Same |
+| `0x100A1580`, `0x100A2580` | s2c 0x014 (text at 0x0C) and s2c 0x016 (text at 7) | Text of the packet | 191 | Same |
+| `0x100C3480` | Queue tick of the message manager (`0x100C33D0`): prints each battle and system message after its wait | The queued line | Of the message | Same |
+| `0x101DED50` | Reply to a search comment request (`0x1020CA50`) | Header and three comment lines | 204 | Same |
+| `0x101ED100` | Failed delete of a PlayOnline friend message (`0x101ECFA0`, `0x100E82E0`) | Two texts of the caller | 121 | Not reachable: the pinned runtime and LSB have no PlayOnline messages |
 
 ### Requests to join
 
@@ -364,7 +367,7 @@ Kuluu keeps "Party" there.
 
 ## Not read
 
-- The unit of the 180 limit of a repeated request to join, and the six printers named above.
+- The unit of the 180 limit of a repeated request to join.
 - The writers of the state word `0x1047E5AC` and of the chat log view state.
 - Whether a chat line can open over each window with the flag that error 69 tests.
 - The order of the trade line and the notice of a partial guild trade. Kuluu keeps the recorded order: notice first.

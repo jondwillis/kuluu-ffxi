@@ -367,6 +367,11 @@ fn retail_strings_exact() {
         CHAT_PARTIAL_STACK,
         "You can only place a single item or a set of 12 such items on auction."
     );
+    assert_eq!(partial_stack_text(12), CHAT_PARTIAL_STACK);
+    assert_eq!(
+        partial_stack_text(99),
+        "You can only place a single item or a set of 99 such items on auction."
+    );
     assert_eq!(sale_unit(12, 12), SaleUnit::Stack);
     assert_eq!(sale_unit(6, 12), SaleUnit::Single);
     assert_eq!(sale_unit(1, 12), SaleUnit::Single);

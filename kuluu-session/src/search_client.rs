@@ -252,9 +252,9 @@ pub async fn player_comment(endpoint: &SearchEndpoint, id: u32) -> Result<Player
     .context("search comment request timed out")?
 }
 
-/// One player search round trip. Every observed answer was one final frame;
-/// a frame without the final flag is reported, since its follow-up is
-/// unobserved.
+/// One player search round trip. The server queues every frame of a long
+/// answer at once (LSB `SearchHandler::SendPlayersList`), so the frames after
+/// the first are read without another request.
 async fn query_player_search<S: AsyncRead + AsyncWrite + Unpin>(
     stream: &mut S,
     request: PlayerSearchRequest,
@@ -267,17 +267,21 @@ async fn query_player_search<S: AsyncRead + AsyncWrite + Unpin>(
         .write_all(&frame)
         .await
         .context("sending player search request")?;
-    let answer = read_frame(stream).await?;
-    let body = crypto.decrypt_response(&answer)?;
-    let page = search::parse_player_search(&body)?;
-    if !page.is_final {
-        tracing::warn!(
-            total = page.total,
-            rows = page.players.len(),
-            "player search answer continues past one frame; only the first is read"
-        );
+    let mut found: Option<PlayerSearchPage> = None;
+    loop {
+        let answer = read_frame(stream).await?;
+        let body = crypto.decrypt_response(&answer)?;
+        let mut page = search::parse_player_search(&body)?;
+        let last = page.is_final || page.players.is_empty();
+        if let Some(mut earlier) = found.take() {
+            earlier.players.append(&mut page.players);
+            page.players = earlier.players;
+        }
+        if last {
+            return Ok(page);
+        }
+        found = Some(page);
     }
-    Ok(page)
 }
 
 async fn connect(endpoint: &SearchEndpoint) -> Result<TcpStream> {
@@ -385,6 +389,11 @@ mod tests {
                 let item_id = (offset + row) as u16 + 1;
                 frame[off..off + 2].copy_from_slice(&item_id.to_le_bytes());
             }
+            self.seal(frame)
+        }
+
+        /// Hashes, encrypts and keys a plain frame as the server sends it.
+        fn seal(&self, mut frame: Vec<u8>) -> Vec<u8> {
             let len = frame.len();
             frame[0..2].copy_from_slice(&(len as u16).to_le_bytes());
             frame[4..8].copy_from_slice(&ffxi_proto::search::MAGIC_IXFF.to_le_bytes());
@@ -610,6 +619,40 @@ mod tests {
         assert_eq!(page.total, 2);
         let names: Vec<_> = page.players.iter().map(|p| p.name.as_str()).collect();
         assert_eq!(names, ["Surveynat", "Surveyref"]);
+    }
+
+    /// A long answer spans several frames after one request; the rows of all
+    /// of them are kept.
+    #[tokio::test]
+    async fn a_player_search_reads_every_frame_of_the_answer() {
+        const CAPTURE: &str =
+            include_str!("../../ffxi-proto/testdata/search/player_search_area.hex");
+        let request = hex_line(CAPTURE, "request ");
+        let response = hex_line(CAPTURE, "response ");
+        let client_key = u32::from_le_bytes(request[request.len() - 4..].try_into().unwrap());
+        let seed = 0x093D_CEE2;
+        let query = PlayerSearchRequest::area(107).expect("one-byte zone");
+        let mut crypto = SearchCrypto::new();
+        crypto.encode_player_search_request_seeded(query.clone(), client_key, seed);
+        let plain = crypto.decrypt_response(&response).expect("captured answer");
+        let (mut client, mut server) = tokio::io::duplex(4096);
+        let serve = tokio::spawn(async move {
+            let mut lsb = FakeSearchServer::new();
+            lsb.accept(&mut read_request(&mut server).await);
+            for last in [false, true] {
+                let mut frame = plain.clone();
+                if !last {
+                    frame[RESPONSE_FLAGS_OFFSET] &= !RESPONSE_FINAL_FLAG;
+                }
+                server.write_all(&lsb.seal(frame)).await.unwrap();
+            }
+        });
+        let page = query_player_search(&mut client, query, client_key, seed)
+            .await
+            .expect("player search");
+        serve.await.unwrap();
+        let names: Vec<_> = page.players.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Surveynat", "Surveyref", "Surveynat", "Surveyref"]);
     }
 
     /// Replays the reference's Link List exchange for a one-member shell.

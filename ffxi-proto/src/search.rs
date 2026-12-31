@@ -1509,9 +1509,8 @@ impl ConditionBits {
 }
 
 /// A player-search answer. `total` is the count the server reports at 0x0E;
-/// the log line and the window title use it. Every observed answer came in
-/// one final frame whose entries matched the count, so whether a larger
-/// answer spans several frames is unknown.
+/// the log line and the window title use it. An answer can span several
+/// frames, and `players` can stay below the count: LSB sends 40 at most.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlayerSearchPage {
     pub total: u16,
