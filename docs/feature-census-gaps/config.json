@@ -2813,12 +2813,65 @@
    "family": "config",
    "scenario": "/emotetrust effect",
    "feature_id": "config.emotetrust-effect-daf04f",
-   "state": "retail-only",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-1yjl.20",
-   "basis": "The reference has no reader of the flag besides the command handler, and the command reply line matched on 2026-12-25 (implement-0e8f-w80). The linked emotion needs alter ego emotes from the retail server, which LSB does not send.",
-   "reachability": "Unreachable locally: needs server-side alter ego emote behaviour, which LSB does not provide as far as read",
-   "reason": "Alter ego emotes come from the retail server only; the reference has no local effect of the flag."
+   "owner_bead": "kuluu-next-dwfc.38",
+   "basis": "Static read of both clients only; neither client observed. The older text said that the reference has no reader; its emote handler tests the switch",
+   "reachability": "LSB sends no alter ego in the emote packet; inject s2c 0x05A with a trust entry on a local server",
+   "chart": "docs/charts/config-options-without-effect.md#alter-ego-emotes",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which alter ego states refuse the emote on screen"
+   ],
+   "chart_kuluu": "different"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Log and Font Colors > Chat: NPC conversations, Messages and trust speech lines follow their row's window and colour",
+   "feature_id": "config.config-log-and-font-colors-chat-npc-conv-3be119",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.35",
+   "basis": "Static read of both clients only; neither client observed",
+   "reachability": "LSB trial: Multi-window Vertical, talk to a shop NPC and an event NPC, call a trust; switch and recolour the rows",
+   "chart": "docs/charts/config-options-without-effect.md#chat-rows-that-no-line-uses",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What prints modes 17 and 18"
+   ],
+   "chart_kuluu": "different"
+  },
+  {
+   "family": "config",
+   "scenario": "/layoutctrl type1 and type2: reply line and the arrows of a carried furnishing",
+   "feature_id": "config.layoutctrl-type1-and-type2-reply-line-an-0847df",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.36",
+   "basis": "Static read of both clients only; neither client observed",
+   "reachability": "LSB trial: own Mog House with a furnishing; Layout, view from the north",
+   "chart": "docs/charts/config-options-without-effect.md#layout-control-type-2",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the type survives a relogin on screen"
+   ],
+   "chart_kuluu": "different"
+  },
+  {
+   "family": "config",
+   "scenario": "PC Armor Display Static draws another player in the fixed armour set at the next look",
+   "feature_id": "config.pc-armor-display-static-draws-another-pl-6cad3d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.37",
+   "basis": "Static read of both clients, and stored reference frames of survey-8409-k that contradict the matched row",
+   "reachability": "LSB trial, two characters: the peer wears armour of a model other than 8 and changes one piece",
+   "chart": "docs/charts/config-options-without-effect.md#pc-armor-display-static",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a player who enters view under Static takes the set at once on screen"
+   ],
+   "chart_kuluu": "different"
   }
  ]
 }
