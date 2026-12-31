@@ -94,7 +94,49 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "The own character in a costume of model file 2372."
+   "reachability": "Lock on to a monster of model 1072 (file 2372) or 2162 (file 52457)."
+  },
+  {
+   "family": "camera",
+   "scenario": "Free camera look height of the own body in a costume that sets its own point (routine stage 0xBD)",
+   "feature_id": "camera.free-camera-look-height-of-the-own-body-cb0533",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "The own character in a costume of model 2917 (file 53212) or 2957 (file 53252)."
+  },
+  {
+   "family": "camera",
+   "scenario": "Lock-on aim height at a sliding or large monster: 0.8 of its head point",
+   "feature_id": "camera.lock-on-aim-height-at-a-sliding-or-large-d1c639",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Lock on to a monster whose Info byte 0 is 1 or 2, first person and chase camera."
+  },
+  {
+   "family": "camera",
+   "scenario": "Lock-on aim height of a Tarutaru player: 0.8 of the height that other races aim at",
+   "feature_id": "camera.lock-on-aim-height-of-a-tarutaru-player-06a65c",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "The same lock with a Tarutaru and with a Hume, first person and chase camera."
   }
  ]
 }

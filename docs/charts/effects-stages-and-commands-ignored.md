@@ -63,7 +63,7 @@ An update command and its creation command are one row. The creation command is 
 | 19 | other 16, monster skill 2, global 1 | stage `0x48` | Changes how strongly the body of the source actor bends the picture behind it. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end: [chart](effects-sound-rail-and-height.md). | `0x10050274` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 16 | weapon skill 7, other 6, monster or model 3 | update `0x39` | The highlight green follows a track (creation `0x5D`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
-| 14 | monster or model 14 | stage `0xAD` | Selects the body point of the global camera height. | `0x1005C769` | Unknown stage, skipped | kuluu-next-dwfc.4.76 |
+| 14 | monster or model 14 | stage `0xAD` | Selects the body point that a lock on the actor aims at. See "Body stages". | `0x1005C769` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.76 |
 | 11 | weapon skill 7, other 3, monster skill 1 | generator life `0x08` | The z rotation of the spawn ring follows a track. | `0x10049CEC` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 11 | other 8, monster or model 3 | update `0x3A` | The highlight blue follows a track (creation `0x5E`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 10 | monster or model 9, monster skill 1 | stage `0xAC` | Selects the death routine: `dead` or `1ead`. | `0x1005C1CB` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.70 |
@@ -407,10 +407,26 @@ These stages set one value of the routine's actor. The value stays until another
 - Kuluu takes the clip of the routine's file first for every actor, so a trust with the flag already matches.
 - Not settled: which clip an actor without the flag plays when both hold the id.
 
-### Camera height point (stage `0xAD`, not applied)
+### Lock-on point (stage `0xAD`)
 
-- The byte at `+8` selects the body point that gives the camera height (`0x100D6670`). Two camera functions read it (`0x1001EE60`, `0x10020BA0`).
-- Only the camera's own subject uses it: the own character, or an actor that the camera follows.
+- The byte at `+8` (`+0x8A8`) selects the body point of a target. A camera that is locked on that target aims at the height of the point.
+- An earlier version of this chart said that the followed body itself uses the value. That was wrong.
+- The height is read once, when the lock starts (`0x100C5440`, `0x100C54C0`), by `0x100D6670`. Two camera functions use it while the lock holds:
+  - The chase camera (`0x1001EE60`) looks at the middle between this height and reference 13 of the player.
+  - The first-person camera (`0x10020BA0`) looks at the height itself.
+- Without the stage, the target aims at reference 7. A model with movement type 1 (sliding) or 2 (large) in its Info chunk
+  aims at 0.8 of the height of reference 5.
+- Doors and transports (client look sizes 3 to 5) do not set a height. The camera then keeps the height of the lock before.
+- A Tarutaru player (race 5 or 6) takes 0.8 of the height, whatever the target is.
+- 14 model files set it, in `init` or in the `nam0` that `init` calls: point 2 (above the head) in 6 files, 12 in 4, 46 in 3 and 28 in 1.
+- Applied since 2026-12-30 (`lock_target_anchor.rs`), with the 0.8 rules.
+
+### Free camera point (stage `0xBD`)
+
+- The byte at `+8` (`+0x8A9`) selects the body point that the free chase camera looks at while it follows this body (`0x1001F325`).
+- The look-at height is the height of the point, read in each frame. It replaces `0.6 * H` of the body. First person does not use it.
+- Files 53212 and 53252 (models 2917 and 2957) set point 31 in `init`. Only the own character in a costume can show it.
+- Applied since 2026-12-30 (`camera_collision.rs`).
 
 ## No visible effect in the reference
 
@@ -443,7 +459,7 @@ These stages set one value of the routine's actor. The value stays until another
 | 61 | creation `0x01`, first word (`0x40000000`) | The same search found no reader. |
 | 10 | stage `0x86`, `0x1005968F` | Sets entity bit `+0x128` `0x80` on the source (Invisible, Hide). No reader was found. |
 
-- The camera modes that read the `0xAD` height, and its default point. See "Body stages".
+- The lock-on height for a rider as the target. Kuluu keeps its fixed height in first person.
 - The point that the target arrow takes before an actor runs stage `0x9E`. Kuluu keeps the above-head point.
 - Whether a cast that ends early also ends the `0xB4` lift. Kuluu ends it with the routine.
 - What the resting step of the weapon parts draws while stage `0xB6` keeps it (`0x100D5FE0`, `0x100D6180`).
@@ -454,6 +470,6 @@ These stages set one value of the routine's actor. The value stays until another
 
 ## Not read: fewer than 5 files
 
-generator life `0x0E` 2, generator life `0x10` 3, stage `0x49` 2, update `0x30` 3, update `0x61` 3, update `0x66` 2, stage `0x7B` 4, stage `0xC0` 3, stage `0x7E` 2, stage `0xA6` 2, stage `0xAB` 2, stage `0xBD` 2, stage `0xC3` 2, stage `0xC2` 1, stage `0xA1` 1, stage `0xAF` 1, update `0x6A` 2, creation `0x86` 1, creation `0x57` 1, creation `0x7E` 3, creation `0x7F` 2.
+generator life `0x0E` 2, generator life `0x10` 3, stage `0x49` 2, update `0x30` 3, update `0x61` 3, update `0x66` 2, stage `0x7B` 4, stage `0xC0` 3, stage `0x7E` 2, stage `0xA6` 2, stage `0xAB` 2, stage `0xC3` 2, stage `0xC2` 1, stage `0xA1` 1, stage `0xAF` 1, update `0x6A` 2, creation `0x86` 1, creation `0x57` 1, creation `0x7E` 3, creation `0x7F` 2.
 
 - From this list, life `0x0E` and `0x10`, stage `0x49`, updates `0x30`, `0x61` and `0x66` belong to the rows above and share their Beads.

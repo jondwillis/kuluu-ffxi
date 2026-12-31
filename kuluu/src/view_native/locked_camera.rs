@@ -22,11 +22,6 @@ use super::input::RETAIL_MOVE_TICKS_PER_SEC;
 /// enters the look point.
 pub const PLAYER_POINT_SLOT: usize = 13;
 
-/// The target's camera point is its chest reference, read once when the lock begins (`FFXiMain.dll
-/// retail-2026-09` RVA 0xD66D2 / RVA 0xD6700 push 7, RVA 0xD66E1 / RVA 0xD670F store its height); only its
-/// height enters the look point.
-pub const TARGET_POINT_SLOT: usize = ffxi_dat::skel::standard_position::CHEST;
-
 /// The look point blends the two camera points half and half (`FFXiMain.dll retail-2026-09` RVA 0x1F50F).
 const LOOK_BLEND: f32 = 0.5;
 
@@ -75,7 +70,8 @@ pub struct LockedCamera {
 }
 
 /// What one frame of the lock reads from the world: both actors' feet and camera points, and the focal
-/// length it frames with ([`lock_focal`]).
+/// length it frames with ([`lock_focal`]). The target's point is read once when the lock begins
+/// ([`kuluu_render::lock_target_anchor::lock_point`]), and only its height enters the look point.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LockedWorld {
     pub player: Vec3,

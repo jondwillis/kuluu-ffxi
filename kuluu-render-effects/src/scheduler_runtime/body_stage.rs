@@ -4,6 +4,7 @@
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{BodyStage, StageKind};
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
+use kuluu_render_actors::lock_target_anchor::{CameraPoint, LockPoint};
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::nameplate_locator::{AnchorLift, MarkerPoint};
 use kuluu_snapshot::EntityLook;
@@ -82,6 +83,22 @@ pub fn apply_body_stages(
                         reference,
                         root: root.0,
                         offset: None,
+                    });
+                }
+            }
+            BodyStage::LockPoint(reference) => {
+                if let Ok(root) = q_root.get(ev.actor) {
+                    actor.try_insert(LockPoint {
+                        reference,
+                        root: root.0,
+                    });
+                }
+            }
+            BodyStage::CameraPoint(reference) => {
+                if let Ok(root) = q_root.get(ev.actor) {
+                    actor.try_insert(CameraPoint {
+                        reference,
+                        root: root.0,
                     });
                 }
             }
@@ -172,6 +189,21 @@ mod tests {
         fire(&mut app, actor, MARKER_REFERENCE, 0, 30);
         let point = app.world().get::<MarkerPoint>(actor).unwrap();
         assert_eq!((point.reference, point.root), (30, root));
+        const LOCK_POINT: u8 = 0xAD;
+        const CAMERA_POINT: u8 = 0xBD;
+        fire(&mut app, actor, LOCK_POINT, 0, 2);
+        fire(&mut app, actor, CAMERA_POINT, 0, 31);
+        assert_eq!(
+            app.world().get::<LockPoint>(actor),
+            Some(&LockPoint { reference: 2, root })
+        );
+        assert_eq!(
+            app.world().get::<CameraPoint>(actor),
+            Some(&CameraPoint {
+                reference: 31,
+                root
+            })
+        );
         fire(&mut app, actor, ANCHOR_LIFT, 600, (-1.5f32).to_bits());
         let lift = app.world().get::<AnchorLift>(actor).unwrap();
         assert_eq!((lift.rise, lift.frames_left), (1.5, 600.0));

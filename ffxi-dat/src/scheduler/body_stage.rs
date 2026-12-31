@@ -7,9 +7,11 @@ const BODY_SIZE_OPCODE: u8 = 0x99;
 const AUTO_RUN_STARTS_OPCODE: u8 = 0x9A;
 const MARKER_REFERENCE_OPCODE: u8 = 0x9E;
 const DEATH_ROUTINE_OPCODE: u8 = 0xAC;
+const LOCK_POINT_OPCODE: u8 = 0xAD;
 const ANCHOR_LIFT_OPCODE: u8 = 0xB4;
 const BODY_RACE_OPCODE: u8 = 0xB7;
 const FORCED_STEPS_OPCODE: u8 = 0xBC;
+const CAMERA_POINT_OPCODE: u8 = 0xBD;
 const VALUE_OFFSET: usize = 8;
 
 /// An authored float that keeps its bits, so [`StageKind`] stays `Eq`.
@@ -30,6 +32,10 @@ pub enum BodyStage {
     AutoRunStarts { off: bool },
     /// 0x9E - the skeleton reference that the target arrow points at.
     MarkerReference(u8),
+    /// 0xAD - the skeleton reference that a camera locked on this actor aims at.
+    LockPoint(u8),
+    /// 0xBD - the skeleton reference that the free camera looks at while it follows this actor.
+    CameraPoint(u8),
     /// 0xB4 - for `duration_frames`, moves the name and the target arrow by yalms in DAT axes,
     /// where negative is up.
     AnchorLift(StageFloat),
@@ -68,6 +74,8 @@ impl BodyStage {
                 off: value & 1 != 0,
             }),
             MARKER_REFERENCE_OPCODE => Some(Self::MarkerReference(value as u8)),
+            LOCK_POINT_OPCODE => Some(Self::LockPoint(value as u8)),
+            CAMERA_POINT_OPCODE => Some(Self::CameraPoint(value as u8)),
             ANCHOR_LIFT_OPCODE => Some(Self::AnchorLift(StageFloat(value))),
             BODY_SIZE_OPCODE => Some(Self::Size(StageFloat(value))),
             DEATH_ROUTINE_OPCODE => Some(Self::DeathRoutine {
@@ -116,10 +124,18 @@ mod tests {
     }
 
     #[test]
-    fn the_marker_lift_and_size_stages_read_their_values() {
+    fn the_point_and_lift_stages_read_their_values() {
         assert_eq!(
             kind(MARKER_REFERENCE_OPCODE, 3, 30),
             StageKind::Body(BodyStage::MarkerReference(30))
+        );
+        assert_eq!(
+            kind(LOCK_POINT_OPCODE, 3, 2),
+            StageKind::Body(BodyStage::LockPoint(2))
+        );
+        assert_eq!(
+            kind(CAMERA_POINT_OPCODE, 3, 31),
+            StageKind::Body(BodyStage::CameraPoint(31))
         );
         let lift: f32 = -1.5;
         let StageKind::Body(BodyStage::AnchorLift(value)) =
