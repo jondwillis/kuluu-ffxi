@@ -3224,7 +3224,8 @@ impl ServerVanaClock {
 // vendor/server/src/map/packets/s2c/0x063_miscdata_status_icons.cpp:
 // timestamp = (remaining_seconds + vanadiel_timestamp()) * 60, u32-wrapping;
 // 0x7FFFFFFF marks a no-timer (permanent) effect. Recover absolute Unix expiry,
-// returning 0 for permanent and already-expired values. The difference is signed, as in the
+// returning 0 for a permanent effect and the present for an expired one: the reference pulses an
+// icon with 15 s or less left, also after the time ran out. The difference is signed, as in the
 // reference, so a timestamp behind the client clock has expired. A timestamp that
 // resolves past MAX_STATUS_TIMER_SECS (a server packet overflow writes icon ids
 // into the first timestamp) clamps to the cap, as the reference's "99h" shows.
@@ -3234,10 +3235,7 @@ fn status_icon_expiry_unix(timestamp: u32, vana_now: u32, now_unix: u64) -> u32 
         return 0;
     }
     let remaining_60ths = timestamp.wrapping_sub(vana_now.wrapping_mul(60)) as i32;
-    if remaining_60ths < 60 {
-        return 0;
-    }
-    let remaining = (remaining_60ths as u32 / 60).min(kuluu_snapshot::MAX_STATUS_TIMER_SECS);
+    let remaining = (remaining_60ths.max(0) as u32 / 60).min(kuluu_snapshot::MAX_STATUS_TIMER_SECS);
     (now_unix + remaining as u64) as u32
 }
 
