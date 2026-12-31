@@ -483,7 +483,7 @@
    "owner_bead": "kuluu-next-zdd.6.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -496,7 +496,10 @@
     "lines from other packet handlers after the server answer",
     "whether the command window closes on a later party role change"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "party: Party menu Chg. Leader and Rmv. Member on a targeted member: start row, request, lines and party list"
+   ]
   },
   {
    "family": "party",
