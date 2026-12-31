@@ -31,7 +31,7 @@ Status `built` means built with this chart, with unit tests and no client trial.
 | `0x117` | 0 | Quests or Records of Eminence opens, once per arrived s2c `0x110` | kuluu-next-dwfc.6.10 | The same |
 | `0x01C` | 1 | The Weapon Skills list opens with no entry; `/weaponskill` finds none | kuluu-next-dwfc.6.11 | A lost list stays empty until the next zone |
 | `0x017` | - | An actor index takes another unique id before its earlier updates completed | kuluu-next-dwfc.6.11 | The actor can stay without data |
-| `0x052` | - | The equipment set editor: an item is chosen | kuluu-next-dwfc.6.12 | The server does not check the set |
+| `0x052` | - | The equipment set editor: an item is chosen. See `ui-menus-equipment-set-editor.md` | built (kuluu-next-dwfc.6.12) | The server does not check the set |
 | `0x00D` | - | The answer to s2c `0x00B` on zone change and logout | kuluu-next-dwfc.6.13 | None on LSB |
 | `0x00F` | - | After the search comment `0x0E0` | kuluu-next-dwfc.6.13 | None on LSB |
 | `0x059` | 0, 1 | The end of a synthesis effect | kuluu-next-dwfc.6.13 | None on LSB |

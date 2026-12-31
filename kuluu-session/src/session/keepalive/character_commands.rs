@@ -1008,6 +1008,29 @@ impl Keepalive<'_> {
                     );
                 }
             }
+            AgentCommand::CheckEquipSetPiece {
+                equip_slot,
+                piece,
+                pieces,
+            } => {
+                let payload =
+                    build_subpacket_equipset_check(self.sub_seq, equip_slot, piece, &pieces);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "equipset check send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("equipset check send: {e}"),
+                    });
+                }
+            }
             AgentCommand::EditAutomatonSet {
                 slot,
                 value,

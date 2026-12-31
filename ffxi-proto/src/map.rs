@@ -185,6 +185,10 @@ pub mod c2s {
     // whole equipment set in one packet.
     pub const EQUIPSET_SET: u16 = 0x051;
 
+    /// GP_CLI_COMMAND_EQUIPSET_CHECK: the equipment set editor asks whether a chosen piece
+    /// goes with the rest of the set. The answer is [`super::s2c::EQUIPSET_VALID`].
+    pub const EQUIPSET_CHECK: u16 = 0x052;
+
     // Item search: u32 1, then the typed name, 72 bytes with the header. The
     // server answers s2c 0x049 with the item number of that name
     // (docs/action-shorthand-observations.json).
@@ -1141,6 +1145,9 @@ pub mod s2c {
     /// The items a style lock refused, vendor/server/src/map/packets/s2c/
     /// 0x11c_lockstyle_error.h.
     pub const LOCKSTYLE_ERROR: u16 = 0x11C;
+    /// GP_SERV_COMMAND_EQUIPSET_VALID: the set that answers
+    /// [`super::c2s::EQUIPSET_CHECK`], 16 pieces of four bytes.
+    pub const EQUIPSET_VALID: u16 = 0x116;
 
     // The character's whole config word, sent at zone entry and after each
     // c2s CONFIG_FLAGS (docs/social-status-observations.json). The same

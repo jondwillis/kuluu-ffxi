@@ -3153,6 +3153,7 @@ impl SessionState {
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
+            | AgentEvent::EquipSetChecked { .. }
             | AgentEvent::ChatLine { .. }
             | AgentEvent::LogoutCountdown { .. }
             | AgentEvent::LogoutCountdownCancelled
@@ -3442,6 +3443,10 @@ pub enum AgentEvent {
     /// A sound effect that a shown message's `0x0E` cue requests.
     MessageSound {
         se_id: u32,
+    },
+    /// An s2c 0x116: the checked pieces of the set in the equipment set editor.
+    EquipSetChecked {
+        pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
     },
     /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
     GmTellPrompt {
@@ -5537,6 +5542,14 @@ pub enum AgentCommand {
     /// Wear a stored equipment set: one request for all its slots.
     EquipSet {
         entries: Vec<EquipSetEntry>,
+    },
+
+    /// The equipment set editor asks whether `piece` goes with the rest of the
+    /// set in `equip_slot` (c2s 0x052). `pieces` is the set without it.
+    CheckEquipSetPiece {
+        equip_slot: u8,
+        piece: kuluu_snapshot::EquipSetPiece,
+        pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
     },
 
     /// Ask the server to consolidate same-id partial stacks in a container

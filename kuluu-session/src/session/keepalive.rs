@@ -791,6 +791,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::StyleLockSet { .. }
             | AgentCommand::Equip { .. }
             | AgentCommand::EquipSet { .. }
+            | AgentCommand::CheckEquipSetPiece { .. }
             | AgentCommand::EditAutomatonSet { .. }
             | AgentCommand::RemoveAllAutomatonAttachments { .. }
             | AgentCommand::EditBlueMagicSet { .. }

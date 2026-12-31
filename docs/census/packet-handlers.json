@@ -6312,12 +6312,12 @@
    "reference_handles": true,
    "lsb_packet_file": true,
    "synthetic_registry": false,
-   "kuluu_map_constant": false,
-   "kuluu_handles": false,
-   "kuluu_handler": null,
+   "kuluu_map_constant": true,
+   "kuluu_handles": true,
+   "kuluu_handler": "kuluu-session/src/session/handlers/inventory.rs",
    "feature": "Equip. Set validity check",
-   "observable_effect": "Answers the Equip. Set menu's validity request; the callback opens the next Equip. Set window step.",
-   "reference_evidence": "f_100e5e50: calls a callback with packet+4; armed by f_10134d90 (callback 0x10134d70 -> 0x10135e50 opens a window), which the Equip. Set side menu f_101a8190 case 1 calls (set index = page*20+row).",
+   "observable_effect": "Replaces the 16 pieces of the open equipment set editor.",
+   "reference_evidence": "f_100e5f90 calls the callback f_10136170 with packet+4 (build 30261102_0; docs/charts/ui-menus-equipment-set-editor.md).",
    "disposition": "observed",
    "confidence": "medium",
    "links": [
@@ -6334,7 +6334,7 @@
    ],
    "alias_of": null,
    "exclusion_reason": null,
-   "notes": "No Kuluu handler. Exact check semantics not decoded.",
+   "notes": null,
    "text_join_disposition": "unmapped",
    "text_join_links": []
   },
@@ -7973,31 +7973,26 @@
    "id": "0x052",
    "lsb_name": "EQUIPSET_CHECK",
    "reference_send_sites": 1,
-   "text_join_kuluu_sends": false,
-   "kuluu_sends": false,
-   "sender_context": "Equip. Set > Equip and /equipset N (f_10135f00)",
+   "text_join_kuluu_sends": true,
+   "kuluu_sends": true,
+   "sender_context": "Equip. Set > Edit: an item chosen for a slot (f_10137300)",
    "kuluu_handles": false,
    "kuluu_handler": null,
    "feature": "Equip. Set validity check",
-   "observable_effect": "Sent before applying a set to check the stored items.",
-   "reference_evidence": "f_100e5380 first site, called from f_10135f00.",
-   "disposition": "alias",
+   "observable_effect": "Asks whether a chosen item goes with the rest of the set. The slot changes with the answer, s2c 0x116.",
+   "reference_evidence": "Sender f_100e54c0, one caller f_10137300 (build 30261102_0; docs/charts/ui-menus-equipment-set-editor.md).",
+   "disposition": "observed",
    "confidence": "medium",
    "links": [
     {
-     "kind": "scorecard_row",
-     "ref": "equipment: Equip. Set > Equip on empty set 6 prints 'Set #6 equipped.'",
-     "status": "missing"
-    },
-    {
      "kind": "census_gap",
-     "ref": "macros: Equip. Set applied from a macro (/equipset in a macro line) with missing items",
-     "owner_bead": "kuluu-next-kdo9"
+     "ref": "equipment: Equipment set editor: server check of a chosen item (c2s 0x052, s2c 0x116)",
+     "owner_bead": "kuluu-next-dwfc.6.12"
     }
    ],
-   "alias_of": "0x051",
+   "alias_of": null,
    "exclusion_reason": null,
-   "notes": "Same function and action as 0x051. Old 'Server release()' link was wrong.",
+   "notes": "Not an alias of 0x051, as this file said before.",
    "text_join_disposition": "census-mapped",
    "text_join_links": [
     "macros: Equip. Set applied from a macro (/equipset in a macro line) with missing items",
