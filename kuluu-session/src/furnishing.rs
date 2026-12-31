@@ -387,6 +387,15 @@ impl SafeFurnishings {
         })
     }
 
+    /// Whether `container` holds a placed flowerpot, on any floor.
+    pub fn has_placed_pot(&self, container: u8) -> bool {
+        self.slots
+            .range((container, 0)..=(container, u8::MAX))
+            .any(|(_, slot)| {
+                slot.placement.is_some() && self.kind(slot.item) == Some(GardeningKind::Flowerpot)
+            })
+    }
+
     /// The flowerpots of `container` placed on `floor`, in slot order.
     pub fn placed_pots(&self, container: u8, floor: u8) -> Vec<GardeningPot> {
         self.slots

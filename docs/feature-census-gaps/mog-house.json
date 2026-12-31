@@ -608,11 +608,46 @@
    "family": "mog-house",
    "scenario": "The Moogle speaks the Delivery Box and remaining Mog House lines",
    "feature_id": "mog-house.the-moogle-speaks-the-delivery-box-and-r-585ad4",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.3.57",
-   "basis": "Static read by implement-2d89-w289 of game 30261102_0, file 7031 entries 46 to 57; no client ran",
-   "reachability": "In the Mog House: Delivery Box (47 to 49), Gardening (51, 53), diary (55), album (56), stacked furnishings (57)"
+   "basis": "Static read of every call of the two message print functions: no client call has the numbers 47 to 49, 51 to 53, 55 to 57 or 60. No client ran.",
+   "reachability": "Only when the server names the number in s2c 0x053 or 0x009; LSB sends none. The text is the same; Kuluu starts no Moogle motion for such a line.",
+   "chart": "docs/charts/mog-house-moogle-lines.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "Whether the retail server names these messages in s2c 0x053"
+   ],
+   "evidence": "docs/charts/mog-house-moogle-lines.md"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu",
+   "feature_id": "mog-house.gardening-a-safe-without-a-placed-flower-d9f4be",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.57",
+   "chart_kuluu": "same",
+   "reachability": "Own Mog House, Gardening or /garden, Mog Safe with no placed flowerpot.",
+   "chart": "docs/charts/mog-house-moogle-lines.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the reference. No client ran.",
+   "evidence": "docs/charts/mog-house-moogle-lines.md"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin",
+   "feature_id": "mog-house.layout-the-moogle-refuses-an-eleventh-fl-370ade",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.59",
+   "chart_kuluu": "differs",
+   "reachability": "Own Mog House with ten placed flowerpots or eight placed mannequins.",
+   "chart": "docs/charts/mog-house-moogle-lines.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the reference. No client ran.",
+   "evidence": "docs/charts/mog-house-moogle-lines.md"
   }
  ]
 }
