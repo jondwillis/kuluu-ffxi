@@ -199,12 +199,64 @@
    "feature_id": "equipment.equipment-set-editor-row-of-the-cursor-w-1c93fb",
    "state": "charted 2026-12-30",
    "priority": 3,
-   "basis": "Static read of Enter on a slot (0x10136EB0): the page goes to the top and the cursor line stays. Kuluu opens each slot list on Storage Options. Not built: a second step that moves the line is not excluded.",
+   "basis": "Static read of Enter on a slot (0x10136EB0): the page goes to the top and the cursor line stays. Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
    "reachability": "Shared server; open a slot list, move, leave it and open another.",
    "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
-   "chart_kuluu": "differs",
-   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_kuluu": "same",
+   "owner_bead": "kuluu-next-dwfc.6.36",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: a slot list opens on the container of the piece in the slot",
+   "feature_id": "equipment.equipment-set-editor-a-slot-list-opens-o-e67464",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
+   "chart_kuluu": "same",
+   "basis": "Static read of Enter on a slot (0x10136EB0, 0x10136AC0). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; a set with a piece from a Mog Wardrobe, then Enter on its slot."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment window: the window key goes between the grid and the item list, and a held item walks its own slots",
+   "feature_id": "equipment.equipment-window-the-window-key-goes-bet-4c7b9d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-equipment-window.md#the-two-orders",
+   "chart_kuluu": "same",
+   "basis": "Static read of the grid and list keys (0x101336B0, 0x10131AF0). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; Equipment, the window key, Enter on a ring or a weapon, then the arrow keys."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment lists: an item above the player's superior level is dim and refuses with sound 4",
+   "feature_id": "equipment.equipment-lists-an-item-above-the-player-e809ad",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-equipment-window.md#rows-that-are-open",
+   "chart_kuluu": "same",
+   "basis": "Static read of the row test (0x10133450). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; a level 99 character with superior level 0 and a Su1 or higher item in the bag."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment window: a list that Enter on a slot opens starts at the top of its page and keeps the cursor line",
+   "feature_id": "equipment.equipment-window-a-list-that-enter-on-a-78b857",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-equipment-window.md#the-two-orders",
+   "chart_kuluu": "differs",
+   "basis": "Static read of Enter on a slot (0x101336B0). Kuluu keeps the page while it fits, which docs/equipment-list.md records as observed with evidence that is no longer present. Not built: only a trial settles the two.",
+   "reachability": "Shared server; more than ten Main items, scroll the list, Escape, then Enter on the same slot."
   }
  ]
 }

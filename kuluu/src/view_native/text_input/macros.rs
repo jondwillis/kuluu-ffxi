@@ -734,10 +734,10 @@ fn macro_edit_input_system(
                 focus.line,
                 clipboard.line.is_some(),
             );
-            cues.report(cue);
+            cues.report(cue.iter().copied());
             match option {
                 // A dim Paste keeps the box.
-                Some(_) if cue == Some(MenuCue::Refuse) => focus.line = before,
+                Some(_) if cue == [MenuCue::Refuse] => focus.line = before,
                 Some(option) => run_line_option(option, field, &mut draft, &mut clipboard),
                 None => {}
             }
@@ -945,10 +945,10 @@ fn macro_grid_options_system(
             clipboard.button.is_some()
         };
         let cue = macro_option_cue(&key, &bindings, before, focus.button, copied);
-        cues.report(cue);
+        cues.report(cue.iter().copied());
         match option {
             // A dim Paste keeps the box.
-            Some(_) if cue == Some(MenuCue::Refuse) => focus.button = before,
+            Some(_) if cue == [MenuCue::Refuse] => focus.button = before,
             Some(option) if focus.whole_set => {
                 run_set_option(option, book, set, &mut mode, &mut library);
             }

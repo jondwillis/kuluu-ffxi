@@ -1377,18 +1377,24 @@ pub fn equipment_race_fits(snap: &kuluu_snapshot::SceneSnapshot, races_mask: u16
 }
 
 /// Whether the Equipment lists draw the item bright and let a confirm choose it. A worn item is
-/// always open. Another needs a fitting job, level and race, and no locked slot among its slots
-/// (docs/charts/audio-system-sound-triggers.md, "Equipment"). The superior level is not tested.
+/// always open. Another needs a fitting job, level, race and superior level, and no locked slot
+/// among its slots (docs/charts/ui-menus-equipment-window.md, "Rows that are open"). `needs` is
+/// the item's record in the install. A value not yet known refuses nothing.
 pub fn equipment_item_open(
     snap: &kuluu_snapshot::SceneSnapshot,
     reference: kuluu_snapshot::EquippedRef,
     item_no: u16,
-    races_mask: Option<u16>,
+    needs: Option<super::item_name_tone::EquipNeeds>,
 ) -> bool {
     snap.equipped_refs.contains(&Some(reference))
         || (ffxi_vocab::equip_info::lookup(item_no).is_none_or(|info| {
             equipment_job_fits(snap, &info) && info.slot_mask & snap.equip_lock_slots == 0
-        }) && races_mask.is_none_or(|races| equipment_race_fits(snap, races)))
+        }) && needs.is_none_or(|needs| {
+            equipment_race_fits(snap, needs.races_mask)
+                && snap
+                    .stats
+                    .is_none_or(|stats| needs.superior_level <= stats.su_level)
+        }))
 }
 
 /// Build the shared Equipment membership, exact-instance actions, and display order.

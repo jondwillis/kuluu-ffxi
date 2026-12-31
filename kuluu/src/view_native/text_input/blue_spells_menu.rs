@@ -256,15 +256,11 @@ fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) 
                 cursor.prompt = None;
                 return KeyResult {
                     used: true,
-                    edit: data.remove_all(),
+                    edit: Some(Edit::RemoveAll),
                 };
             }
             (Some(false), _) => cursor.prompt = None,
-            (None, Some(Row::RemoveAll)) => {
-                if data.remove_all().is_some() {
-                    cursor.prompt = Some(false);
-                }
-            }
+            (None, Some(Row::RemoveAll)) => cursor.prompt = Some(false),
             (None, Some(Row::Type)) => cursor.open_families(),
             (None, Some(Row::Spell(id))) => {
                 let edit = data.confirm(cursor.slot, id);
@@ -806,13 +802,16 @@ mod tests {
     }
 
     #[test]
-    fn remove_all_with_nothing_set_opens_no_prompt() {
+    fn remove_all_asks_and_sends_with_nothing_set() {
         let data = data(&[]);
         let mut cursor = Cursor::default();
         press(&mut cursor, &data, Key::Enter);
         cursor.row = 1;
         press(&mut cursor, &data, Key::Enter);
-        assert_eq!(cursor.prompt, None);
+        assert_eq!(cursor.prompt, Some(false));
+        press(&mut cursor, &data, Key::ArrowLeft);
+        let yes = press(&mut cursor, &data, Key::Enter);
+        assert_eq!((cursor.prompt, yes.edit), (None, Some(Edit::RemoveAll)));
     }
 
     #[test]

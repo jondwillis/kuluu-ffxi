@@ -3384,6 +3384,19 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity species list: the species worn now refuses with sound 4 and the list stays",
+   "feature_id": "content.monstrosity-species-list-the-species-wor-2f35f3",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#monster-species-and-instincts",
+   "chart_kuluu": "same",
+   "basis": "Static read of the species confirm (0x10143F80, 0x10143270). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Local server with a monipulator in the Feretory (zone 285)."
   }
  ]
 }

@@ -452,6 +452,7 @@ mod tests {
         ] {
             assert_eq!(heard(mode(), false, &[]), Vec::<u32>::new());
             assert_eq!(heard(mode(), false, &[MenuCue::Move]), [1]);
+            assert_eq!(heard(mode(), false, &[MenuCue::Switch]), [13]);
             assert_eq!(heard(mode(), true, &[MenuCue::Confirm]), [2]);
             assert_eq!(heard(mode(), true, &[MenuCue::Refuse]), [4]);
             assert_eq!(

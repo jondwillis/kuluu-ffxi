@@ -899,9 +899,9 @@ fn family_of(order: &[u16], code: u16) -> u16 {
 }
 
 /// The Species list: the family filter row, then one row per owned species with
-/// the help line of its record. The current species does nothing, another of
-/// its family is taken at once, and any other asks first.
-/// The rows are dim outside the Feretory.
+/// the help line of its record. Another species of the current family is taken
+/// at once, and any other asks first. The current species refuses in
+/// [`super::monstrosity_edit::apply_choices`]. The rows are dim outside the Feretory.
 fn species_page(
     species: &[(u16, u8)],
     order: &[u16],
@@ -920,9 +920,7 @@ fn species_page(
     let family = current.map(|code| family_of(order, code));
     rows.extend(species.iter().filter_map(|&(code, level)| {
         let record = record(code)?;
-        let action = if current == Some(code) {
-            MenuRowAction::ReadOnly
-        } else if family == Some(family_of(order, code)) {
+        let action = if family == Some(family_of(order, code)) {
             MenuRowAction::Domain(MenuActionId(u64::from(code)))
         } else {
             MenuRowAction::OpenPage(SPECIES_CONFIRM_PAGE)
@@ -2176,12 +2174,16 @@ mod tests {
     }
 
     #[test]
-    fn the_current_species_does_nothing_and_its_family_is_taken_at_once() {
+    fn the_current_species_refuses_and_its_family_is_taken_at_once() {
+        use kuluu_render::audio_state::MenuCue;
         let mut app = menu_app(SPECIES_PAGE);
+        app.add_message::<MenuCue>();
         assert_eq!(at(&app), (SPECIES_PAGE, 1));
         confirm(&mut app);
         assert_eq!(at(&app), (SPECIES_PAGE, 1));
         assert_eq!(chosen_species(&app), None);
+        let mut cues = app.world_mut().resource_mut::<Messages<MenuCue>>();
+        assert_eq!(cues.drain().collect::<Vec<_>>(), [MenuCue::Refuse]);
         down(&mut app);
         confirm(&mut app);
         assert_eq!(chosen_species(&app), Some(0x100));

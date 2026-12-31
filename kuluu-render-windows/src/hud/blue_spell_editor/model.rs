@@ -203,14 +203,6 @@ impl Data {
             index,
         })
     }
-
-    /// Remove All, when anything is set.
-    pub fn remove_all(&self) -> Option<Edit> {
-        self.selected
-            .iter()
-            .any(|&index| index != 0)
-            .then_some(Edit::RemoveAll)
-    }
 }
 
 /// Help-bar text for the focused part of the editor.
@@ -699,12 +691,6 @@ mod tests {
         assert_eq!(cursor.families, Some(1));
         cursor.move_family(100);
         assert_eq!(cursor.families, Some(17));
-    }
-
-    #[test]
-    fn remove_all_needs_a_set_spell() {
-        assert_eq!(data(20, 55, &[]).remove_all(), None);
-        assert_eq!(data(20, 55, &[(3, 4)]).remove_all(), Some(Edit::RemoveAll));
     }
 
     #[test]

@@ -2422,6 +2422,25 @@ mod tests {
     }
 
     #[test]
+    fn a_change_of_storage_pane_has_the_switch_sound() {
+        use kuluu_render::audio_state::MenuCue::{Move, Switch};
+        let before = storage_view(&snapshot(true, true), CONTAINERS[0], &[]).unwrap();
+        let mut after = before.clone();
+        let heard = |after: &StorageView| {
+            let keys = Bindings::default();
+            storage_cue(&Key::ArrowLeft, &keys, &before, Some(after), None)
+        };
+        assert_eq!(heard(&after), None, "toward the pane that has the keys");
+        after.storage_cursor = before.storage_cursor + 1;
+        assert_eq!(heard(&after), Some(Move));
+        after.focused = match before.focused {
+            StoragePane::Storage => StoragePane::Inventory,
+            StoragePane::Inventory => StoragePane::Storage,
+        };
+        assert_eq!(heard(&after), Some(Switch));
+    }
+
+    #[test]
     fn the_own_mog_house_opens_the_safe_for_transfers() {
         let mut data = snapshot(true, false);
         data.mh_guest = Some(false);

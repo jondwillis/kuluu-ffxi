@@ -132,7 +132,7 @@ impl Harness {
                     cmd_tx: &self.cmd_tx,
                     target_id: None,
                     item_boundary: None,
-                    item_races: &|_| None,
+                    item_needs: &|_| None,
                     refusal: None,
                     slot_refused: false,
                 },
@@ -278,7 +278,15 @@ fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner(
     assert_eq!(stack.current().unwrap().cursor, 13);
     assert!(stack.equipment_pending_item.is_some());
     assert!(harness._cmd_rx.try_recv().is_err());
-    stack.current_mut().unwrap().cursor = 14;
+    for (key, code, slot) in [
+        (Key::ArrowDown, KeyCode::ArrowDown, 13),
+        (Key::ArrowRight, KeyCode::ArrowRight, 14),
+        (Key::ArrowRight, KeyCode::ArrowRight, 13),
+        (Key::ArrowLeft, KeyCode::ArrowLeft, 14),
+    ] {
+        harness.key(&key, code, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().cursor, slot, "{key:?}");
+    }
     harness.key(
         &Key::Enter,
         KeyCode::Enter,

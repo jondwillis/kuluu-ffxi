@@ -733,6 +733,19 @@
    "chart_game": "30261102_0",
    "basis": "Static read. No changes closes the list with sound 3. Whether 2 comes first is unknown. Kuluu plays 2 only. Not built.",
    "reachability": "Own Mog House with the second floor; sound log."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage windows: Left and Right to the other pane play sound 13",
+   "feature_id": "mog-house.storage-windows-left-and-right-to-the-ot-4491b7",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#storage-panes",
+   "chart_kuluu": "same",
+   "basis": "Static read of the storage list keys (0x101DCC60). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; a Mog Safe storage window with a sound log."
   }
  ]
 }

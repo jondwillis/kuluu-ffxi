@@ -352,6 +352,19 @@
     "What Up and Down do on an open palette while a trigger is held"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros: a cancelled Options box plays 3 and 13",
+   "feature_id": "macros.edit-macros-a-cancelled-options-box-play-578a43",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#macro-options-boxes",
+   "chart_kuluu": "same",
+   "basis": "Static read of both Options boxes (0x101A7750, 0x101A7920). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; the button grid, the window key, Escape, with a sound log."
   }
  ]
 }
