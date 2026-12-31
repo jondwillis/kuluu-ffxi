@@ -36,7 +36,7 @@ Read by `implement-2d89-w312` on the same build. No client ran.
 | `0x0E7` | Nothing | Same, except that `on` for `/shutdown` has no interval |
 | `0x0E8` | Nothing | Same |
 | `0x0F4` | `0x101FCDE0`: the list window opens with no line or sound. The client emptied its list before the test | The window opens on the last list |
-| `0x0F5` | `0x101FD140`: error sound. The action menu closes and the list stays | Error sound; the map closes, as for a request that left. Track closes the map, so a second one inside 1 s is hard to reach |
+| `0x0F5` | `0x101FD140`: error sound. The action menu closes and the list stays | Same. `MapScreenState::last_track` keeps the time of the last Track; the session refuses the request. Track closes the map (`0x101FCF60`), so a second one inside 1 s is hard to reach |
 | `0x0F6` | `0x101F9350`: nothing | Same |
 | `0x100` | `0x101D5FF0`, `0x101D6940`, `0x1024E4F0`: the result is not read | No interval |
 | `0x119` | Nothing | Same |

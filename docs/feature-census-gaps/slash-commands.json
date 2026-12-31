@@ -509,6 +509,18 @@
    "chart_game": "30261102_0",
    "basis": "Static read of the command (0x1007F020, 0x101DF150; words 0x10380118). Built, uncompiled. The Japanese genre words are not built.",
    "reachability": "Shared server; typed lines and an outbound tap."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed /mount during a synthesis and inside a Mog House: errors 78 and 68 before the name is read",
+   "feature_id": "slash-commands.typed-mount-during-a-synthesis-and-insid-a30725",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "basis": "Static read of the command (0x1007BB90) and its state test (0x101CD6A0). Built, uncompiled. LSB does not send status 6, so 77 has no check.",
+   "reachability": "Shared server; !exec player:setAnimation(44), and the own Mog House.",
+   "chart": "docs/charts/chat-client-side-lines.md#refusals-of-the-magic-and-ability-lists",
+   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_game": "30261102_0"
   }
  ]
 }

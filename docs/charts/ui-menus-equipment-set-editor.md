@@ -95,6 +95,9 @@ Rules:
 - The key is Select Active Window: F in the Compact layout, Numpad + in the Full one.
 - In the slot-first order it acts while the grid has the keys. The list takes the keys, with the window switch sound (13).
 - In the piece-first order it acts while no piece waits. The grid takes the keys, with the same sound.
+- The key does not move the list. The list keeps the row and the page on which it last stood, from either order, until the
+  editor closes. The first time that row is Storage Options.
+- Enter on a slot in the slot-first order puts the list's page at the top and keeps the line of the cursor in the window.
 - Enter on a list row makes that piece wait, with the confirm sound (2). The grid takes the keys.
 - A waiting item limits the grid cursor to the slots that take it. The cursor goes to the first one in reading order.
   Right goes to the next one and Left to the one before. Up and Down do nothing.
@@ -110,12 +113,15 @@ Read from:
 - The sender of message 8: `0x101ACDF0`, through `0x1015F2D0` and `0x101196F0`, for key action `0x11`.
 - The key table `0x1036E6E8`: row `0x11` has scan codes `0x21` (F) and `0x4E` (Numpad +), as row `0x78`, the window key of `0x101593F0`.
 - List Enter `0x10136590`, Remove `0x10136950`, Keep `0x101369D0`; grid Enter `0x10136EB0`; cancels `0x10136630`, `0x10136FA0`.
+- List row `0x101F8710`: the window line plus the first row of the page. Focus change `0x1015F150`, `0x1015FE20`,
+  `0x1011A690`: none of them writes the line or the page.
 - Slot mask and first slot `0x10132AA0`; grid movement `0x10137040`, `0x10132C40`; cell order `0x1037077C`; slot cells `0x1037076C`.
 
-Kuluu: `EditList::piece_first`, `waiting_slots`, and the keys in `kuluu/src/view_native/text_input/equip_sets.rs`.
+Kuluu: `EditList::piece_first` and `list_row`, `waiting_slots`, and the keys in `kuluu/src/view_native/text_input/equip_sets.rs`.
 
 Unknowns:
 
 - Whether the player's key settings (`0x10124B10`, `0x10124B40`) always change rows `0x11` and `0x78` together. Kuluu has one action for both.
-- The list row that has the cursor when the list first takes the keys. Kuluu starts on Storage Options.
+- Whether another step moves the line when Enter on a slot opens the list again. Kuluu opens each slot list on Storage
+  Options, and a slot list that opens also resets the row of the piece-first order.
 - Whether Enter on the grid that succeeds, and Cancel that gives up a piece, have a sound of the window system. The routines above play none.

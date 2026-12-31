@@ -686,6 +686,18 @@
    "reachability": "Needs an injected s2c 0x0F6 state 1 on a local server; check g482.",
    "chart": "docs/charts/packet-request-bytes.md#wide-scan",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "map",
+   "scenario": "Wide Scan Track refused inside 1 s: error sound, the action menu closes and the map stays open",
+   "feature_id": "map.wide-scan-track-refused-inside-1-s-error-e2f529",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "basis": "Static read of the action menu (0x101FD140, 0x101FCF60). Built, uncompiled.",
+   "reachability": "Hard: a Track that leaves closes the map, so a second one inside 1 s needs very fast keys. The unit test covers the rule.",
+   "chart": "docs/charts/packet-request-bytes.md#send-interval",
+   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_game": "30261102_0"
   }
  ]
 }

@@ -63,6 +63,7 @@ mod synthesis;
 mod trailing_request;
 mod treasure;
 mod unity_requests;
+pub use rest_send_gate::interval_passed;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
 pub(crate) use codec::*;

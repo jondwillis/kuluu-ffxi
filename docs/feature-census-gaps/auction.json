@@ -249,6 +249,19 @@
    "scorecard_rows": [
     "auction: Auction Sort: two stacked sort keys kept after category re-entry"
    ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction House closed while a bid line is held: the line prints at once",
+   "feature_id": "auction.auction-house-closed-while-a-bid-line-is-0790c5",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "basis": "Static read of the close handler and the bid line (0x101DB940, 0x101D9090, 0x101D8FB0). Kuluu keeps the full hold. Not built: whether the player can close the window during the hold is not read.",
+   "reachability": "Shared server; bid, then Escape at once.",
+   "chart": "docs/charts/chat-client-side-lines.md#auction-house-result-lines",
+   "chart_kuluu": "differs",
+   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_game": "30261102_0"
   }
  ]
 }

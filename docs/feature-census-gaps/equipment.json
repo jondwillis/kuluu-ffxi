@@ -180,6 +180,31 @@
    "reachability": "Mog House, style lock on, then a job change; outbound tap.",
    "chart": "docs/charts/packet-request-bytes.md#style-lock-off-at-a-job-change",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: the piece-first list keeps the row and page where it last stood",
+   "feature_id": "equipment.equipment-set-editor-the-piece-first-lis-72d968",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "basis": "Static read of the order switch and the window focus (0x10136FD0, 0x101F8710, 0x1015FE20). Built, uncompiled.",
+   "reachability": "Shared server; the window key in Edit Equip. Set.",
+   "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
+   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: row of the cursor when a slot list opens a second time",
+   "feature_id": "equipment.equipment-set-editor-row-of-the-cursor-w-1c93fb",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "basis": "Static read of Enter on a slot (0x10136EB0): the page goes to the top and the cursor line stays. Kuluu opens each slot list on Storage Options. Not built: a second step that moves the line is not excluded.",
+   "reachability": "Shared server; open a slot list, move, leave it and open another.",
+   "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
+   "chart_kuluu": "differs",
+   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_game": "30261102_0"
   }
  ]
 }

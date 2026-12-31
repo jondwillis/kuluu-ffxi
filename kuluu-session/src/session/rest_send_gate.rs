@@ -12,6 +12,11 @@ use std::time::{Duration, Instant};
 
 const SEND_INTERVAL: Duration = Duration::from_secs(1);
 
+/// Whether a request may leave at `now` when the last one of its packet id left at `last`.
+pub fn interval_passed(last: Option<Instant>, now: Instant) -> bool {
+    last.is_none_or(|at| now.saturating_duration_since(at) > SEND_INTERVAL)
+}
+
 #[derive(Debug, Default)]
 pub(super) struct RestSendGate {
     accepted: HashMap<u16, Instant>,
@@ -20,10 +25,7 @@ pub(super) struct RestSendGate {
 impl RestSendGate {
     /// Whether a packet of `packet_id` may leave at `now`. A yes restarts that id's interval.
     pub(super) fn admit(&mut self, packet_id: u16, now: Instant) -> bool {
-        let admitted = self
-            .accepted
-            .get(&packet_id)
-            .is_none_or(|&at| now.saturating_duration_since(at) > SEND_INTERVAL);
+        let admitted = interval_passed(self.accepted.get(&packet_id).copied(), now);
         if admitted {
             self.accepted.insert(packet_id, now);
         }

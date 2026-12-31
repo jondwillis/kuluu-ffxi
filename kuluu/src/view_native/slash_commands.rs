@@ -2059,7 +2059,16 @@ fn parse_mount(c: &SlashCtx) -> SlashOutcome {
             error_message::WHILE_SITTING,
         ),
         (c.facts.mounted, error_message::WHILE_MOUNTED),
+        (
+            c.facts.own_status == LEGACY_FISHING_STATUS,
+            error_message::WHILE_FISHING,
+        ),
+        (
+            c.facts.own_status == ffxi_proto::decode::animation::SYNTH,
+            error_message::DURING_SYNTHESIS,
+        ),
         (c.facts.costume, error_message::WHILE_IN_COSTUME),
+        (c.facts.in_mog_house, error_message::CANNOT_USE_HERE),
     ];
     if let Some((_, entry)) = state.into_iter().find(|(refuses, _)| *refuses) {
         return SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -5695,6 +5704,48 @@ pub(crate) mod tests {
                 "{entry}: {out:?}"
             );
         }
+        let place = |own_status, costume| SlashFacts {
+            own_status,
+            costume,
+            in_mog_house: true,
+            ..Default::default()
+        };
+        let synth = ffxi_proto::decode::animation::SYNTH;
+        for (state, entry) in [
+            (
+                place(LEGACY_FISHING_STATUS, true),
+                error_message::WHILE_FISHING,
+            ),
+            (place(synth, true), error_message::DURING_SYNTHESIS),
+            (place(0, true), error_message::WHILE_IN_COSTUME),
+            (place(0, false), error_message::CANNOT_USE_HERE),
+        ] {
+            for line in ["/mount chocobo", "/mount nosuchmount"] {
+                let out = parse(line, state);
+                assert!(
+                    matches!(
+                        out,
+                        SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                            resource: MessageResource::Errors,
+                            index,
+                            ..
+                        }) if index == entry
+                    ),
+                    "{line}, {entry}: {out:?}"
+                );
+            }
+        }
+        let allowed = parse("/mount chocobo", SlashFacts::default());
+        assert!(
+            matches!(
+                allowed,
+                SlashOutcome::Command(AgentCommand::Action {
+                    kind: ActionKind::Mount { .. },
+                    ..
+                })
+            ),
+            "{allowed:?}"
+        );
         let bare = parse("/mount", facts(false, false, true, false));
         assert!(
             matches!(
