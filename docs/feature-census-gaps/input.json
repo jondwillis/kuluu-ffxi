@@ -628,7 +628,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.144",
-   "basis": "Static read of pin 4cb22de1 menu cursor 0x101196f0 and keypadus link bytes 0x17..0x1a (ROM/119/51.DAT)"
+   "basis": "Static read of pin 4cb22de1 menu cursor 0x101196f0 and keypadus link bytes 0x17..0x1a (ROM/119/51.DAT). Check build/implement-2d89/checks/f6s0.144.py both (virtual gamepad launch)."
   },
   {
    "family": "input",

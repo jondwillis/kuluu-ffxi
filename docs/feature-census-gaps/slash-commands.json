@@ -587,13 +587,14 @@
    "family": "slash-commands",
    "scenario": "The Mog House exit list before the own house record arrives",
    "feature_id": "slash-commands.the-mog-house-exit-list-before-the-own-h-c2a16a",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": "4",
    "owner_bead": "kuluu-next-dwfc.6.45",
-   "chart": "docs/charts/slash-commands-mog-house-words.md#the-record-test-elsewhere",
+   "chart": "docs/charts/slash-commands-mog-house-words.md#the-exit-list",
    "chart_game": "30261102_0",
-   "basis": "Static read: the exit list (0x101D7610, 0x101D77F0, 0x101D7880) takes the house as not the player's own until the record. Kuluu builds its list from the guest byte alone.",
-   "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
+   "basis": "Static read of game 30261102_0 (0x101D7610, 0x101D77F0, 0x101D7880): before the record the house counts as not the player's own. The first floor lists Leave Mog House. and a dim Change floors. when the login's exit bit is set, else it asks the question; the second floor asks the question. Kuluu follows it, uncompiled. Left: upstairs with exit bit 0 the reference lists the home nation's districts and Kuluu does not.",
+   "reachability": "No trial can hold the record back: the server sends it with the zone-in. Check build/implement-2d89/checks/g614_mog_door_list.py compares the list and the question for the own house after the record.",
+   "chart_kuluu": "differs"
   }
  ]
 }

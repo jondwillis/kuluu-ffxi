@@ -84,4 +84,22 @@ Stick, camera yaw, body facing, run direction, lock flag, target position, body 
 - The camera yaw while locked, which sets the exact stick angle at the 0.3 limit. It was not followed here.
 - Which pad button holds action `0x9c`, and whether it is ever on by default.
 - A second input mode (`0x1025F680` true) runs extra steps before the third-person rule. Its setting was not identified.
-- Status changes, events and zone changes also clear auto-run. Their conditions were not listed.
+- Whether the character runs on behind the connection-lost box. No clear was found at the box itself.
+
+## Auto-run after a login, a zone line or a status change
+
+Question: what ends auto-run apart from the player's keys, and is it on after the next login?
+
+Rule, read from code:
+
+- The client clears it when the character selection ends, before each world entry. So the character stands still after a login,
+  whether the last session ended by logout or by a lost connection.
+- It also clears it when a zone builds the player's own character, at a zone line, when an event starts, at death or healing,
+  and when the automatic-logout time runs out.
+- The logout itself and the connection-lost box do not clear it.
+
+Where: setter `0x100A6070`. Callers `0x10011FF4` (after character selection), `0x1008F740` (own character), `0x1008B100` (zone line),
+`0x100AED00` (event), `0x100A5EF0` (death, healing), `0x1019DA10` (automatic logout).
+
+Kuluu: `reset_local_movement` in `input/local_movement.rs` clears it when the in-game phase ends, for both endings.
+The logout half was compared with `autorunlog.py`; the lost connection was not. The other callers were not compared here.

@@ -1991,7 +1991,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",
-   "basis": "pin 4cb22de1: 0x00E status bits 1 and 2 reach entity+0x120 0x4000/0x40000 and 0x1008e4d0 hides on them (static); live reading 2026-12-28: injected 0x00E at status 7 is not targetable; drawing not decided; implemented uncompiled under kuluu-next-rvly.66; LSB sends NPCs only at status Normal and Update (CZoneEntities::SpawnNPCs), so only an injected packet or another server shows it; needs a paired trial"
+   "basis": "pin 4cb22de1: 0x00E status bits 1 and 2 reach entity+0x120 0x4000/0x40000 and 0x1008e4d0 hides on them (static); live reading 2026-12-28: injected 0x00E at status 7 is not targetable; drawing not decided; implemented uncompiled under kuluu-next-rvly.66; LSB sends NPCs only at status Normal and Update (CZoneEntities::SpawnNPCs), so only an injected packet or another server shows it; needs a paired trial. Check build/implement-2d89/checks/status7.py; its pictures decide the drawing."
   },
   {
    "family": "npc",
@@ -2000,7 +2000,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",
-   "basis": "pin 4cb22de1: 0x1008e4d0 and 0x10098210 reject status bit 2 (static); live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; drawing not decided; kuluu-next-rvly.66 makes status 5 unselectable (uncompiled), Kuluu still draws 4 and 5; LSB sends NPCs only at status Normal and Update, so this needs an injected packet"
+   "basis": "pin 4cb22de1: 0x1008e4d0 and 0x10098210 reject status bit 2 (static); live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; drawing not decided; kuluu-next-rvly.66 makes status 5 unselectable (uncompiled), Kuluu still draws 4 and 5; LSB sends NPCs only at status Normal and Update, so this needs an injected packet. Check build/implement-2d89/checks/status7.py; its pictures decide the drawing. The Compass dot has no check."
   },
   {
    "family": "npc",
@@ -2099,10 +2099,13 @@
    "family": "npc",
    "scenario": "page key on the item card of an event menu row",
    "feature_id": "npc.page-key-on-the-item-card-of-an-event-me-a71f7d",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.41",
-   "basis": "Static reading 2026-12-30: the reference turns the card with the page key, Kuluu shows the arrow only. No trial."
+   "basis": "Static read of game 30261102_0: the page key turns the card while the query has the keys. Kuluu follows it. In a stored run (artifacts/implement-2d89/s82/itemcard/) the card changed at the same steps in both clients; its pictures are not scored. Check build/implement-2d89/checks/g341_itemcard.py and g379_pagekey.py.",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md#the-item-rows-of-0xd4-cases-4-and-5",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same"
   },
   {
    "family": "npc",

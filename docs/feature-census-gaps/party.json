@@ -606,22 +606,26 @@
    "family": "party",
    "scenario": "Distribution setting line, repeated and ended requests to join, linkshell message level answers",
    "feature_id": "party.distribution-setting-line-repeated-and-e-69975a",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.8",
-   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran. Built uncompiled; checks g460 to g462."
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran. Built uncompiled; checks g460_request_to_join, g461_treasure_setting and g462_lsmes_answers.",
+   "chart": "docs/charts/chat-client-side-lines.md#direct-prints",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
   },
   {
    "family": "party",
    "scenario": "/vote for a poll whose proposer is on the blacklist: no vote, the command error",
    "feature_id": "party.vote-for-a-poll-whose-proposer-is-on-the-da2582",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.24",
-   "basis": "Static read of the vote sender (0x100798E0, 0x100E0A50).",
+   "basis": "Static read of the vote sender (0x100798E0, 0x100E0A50). Kuluu refuses too, uncompiled. It still sends before it has the blacklist, where the reference refuses.",
    "reachability": "Shared server; check g481.",
    "chart": "docs/charts/packet-request-bytes.md#polls",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

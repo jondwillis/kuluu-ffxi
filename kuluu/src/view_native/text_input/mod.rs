@@ -3729,7 +3729,9 @@ fn handle_dialog_key(
 
 /// Keys of an event's list window: the rows the language filter shows, and the
 /// filter box that the target-window key opens. A pick answers the event with
-/// the entry's list slot.
+/// the entry's list slot. The rows of the box wrap, and its cursor stays where a
+/// cancel left it (docs/charts/ui-menus-window-key-panes.md, "Filter box of an
+/// event list").
 fn handle_list_window(
     key: &Key,
     bindings: &Bindings,
@@ -3741,14 +3743,14 @@ fn handle_list_window(
     use kuluu_render::hud::linkshell_concierge::{visible_rows, FILTER_ROWS};
     if bindings.matches_logical(Action::SelectActiveWindow, key) {
         cursor.list.in_filter = !cursor.list.in_filter;
-        cursor.list.filter_cursor = cursor.list.filter;
         return;
     }
     if cursor.list.in_filter {
         if bindings.matches_logical(Action::NavUp, key) {
-            cursor.list.filter_cursor = cursor.list.filter_cursor.saturating_sub(1);
+            cursor.list.filter_cursor =
+                (cursor.list.filter_cursor + FILTER_ROWS.len() - 1) % FILTER_ROWS.len();
         } else if bindings.matches_logical(Action::NavDown, key) {
-            cursor.list.filter_cursor = (cursor.list.filter_cursor + 1).min(FILTER_ROWS.len() - 1);
+            cursor.list.filter_cursor = (cursor.list.filter_cursor + 1) % FILTER_ROWS.len();
         } else if bindings.matches_logical(Action::NavConfirm, key) {
             cursor.list.filter = cursor.list.filter_cursor;
             cursor.list.in_filter = false;

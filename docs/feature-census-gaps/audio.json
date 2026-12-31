@@ -947,7 +947,7 @@
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.8.13",
    "confidence": "exists",
-   "basis": "Static: the reference recomputes distance volume of every sound element each update; Kuluu follows it only for loops and tracked singletons (implement-2d89-w144).",
+   "basis": "Static: the reference recomputes distance volume of every sound element each update; Kuluu follows it only for loops and tracked singletons (implement-2d89-w144). Check build/implement-2d89/checks/g210_dwfc.8.13.py (sound launch).",
    "reachability": "Zone 100, clear weather, Vana 12:00: walk away from a f_ro/effe/aose emitter while its call plays.",
    "evidence": "docs/environment-audit-static-answers-implement-2d89-w144-20261228.json"
   },
@@ -1087,10 +1087,13 @@
    "family": "audio",
    "scenario": "Second sound of a refused Equipment grid confirm, and sounds of the grids that report no row",
    "feature_id": "audio.second-sound-of-a-refused-equipment-grid-c62269",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.30",
-   "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Windows without the shared rows). Kuluu now follows it for the Equipment grid and lists, dim Items rows, storage, blue magic, monster instincts and macro windows, uncompiled and untried. The own bazaar price control follows the generic rule. The mannequin and synthesis grids and the event filter box are not covered."
+   "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Windows without the shared rows). Kuluu now follows it for the Equipment grid and lists, dim Items rows, storage, blue magic, monster instincts and macro windows, uncompiled and untried. The own bazaar price control follows the generic rule. The mannequin and synthesis grids are in the same chart; the event filter box has its own gap (kuluu-next-dwfc.6.37). Only a locked slot or an unfit held item plays 2 then 4. Check build/implement-2d89/checks/g456 to g459, g485, g511 and g523.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#windows-without-the-shared-rows",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
   },
   {
    "family": "audio",
@@ -1109,11 +1112,14 @@
    "family": "audio",
    "scenario": "Filter box of an event list: move, confirm and cancel sounds",
    "feature_id": "audio.filter-box-of-an-event-list-and-the-synt-38aea3",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.37",
-   "basis": "The key handler of the filter box was not found by its window name. Its window key plays 13 (docs/charts/ui-menus-window-key-panes.md). The Synthesis History part is settled there.",
-   "reachability": "The linkshell concierge list. Sound log."
+   "basis": "Static read of game 30261102_0: the box handler (0x101E5FB0) plays nothing and the generic window rule sounds: move 1, Enter 2, Cancel 3; the window key back is silent. The four rows wrap and the cursor stays where it was left. Kuluu was silent, clamped the rows and reset the cursor; fixed, uncompiled. Check build/implement-2d89/checks/g613_list_filter_cues.py.",
+   "reachability": "The linkshell concierge list. Sound log.",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#filter-box-of-an-event-list",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
   },
   {
    "family": "audio",
