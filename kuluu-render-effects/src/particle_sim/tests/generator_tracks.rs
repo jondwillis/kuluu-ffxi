@@ -1,6 +1,7 @@
 //! The section-1 tracks that follow the generator's own life.
 
 use super::*;
+use crate::particle_sim::generator_tracks::{apply, frame_turn, turned};
 use ffxi_dat::particle_gen::SphericalPositionVarianceFull;
 
 const WINDOW_FRAMES: f32 = 100.0;
@@ -128,7 +129,7 @@ fn the_ring_tracks_write_the_values_of_the_ring_record() {
     g.tracks.generator.ring_rotation_z = constant(0.5);
     // 1.5 half turns is the same turn as -0.5.
     g.tracks.generator.ring_rotation_y = constant(1.5);
-    generator_tracks::apply(&mut g, 0.0);
+    apply(&mut g, 0.0);
     let ring = g.def.spherical_full.expect("the ring stays");
     assert_eq!(g.def.relative_velocity, Some(0.25));
     assert!((ring.radius_variance - 0.75).abs() < TOLERANCE);
@@ -144,7 +145,7 @@ fn a_track_adds_no_creation_value_that_the_generator_lacks() {
     g.def.relative_velocity = None;
     g.tracks.generator.speed = Some(sweep());
     g.tracks.generator.ring_radius = Some(sweep());
-    generator_tracks::apply(&mut g, 0.0);
+    apply(&mut g, 0.0);
     assert_eq!(g.def.relative_velocity, None);
     assert_eq!(g.def.spherical_full, None);
 }
@@ -158,7 +159,7 @@ fn a_base_position_track_moves_the_next_births() {
     g.setup_position = AUTHORED;
     g.tracks.generator.base_position[1] = Some(keys(&[(0.0, 0.98), (1.0, -0.62)]));
     for (age, expected) in [(0.0, 0.98), (50.0, 0.18), (100.0, -0.62), (150.0, -0.62)] {
-        generator_tracks::apply(&mut g, age);
+        apply(&mut g, age);
         let expected = AUTHORED.with_y(expected);
         assert!(g.setup_position.distance(expected) < TOLERANCE, "{age}");
         assert!(Vec3::from_array(g.def.base_position).distance(expected) < TOLERANCE);
@@ -179,7 +180,7 @@ fn a_frame_turn_runs_over_the_window_and_one_element_life() {
     // A turn about the down axis of the DAT frame is the opposite turn about up.
     for (age, half_turns) in [(0.0, 0.0), (300.0, -0.5), (600.0, -1.0), (900.0, -1.0)] {
         g.age_frames = age;
-        let turn = generator_tracks::frame_turn(&g).expect("the frame turns");
+        let turn = frame_turn(&g).expect("the frame turns");
         let expected = Quat::from_rotation_y(half_turns * std::f32::consts::PI);
         assert!(
             turn.angle_between(expected) < TURN_TOLERANCE,
@@ -195,8 +196,8 @@ fn a_turned_frame_keeps_its_place_and_turns_after_the_actor() {
         ..AttachFrame::at(Vec3::new(4.0, 1.0, -2.0))
     };
     let g = turning(keys(&[(0.0, 0.25), (1.0, 0.25)]));
-    let turn = generator_tracks::frame_turn(&g).expect("the frame turns");
-    let frame = generator_tracks::turned(turn, actor);
+    let turn = frame_turn(&g).expect("the frame turns");
+    let frame = turned(turn, actor);
     assert_eq!(frame.translation, actor.translation);
     let expected = Quat::from_rotation_y(0.3 - std::f32::consts::FRAC_PI_4);
     assert!(frame.rotation.angle_between(expected) < TURN_TOLERANCE);
@@ -206,7 +207,7 @@ fn a_turned_frame_keeps_its_place_and_turns_after_the_actor() {
 fn an_unattached_generator_has_no_frame_turn() {
     let mut g = turning(sweep());
     g.def.attach_mode = ffxi_dat::particle_gen::attach_mode::UNATTACHED;
-    assert_eq!(generator_tracks::frame_turn(&g), None);
+    assert_eq!(frame_turn(&g), None);
 }
 
 #[test]
