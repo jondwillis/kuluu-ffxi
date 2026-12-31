@@ -2,8 +2,9 @@
 //!
 //! Reference observation: a job pick in the job grid starts routine `main` of the `jobc`
 //! effect DAT (ROM/16/100.DAT) at once, with the c2s 0x100 request. The player is the caster
-//! and the house Moogle is the target. The server's job reply arrives about 4 s later, late
-//! in the effect, so the effect does not wait for it.
+//! and the Moogle is the target. The effect does not wait for the server's job reply.
+//! A static read adds that a main and a support job start it, in an own Mog House and at a
+//! Nomad Moogle (docs/charts/packet-request-bytes.md, Job change request).
 //!
 //! The routine data drives the rest through the shared scheduler runtime: the generators,
 //! the two sounds, the player lock, and the caster colour stages that fade the player out
@@ -21,6 +22,10 @@ pub const JOB_CHANGE_EFFECT_DAT_ID: u32 = 5038;
 /// recorded for other Mog House layouts.
 #[cfg(not(target_arch = "wasm32"))]
 const HOUSE_MOOGLE_NAME: &str = "Moogle";
+
+/// The NPC models that the reference takes as the Moogle of this effect.
+#[cfg(not(target_arch = "wasm32"))]
+const MOOGLE_MODELS: [u16; 4] = [0x052, 0x3D5, 0x58A, 0x939];
 
 /// Starts the job-change effect on each
 /// [`kuluu_snapshot::ViewerEvent::JobChangeEffectStarted`]. Needs [`SchedulerRuntimePlugin`],
@@ -60,7 +65,31 @@ pub(super) fn house_moogle_id(snapshot: &kuluu_snapshot::SceneSnapshot) -> Optio
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Defers `main` of the job-change DAT on the player, aimed at the house Moogle. With no
+/// The server id of the Moogle that serves the player: the nearest one by model, or the house
+/// Moogle by name. The reference takes the one that the player last talked to.
+fn serving_moogle_id(snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<u32> {
+    let own = snapshot.self_pos.pos;
+    let distance = |e: &kuluu_snapshot::Entity| {
+        [e.pos.x - own.x, e.pos.y - own.y, e.pos.z - own.z]
+            .iter()
+            .map(|d| d * d)
+            .sum::<f32>()
+    };
+    snapshot
+        .entities
+        .iter()
+        .filter(|e| {
+            e.kind == kuluu_snapshot::EntityKind::Npc
+                && matches!(e.look, Some(kuluu_snapshot::EntityLook::Standard { modelid })
+                    if MOOGLE_MODELS.contains(&modelid))
+        })
+        .min_by(|a, b| distance(a).total_cmp(&distance(b)))
+        .map(|e| e.id)
+        .or_else(|| house_moogle_id(snapshot))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+/// Defers `main` of the job-change DAT on the player, aimed at the serving Moogle. With no
 /// tracked Moogle the player is also the target, so the player's half of the effect still
 /// plays. An untracked player starts nothing.
 pub fn dispatch_job_change_effect(
@@ -83,7 +112,7 @@ pub fn dispatch_job_change_effect(
         if !tracked.by_id.contains_key(&player_id) {
             continue;
         }
-        let target_id = house_moogle_id(&scene.snapshot)
+        let target_id = serving_moogle_id(&scene.snapshot)
             .filter(|id| tracked.by_id.contains_key(id))
             .unwrap_or(player_id);
         cache.defer(
@@ -185,6 +214,40 @@ mod job_change_tests {
         );
         app.update();
         assert_eq!(pending(&app).len(), 1, "one pick defers one dispatch");
+    }
+
+    #[test]
+    fn the_nearest_npc_with_a_moogle_model_is_the_target() {
+        const NOMAD: u32 = 0x010F_9084;
+        let mut app = app_with(&[PLAYER, MOOGLE, NOMAD]);
+        let npc = |id: u32, x: f32, modelid: u16| {
+            let mut entity = app
+                .world()
+                .resource::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot
+                .entities[0]
+                .clone();
+            entity.id = id;
+            entity.name = Some("Nomad Moogle".into());
+            entity.pos.x = x;
+            entity.look = Some(kuluu_snapshot::EntityLook::Standard { modelid });
+            entity
+        };
+        let others = [
+            npc(0x010F_9085, 40.0, MOOGLE_MODELS[0]),
+            npc(NOMAD, 3.0, MOOGLE_MODELS[0]),
+            npc(0x010F_9086, 1.0, 0x053),
+        ];
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot
+            .entities
+            .extend(others);
+        start(&mut app, PLAYER);
+        assert_eq!(
+            pending(&app),
+            [(JOB_CHANGE_EFFECT_DAT_ID, PLAYER, NOMAD, *b"main")]
+        );
     }
 
     #[test]

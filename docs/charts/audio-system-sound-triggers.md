@@ -80,6 +80,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Shop, Auction and Bazaar lists and boxes | 2 | 4; an empty list is silent | 4 | 14 and 3 at the edges, drawn boxes 2 | Same |
 | Check | 2 | 4 for View Wares with no wares | - | 14 and 3 at the edges | Same |
 | Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Same, but Left and Right between the panes are silent. The reference plays 13 there |
+| Change Jobs chooser and job grid | 2 | 4 | The present main or support job: 2 and then 4 | The chooser 2, also on a dim row; the grid silent | Same. A move plays 1 and Escape 3 |
 | Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
 | Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. With nothing set, the reference opens the Remove All question with 2. Kuluu plays 2 and opens nothing |
 | Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same. The reference also plays 4 for the species already worn and keeps the list. Kuluu does not |

@@ -2,9 +2,10 @@
 //! id left under a second ago or a `/vote` named a blacklisted player
 //! (docs/charts/packet-request-bytes.md, Send interval).
 //!
-//! The session owns the test and reports the packet id. A typed line answers with the command
-//! error, and a menu request with the error sound. A line that the Emote List ran answers with the
-//! error alone. A refusal that the reference shows nowhere is not reported.
+//! The session owns the test and reports the packet id. It also reports a job that the Change Jobs
+//! grid refuses. A typed line answers with the command error, and a menu request with the error
+//! sound. A line that the Emote List ran answers with the error alone. A refusal that the
+//! reference shows nowhere is not reported.
 
 use std::time::Duration;
 
@@ -102,7 +103,7 @@ fn answer_refused_requests(
             continue;
         };
         match *packet_id {
-            c2s::TRACKING_START | c2s::LINKSHELL_ITEM => {
+            c2s::TRACKING_START | c2s::LINKSHELL_ITEM | c2s::MYROOM_JOB => {
                 if let Some(se_id) = sounds.as_deref().and_then(|table| table.ui_menu_error) {
                     sfx.write(SfxEvent::new(se_id));
                 }
@@ -281,9 +282,9 @@ mod tests {
     }
 
     #[test]
-    fn a_refused_track_or_linkshell_name_plays_the_error_sound() {
+    fn a_refused_track_linkshell_name_or_job_plays_the_error_sound() {
         let mut app = app();
-        for id in [c2s::TRACKING_START, c2s::LINKSHELL_ITEM] {
+        for id in [c2s::TRACKING_START, c2s::LINKSHELL_ITEM, c2s::MYROOM_JOB] {
             refuse(&mut app, id);
             assert_eq!(sounds(&mut app), 1, "{id:#05x}");
             assert!(echoes(&mut app).is_empty());

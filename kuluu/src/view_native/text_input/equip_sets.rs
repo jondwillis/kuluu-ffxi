@@ -320,7 +320,7 @@ fn equip_set_key(
         MenuKind::EquipSetEdit { .. }
             if bindings.matches_logical(Action::SelectActiveWindow, key) =>
         {
-            switch_order(sets);
+            switch_order(sets, &scene_state.snapshot, order);
             Handled::Claimed
         }
         // Cancel gives up the waiting piece before it closes the window.
@@ -364,6 +364,7 @@ fn equip_set_key(
                         .page_keeping_row(level.cursor, total, dx > 0)
                 };
                 sets.piece_view.follow(level.cursor, total);
+                sets.editor.list_row = level.cursor;
             }
             Handled::Claimed
         }
@@ -396,15 +397,27 @@ fn piece_waits(sets: &EquipmentSets) -> bool {
 }
 
 /// The window key in the Edit window. It does nothing while a chosen piece waits for its slot.
-fn switch_order(sets: &mut EquipmentSets) {
+/// The list keeps the row and the page it stood on
+/// (docs/charts/ui-menus-equipment-set-editor.md, The two orders).
+fn switch_order(
+    sets: &mut EquipmentSets,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
+) {
     if piece_waits(sets) {
         return;
     }
-    sets.editor.piece_first = match sets.editor.piece_first {
-        Some(_) => None,
-        None => Some(PieceFirst::default()),
-    };
-    sets.piece_view = Default::default();
+    if let Some(PieceFirst { cursor, .. }) = sets.editor.piece_first.take() {
+        sets.editor.list_row = cursor;
+        return;
+    }
+    let last_row = grid_rows(snapshot, sets.editor, order).len();
+    let cursor = sets.editor.list_row.min(last_row);
+    sets.piece_view.follow(cursor, last_row + 1);
+    sets.editor.piece_first = Some(PieceFirst {
+        cursor,
+        waiting: None,
+    });
 }
 
 /// A direction key in the piece-first order: it moves the list's row, or the grid cursor among
@@ -609,9 +622,8 @@ fn confirm(
             // Each slot list opens on Inventory.
             sets.piece_view = Default::default();
             sets.editor = EditList {
-                container: 0,
                 sorted: true,
-                piece_first: None,
+                ..Default::default()
             };
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
@@ -1256,6 +1268,25 @@ mod tests {
         window_key(&mut app);
         assert_eq!(piece_first(&app), None);
         assert_eq!(top(&app).0, edit);
+
+        window_key(&mut app);
+        let again = piece_first(&app).unwrap();
+        assert_eq!((again.cursor, again.waiting), (3, None), "the row it left");
+    }
+
+    #[test]
+    fn the_piece_first_order_starts_on_the_row_and_page_of_the_last_slot_list() {
+        let mut app = app_at(MenuKind::EquipSetEdit { set: 2 });
+        hold_eleven_daggers(&mut app);
+        main_piece_list(&mut app);
+        downs(&mut app, 10);
+        tap(&mut app, Key::Escape);
+        window_key(&mut app);
+        assert_eq!(piece_first(&app).unwrap().cursor, 10);
+        assert_eq!(sets(&app).piece_view.start, 1);
+        tap(&mut app, Key::Escape);
+        app.update();
+        assert_eq!(sets(&app).editor.list_row, 0, "a closed window forgets it");
     }
 
     #[test]
@@ -1414,7 +1445,7 @@ mod tests {
             kuluu_render::hud::equip_set::EditList {
                 container: MOG_WARDROBE,
                 sorted: true,
-                piece_first: None,
+                ..Default::default()
             },
             "the grid keeps the last list"
         );

@@ -216,6 +216,8 @@ pub struct SlashFacts<'a> {
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// The player chose a job at a Moogle a moment ago.
+    pub moogle_menu_held: bool,
     /// The Mog House is in a city outside the player's home nation.
     pub mog_house_away: bool,
     /// The player's own Mog House is open to visitors.
@@ -1476,6 +1478,13 @@ pub(crate) const MOG_HOUSE_COMMANDS: &[Command] = &[
     },
 ];
 
+/// The answer of a typed house command while the hold after a job choice runs. The reference
+/// tests the place and the open windows first
+/// (docs/charts/packet-request-bytes.md, Hold after a job choice).
+fn refused_after_job_choice(c: &SlashCtx) -> Option<SlashOutcome> {
+    c.facts.moogle_menu_held.then(|| command_error(c))
+}
+
 /// The refusals come in the reference's order
 /// (docs/charts/slash-commands-mog-house-words.md). The words with an argument
 /// are unobserved.
@@ -1500,8 +1509,14 @@ fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
             command_error(c)
         };
     }
+    if c.facts.own_status == ffxi_proto::decode::animation::SYNTH {
+        return errors_line(error_message::DURING_SYNTHESIS);
+    }
     if c.facts.costume {
         return errors_line(error_message::WHILE_IN_COSTUME);
+    }
+    if let Some(refusal) = refused_after_job_choice(c) {
+        return refusal;
     }
     if row == MogMenuRow::Gardening {
         if c.facts.gardening_omitted {
@@ -2103,7 +2118,16 @@ fn parse_mount(c: &SlashCtx) -> SlashOutcome {
             error_message::WHILE_SITTING,
         ),
         (c.facts.mounted, error_message::WHILE_MOUNTED),
+        (
+            c.facts.own_status == LEGACY_FISHING_STATUS,
+            error_message::WHILE_FISHING,
+        ),
+        (
+            c.facts.own_status == ffxi_proto::decode::animation::SYNTH,
+            error_message::DURING_SYNTHESIS,
+        ),
         (c.facts.costume, error_message::WHILE_IN_COSTUME),
+        (c.facts.in_mog_house, error_message::CANNOT_USE_HERE),
     ];
     if let Some((_, entry)) = state.into_iter().find(|(refuses, _)| *refuses) {
         return SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -5732,6 +5756,48 @@ pub(crate) mod tests {
                 "{entry}: {out:?}"
             );
         }
+        let place = |own_status, costume| SlashFacts {
+            own_status,
+            costume,
+            in_mog_house: true,
+            ..Default::default()
+        };
+        let synth = ffxi_proto::decode::animation::SYNTH;
+        for (state, entry) in [
+            (
+                place(LEGACY_FISHING_STATUS, true),
+                error_message::WHILE_FISHING,
+            ),
+            (place(synth, true), error_message::DURING_SYNTHESIS),
+            (place(0, true), error_message::WHILE_IN_COSTUME),
+            (place(0, false), error_message::CANNOT_USE_HERE),
+        ] {
+            for line in ["/mount chocobo", "/mount nosuchmount"] {
+                let out = parse(line, state);
+                assert!(
+                    matches!(
+                        out,
+                        SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                            resource: MessageResource::Errors,
+                            index,
+                            ..
+                        }) if index == entry
+                    ),
+                    "{line}, {entry}: {out:?}"
+                );
+            }
+        }
+        let allowed = parse("/mount chocobo", SlashFacts::default());
+        assert!(
+            matches!(
+                allowed,
+                SlashOutcome::Command(AgentCommand::Action {
+                    kind: ActionKind::Mount { .. },
+                    ..
+                })
+            ),
+            "{allowed:?}"
+        );
         let bare = parse("/mount", facts(false, false, true, false));
         assert!(
             matches!(
@@ -8129,6 +8195,17 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn garden_is_refused_while_the_hold_after_a_job_choice_runs() {
+        let facts = SlashFacts {
+            own_mog_house: true,
+            moogle_menu_held: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/garden", &empty_entities(), facts);
+        assert!(is_command_error(&got, "/garden"), "{got:?}");
+    }
+
+    #[test]
     fn the_mog_house_words_refuse_in_the_reference_order() {
         let own = || SlashFacts {
             own_mog_house: true,
@@ -8173,6 +8250,27 @@ pub(crate) mod tests {
             assert_eq!(
                 parse(line, costume),
                 errors(error_message::WHILE_IN_COSTUME),
+                "{line}"
+            );
+            let synthesis = SlashFacts {
+                own_status: ffxi_proto::decode::animation::SYNTH,
+                costume: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, synthesis),
+                errors(error_message::DURING_SYNTHESIS),
+                "{line}"
+            );
+            let held = SlashFacts {
+                moogle_menu_held: true,
+                mog_house_away: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, held),
+                Some(CommandFeedback::CommandError { echo: line.into() }),
                 "{line}"
             );
             let away = SlashFacts {

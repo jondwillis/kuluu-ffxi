@@ -2430,6 +2430,11 @@ pub struct SceneSnapshot {
     /// The event's open text roll.
     #[serde(default)]
     pub event_text_roll: Option<EventTextRoll>,
+
+    /// The Moogle menu, the house commands and the storage windows refuse the player, for a time
+    /// after a job choice. The session owns the time.
+    #[serde(default)]
+    pub moogle_menu_held: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -5824,7 +5829,7 @@ pub enum ViewerEvent {
         zone_id: u16,
     },
 
-    /// A job pick in the Mog House job grid: the client starts the job-change effect on
+    /// A job pick in the job grid of a Moogle: the client starts the job-change effect on
     /// `player_id` when it sends the request, before the server answers
     /// (docs/mog-house-job-change-effect-observations-20261214.json).
     JobChangeEffectStarted {
@@ -6848,6 +6853,7 @@ mod tests {
             model_radii: Default::default(),
             item_signatures: Vec::new(),
             event_text_roll: None,
+            moogle_menu_held: false,
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -7812,6 +7818,7 @@ mod tests {
             "model_radii",
             "item_signatures",
             "event_text_roll",
+            "moogle_menu_held",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7966,7 +7973,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -58,11 +58,11 @@ The handlers do not read an argument.
 
 ## Kuluu
 
-- Built, not compiled: the place, the other house, the costume, the home nation, the second floor, the open house and the list of `/remodel`.
+- Built, not compiled: the place, the other house, the synthesis, the costume, the job choice hold, the home nation, the second floor, the open house and the list of `/remodel`.
 - Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.
-- Not built: the synthesis line, the storage window test of `/layout`, the Moogle that is away, and the record that has not arrived.
+- Not built: the storage window test of `/layout`, the Moogle that is away, and the record that has not arrived.
 - Not built: sound 3 of No changes. Kuluu plays 2 for it, as for every other row.
 - A word with an argument does nothing in Kuluu.
 

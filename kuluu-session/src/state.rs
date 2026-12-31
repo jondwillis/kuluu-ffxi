@@ -1169,6 +1169,10 @@ pub struct SessionState {
     #[serde(default)]
     pub mog_house_music: bool,
 
+    /// [`kuluu_snapshot::SceneSnapshot::moogle_menu_held`].
+    #[serde(default)]
+    pub moogle_menu_held: bool,
+
     #[serde(default)]
     pub job_info: Option<JobInfoState>,
 
@@ -2930,6 +2934,7 @@ impl SessionState {
         let changed = self.clear_pet_ownership() | changed;
         let changed = std::mem::take(&mut self.room_login) | changed;
         let changed = std::mem::take(&mut self.mog_house_music) | changed;
+        let changed = std::mem::take(&mut self.moogle_menu_held) | changed;
         self.control_lock_kept = false;
         let changed = (std::mem::take(&mut self.control_lock) != Default::default()) | changed;
         let changed = self.event_wind.take().is_some()
@@ -3192,6 +3197,7 @@ impl SessionState {
             | AgentEvent::MogHouseMusic
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ArrivalEntitiesAwaited { .. }
+            | AgentEvent::MoogleMenuHeld { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
             | AgentEvent::StyleLockSet { .. }
@@ -3611,6 +3617,11 @@ pub enum AgentEvent {
     /// [`AgentEvent::ZoneChanged`] of a 0x00A with a `SendCount`.
     ArrivalEntitiesAwaited {
         remaining: u16,
+    },
+    /// The hold on the Moogle menu, the house commands and the storage windows after a job
+    /// choice started or ended.
+    MoogleMenuHeld {
+        held: bool,
     },
     /// `MapNumber` out of 0x00A LOGIN when it names another zone's area than
     /// `ZoneNo`, emitted right after the [`AgentEvent::ZoneChanged`] that clears
@@ -4034,7 +4045,7 @@ pub enum AgentEvent {
         routine: [u8; 4],
     },
 
-    /// A job pick in the Mog House job grid starts the job-change effect on the local
+    /// A job pick in the job grid of a Moogle starts the job-change effect on the local
     /// player. The session sends it with the c2s 0x100 request, not on the server reply.
     JobChangeEffectStart {
         player_id: u32,

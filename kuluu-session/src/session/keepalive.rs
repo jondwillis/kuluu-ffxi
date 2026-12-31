@@ -274,6 +274,8 @@ struct Keepalive<'a> {
     rest_send_gate: rest_send_gate::RestSendGate,
     status_query: status_query::StatusQuery,
     job_lock_off: job_lock_off::JobLockOff,
+    last_job_choice: job_choice::LastJobChoice,
+    moogle_hold: moogle_hold::MoogleHold,
     search_comment: [String; 3],
     /// The last sent comment and its type.
     search_comment_sent: Option<([String; 3], u32)>,
@@ -589,6 +591,8 @@ impl<'a> Keepalive<'a> {
             rest_send_gate: Default::default(),
             status_query: Default::default(),
             job_lock_off: Default::default(),
+            last_job_choice: Default::default(),
+            moogle_hold: moogle_hold::MoogleHold::new(std::time::Instant::now()),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -997,6 +1001,7 @@ impl<'a> Keepalive<'a> {
         self.tick_partial_actor_requests(&mut payload);
         self.tick_status_query(&mut payload);
         self.tick_job_lock_off(&mut payload);
+        self.tick_moogle_hold();
         self.tick_held_packets(&mut payload);
         self.tick_delivery(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
@@ -1405,6 +1410,22 @@ impl<'a> Keepalive<'a> {
         self.sub_seq = self.sub_seq.wrapping_add(1);
     }
 
+    /// Refuses the Moogle menu and the storage windows for a time after a job choice.
+    fn hold_moogle_menu(&mut self) {
+        self.moogle_hold.start(std::time::Instant::now());
+        let _ = self
+            .event_tx
+            .send(AgentEvent::MoogleMenuHeld { held: true });
+    }
+
+    fn tick_moogle_hold(&mut self) {
+        if self.moogle_hold.take_end(std::time::Instant::now()) {
+            let _ = self
+                .event_tx
+                .send(AgentEvent::MoogleMenuHeld { held: false });
+        }
+    }
+
     /// The request that takes the style lock off, built with the current sequence number. The
     /// viewer's record of the lock follows it.
     fn style_lock_off(&self) -> Vec<u8> {
@@ -1413,8 +1434,8 @@ impl<'a> Keepalive<'a> {
         build_subpacket_style_lock(self.sub_seq, mode, false, &[])
     }
 
-    /// Takes the style lock off, then sends the job change. The reference sends the job change
-    /// after its animation (docs/charts/packet-request-bytes.md).
+    /// Takes the style lock off, then sends the job change. Neither waits for the effect
+    /// (docs/charts/packet-request-bytes.md, Job change request).
     async fn change_job(&mut self, main_job: Option<u8>, sub_job: Option<u8>) {
         let now = std::time::Instant::now();
         if self.job_lock_off.job_chosen(now, &mut self.rest_send_gate) {
