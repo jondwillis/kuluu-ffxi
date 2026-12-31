@@ -202,6 +202,8 @@ pub(super) fn decode_battle_message_lines(
     let tar_articleless = battle_name_is_articleless(tar_id, &tar_name, kind_cache);
     let cas_female = is_female(cas_id, kind_cache);
     let tar_female = is_female(tar_id, kind_cache);
+    let cas_plural = is_plural(cas_id, kind_cache);
+    let tar_plural = is_plural(tar_id, kind_cache);
     let sender = if subject_is_tar(message_num) {
         tar_name.clone()
     } else {
@@ -221,6 +223,8 @@ pub(super) fn decode_battle_message_lines(
                 tar_articleless,
                 cas_female,
                 tar_female,
+                cas_plural,
+                tar_plural,
             },
             numbers,
             &cas_name,
@@ -261,6 +265,8 @@ pub(super) fn decode_battle_message_lines(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         numbers,
         &sender,
@@ -286,6 +292,8 @@ pub(super) fn decode_battle_message_lines(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         data1,
         data2,
@@ -640,6 +648,8 @@ pub(super) fn decode_battle2_action(
         let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
         let cas_female = is_female(actor_id, kind_cache);
         let tar_female = is_female(target_id as u32, kind_cache);
+        let cas_plural = is_plural(actor_id, kind_cache);
+        let tar_plural = is_plural(target_id as u32, kind_cache);
 
         for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
@@ -708,6 +718,8 @@ pub(super) fn decode_battle2_action(
                         tar_articleless,
                         cas_female,
                         tar_female,
+                        cas_plural,
+                        tar_plural,
                     },
                     amount,
                     cmd_arg,
@@ -983,6 +995,8 @@ pub(super) struct BattleNames<'a> {
     pub(super) tar_articleless: bool,
     pub(super) cas_female: bool,
     pub(super) tar_female: bool,
+    pub(super) cas_plural: bool,
+    pub(super) tar_plural: bool,
 }
 
 pub(super) fn build_battle2_line(
@@ -1001,6 +1015,8 @@ pub(super) fn build_battle2_line(
         tar_articleless,
         cas_female,
         tar_female,
+        cas_plural,
+        tar_plural,
     } = names;
     let sender = if subject_is_tar(message_num) {
         tar_name
@@ -1017,6 +1033,8 @@ pub(super) fn build_battle2_line(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         numbers,
         sender,
@@ -1047,6 +1065,8 @@ pub(super) fn build_battle2_line(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         amount,
         0,
@@ -1133,6 +1153,8 @@ pub(super) fn compose_mes_basic(
         tar_articleless,
         cas_female,
         tar_female,
+        cas_plural,
+        tar_plural,
     } = names;
     let tables = mes_basic?;
     let table = &tables.dat;
@@ -1159,6 +1181,8 @@ pub(super) fn compose_mes_basic(
         target_article: !tar_articleless,
         caster_female: cas_female,
         target_female: tar_female,
+        caster_plural: cas_plural,
+        target_plural: tar_plural,
         result_words: tables.result_words.as_ref(),
         ..Default::default()
     };
@@ -2148,6 +2172,8 @@ pub(super) struct CachedEntityKind {
     pub(super) female: bool,
     /// The General update named the entity without an article ([`decode::PosHead::PROPER_NAME`]).
     pub(super) proper_name: bool,
+    /// The General update marked the entity's name as a plural ([`decode::PosHead::PLURAL_NAME`]).
+    pub(super) plural_name: bool,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -2162,6 +2188,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             heading: None,
             female: false,
             proper_name: false,
+            plural_name: false,
         }
     }
 }
@@ -2179,6 +2206,14 @@ pub(super) fn is_female(
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> bool {
     kind_cache.get(&id).is_some_and(|cached| cached.female)
+}
+
+/// Whether the entity's name takes a plural verb.
+pub(super) fn is_plural(
+    id: u32,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> bool {
+    kind_cache.get(&id).is_some_and(|cached| cached.plural_name)
 }
 
 /// Record the gender of an appearance that names a race.

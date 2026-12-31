@@ -514,6 +514,8 @@ fn cache_entity_kind(
 ) {
     let proper_name = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
         .then_some(head.flags2 & decode::PosHead::PROPER_NAME != 0);
+    let plural_name = (head.send_flag & UPDATE_HP != 0)
+        .then_some(head.flags2 & decode::PosHead::PLURAL_NAME != 0);
     let monster = op == s2c::CHAR_NPC && monster_bit(data, head, kind_cache.get(&head.unique_no));
     kind_cache
         .entry(head.unique_no)
@@ -530,6 +532,9 @@ fn cache_entity_kind(
             if let Some(proper_name) = proper_name {
                 existing.proper_name = proper_name;
             }
+            if let Some(plural_name) = plural_name {
+                existing.plural_name = plural_name;
+            }
             existing.act_index = head.act_index;
             existing.heading = positioned_heading(head, existing.heading);
             existing.spawn_bits |= head.send_flag;
@@ -539,6 +544,7 @@ fn cache_entity_kind(
             kind,
             monster,
             proper_name: proper_name.unwrap_or(false),
+            plural_name: plural_name.unwrap_or(false),
             trust: trust.unwrap_or(false),
             act_index: head.act_index,
             heading: positioned_heading(head, None),

@@ -46,7 +46,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 |---|---|---|---|---|---|
 | 1F 0F, log mode 15 | 630 (3462) | An act told in a sentence has the Emotes row colour | 0x1012b160 | General pale yellow; the Emotes row does not reach it | kuluu-next-dwfc.3.44 |
 | 1F 97, 7C, 0D, 0E, D6 | 11, 5, 3, 3, 3 | White; the pink of mode 123; Party, Linkshell and a Linkshell 2 row | 0x1012b160 | General pale yellow | kuluu-next-dwfc.3.44 |
-| 7F 87 n | 415 (447) | Second verb or possessive form when the entity is marked plural (0x00D and 0x00E, byte 0x27 bit 6) | 0x100c21a5, 0x1008aa60 | Always the first form | kuluu-next-dwfc.3.45 |
+| 7F 87 n | 415 (447) | Second verb or possessive form when the entity is marked plural (0x00D and 0x00E, byte 0x27 bit 6) | 0x100c21a5, 0x1008aa60 | The first form until kuluu-next-dwfc.3.45; now by the mark | kuluu-next-dwfc.3.45 |
 | 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text until kuluu-next-dwfc.3.43; now the same words | kuluu-next-dwfc.3.43 |
 | Lead byte 88 | 75 (124) | Accented Latin letters | Font page, not read | Replacement character | kuluu-next-dwfc.3.48 |
 | Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The prompt walk stops at the 00, so the line closes on its own | kuluu-next-dwfc.3.54 |
@@ -84,6 +84,10 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
 - Lead 88: the trail is 60 plus the distance from a grave in Latin-1. This rule is inferred from the words.
   The pairs are 8869 (56 strings), 8871 (14), 8867 (2), 8860, 8864 and 8868 (1 each).
 - Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
+- 7F 87: operand 0 asks the actor and any other operand the target. The answer is one bit for each entity index (table 0x1047e858).
+  The 0x00D and 0x00E handlers set it from the part that also carries the HP. It is not the name, the count or the party state.
+  The player's own bit also comes from the zone-in block and from 0x037; LSB sends 0 there. Kuluu does not read those two.
+  Without the installed table Kuluu prints the singular wording.
 - 11 n: the low 16 bits of event parameter n are the spell id. The pending case code changes the name.
 - 18 n compares n with the member number of each record. 19 n takes record n of the same list of 20 records.
 - 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 6 hap0, 8 new0, 10 tlk0.

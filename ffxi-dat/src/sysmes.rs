@@ -104,9 +104,8 @@ const AUTO_JOB_POINT_CATEGORY: u8 = 0xb1;
 const AUTO_ALTER_EGO_CATEGORY: u8 = 0xb7;
 /// Job-ability name from message parameter `n`.
 const AUTO_JOB_ABILITY: u8 = 0x8f;
-/// `[singular/plural]` chosen by the grammatical number of the entity the
-/// following clause is about — retail's second branch is the second-person
-/// form it prints when that entity is the local player.
+/// `[singular/plural]` chosen by the grammatical number of the actor (`n` 0)
+/// or the target (any other `n`).
 const AUTO_SUBJECT_AGREEMENT: u8 = 0x87;
 /// A numeric parameter carrying tenths, rendered with one decimal place: the
 /// horizonxi-2023 table spells the same slot as a literal `0.` ahead of a bare
@@ -189,6 +188,9 @@ pub struct SysMesParams<'a> {
     /// The actor and the target take the second branch of `[his/her]`.
     pub caster_female: bool,
     pub target_female: bool,
+    /// The entity's name is a plural: it takes the second branch of `[is/are]`.
+    pub caster_plural: bool,
+    pub target_plural: bool,
     pub strings: [Option<&'a str>; PARAM_SLOTS],
     /// The battle parameter array `B`. The reference fills it from s2c 0x029
     /// and 0x02D battle messages. Codes `0x12`, `0x14`, `0x86`, `0x8F`, `0x97`,
@@ -237,6 +239,24 @@ pub struct SysMesParams<'a> {
 }
 
 impl<'a> SysMesParams<'a> {
+    /// Whether the entity that [`AUTO_SUBJECT_AGREEMENT`] names by `operand`
+    /// has a plural name.
+    fn name_is_plural(&self, operand: usize) -> bool {
+        if operand == 0 {
+            self.caster_plural
+        } else {
+            self.target_plural
+        }
+    }
+
+    /// What [`AUTO_RESULT_WORDS`] prints for word bank `bank`.
+    fn result_words(&self, bank: usize) -> String {
+        let bits = self.b_numbers[RESULT_WORD_PARAM] as u32;
+        self.result_words
+            .map(|table| table.words(bank, bits))
+            .unwrap_or_default()
+    }
+
     /// The name the caller supplied from a menu table, for the category code
     /// `kind`.
     fn menu_name(&self, kind: u8, param: usize) -> Option<&'a str> {
@@ -797,10 +817,8 @@ enum Alt {
     /// `[singular/plural]` or `[/s]`, decided by a numeric parameter in the
     /// named array.
     Plural(NumArray, usize),
-    /// Subject agreement, which retail picks from the entity rather than from a
-    /// parameter. Composition names every entity in the third person singular,
-    /// which is the first branch.
-    Entity,
+    /// `[is/are]` — keep the first branch unless the entity's name is a plural.
+    Entity(bool),
     /// `[his/her]` for an entity that is female when the flag is set.
     Gender(bool),
     /// The `E[p]`-th branch of `[a/b]`; zero or a negative value picks the
@@ -967,14 +985,9 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     c.push_text(&format!("{n:0width$}"));
                 }
                 AUTO_JOB_ABILITY => c.push_resource(MesBasicResource::JobAbility, param, params),
-                AUTO_SUBJECT_AGREEMENT => c.alt = Alt::Entity,
+                AUTO_SUBJECT_AGREEMENT => c.alt = Alt::Entity(params.name_is_plural(param)),
                 // The words are copied without the pending case mode.
-                AUTO_RESULT_WORDS => {
-                    if let Some(table) = params.result_words {
-                        let bits = params.b_numbers[RESULT_WORD_PARAM] as u32;
-                        c.pending.push_str(&table.words(param, bits));
-                    }
-                }
+                AUTO_RESULT_WORDS => c.pending.push_str(&params.result_words(param)),
                 // Menu-only category tables: without their menu the reference
                 // expander fails the whole line (basic messages 380, 381, 720).
                 AUTO_MERIT_CATEGORY | AUTO_JOB_POINT_CATEGORY | AUTO_ALTER_EGO_CATEGORY => {
@@ -1165,7 +1178,8 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         numbers.get(slot).copied().unwrap_or(0) == 1
                     }
                     Alt::Gender(female) => !female,
-                    Alt::Entity | Alt::None | Alt::Index(_) => true,
+                    Alt::Entity(plural) => !plural,
+                    Alt::None | Alt::Index(_) => true,
                 };
                 let branch = if keep_first { first } else { second }.to_string();
                 c.push_text(&branch);
@@ -1682,6 +1696,25 @@ mod tests {
             compose(entry, &params).line.to_plain(),
             "The Rock Lizard hits Daisy."
         );
+    }
+
+    #[test]
+    fn a_verb_agrees_with_the_entity_its_code_names() {
+        let entry =
+            b"\x01\x01\x10 \x7f\x87\x00[hits/hit] \x01\x01\x11. It \x7f\x87\x01[falls/fall].";
+        let line = |caster_plural, target_plural| {
+            let params = SysMesParams {
+                caster_name: Some("Gears"),
+                target_name: Some("Hares"),
+                caster_plural,
+                target_plural,
+                ..Default::default()
+            };
+            compose(entry, &params).line.to_plain()
+        };
+        assert_eq!(line(false, false), "Gears hits Hares. It falls.");
+        assert_eq!(line(true, false), "Gears hit Hares. It falls.");
+        assert_eq!(line(false, true), "Gears hits Hares. It fall.");
     }
 
     #[test]
