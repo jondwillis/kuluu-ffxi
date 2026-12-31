@@ -1,7 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 //! Lift shaft data: the RID boxes joined to their `mv01` / `mv10` routines, the
-//! platform height of a leg and the rider state. `elevators` drives the platforms
+//! platform height of a leg and the deck under an actor. `elevators` drives the platforms
 //! from this data.
 
 use std::collections::HashMap;
@@ -31,25 +31,6 @@ pub const LEG_TO_UPPER: u8 = animation::ELEVATOR_DOWN;
 /// The animation byte that sends the deck to the lower floor. LandSandBoat
 /// names it `ELEVATOR_UP`.
 pub const LEG_TO_LOWER: u8 = animation::ELEVATOR_UP;
-
-/// How far a rider's feet may be from the platform floor and still be carried.
-/// The RID box spans the whole shaft, so height is what tells a rider on the
-/// platform from someone on the landing above an empty shaft. XIM snaps every
-/// actor inside the box; a window around the platform is our inference.
-pub const RIDE_CAPTURE_YALMS: f32 = 1.5;
-
-/// Whether the local player is carried by a lift deck. Held across ticks so a
-/// rider stays captured when a slow frame moves the deck far from the feet.
-#[derive(Debug, Default, Clone, Copy)]
-pub struct LiftRider {
-    riding: bool,
-}
-
-impl LiftRider {
-    pub fn is_riding(&self) -> bool {
-        self.riding
-    }
-}
 
 #[derive(Debug, Default, Clone)]
 pub struct ShaftDir {
@@ -189,8 +170,6 @@ pub struct ZoneElevators {
     /// Current platform height per FourCC, FFXI-native y (grows down). The rider, the
     /// other actors, the deck's collision and the drawn deck all take this one height.
     pub heights: HashMap<u32, f32>,
-    /// Floor each platform's current leg ends at.
-    pub destinations: HashMap<u32, f32>,
     pub legs: LiftLegs,
     /// Every `@` box of the zone, also one with no routine directory, which
     /// `shafts` leaves out.
@@ -233,41 +212,13 @@ impl ZoneElevators {
         self.heights.insert(four_cc, y);
     }
 
-    pub fn set_destination(&mut self, four_cc: u32, y: f32) {
-        self.destinations.insert(four_cc, y);
-    }
-
     pub fn height(&self, four_cc: u32) -> Option<f32> {
         self.heights.get(&four_cc).copied()
     }
 
-    /// The platform height under a rider, or `None` when the wire position is
-    /// not on any lift. `wire` is (x, y, z) as c2s 0x015 carries them: z is the
-    /// vertical, growing down.
-    pub fn ride_height(&self, wire: [f32; 3]) -> Option<f32> {
-        let native = [wire[0], wire[2], wire[1]];
-        self.shafts.iter().find_map(|(four_cc, shaft)| {
-            let y = self.height(*four_cc)?;
-            (shaft.rect.contains(native) && (native[1] - y).abs() <= RIDE_CAPTURE_YALMS)
-                .then_some(y)
-        })
-    }
-
-    /// Whether `wire` is on a lift ride: inside a shaft, between the deck and the
-    /// floor its current leg ends at. The window is wider than
-    /// [`Self::ride_height`]'s, so feet a frame behind the deck are still in it. Without
-    /// a leg it is the deck's capture band alone.
+    /// Whether `wire` is on a lift: in a shaft box whose platform is posed.
     pub fn in_shaft(&self, wire: [f32; 3]) -> bool {
-        let native = [wire[0], wire[2], wire[1]];
-        self.shafts.iter().any(|(four_cc, shaft)| {
-            let Some(&deck) = self.heights.get(four_cc) else {
-                return false;
-            };
-            let end = self.destinations.get(four_cc).copied().unwrap_or(deck);
-            shaft.rect.contains(native)
-                && native[1] >= deck.min(end) - RIDE_CAPTURE_YALMS
-                && native[1] <= deck.max(end) + RIDE_CAPTURE_YALMS
-        })
+        self.deck_under(wire).is_some()
     }
 
     /// Whether `wire` is anywhere in a lift box, whatever the deck's height or
@@ -282,26 +233,10 @@ impl ZoneElevators {
             .any(|rect| rect.contains(native))
     }
 
-    /// Where a rider's feet go this tick, or `None` when the player is not on a
-    /// lift. A player boards when their feet are within [`RIDE_CAPTURE_YALMS`] of
-    /// the deck, then stands on it until they leave the shaft box. `wire` is
-    /// (x, y, z) as c2s 0x015 carries them.
-    pub fn carry(&self, rider: &mut LiftRider, wire: [f32; 3]) -> Option<f32> {
-        let Some(deck) = self.deck_under(wire) else {
-            rider.riding = false;
-            return None;
-        };
-        if !rider.riding && (wire[2] - deck).abs() > RIDE_CAPTURE_YALMS {
-            return None;
-        }
-        rider.riding = true;
-        Some(deck)
-    }
-
-    /// The deck height an actor is drawn at, or `None` when it is not in a
-    /// lift box. The reference puts every actor inside a shaft box on the
-    /// deck, whatever its server height (`docs/lift-observations.md`, Fort Ghelsba
-    /// riders). `wire` is (x, y, z) with z the vertical, growing down.
+    /// The deck height of an actor in a lift box, or `None` outside every box. The box alone
+    /// decides, for the local player and for every other actor: the distance to the deck is no
+    /// input (docs/charts/movement-lift-boarding.md). `wire` is (x, y, z) with z the
+    /// vertical, growing down.
     pub fn deck_under(&self, wire: [f32; 3]) -> Option<f32> {
         let native = [wire[0], wire[2], wire[1]];
         self.shafts.iter().find_map(|(four_cc, shaft)| {
@@ -331,7 +266,6 @@ impl ZoneElevators {
     pub fn clear_zone_state(&mut self) {
         self.shafts.clear();
         self.heights.clear();
-        self.destinations.clear();
         self.legs.0.clear();
         self.boxes.clear();
         self.load = None;

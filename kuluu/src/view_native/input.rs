@@ -5830,8 +5830,8 @@ mod tests {
         lifts.set_height(u32::from_le_bytes(SHAFT), -PLATFORM_HEIGHT);
         assert!(
             ground_recovery_candidate(&collision, &idle, &lifts, Some(103), Some(7), rider)
-                .is_some(),
-            "the platform at the far floor carries nobody here"
+                .is_none(),
+            "the platform at the far floor carries every body in the box"
         );
     }
 
@@ -5865,7 +5865,7 @@ mod tests {
         let above = Vec3::new(0.0, 0.0, -40.0);
         assert_eq!(seed_floor_on_deck(&lifts, above, -25.8), -28.0);
         let under = Vec3::new(0.0, 0.0, -20.0);
-        assert_eq!(seed_floor_on_deck(&lifts, under, -8.0), -8.0);
+        assert_eq!(seed_floor_on_deck(&lifts, under, -8.0), -28.0);
     }
 
     #[test]

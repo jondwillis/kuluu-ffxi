@@ -793,6 +793,20 @@
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.18",
    "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed"
+  },
+  {
+   "family": "movement",
+   "scenario": "Lift: a player in the lift box but far from the deck stands on the deck",
+   "feature_id": "movement.lift-a-player-in-the-lift-box-but-far-fr-e71ab2",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.8",
+   "chart": "docs/charts/movement-lift-boarding.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "reachability": "Fort Ghelsba lift: raise the deck, then !pos 3.9 -26.5 98 141 under it; lower it, then !pos 3.9 -50 98",
+   "basis": "Static read by implement-2d89-w328 of game 30261102_0, confirmed by the stored paired run artifacts/implement-2d89/s81/dropcamera/result.txt: placed 8 yalms over a moving Metalworks deck, the reference stands on it within 1.1 s, Kuluu fell to the pit. Kuluu boarded only within 1.5 yalms of the deck",
+   "evidence": "artifacts/implement-2d89/s81/dropcamera/result.txt"
   }
  ]
 }

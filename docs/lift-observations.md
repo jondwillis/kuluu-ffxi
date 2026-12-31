@@ -95,4 +95,4 @@ Readings: `FFXI_MOTIONLOG` eye and feet heights every frame, from a ride started
 
 - Travel start: Palborough `mv10` waits 480 frames before its 480-frame travel; `mv01` travels at once. The reference start delay was not timed.
 - Lifts in Davoi and Pso'Xja were not observed.
-- Own player in the box but off the deck: not observed. Kuluu boards it only within 1.5 of the deck.
+- Own player in the box but off the deck: read in code, not observed. It stands on the deck (`docs/charts/movement-lift-boarding.md`).

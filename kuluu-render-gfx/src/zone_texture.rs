@@ -3,16 +3,15 @@ use bevy::image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageS
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use ffxi_dat::texture::DecodedTexture;
 
-pub use ffxi_dat::texture::ffxi_alpha_remap;
-
 use ffxi_dat::texture::CUTOUT_TRANSPARENT_MAX as CUTOUT_ALPHA_RAW;
 
-/// Alpha test cutoff used by `FfxiZoneMaterial` (`AlphaMode::Mask(0.5)`), in 8-bit.
+/// The alpha a mip level counts as solid, for a texture whose opaque texels are 0xFF.
 const MASK_THRESHOLD_U8: u8 = 128;
+/// The same threshold for a zone texture, whose opaque texels are 0x80.
+const ZONE_MASK_THRESHOLD_U8: u8 = MASK_THRESHOLD_U8 / 2;
 
-/// True when the texture carries cutout transparency — some texel becomes fully
-/// transparent after the FFXI alpha remap. Foliage/leaf textures are DXT1
-/// punchthrough cutouts whose "transparent" texels are authored as black RGB;
+/// True when the texture carries cutout transparency: some texel is stored nearly
+/// transparent. Foliage/leaf textures are DXT1 punchthrough cutouts whose "transparent" texels are authored as black RGB;
 /// such submeshes must alpha-test (Mask) or that black renders opaque.
 pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
     t.stored_alphas().any(|alpha| alpha < CUTOUT_ALPHA_RAW)
@@ -20,8 +19,12 @@ pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
 
 pub use kuluu_render_core::graphics_settings::TextureQuality;
 
-/// Build a render-ready [`Image`] from a decoded FFXI zone texture: remap alpha →
-/// optional sRGB-correct mip chain → the [`zone_sampler_descriptor`] sampler.
+/// Build a render-ready [`Image`] from a decoded FFXI zone texture: optional sRGB-correct
+/// mip chain → the [`zone_sampler_descriptor`] sampler.
+///
+/// Alpha stays at the stored DAT scale. The zone shader applies the whole stage gain and
+/// clamps once, after the vertex alpha, so a texel stored above 0x80 keeps its excess
+/// (docs/charts/world-render-zone-alpha.md).
 ///
 /// RGB is never modified. FFXI palettized/DXT3 textures store the real surface
 /// colour in their low-alpha texels (which render opaque on non-cutout models),
@@ -31,20 +34,9 @@ pub use kuluu_render_core::graphics_settings::TextureQuality;
 /// The actor (`ffxi_actor_render`) and `dat_vos2` paths have their own,
 /// simpler converters; they are intentional future adopters of this one.
 pub fn decoded_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
-    let mut img = convert(t, q, false, true);
+    let mut img = convert(t, q, false);
     img.sampler = ImageSampler::Descriptor(zone_sampler_descriptor(q.anisotropy));
     img
-}
-
-/// [`decoded_texture_to_image`] plus [`ffxi_dat::texture::resolve_dxt3_alpha_dither`], for
-/// the camera-follow sky shells (cloud canopy, star dome).
-///
-/// These are the only surfaces drawn magnified enough for FFXI's stored 4-bit alpha dither
-/// to resolve into visible screen-space dots instead of averaging away under minification —
-/// the whole sky is one 256px texture stretched over the view. Everything else samples at or
-/// below 1:1 and must not pay the filter (kuluu-u5mm).
-pub fn decoded_sky_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
-    convert(t, q, true, true)
 }
 
 /// The texture of the weather sky layers (cloud canopy, star dome), whose stage chain runs on
@@ -54,17 +46,16 @@ pub fn decoded_sky_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Im
 /// pixel; filtering decoded light widens them, and mips average them away
 /// (docs/night-sky-filter-space-implement-1462-w85-20261223.json).
 ///
-/// Alpha stays at the stored DAT scale: the canopy's stage table doubles it itself, so the
-/// zone remap's doubling and its cutout floor would apply twice. DXT3 canopies already decode
-/// at that scale. Palettized canopies decode with doubled alpha, so this reads the stored
-/// alpha ([`DecodedTexture::stored_rgba`]).
+/// Alpha stays at the stored DAT scale: the canopy's stage table doubles it itself.
+/// DXT3 canopies already decode at that scale. Palettized canopies decode with doubled alpha,
+/// so this reads the stored alpha ([`DecodedTexture::stored_rgba`]).
 pub fn decoded_canopy_texture_to_image(t: &DecodedTexture) -> Image {
-    let mut img = convert(t, TextureQuality::default(), true, false);
+    let mut img = convert(t, TextureQuality::default(), true);
     img.texture_descriptor.format = TextureFormat::Rgba8Unorm;
     img
 }
 
-fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: bool) -> Image {
+fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool) -> Image {
     let w = t.width.max(1);
     let h = t.height.max(1);
     let expected = (w as usize) * (h as usize) * 4;
@@ -73,42 +64,36 @@ fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: b
     // A malformed/short buffer would break the box filter's indexing; fall back
     // to a tightly-sized buffer so downstream assumptions hold.
     rgba.resize(expected, 0);
-    // Before the remap, which doubles whatever it is handed — see the note on
-    // `resolve_dxt3_alpha_dither`.
     if undither {
         ffxi_dat::texture::resolve_dxt3_alpha_dither(&mut rgba, w, h);
     }
-    if remap_alpha {
-        for px in rgba.as_chunks_mut::<4>().0 {
-            px[3] = ffxi_alpha_remap(px[3]);
-        }
-    }
 
-    image_with_mips(rgba, w, h, q, has_cutout_alpha(t))
+    let solid = has_cutout_alpha(t).then_some(ZONE_MASK_THRESHOLD_U8);
+    image_with_solid_alpha(rgba, w, h, q, solid)
 }
 
 /// Assemble a render-ready [`Image`] from final RGBA8-sRGB texels: optional
 /// sRGB-correct mip chain + bilinear/anisotropic sampler. `cutout` preserves
-/// alpha-test coverage across mips. The caller owns any alpha remap, so the zone
-/// path (remapped) and the actor path (decoder alpha as-is) share one mip+sampler
-/// builder — bare mip-0 textures alias into a shimmer under camera motion.
-pub fn image_with_mips(
+/// alpha-test coverage across mips. Bare mip-0 textures alias into a shimmer under
+/// camera motion.
+pub fn image_with_mips(rgba: Vec<u8>, w: u32, h: u32, q: TextureQuality, cutout: bool) -> Image {
+    image_with_solid_alpha(rgba, w, h, q, cutout.then_some(MASK_THRESHOLD_U8))
+}
+
+/// [`image_with_mips`] with the alpha that counts as solid in the coverage of each mip.
+fn image_with_solid_alpha(
     mut rgba: Vec<u8>,
     w: u32,
     h: u32,
     q: TextureQuality,
-    cutout: bool,
+    solid: Option<u8>,
 ) -> Image {
     let w = w.max(1);
     let h = h.max(1);
     rgba.resize((w as usize) * (h as usize) * 4, 0);
 
     let (data, mip_level_count) = if q.mipmaps {
-        let target_cov = if cutout {
-            Some(alpha_coverage(&rgba))
-        } else {
-            None
-        };
+        let target_cov = solid.map(|solid| (solid, alpha_coverage(&rgba, solid)));
         build_mip_chain(rgba, w, h, target_cov)
     } else {
         (rgba, 1)
@@ -179,7 +164,7 @@ fn mip_chain_byte_len(w: u32, h: u32, levels: u32) -> usize {
 
 /// Each level downsamples from the slice it already occupies in the accumulating
 /// chain: a separate `prev` buffer costs a second full-size copy for the whole build.
-fn build_mip_chain(mip0: Vec<u8>, w: u32, h: u32, target_cov: Option<f32>) -> (Vec<u8>, u32) {
+fn build_mip_chain(mip0: Vec<u8>, w: u32, h: u32, target_cov: Option<(u8, f32)>) -> (Vec<u8>, u32) {
     let levels = mip_level_count(w, h);
     let mut data = mip0;
     data.reserve_exact(mip_chain_byte_len(w, h, levels).saturating_sub(data.len()));
@@ -190,8 +175,8 @@ fn build_mip_chain(mip0: Vec<u8>, w: u32, h: u32, target_cov: Option<f32>) -> (V
         let nh = (ph / 2).max(1);
         let prev_len = (pw as usize) * (ph as usize) * 4;
         let mut next = downsample_box_srgb(&data[prev_off..prev_off + prev_len], pw, ph, nw, nh);
-        if let Some(cov) = target_cov {
-            rescale_alpha_to_coverage(&mut next, cov);
+        if let Some((solid, cov)) = target_cov {
+            rescale_alpha_to_coverage(&mut next, solid, cov);
         }
         prev_off += prev_len;
         data.extend_from_slice(&next);
@@ -252,7 +237,7 @@ fn downsample_box_srgb(src: &[u8], sw: u32, sh: u32, dw: u32, dh: u32) -> Vec<u8
     out
 }
 
-fn alpha_coverage(rgba: &[u8]) -> f32 {
+fn alpha_coverage(rgba: &[u8], solid: u8) -> f32 {
     let n = rgba.len() / 4;
     if n == 0 {
         return 0.0;
@@ -261,7 +246,7 @@ fn alpha_coverage(rgba: &[u8]) -> f32 {
         .as_chunks::<4>()
         .0
         .iter()
-        .filter(|p| p[3] >= MASK_THRESHOLD_U8)
+        .filter(|p| p[3] >= solid)
         .count();
     passing as f32 / n as f32
 }
@@ -269,12 +254,12 @@ fn alpha_coverage(rgba: &[u8]) -> f32 {
 /// Castaño's "Improved Alpha-Tested Magnification": scale this mip's alpha so the
 /// fraction of texels above the mask threshold matches `target` (mip 0's
 /// coverage). Binary search on the scale factor.
-fn rescale_alpha_to_coverage(rgba: &mut [u8], target: f32) {
+fn rescale_alpha_to_coverage(rgba: &mut [u8], solid: u8, target: f32) {
     let n = rgba.len() / 4;
     if n == 0 {
         return;
     }
-    let thresh = MASK_THRESHOLD_U8 as f32;
+    let thresh = solid as f32;
     let (mut lo, mut hi) = (0.0f32, 4.0f32);
     let mut scale = 1.0f32;
     for _ in 0..10 {
@@ -364,7 +349,7 @@ mod tests {
     const ZONE_STORED_ALPHA: [u8; 4] = [0x23, 0x50, 0xC1, 0xFE];
 
     #[test]
-    fn zone_remap_gives_palettized_and_dxt3_the_same_alpha_at_equal_stored_alpha() {
+    fn zone_textures_keep_the_stored_alpha_of_every_format() {
         let dxt3 = DecodedTexture {
             width: 2,
             height: 2,
@@ -376,22 +361,14 @@ mod tests {
         let q = TextureQuality::default();
         let a = image_alpha(&decoded_texture_to_image(&dxt3, q));
         let b = image_alpha(&decoded_texture_to_image(&pal, q));
-        assert_eq!(a, b);
-        assert_eq!(a[1], 0xA0, "stored 0x50 remaps once to 0xA0, not opaque");
+        assert_eq!(a, ZONE_STORED_ALPHA);
+        assert_eq!(b, ZONE_STORED_ALPHA);
         assert!(!has_cutout_alpha(&pal));
         let low = DecodedTexture::palettized(1, 1, rgba_with_alpha(&[0x0F]));
         assert!(
             has_cutout_alpha(&low),
             "stored 0x0F is a cutout, as for DXT"
         );
-    }
-
-    #[test]
-    fn alpha_remap_obeys_lotus_spec() {
-        assert_eq!(ffxi_alpha_remap(0x00), 0);
-        assert_eq!(ffxi_alpha_remap(0x0F), 0, "top nibble 0 -> transparent");
-        assert_eq!(ffxi_alpha_remap(0x80), 255);
-        assert_eq!(ffxi_alpha_remap(0xFF), 255);
     }
 
     #[test]
@@ -561,7 +538,7 @@ mod tests {
         // Last mip is the final 4 bytes (1x1).
         let last_alpha = data[data.len() - 1];
         assert!(
-            last_alpha >= MASK_THRESHOLD_U8,
+            last_alpha >= ZONE_MASK_THRESHOLD_U8,
             "1x1 mip alpha {last_alpha} fell below threshold — cutout dissolved"
         );
     }
