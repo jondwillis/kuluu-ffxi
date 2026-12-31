@@ -60,7 +60,7 @@ An update command and its creation command are one row. The creation command is 
 | 24 | monster or model 14, other 7, monster skill 3 | generator life `0x0D` | The base position z follows a track. | `0x1004A052` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 24 | zone 24 | update `0x67` | The y rotation follows the time of day (creation `0x8C`). | `0x1004CDE4` | applied since 2026-12-30; no trial. See [the turn](#turn-by-the-time-of-day-updates-0x61-and-0x66-to-0x68) | kuluu-next-dwfc.4.63 |
 | 24 | other 13, event scene 8, monster skill 3 | stage `0x8A` | Plays a sound effect and holds its voice in one of eight slots: [chart](effects-routine-camera-end-and-scene-sounds.md). | `0x1005B8A0` | plays the sound since 2026-12-30; no trial | kuluu-next-dwfc.4.66 |
-| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Draws the scene behind the body of the source actor on that body, shifted, while the body is transparent. See "Body stages". | `0x1005B447` | Unknown stage, skipped | kuluu-next-dwfc.4.74 |
+| 19 | other 16, monster skill 2, global 1 | stage `0x48` | Draws the scene behind the body of the source actor on that body, shifted, while the body is transparent. See "Body stages". | `0x1005B447` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.74 |
 | 19 | event scene 19 | creation `0x8A` | A sound beyond its far distance stays at the lowest level and does not end: [chart](effects-sound-rail-and-height.md). | `0x10050274` | handled since 2026-12-30; no trial | kuluu-next-dwfc.4.61 |
 | 16 | weapon skill 7, other 6, monster or model 3 | update `0x39` | The highlight green follows a track (creation `0x5D`). | `0x1004BE00` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.56 |
 | 14 | monster or model 14 | stage `0xAD` | Selects the body point that a lock on the actor aims at. See "Body stages". | `0x1005C769` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.76 |
@@ -491,23 +491,33 @@ These stages set one value of the routine's actor. The value stays until another
 - For the duration, each foot that lands makes a step. The tests for travel and for the idle motion are skipped (`0x100D4E61`).
 - Three files run it in `dead`, for 436 frames, so a falling body makes its steps.
 
-### Bent picture (stages `0x48` and `0x49`, not applied)
+### Bent picture (stages `0x48` and `0x49`)
 
-- `0x48` acts on the source actor and `0x49` on the target (`0x1005B447`). The value (`+0x744`, 0.1 at first) is a shift in yalms.
+- `0x48` acts on the source actor and `0x49` on the target (`0x1005B447`). The value is `+0x744`, 0.1 at first.
 - The stage turns on a second draw of each body part, after its normal draw (`0x100D6D30`, `0x1002B6E0`, `0x1002DC10`).
-- The second draw puts the picture of the scene on the body. Each body point takes the pixel of the point that lies
-  the shift to the right and the shift up from it in camera space (`0x10025330`, `0x10025870`). A far body thus bends the picture less.
-- The strength of the second draw is the opposite of the body alpha: 0x80 less the alpha of the body colour.
-  - At body alpha 0x80 the second draw adds nothing. The stage alone shows nothing on a normal body.
-  - At body alpha 0 the second draw is opaque. The body then looks like glass.
-  - Between the two, the shifted picture is added to the body, scaled by its strength.
-- The shift moves in a straight line from its value to the end value over the duration (`0x100612B0`).
+- The second draw puts the picture of the scene on the body (`0x10025330`). Each body point takes the pixel of another point in camera space:
+  two times the value to the right and two times the value down, in yalms. A far body thus bends the picture less.
+  - The body setup adds the projected shift to the texture matrix after the matrix halves clip space, so the shift counts twice.
+    The texture axis points down, so the vertical part goes down (`0x1002BA23` to `0x1002BAD3`). An earlier version of this chart said "up" and one time the value.
+- When the copy is made:
+  - `[0x1045781C]+0x194` is the scene target itself, not a copy (created at `0x100115A8`).
+  - The body setup copies it into one full-size texture that all bodies share (`0x10025870`). The caller is the draw of one body, before its first part.
+  - The copy thus holds everything drawn before this body: the zone and the earlier bodies. It never holds the body itself or a later body.
+- A body with a draw opacity below 1 draws into an empty off-screen picture (`0x1001D240`). That picture then goes over the scene at the draw opacity (`0x1001D3B0`).
+  Both draws of each part go into it. The shifted picture thus fades with the body, and a body at alpha 0 shows nothing at all.
+- The strength of the second draw is the opposite of the body alpha. With `t = (0x80 - alpha of the body colour) / 255`:
+  - The first texture stage gives `2 * t`, and the second gives 4 times that times `t`. Each is at most 1.
+  - The strength is 0 at alpha 0x80, 0.5 at 0x40 and 1 at 0x25 and below. The stage alone shows nothing on a normal body.
+  - The draw adds the picture times its strength to the body colour, which then has a limit of 1. The body fog applies to the picture.
+  - This counts the alpha of the scene target as 1. The opaque draws of the zone and of bodies write 1. Water and the sky were not read.
+- The value moves in a straight line to the end value over the duration (`0x100612B0`).
   At the end, a value of 0 turns the draw off. Another value leaves it on, so a later fade of the same actor also shows it (`0x100611E0`).
-- The files pair it with a colour fade. `pop1` of file 0 holds the shift at 0.1 for 180 frames while the body fades from alpha 0 to normal.
+- The files pair it with a colour fade. `pop1` of file 0 holds the value at 0.1 for 180 frames while the body fades from alpha 0 to normal.
   A server sends `pop1` with position mode 6 (s2c `0x05B`).
-- Kuluu: `distortion_pass.rs` draws only the fan and the ring of an effect. It has no draw for a skinned body, so this needs a new one.
-  The design is in kuluu-next-dwfc.4.74.
-- Not read: when the scene copy that the second draw samples is made, and if it holds the bodies drawn before.
+- Applied since 2026-12-30 (`body_scene_shift.rs`, `body_scene_copy.rs`, `skinned_ffxi.wesl`). No trial.
+  - The parts of a fading body add the picture in their own draw. A copy of the scene runs just before them.
+  - An outlined body shows no picture in Kuluu. The own Invisible and an event opacity do not raise the strength.
+- Not read: which actors start with the draw on, and the strength while the glow of stage `0x46` also runs.
 
 ### Push (stage `0x6E`)
 

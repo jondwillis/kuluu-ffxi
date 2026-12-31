@@ -124,13 +124,16 @@ struct FfxiInstance {
     ambient_tint: vec3<f32>,
     // Phase of the area-cursor pulse, 0 at rest.
     area_pulse: f32,
+    // Shift in yalms and strength of the scene picture on a fading body, 0 at rest.
+    scene_shift: vec2<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var base_tex: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var base_samp: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3) var<storage, read> instances: array<FfxiInstance>;
-// The overlay texture of the overlay draw; a fallback image in every other draw.
+// The overlay texture of the overlay draw, or the scene copy of a fading draw that samples it
+// (`FfxiSkinnedMaterial::scene_copy`). A fallback image in every other draw.
 @group(constants::MATERIAL_BIND_GROUP) @binding(4) var overlay_tex: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5) var overlay_samp: sampler;
 // The reflection texture of a reflecting part, in stored bytes; a fallback image in every other draw.
@@ -451,6 +454,28 @@ fn body_overlay(in: VertexOutput, rec: FfxiInstance) -> vec4<f32> {
     return vec4<f32>(decode_srgb(saturate(under + rgb * a)) - decode_srgb(under), 0.0);
 }
 
+// Yalms in camera space, right and up, from a body point to the point whose pixel it samples,
+// for a stage value of 1 (docs/charts/effects-stages-and-commands-ignored.md, "Bent picture").
+const SCENE_SHIFT_AXES: vec2<f32> = vec2<f32>(2.0, -2.0);
+
+// Texture coordinate in the scene copy for a body point and its shift in yalms.
+fn scene_copy_uv(world_position: vec3<f32>, shift: f32) -> vec2<f32> {
+    let at = view_bindings::view.view_from_world * vec4<f32>(world_position, 1.0);
+    let sample_point = at + vec4<f32>(SCENE_SHIFT_AXES * shift, 0.0, 0.0);
+    let clip = view_bindings::view.clip_from_view * sample_point;
+    return vec2<f32>(0.5) + vec2<f32>(0.5, -0.5) * clip.xy / clip.w;
+}
+
+// The shifted scene picture that a fading body adds to its colour, in stored bytes. The body fog
+// applies to it, because the reference draws it with the fog of the body.
+fn bent_picture(in: VertexOutput, rec: FfxiInstance) -> vec3<f32> {
+    let uv = scene_copy_uv(in.world_position, rec.scene_shift.x);
+    let texel = textureSampleLevel(overlay_tex, overlay_samp, uv, 0.0);
+    let fog_range = skins[rec.skin_slot].lighting.fog_range;
+    let fogged = apply_distance_fog(vec4<f32>(texel.rgb, 1.0), in.world_position, fog_range);
+    return rec.scene_shift.y * encode_srgb(saturate(fogged.rgb));
+}
+
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     @if(FFXI_SILHOUETTE_CASTER)
@@ -473,12 +498,17 @@ fn body_fragment(in: VertexOutput) -> vec4<f32> {
     if (rec.outline_tag > 0.0) {
         return vec4<f32>(body.colour.rgb, rec.outline_tag);
     }
+    var rgb = body.colour.rgb;
+    @if(!FFXI_OPAQUE_BODY)
+    if (rec.scene_shift.y > 0.0) {
+        rgb = decode_srgb(saturate(encode_srgb(saturate(rgb)) + bent_picture(in, rec)));
+    }
     // The byte-space target is an 8-bit UNORM copy of the scene, where the blend mixes stored
     // bytes as the reference does (byte_space_target.rs).
     @if(BYTE_SPACE_TARGET)
-    return vec4<f32>(encode_srgb(saturate(body.colour.rgb)), body.colour.a);
+    return vec4<f32>(encode_srgb(saturate(rgb)), body.colour.a);
     @if(!BYTE_SPACE_TARGET)
-    return body.colour;
+    return vec4<f32>(rgb, body.colour.a);
 }
 
 // The body draw's colour at a fragment, after fog. A fragment that the arrival dissolve or

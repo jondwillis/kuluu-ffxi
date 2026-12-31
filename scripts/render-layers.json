@@ -36,6 +36,8 @@
   "audio": "effects",
   "audio_state": "core",
   "battle_tables": "core",
+  "body_scene_copy": "gfx",
+  "body_scene_shift": "actors",
   "byte_space_particles": "effects",
   "byte_space_target": "gfx",
   "byte_space_ui": "ui",

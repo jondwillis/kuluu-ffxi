@@ -818,6 +818,12 @@ fn composite_bias(translucent_body: bool, depth: bool) -> f32 {
     band + if depth { DEPTH_FIRST_BIAS } else { 0.0 }
 }
 
+/// The sort bias of the scene copy that a body samples: after the depth draws of the body, which
+/// write no colour, and before its colour draws.
+pub(crate) fn scene_copy_bias(translucent_body: bool) -> f32 {
+    composite_bias(translucent_body, false) + DEPTH_FIRST_BIAS / 2.0
+}
+
 fn sorting_info(anchor: Vec3, depth_bias: f32) -> TransparentSortingInfo3d {
     TransparentSortingInfo3d::Sorted {
         mesh_center: anchor,

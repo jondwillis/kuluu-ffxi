@@ -1,8 +1,11 @@
 //! The stages that set a value of the routine's actor
 //! (docs/charts/effects-stages-and-commands-ignored.md, "Body stages").
 
+use std::collections::HashMap;
+
 use bevy::prelude::*;
 use ffxi_dat::scheduler::{BodyStage, StageKind};
+use kuluu_render_actors::body_scene_shift::BodySceneShift;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
 use kuluu_render_actors::lock_target_anchor::{CameraPoint, LockPoint};
 use kuluu_render_actors::model_slot_visibility::RestingWeapons;
@@ -57,21 +60,33 @@ pub(super) fn action_race(look: &EntityLook, race: Option<&BodyRace>) -> Option<
     }
 }
 
-/// Applies each [`BodyStage`] to the actor of its routine.
+/// Applies each [`BodyStage`] to the actor of its routine, or to the target of a routine whose
+/// stage names it.
 ///
 /// The auto-run starts of a model come before its `init` routine, so this runs after them: the
 /// first model of an actor always starts its effects, whatever its `init` sets.
 pub fn apply_body_stages(
     mut events: MessageReader<SchedulerStageEvent>,
     q_root: Query<&FfxiRenderRoot>,
+    q_shift: Query<&BodySceneShift>,
     mut commands: Commands,
 ) {
+    let mut shifts: HashMap<Entity, BodySceneShift> = HashMap::new();
     for ev in events.read() {
         let StageKind::Body(stage) = ev.stage.stage.kind else {
             continue;
         };
         let mut actor = commands.entity(ev.actor);
         match stage {
+            BodyStage::SceneShift { target, end } => {
+                let owner = if target { ev.target } else { Some(ev.actor) };
+                if let Some(owner) = owner {
+                    shifts
+                        .entry(owner)
+                        .or_insert_with(|| q_shift.get(owner).copied().unwrap_or_default())
+                        .start(end.get(), ev.stage.stage.duration_u32());
+                }
+            }
             BodyStage::AutoRunStarts { off: true } => {
                 actor.try_insert(AutoRunStartsOff);
             }
@@ -136,6 +151,11 @@ pub fn apply_body_stages(
             }
             // The model load reads the size from `init`, the only routine that sets it.
             BodyStage::Size(_) => {}
+        }
+    }
+    for (owner, shift) in shifts {
+        if let Ok(mut owner) = commands.get_entity(owner) {
+            owner.try_insert(shift);
         }
     }
 }
@@ -214,6 +234,29 @@ mod tests {
         fire(&mut app, actor, ANCHOR_LIFT, 600, (-1.5f32).to_bits());
         let lift = app.world().get::<AnchorLift>(actor).unwrap();
         assert_eq!((lift.rise, lift.frames_left), (1.5, 600.0));
+    }
+
+    #[test]
+    fn the_scene_shift_stages_bend_the_picture_of_the_caster_or_of_the_target() {
+        const ON_CASTER: u8 = 0x48;
+        const ON_TARGET: u8 = 0x49;
+        let (mut app, actor) = app();
+        let shift = |app: &App, entity| {
+            let bend = app.world().get::<BodySceneShift>(entity)?;
+            bend.shift()
+        };
+        fire(&mut app, actor, ON_TARGET, 0, 0.5f32.to_bits());
+        assert_eq!(shift(&app, actor), None, "the routine has no target");
+        fire(&mut app, actor, ON_CASTER, 0, 0.5f32.to_bits());
+        assert_eq!(shift(&app, actor), Some(0.5));
+        fire(&mut app, actor, ON_CASTER, 60, 0.0f32.to_bits());
+        assert_eq!(
+            shift(&app, actor),
+            Some(0.5),
+            "it starts from the value now"
+        );
+        fire(&mut app, actor, ON_CASTER, 0, 0.0f32.to_bits());
+        assert_eq!(shift(&app, actor), None);
     }
 
     #[test]

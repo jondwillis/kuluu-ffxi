@@ -88,6 +88,8 @@ struct FfxiInstance {
     // Multiplier of the ambient lighting term from a routine colour stage: RGB over 128.
     ambient_tint: vec3<f32>,
     area_pulse: f32,
+    // Shift in yalms and strength of the scene picture on a fading body, 0 at rest.
+    scene_shift: vec2<f32>,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;

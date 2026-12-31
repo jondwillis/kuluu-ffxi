@@ -236,6 +236,10 @@ pub struct FfxiInstance {
     /// How far into an area-cursor pulse the actor is, from 0 to 1. It brightens the lit
     /// colour toward the pulse gain in the shader. Zero at rest.
     pub area_pulse: f32,
+    /// The scene picture that a fading body adds to its colour
+    /// ([`FfxiSkinnedMaterial::scene_copy`]): the shift in yalms, then the strength from 0 to 1.
+    /// Zero adds nothing.
+    pub scene_shift: Vec2,
 }
 
 impl Default for FfxiInstance {
@@ -260,6 +264,7 @@ impl Default for FfxiInstance {
             reflection_strength: 0.0,
             ambient_tint: Vec3::ONE,
             area_pulse: 0.0,
+            scene_shift: Vec2::ZERO,
         }
     }
 }
@@ -585,6 +590,16 @@ impl FfxiSkinRegistry {
         self.instance_meta[slot as usize].epoch = self.next_epoch();
     }
 
+    /// Sets [`FfxiInstance::scene_shift`].
+    pub fn set_instance_scene_shift(&mut self, slot: u32, scene_shift: Vec2) {
+        let inst = &mut self.instances[slot as usize];
+        if inst.scene_shift == scene_shift {
+            return;
+        }
+        inst.scene_shift = scene_shift;
+        self.instance_meta[slot as usize].epoch = self.next_epoch();
+    }
+
     pub fn set_instance_reveal(&mut self, slot: u32, reveal: f32) {
         if self.instances[slot as usize].reveal != reveal {
             self.instances[slot as usize].reveal = reveal;
@@ -710,6 +725,10 @@ pub struct FfxiSkinnedMaterial {
     /// [`FfxiInstance::overlay_offset`], scales it by [`FfxiInstance::overlay_colour`], and adds
     /// it in gamma space to the body that `base_color_texture` shades.
     pub overlay_texture: Option<Handle<Image>>,
+    /// The copy of the scene that a fading part samples at the strength of
+    /// [`FfxiInstance::scene_shift`] ([`crate::body_scene_copy`]). It takes the texture slot of
+    /// `overlay_texture`, which no fading part has.
+    pub scene_copy: Option<Handle<Image>>,
     // Set only by the byte-space particle plugin while its runner is installed.
     byte_space_target: bool,
     /// Draws a ground-shadow silhouette instead of the body: the same skinning, unlit, untextured
@@ -747,6 +766,7 @@ impl FfxiSkinnedMaterial {
             fading: false,
             depth_only: false,
             overlay_texture: None,
+            scene_copy: None,
             byte_space_target: false,
             silhouette_caster: true,
         }
@@ -780,6 +800,7 @@ const SILHOUETTE_CASTER_DEF: &str = "FFXI_SILHOUETTE_CASTER";
 pub struct FfxiSkinnedMaterialCache {
     by_texture: HashMap<(BodyTextureIds, bool, bool), Handle<FfxiSkinnedMaterial>>,
     overlays: HashMap<(BodyTextureIds, AssetId<Image>), Handle<FfxiSkinnedMaterial>>,
+    over_scene: HashMap<(BodyTextureIds, AssetId<Image>), Handle<FfxiSkinnedMaterial>>,
     highlight: Option<Handle<Image>>,
 }
 
@@ -848,10 +869,39 @@ impl FfxiSkinnedMaterialCache {
             fading: false,
             depth_only: false,
             overlay_texture: Some(overlay),
+            scene_copy: None,
             byte_space_target: false,
             silhouette_caster: false,
         });
         self.overlays.insert(key, h.clone());
+        h
+    }
+
+    /// The fading draw of a part with body textures `body` that also samples `scene_copy`
+    /// ([`FfxiSkinnedMaterial::scene_copy`]).
+    pub fn get_fading_over_scene(
+        &mut self,
+        body: BodyTextures,
+        scene_copy: Handle<Image>,
+        materials: &mut Assets<FfxiSkinnedMaterial>,
+    ) -> Handle<FfxiSkinnedMaterial> {
+        let key = (body.ids(), scene_copy.id());
+        if let Some(h) = self.over_scene.get(&key) {
+            if materials.contains(h) {
+                return h.clone();
+            }
+        }
+        let h = materials.add(FfxiSkinnedMaterial {
+            base_color_texture: body.base,
+            reflection_texture: body.reflection,
+            fading: true,
+            depth_only: false,
+            overlay_texture: None,
+            scene_copy: Some(scene_copy),
+            byte_space_target: false,
+            silhouette_caster: false,
+        });
+        self.over_scene.insert(key, h.clone());
         h
     }
 
@@ -874,6 +924,7 @@ impl FfxiSkinnedMaterialCache {
             fading,
             depth_only,
             overlay_texture: None,
+            scene_copy: None,
             byte_space_target: false,
             silhouette_caster: false,
         });
@@ -882,11 +933,11 @@ impl FfxiSkinnedMaterialCache {
     }
 
     pub fn len(&self) -> usize {
-        self.by_texture.len() + self.overlays.len()
+        self.by_texture.len() + self.overlays.len() + self.over_scene.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.by_texture.is_empty() && self.overlays.is_empty()
+        self.by_texture.is_empty() && self.overlays.is_empty() && self.over_scene.is_empty()
     }
 }
 
@@ -918,6 +969,13 @@ fn prune_ffxi_material_cache(
         .by_texture
         .retain(|(textures, _, _), _| live_bodies.contains(textures));
     cache.overlays.retain(|key, _| live_overlays.contains(key));
+    let live_over_scene: std::collections::HashSet<(BodyTextureIds, AssetId<Image>)> = live
+        .iter()
+        .filter_map(|m| Some((BodyTextures::of(m).ids(), m.scene_copy.as_ref()?.id())))
+        .collect();
+    cache
+        .over_scene
+        .retain(|key, _| live_over_scene.contains(key));
 }
 
 /// Render-world owner of the two shared storage buffers every
@@ -1098,7 +1156,7 @@ impl AsBindGroup for FfxiSkinnedMaterial {
                 .ok_or(AsBindGroupError::RetryNextUpdate)?,
             None => &fallback.d2,
         };
-        let overlay = match &self.overlay_texture {
+        let overlay = match self.overlay_texture.as_ref().or(self.scene_copy.as_ref()) {
             Some(handle) => images
                 .get(handle)
                 .ok_or(AsBindGroupError::RetryNextUpdate)?,
@@ -1549,6 +1607,7 @@ impl WarmVariant {
             fading: self.fading,
             depth_only: self.depth_only,
             overlay_texture: self.overlay.then(|| overlay_image.clone()),
+            scene_copy: None,
             byte_space_target: false,
             silhouette_caster: false,
         }
@@ -2035,12 +2094,12 @@ mod tests {
             (MAX_JOINTS * 64) as u64
         );
         assert_eq!(FfxiSkin::min_size().get(), 9104);
-        assert_eq!(FfxiInstance::min_size().get(), 128);
+        assert_eq!(FfxiInstance::min_size().get(), 144);
 
         assert_eq!(SKIN_STRIDE, 9104);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
-        assert_eq!(INSTANCE_STRIDE, 128);
+        assert_eq!(INSTANCE_STRIDE, 144);
     }
 
     fn reference_skin_bytes(reg: &FfxiSkinRegistry) -> Vec<u8> {
@@ -2545,6 +2604,7 @@ mod tests {
                         fading,
                         depth_only: false,
                         overlay_texture: None,
+                        scene_copy: None,
                         byte_space_target: false,
                         silhouette_caster: false,
                     })
@@ -2583,6 +2643,24 @@ mod tests {
             .resource_mut::<Messages<AssetEvent<FfxiSkinnedMaterial>>>()
             .drain()
             .all(|event| !matches!(event, AssetEvent::Modified { .. })));
+    }
+
+    #[test]
+    fn the_scene_copy_variant_is_shared_per_copy_and_only_fading_draws_have_it() {
+        let mut images = Assets::<Image>::default();
+        let mut materials = Assets::<FfxiSkinnedMaterial>::default();
+        let mut cache = FfxiSkinnedMaterialCache::default();
+        let (first, second) = (images.add(Image::default()), images.add(Image::default()));
+        let body = BodyTextures::default();
+        let a = cache.get_fading_over_scene(body.clone(), first.clone(), &mut materials);
+        let again = cache.get_fading_over_scene(body.clone(), first.clone(), &mut materials);
+        let other = cache.get_fading_over_scene(body, second, &mut materials);
+        assert_eq!(a, again);
+        assert_ne!(a, other);
+        let drawn = materials.get(&a).unwrap();
+        assert!(drawn.fading && !drawn.depth_only);
+        assert_eq!(drawn.scene_copy.as_ref(), Some(&first));
+        assert_eq!(cache.len(), 2);
     }
 
     #[test]
