@@ -5472,11 +5472,11 @@
    "family": "world-render",
    "scenario": "Actor shadow receive seen from the receiver's lit side, with a reference draw log",
    "feature_id": "world-render.actor-shadow-receive-seen-from-the-recei-2f2292",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89-w336)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.39",
    "confidence": "exists",
-   "basis": "survey-b64a-w37 saw no receive from behind the pair; the lit side was mostly unseen and no draw log was taken",
+   "basis": "Paired lit-side frames from build/implement-2d89/checks/fk50.39.py Q2 show no shadow edge on the receiver in either client. The draw log was not taken; the screen result decides the row.",
    "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference.",
    "chart": "docs/charts/world-render-actor-light-and-shadow.md#actor-shadow-on-another-actor",
    "chart_game": "30261102_0",
@@ -5487,7 +5487,11 @@
     "Which actors and settings select each shadow mode",
     "No reference draw log was captured"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Projected shadow of one actor on another actor's model, Shadows High, receiver seen from its lit side"
+   ],
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/shadow.png"
   },
   {
    "family": "world-render",
@@ -6196,7 +6200,7 @@
    "feature_id": "world-render.one-caster-casts-the-same-effect-on-two-06b3f0",
    "state": "charted 2026-12-29",
    "priority": 4,
-   "owner_bead": "kuluu-next-dwfc.4.48",
+   "owner_bead": "kuluu-next-dwfc.33.3",
    "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live.",
    "chart": "docs/charts/effects-stage-stop-target.md#effect-stop-stage-with-two-targets",
    "chart_game": "30261102_0",
@@ -6205,7 +6209,8 @@
     "How often a player sees it",
     "Which shipped effects have no target"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "reachability": "build/implement-2d89/checks/g358_twotargets.py (--timing pair, zone 100, two synthetic mobs, synthetic provider)."
   },
   {
    "family": "world-render",

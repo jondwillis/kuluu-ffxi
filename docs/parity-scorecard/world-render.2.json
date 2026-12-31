@@ -13634,6 +13634,15 @@
    "bead": "kuluu-next-f6s0.30.32",
    "evidence": "artifacts/implement-2d89/s80/mount-start/run.txt",
    "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Projected shadow of one actor on another actor's model, Shadows High, receiver seen from its lit side",
+   "status": "matched",
+   "reason": "Vana 17:30, zone 100, caster 0.6 yalm toward the sun. The receiver takes no shadow edge in either client; box luma change -3.9 reference, -3.3 Kuluu. No reference draw log was taken.",
+   "bead": "kuluu-next-fk50.39",
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/shadow.png; artifacts/implement-2d89/s60/fk50.39/result.txt",
+   "identity": "implement-2d89-84192ebdf"
   }
  ]
 }

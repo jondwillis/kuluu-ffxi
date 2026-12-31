@@ -608,10 +608,15 @@
    "family": "nameplate",
    "scenario": "Job master star size, gap to the name and stretch at two window shapes",
    "feature_id": "nameplate.job-master-star-size-gap-to-the-name-and-442b7c",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89-w336)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.262",
-   "basis": "Matched job master stars row scores presence and centring at 1280x720 only. Check: build/implement-2d89/checks/fk50.92.py, once per window shape."
+   "basis": "build/implement-2d89/checks/fk50.92.py matched both shapes (star w, h, gap, side offsets in px): 1280x720 reference 37,22,0,33,33 and Kuluu 37,21,0,33,33.5; 1080x768 reference 30,23,0,27.5,28.5 and Kuluu 31,23,0,27.5,28.5.",
+   "scorecard_rows": [
+    "nameplate: Job master stars above the own name: distance of the side stars from the big star",
+    "nameplate: Job master stars above the own name in a 1080x768 window: size and side star distance"
+   ],
+   "evidence": "artifacts/implement-2d89/s68/fk50.262/result-720.txt; artifacts/implement-2d89/s79/fk50.262/result-1080x768.txt"
   }
  ]
 }

@@ -195,13 +195,13 @@
    "family": "ui",
    "scenario": "Interaction pair: hold-to-confirm bar (Records of Eminence cancel) open when a lock starts or ends",
    "feature_id": "ui.interaction-pair-hold-to-confirm-bar-rec-11020d",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89-w336)",
    "priority": "3",
    "owner_bead": "kuluu-next-f6s0.130",
    "confidence": "exists",
-   "basis": "2026-12-27 (survey-b64a-w75): not run; static read says holdtime closes at lock end",
+   "basis": "Lock start is matched for the freeze flag. Lock end with the prompt open cannot be reached: the lock start closes the prompt and the menu key opens nothing while locked (docs/stage45-reference-readings-implement-d433-w272-20261227.json). Event, charm and status locks were not observed on the reference.",
    "reachability": "Case E of docs/runsheets/interaction-lock-triggers-survey-b64a-w51.md: accept a RoE record with a goal above 1 (record 12), set partial progress, open its cancel confirm, delayed freeze during the held Enter; injection only",
-   "evidence": "docs/census/interaction-pairs.json",
+   "evidence": "artifacts/implement-d433-w307/hold/",
    "chart": "docs/charts/hud-hold-confirm-lock.md#lock-while-the-bar-is-open",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -211,7 +211,10 @@
     "Whether a held Enter repeats to the next focus after the close",
     "The other masks and callers of the close-by-mask function"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "ui: Hold-to-confirm prompt (Records of Eminence cancel) open when a freeze lock starts: prompt, detail and menus close and nothing reopens at unlock (synthetic provider, not LSB-produced behaviour)"
+   ]
   }
  ]
 }
