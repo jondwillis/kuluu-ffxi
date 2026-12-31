@@ -670,6 +670,8 @@ const MAPLOAD_SEAT_TARGET: Vec3 = Vec3::new(0.0, 1.7, -1.0);
 #[derive(Resource, Default)]
 pub struct CutsceneCameraTasks {
     current: Option<CutsceneCameraTask>,
+    /// The kind 0x06 chunk that `current` runs along, when a routine stage started it.
+    current_id: Option<[u8; 4]>,
     /// The last frame applied while the scene held the camera. While locked with no active
     /// task, retail's user-control-disabled operator camera stays where the finished route
     /// left it (research/XiEvents/OpCodes/0x0046.md: case 1 disables control; only case 0
@@ -678,6 +680,8 @@ pub struct CutsceneCameraTasks {
     held: Option<CameraFrame>,
     /// Route stages of running routines that have not reached their fire frame.
     queued: Vec<QueuedCameraRoute>,
+    /// Route end stages that have not reached their fire frame.
+    queued_ends: Vec<QueuedRouteEnd>,
     /// The actor whose attachment points drive the camera, over any running route.
     actor_camera: Option<Entity>,
     /// The look-at point of the last frame that a route or a camera actor drew.
@@ -706,9 +710,62 @@ pub struct QueuedCameraRoute {
     pub target: Option<Entity>,
 }
 
+/// A camera route end stage (0xB0) that fires later in its routine.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct QueuedRouteEnd {
+    /// Seconds on the routine clock until the stage fires.
+    pub wait_secs: f32,
+    /// The kind 0x06 chunk whose route ends.
+    pub id: [u8; 4],
+}
+
 impl CutsceneCameraTasks {
     pub fn start(&mut self, task: CutsceneCameraTask) {
         self.current = Some(task);
+        self.current_id = None;
+    }
+
+    /// [`Self::start`] for the route of the kind 0x06 chunk `id`, which [`Self::end_route`] ends.
+    pub fn start_route(&mut self, id: [u8; 4], task: CutsceneCameraTask) {
+        self.start(task);
+        self.current_id = Some(id);
+    }
+
+    /// Ends the running route if it runs along the chunk `id`. The camera then goes on as after a
+    /// route that ran out. A queued start of `id` stays queued.
+    ///
+    /// Policy: the reference compares the resource, not its name. Two files of one event that
+    /// share a route name are told apart there and not here.
+    pub fn end_route(&mut self, id: [u8; 4]) {
+        let ends = self.current.is_some() && self.current_id == Some(id);
+        info!(
+            target: "kuluu_render::scheduler_runtime",
+            camera = %String::from_utf8_lossy(&id),
+            ends,
+            "camera route end stage"
+        );
+        if ends {
+            self.current = None;
+            self.current_id = None;
+        }
+    }
+
+    /// Hold a route end stage until its fire frame.
+    pub fn queue_end(&mut self, end: QueuedRouteEnd) {
+        self.queued_ends.push(end);
+    }
+
+    /// [`Self::take_due`] for the route end stages.
+    pub fn take_due_ends(&mut self, dt_secs: f32) -> Vec<QueuedRouteEnd> {
+        for end in &mut self.queued_ends {
+            end.wait_secs -= dt_secs;
+        }
+        let (mut due, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.queued_ends)
+            .into_iter()
+            .partition(|end| end.wait_secs <= 0.0);
+        self.queued_ends = waiting;
+        due.sort_by(|a, b| a.wait_secs.total_cmp(&b.wait_secs));
+        due
     }
 
     /// Hold a route stage until its fire frame.
@@ -717,7 +774,7 @@ impl CutsceneCameraTasks {
     }
 
     pub fn has_queued(&self) -> bool {
-        !self.queued.is_empty()
+        !self.queued.is_empty() || !self.queued_ends.is_empty()
     }
 
     /// Advance the queued stages by `dt_secs` and take the ones whose fire frame has come, in
@@ -835,8 +892,10 @@ impl CutsceneCameraTasks {
     /// the chase camera resumes on the next frame.
     pub fn clear(&mut self) {
         self.current = None;
+        self.current_id = None;
         self.held = None;
         self.queued.clear();
+        self.queued_ends.clear();
         self.actor_camera = None;
         self.look_at = None;
         self.route_focal = None;
@@ -1334,6 +1393,52 @@ mod tests {
         assert!(task
             .advance(1.0 / crate::scheduler_runtime::ROUTINE_FPS, None)
             .is_none());
+    }
+
+    fn long_route() -> CutsceneCameraTask {
+        let points = vec![
+            point([0.0; 3], 280.0, [0.0, 1.0, 0.0], 0.0),
+            point([4.0, 0.0, 0.0], 280.0, [4.0, 1.0, 0.0], 0.0),
+        ];
+        CutsceneCameraTask::start(
+            &resource(CameraSmoothType::Linear, 0, points),
+            3600.0,
+            current_state(),
+            default_chase(),
+            None,
+        )
+    }
+
+    #[test]
+    fn an_end_stage_ends_only_the_route_it_names() {
+        let mut tasks = CutsceneCameraTasks::default();
+        tasks.start_route(*b"rm00", long_route());
+        tasks.end_route(*b"rm01");
+        assert!(tasks.is_active());
+        tasks.end_route(*b"rm00");
+        assert!(!tasks.is_active());
+
+        // The name of an ended route does not stay with a route that no stage started.
+        tasks.start(long_route());
+        tasks.end_route(*b"rm00");
+        assert!(tasks.is_active());
+    }
+
+    #[test]
+    fn a_later_end_stage_waits_for_its_frame_and_a_scene_end_drops_it() {
+        let end = |wait_secs, id| QueuedRouteEnd { wait_secs, id };
+        let mut tasks = CutsceneCameraTasks::default();
+        tasks.queue_end(end(2.0, *b"rm01"));
+        tasks.queue_end(end(1.0, *b"rm00"));
+        assert!(tasks.has_queued());
+        assert!(tasks.take_due_ends(0.5).is_empty());
+        let due: Vec<_> = tasks.take_due_ends(2.0).iter().map(|e| e.id).collect();
+        assert_eq!(due, [*b"rm00", *b"rm01"]);
+        assert!(!tasks.has_queued());
+
+        tasks.queue_end(end(1.0, *b"rm00"));
+        tasks.clear();
+        assert!(!tasks.has_queued());
     }
 
     #[test]

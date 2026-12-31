@@ -574,11 +574,9 @@ pub struct ActiveScheduler {
 }
 
 impl ActiveScheduler {
-    /// Whether any stage is a camera route, which the camera tasks run instead.
+    /// Whether any stage starts or ends a camera route, which the camera tasks run instead.
     pub fn has_camera_route(&self) -> bool {
-        self.stages
-            .iter()
-            .any(|t| t.stage.kind == StageKind::CameraRoute)
+        self.stages.iter().any(|t| t.stage.kind.is_camera_route())
     }
 
     /// Identity belongs to the running routine, not to the data it was built from. An entry enqueued here

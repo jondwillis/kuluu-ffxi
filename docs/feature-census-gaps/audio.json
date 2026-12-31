@@ -983,50 +983,42 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.61",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Zones 1 to 4 for 0x6B (water beside the boat); walk the bank in any of the 123 zones. Zone 159 (Temple of Uggalepih) pt17/g001 for 0x92 and 0x9E.",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Rail: zone 4 (Bibiki Bay) f_pa/effe/se gake, walk along the bank. 0x9E: zone 159 (Temple of Uggalepih) d_ug/effe/d_ug g001 and hi01.",
+   "chart": "docs/charts/effects-sound-rail-and-height.md#rail-position-height-rule-and-audible-floor-of-a-sound",
    "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "Rail interpolation between points"
-   ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-sound-rail-and-height.md; artifacts/implement-2d89-w287/scan.json"
   },
   {
    "family": "audio",
-   "scenario": "Cutscene routine stops a playing effect sound (routine stage 0xB0)",
+   "scenario": "Cutscene routine ends a camera route by name (routine stage 0xB0)",
    "feature_id": "audio.cutscene-routine-stops-a-playing-effect-c7ef3e",
    "state": "charted 2026-12-30",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.4.65",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Any event of file 30998 or 56978 (!cs in its zone). The Bead worker picks one with event_dat_opcode_scan.py.",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "!cs 67 in zone 257 (file 70958 s009, s011, s012, s016). Other events: artifacts/implement-2d89-w287/events.txt.",
+   "chart": "docs/charts/effects-routine-camera-end-and-scene-sounds.md#stage-0xb0-end-a-camera-route-by-its-name",
    "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "Fade at the stop",
-    "Which zone events load the 114 files"
-   ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
   },
   {
    "family": "audio",
-   "scenario": "Cutscene routine starts and fades out stream music (routine stages 0x8A and 0x8B)",
+   "scenario": "Cutscene routine starts and stops a sound held in a slot (routine stages 0x8A and 0x8B)",
    "feature_id": "audio.cutscene-routine-starts-and-fades-out-st-4a62ce",
    "state": "charted 2026-12-30",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.66",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Event scene file 30856 (s005 to s010) or 30734 (6040).",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "!cs 174 in zone 26 (file 30865, the loop 2271 twice). !cs 3 in zone 10 (file 30856, one-shots).",
+   "chart": "docs/charts/effects-routine-camera-end-and-scene-sounds.md#stages-0x8a-and-0x8b-a-sound-in-a-numbered-slot",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Fade time words",
-    "State of the slot when the event is skipped"
+    "Stage 0xA6 volume ramp of the current scene sound"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
   }
  ]
 }

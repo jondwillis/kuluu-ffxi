@@ -77,6 +77,7 @@ pub mod sep;
 pub mod skel;
 pub mod skel_anim;
 pub mod skel_mesh;
+pub mod sound_rail;
 pub mod spell_catalog;
 pub mod spell_info;
 pub mod sprite_sheet;

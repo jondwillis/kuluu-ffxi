@@ -162,8 +162,8 @@ pub struct ActionAssets {
     /// of them share a track name.
     pub keyframes_by_dir: HashMap<([u8; 4], [u8; 4]), ffxi_dat::particle_gen::KeyFrameTrack>,
     /// The Sph rail chunk names (kind 0x4A) — a sound generator's sec2 0x6B path reference
-    /// resolves against these. No parser for the chunk body exists yet, so only the names are
-    /// kept and diagnostics can tell "absent" from "present but unparsed".
+    /// resolves against these. Only the names are kept: the zone sounds read the bodies
+    /// (`zone_sfx`), and no other installed file has such a sound.
     pub sph_names: HashSet<[u8; 4]>,
     /// The weapon traces in file order. A trace stage takes the first one of its name
     /// ([`Self::weapon_trace`]), and a file can hold several.
@@ -794,7 +794,8 @@ pub fn parse_action_tree_reporting(
                 }
             }
             // research/XIClient ResourceType.h `Sph = 74` — the rail a sound generator's sec2
-            // 0x6B path reference resolves against; name only, no body parser yet.
+            // 0x6B path reference resolves against. Only zone files use one, and the zone sounds
+            // read its body themselves.
             ChunkKind::Path => {
                 assets.sph_names.insert(c.name);
             }
