@@ -848,7 +848,7 @@ pub const DXT3_ALPHA_DITHER_STEP: u8 = 0x11;
 /// magnified, which in practice means the camera-follow sky shells; every other texture
 /// samples it at or below 1:1, where filtering resolves it for free. Running the filter over
 /// a whole zone's textures costs ~5x their decode time on the dev profile for no visible
-/// gain, so callers opt in per texture (`zone_texture::decoded_sky_texture_to_image`).
+/// gain, so callers opt in per texture (`zone_texture::decoded_canopy_texture_to_image`).
 ///
 /// Must run BEFORE [`ffxi_alpha_remap`]: the remap doubles the recovered mean, whereas
 /// averaging after it would smooth values that have already been stretched apart.

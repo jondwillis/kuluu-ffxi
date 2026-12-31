@@ -341,13 +341,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // depth write, so opaque pipelines omit both tests.
     //
     // The placed-zone stage is MODULATE4X(TEXTURE, DIFFUSE) on alpha and saturates only its
-    // result (docs/zone-render-lod-stage-static-research-20261202.md). Leaf sections author
+    // result (docs/charts/world-render-zone-alpha.md). The vertex alpha arrives doubled, so
+    // this applies the other half of the gain to the stored texel alpha. Leaf sections author
     // vertex alpha 0xFF, twice the opaque 0x80, so their filtered edges pass the test at half
-    // the texel alpha. Clamping the vertex alpha first thins the leaves.
+    // the texel alpha. Clamping either input first thins the leaves.
     @if(!FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
-    let combined_a = saturate(in.color.a * texel.a);
+    let combined_a = saturate(D3D_MODULATE_2X * in.color.a * texel.a);
     @if(FFXI_GENERATOR_STAGE_CHAIN || FFXI_SKY_CANOPY_CHAIN)
-    let combined_a = saturate(in.color.a) * texel.a;
+    let combined_a = saturate(in.color.a) * saturate(D3D_MODULATE_2X * texel.a);
     @if(!FFXI_NO_ALPHA_TEST)
     if (combined_a < material_flags.flags.w) {
         discard;

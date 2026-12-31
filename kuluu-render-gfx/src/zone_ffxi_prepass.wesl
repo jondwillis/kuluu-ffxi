@@ -26,6 +26,10 @@ import bevy_pbr::render::{
 // Vertex inputs are declared unconditionally (unlike Bevy's generic prepass_io,
 // which gates them). Only the outputs and per-pass computations are #ifdef'd.
 
+// The half of the stage's MODULATE4X alpha gain that the vertex alpha does not carry.
+// Mirrors D3D_MODULATE_2X in the lit fragment.
+const D3D_MODULATE_2X: f32 = 2.0;
+
 struct FfxiMaterialFlags {
     flags: vec4<f32>,
 };
@@ -96,7 +100,7 @@ fn prepass_alpha_discard(uv: vec2<f32>, vertex_alpha: f32) {
     let has_texture = material_flags.flags.x > 0.5;
     if (has_texture) {
         let texel = textureSample(base_tex, base_samp, uv);
-        if (saturate(vertex_alpha * texel.a) < material_flags.flags.w) {
+        if (saturate(D3D_MODULATE_2X * vertex_alpha * texel.a) < material_flags.flags.w) {
             discard;
         }
     }

@@ -1238,7 +1238,6 @@ mod tests {
         mmb_repass_needed, submesh_alpha_mode, submesh_sort_bias, submesh_texture, LoadMmbRequest,
         MmbLoadOrigins, MmbLoadPace, MmbLoadRadii, MMB_REEVAL_MOVE_YALMS,
     };
-    use crate::zone_texture::ffxi_alpha_remap;
     use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
     use ffxi_dat::mzb::NO_SUB_AREA_LINK;
 
@@ -1596,34 +1595,6 @@ mod tests {
             submesh_texture("missing", &by_name, None, &some_first),
             Some(first)
         );
-    }
-
-    #[test]
-    fn ffxi_alpha_remap_obeys_lotus_spec() {
-        assert_eq!(ffxi_alpha_remap(0), 0);
-        assert_eq!(ffxi_alpha_remap(15), 0);
-
-        assert_eq!(ffxi_alpha_remap(128), 255);
-        assert_eq!(ffxi_alpha_remap(136), 255);
-        assert_eq!(ffxi_alpha_remap(255), 255);
-
-        let mut prev = 0u8;
-        for raw in 0u16..=255 {
-            let cur = ffxi_alpha_remap(raw as u8);
-            assert!(
-                cur >= prev,
-                "remap not monotonic at raw={raw}: prev={prev}, cur={cur}"
-            );
-            prev = cur;
-        }
-
-        for raw in 128u16..=255 {
-            assert_eq!(
-                ffxi_alpha_remap(raw as u8),
-                255,
-                "raw {raw} should saturate to 255"
-            );
-        }
     }
 }
 

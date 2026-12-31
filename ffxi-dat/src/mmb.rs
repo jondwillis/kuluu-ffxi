@@ -240,8 +240,8 @@ pub struct MmbVertex {
 // the stage-0 MODULATE2X (ZoneRenderer.cpp ZoneRenderer::ApplyDefaultRenderState) lives in the shader, not in this decode.
 pub const VERTEX_COLOR_DIVISOR: f32 = u8::MAX as f32;
 // ZoneRenderer.cpp ZoneRenderer::ApplyDefaultRenderState pairs that MODULATE2X with an ALPHAOP of MODULATE4X, so the alpha
-// channel carries one extra doubling. `zone_texture::ffxi_alpha_remap` supplies the other,
-// which is why alpha alone normalises against a half-scale divisor.
+// channel carries one extra doubling, which is why alpha alone normalises against a
+// half-scale divisor. The shader applies the other half to the stored texel alpha.
 pub const VERTEX_ALPHA_DIVISOR: f32 = VERTEX_COLOR_DIVISOR / 2.0;
 
 /// Neutral (identity) vertex colour: retail authors the unshaded MMB vertex at byte 128, so a
