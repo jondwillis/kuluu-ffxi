@@ -157,3 +157,31 @@ fn the_sit_key_in_a_heal_rest_sends_nothing_and_says_so() {
         )]
     );
 }
+
+/// The Heal key sounds as it is pressed, and the view key as it switches the camera.
+#[test]
+fn the_heal_and_view_keys_play_their_cues() {
+    use kuluu_render::audio::{SfxEvent, SystemSfxTable};
+    for (action, key, name, cue) in [
+        (Action::Heal, KeyCode::KeyH, "h", 2),
+        (Action::ToggleFirstPerson, KeyCode::KeyV, "v", 14),
+    ] {
+        let queue = Arc::new(Mutex::new(Vec::new()));
+        let (mut app, _rx) = control_handler_app_with_commands(
+            queue.clone(),
+            Bindings::from_pairs([(action, KeyBind::new(key))]),
+        );
+        app.add_message::<SfxEvent>()
+            .insert_resource(SystemSfxTable::reference_baseline());
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+        queue.lock().unwrap().push(KeyMsg::Press(name.into()));
+        app.update();
+        let heard: Vec<u32> = app
+            .world_mut()
+            .resource_mut::<Messages<SfxEvent>>()
+            .drain()
+            .map(|event| event.se_id)
+            .collect();
+        assert_eq!(heard, [cue]);
+    }
+}

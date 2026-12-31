@@ -173,6 +173,17 @@ pub fn party_invitation_sound(choice: u16) -> Option<u32> {
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MenuCueClaimed(pub bool);
 
+/// Frames for which a confirm key pressed in a menu still explains a level that
+/// closes. The menu input owner sets it and the menu cue observer counts it down,
+/// so a level that a confirm closes plays the confirm cue and not the cancel cue.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuConfirmRecent(pub u8);
+
+impl MenuConfirmRecent {
+    /// The frame of the key press, and one more for an owner that answers later.
+    pub const FRAMES: u8 = 2;
+}
+
 #[derive(Resource, Debug, Clone, Default)]
 pub struct SystemSfxTable {
     pub zone_changed: Option<u32>,
@@ -226,6 +237,24 @@ pub struct SystemSfxTable {
     /// The target cycle key moved the target, after the set or change cue.
     pub target_cycle: Option<u32>,
 
+    /// The Commands list opened from the world, on a target or on none.
+    pub ui_commands_open: Option<u32>,
+
+    /// The key that switches between the first-person and the chase camera.
+    pub view_toggle: Option<u32>,
+
+    /// The player's screenshot key, before the picture is written.
+    pub screenshot: Option<u32>,
+
+    /// A confirm advanced an event message page that waits for a key.
+    pub event_page: Option<u32>,
+
+    /// A furnishing being placed moved to another cell or wall slot.
+    pub layout_step: Option<u32>,
+
+    /// The Layout placed the furnishing.
+    pub layout_place: Option<u32>,
+
     /// The target window accepted a confirm: a sub-target pick, or a talk to
     /// an actor in the world (also one the range or mount check refuses).
     pub target_confirm: Option<u32>,
@@ -269,6 +298,8 @@ impl SystemSfxTable {
     /// binary's cue functions load (FFXiMain 2026-11-02, 0x10037c50 and
     /// 0x10037e90). The target cues are system sounds 9 and 10, observed at the reference's sound
     /// wrappers (docs/world-target-sounds-paired-implement-084c-w18-20261223.json).
+    /// The chat line, Commands list, view, screenshot, event page and Layout cues are read from
+    /// the callers of those wrappers (docs/charts/audio-system-sound-triggers.md).
     /// Other cues stay unmapped until observed.
     pub fn reference_baseline() -> Self {
         Self {
@@ -278,6 +309,14 @@ impl SystemSfxTable {
             ui_menu_cancel: Some(3),
             ui_menu_error: Some(4),
             ui_window_switch: Some(13),
+            ui_chat_send: Some(2),
+            ui_chat_cancel: Some(3),
+            ui_commands_open: Some(11),
+            view_toggle: Some(14),
+            screenshot: Some(16),
+            event_page: Some(15),
+            layout_step: Some(8058),
+            layout_place: Some(8060),
             target_set: Some(9),
             target_change: Some(10),
             target_cycle: Some(10),

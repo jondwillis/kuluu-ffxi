@@ -1019,6 +1019,57 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
+  },
+  {
+   "family": "audio",
+   "scenario": "Menu confirm that keeps the level plays sound 2, and a confirm on a dim row plays sound 4",
+   "feature_id": "audio.menu-confirm-that-keeps-the-level-plays-727992",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.18",
+   "basis": "Static read of the reference callers (30261102_0). No client ran.",
+   "reachability": "Any two clients with a sound log: confirm a Config value row, then a dim row outside the main menu.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#generic-window-rule",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which Kuluu routes already sound for a confirm that keeps the level"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/audio-system-sound-triggers.md"
+  },
+  {
+   "family": "audio",
+   "scenario": "Active-window key plays sound 13 when the focus goes to another pane",
+   "feature_id": "audio.active-window-key-plays-sound-13-when-th-1ee88e",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.19",
+   "basis": "Static read of the reference callers (30261102_0). No client ran.",
+   "reachability": "Item list with its Options box, and the active-window key in the field, with a sound log in both clients.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#rule",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which windows have a second pane that the key can reach"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/audio-system-sound-triggers.md"
+  },
+  {
+   "family": "audio",
+   "scenario": "Refused chat line plays 4, cancel in an event with no message window plays 3, and the Layout view plays 1, 2 and 3",
+   "feature_id": "audio.refused-chat-line-plays-4-cancel-in-an-e-c84c7e",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.20",
+   "basis": "Static read of the reference callers (30261102_0). No client ran.",
+   "reachability": "A sound log in both clients: an unknown slash command, a cutscene between two messages, and Layout in the own Mog House.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#rule",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which chat lines the client counts as refused"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/audio-system-sound-triggers.md"
   }
  ]
 }

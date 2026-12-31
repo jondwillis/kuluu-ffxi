@@ -273,6 +273,7 @@ pub struct SlashWriters<'w, 's> {
     pub sfx_event: MessageWriter<'w, kuluu_render::audio::SfxEvent>,
     /// Absent without the system sound plugin; confirms are then silent.
     pub sfx_table: Option<Res<'w, kuluu_render::audio::SystemSfxTable>>,
+    pub menu_confirm: Option<ResMut<'w, kuluu_render::audio_state::MenuConfirmRecent>>,
 
     pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
 
@@ -674,6 +675,7 @@ pub(crate) fn text_input_system(
                     }
                     continue;
                 }
+                slash_writers.note_menu_confirm(&ev.logical_key, &bindings);
                 // MacroEditingPlugin's edit window owns these keys.
                 if claimed.contains(&ev.logical_key)
                     || stack
@@ -1189,6 +1191,16 @@ fn nearest_of(
 }
 
 impl SlashWriters<'_, '_> {
+    /// Tells the menu cues that a confirm key can close the open level.
+    fn note_menu_confirm(&mut self, key: &Key, bindings: &Bindings) {
+        if !bindings.matches_logical(Action::NavConfirm, key) {
+            return;
+        }
+        if let Some(recent) = self.menu_confirm.as_deref_mut() {
+            recent.0 = kuluu_render::audio_state::MenuConfirmRecent::FRAMES;
+        }
+    }
+
     fn pick_sources(&self) -> CursorPickSources<'_> {
         CursorPickSources {
             order: self.party_order.as_deref(),
@@ -2598,7 +2610,14 @@ fn accept_sub_target_pick(writers: &mut SlashWriters) {
 
 /// The cue of a confirm the target window accepted.
 fn play_target_confirm(writers: &mut SlashWriters) {
-    if let Some(se_id) = writers.sfx_table.as_deref().and_then(|t| t.target_confirm) {
+    play_cue(writers, |table| table.target_confirm);
+}
+
+fn play_cue(
+    writers: &mut SlashWriters,
+    pick: fn(&kuluu_render::audio::SystemSfxTable) -> Option<u32>,
+) {
+    if let Some(se_id) = writers.sfx_table.as_deref().and_then(pick) {
         writers
             .sfx_event
             .write(kuluu_render::audio::SfxEvent::new(se_id));

@@ -220,6 +220,18 @@ pub struct WorldOutputParams<'w> {
     pub command_line: Option<MessageWriter<'w, super::engage::CommandKeyPressed>>,
     /// Present with the feedback presenter; without it a refused rest key prints nothing.
     pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
+    /// Both are present with the system sound owner; without it the keys are silent.
+    pub sfx: Option<MessageWriter<'w, kuluu_render::audio::SfxEvent>>,
+    pub sfx_table: Option<Res<'w, kuluu_render::audio::SystemSfxTable>>,
+}
+
+impl WorldOutputParams<'_> {
+    fn play(&mut self, pick: fn(&kuluu_render::audio::SystemSfxTable) -> Option<u32>) {
+        let se_id = self.sfx_table.as_deref().and_then(pick);
+        if let (Some(sfx), Some(se_id)) = (self.sfx.as_mut(), se_id) {
+            sfx.write(kuluu_render::audio::SfxEvent::new(se_id));
+        }
+    }
 }
 use kuluu_render::lock_on::retarget_relocks;
 use kuluu_render::{
@@ -1444,6 +1456,7 @@ pub fn handle_input_system(
         chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
         camera_transition.begin(**camera_mode, chase.distance);
         cursor_lock.locked = false;
+        output.play(|table| table.view_toggle);
     }
 
     if !matches!(*mode, InputMode::Chat(_)) {
@@ -1652,6 +1665,8 @@ fn press_lock_or_rest(
         }
         LockOnToggle::Cleared => "lock-on cleared".into(),
         LockOnToggle::NoTarget => {
+            // Before any refusal, which the reference decides after the cue.
+            output.play(|table| table.ui_menu_confirm);
             toggle_heal(rest, state.snapshot.self_wears_costume(), output, cmd_tx);
             return;
         }

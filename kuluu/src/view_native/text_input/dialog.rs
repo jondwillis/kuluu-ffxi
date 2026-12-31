@@ -380,6 +380,7 @@ pub(crate) fn dialog_input_system(
         }
         if let Some(layout) = layout.as_deref_mut() {
             let view = layout_view.as_deref().copied().unwrap_or_default();
+            let before = layout_spot(layout);
             if layout_placing_key(
                 &ev.logical_key,
                 ctrl_or_alt_held(events.held.as_deref()),
@@ -392,6 +393,14 @@ pub(crate) fn dialog_input_system(
                     .map_or_else(Default::default, ClientOptions::layout_control),
                 &cmd_tx.0,
             ) {
+                if let Some(cue) = layout_cue(
+                    &scene_state,
+                    before != layout_spot(layout),
+                    bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
+                    layout.target().is_some(),
+                ) {
+                    cues.play(cue);
+                }
                 continue;
             }
         }
@@ -407,6 +416,11 @@ pub(crate) fn dialog_input_system(
         }
         let row_before = cursor.cursor;
         let list = choice_list(scene_state.snapshot.dialog.as_ref()).cloned();
+        let answer = event_answer_cue(
+            scene_state.snapshot.dialog.as_ref(),
+            bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
+            bindings.matches_logical(Action::NavCancel, &ev.logical_key),
+        );
         let next = handle_dialog_key(
             &ev.logical_key,
             &bindings,
@@ -415,6 +429,9 @@ pub(crate) fn dialog_input_system(
             &cmd_tx.0,
             moogle_storage.as_deref_mut().unwrap_or(&mut unowned),
         );
+        if let Some(cue) = answer {
+            cues.play(cue);
+        }
         if let Some(list) = &list {
             if cursor.cursor != row_before {
                 cues.play(|t| t.ui_menu_move);
@@ -599,6 +616,62 @@ impl DialogCues<'_> {
             }
         }
     }
+}
+
+type CuePick = fn(&SystemSfxTable) -> Option<u32>;
+
+/// The cue of a key that answers an event frame, apart from the row cues of a choice list.
+///
+/// A confirm turns a message page that waits for a key; a timed page turns by itself and is
+/// silent. A cancel sounds while the event allows it. While the event refuses it, a choice list
+/// plays the error cue and a message page is silent
+/// (docs/charts/audio-system-sound-triggers.md).
+fn event_answer_cue(
+    dialog: Option<&kuluu_snapshot::DialogState>,
+    confirm: bool,
+    cancel: bool,
+) -> Option<CuePick> {
+    let dialog = dialog.filter(|d| !d.text_entry && !d.concierge_list && d.grid.is_none())?;
+    let rows = !dialog.choices.is_empty();
+    if confirm {
+        let waits =
+            !rows && dialog.auto_advance.is_none() && dialog.mog_house_menu_level().is_none();
+        return waits.then_some(|table| table.event_page);
+    }
+    if !cancel {
+        return None;
+    }
+    if dialog.cancel_armed {
+        return Some(|table| table.ui_menu_cancel);
+    }
+    rows.then_some(|table| table.ui_menu_error)
+}
+
+/// What a placement arrow moves: the footprint's cell or the wall slot.
+fn layout_spot(
+    layout: &kuluu_render::mog_layout::MogLayoutCursor,
+) -> (Option<kuluu_render::mog_layout::Footprint>, Option<u8>) {
+    (layout.footprint, layout.wall.as_ref().map(|wall| wall.slot))
+}
+
+/// The cue of a key the Layout placement took. `fits` tells whether Enter had a free cell.
+fn layout_cue(scene_state: &SceneState, moved: bool, confirm: bool, fits: bool) -> Option<CuePick> {
+    let level = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .and_then(|dialog| dialog.mog_house_menu_level());
+    if level != Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing) {
+        return None;
+    }
+    if confirm {
+        return Some(if fits {
+            |table| table.layout_place
+        } else {
+            |table| table.ui_menu_error
+        });
+    }
+    moved.then_some(|table| table.layout_step)
 }
 
 /// `dialog` when it draws a list of choice rows. The grid, text entry and
@@ -1640,6 +1713,59 @@ mod plugin_tests {
         let mut other = owner;
         other.npc_name = Some("Moogle".into());
         assert!(!leaves_through_mog_house_door(&other, 1));
+    }
+
+    #[test]
+    fn event_answers_cue_the_page_turn_and_the_cancel() {
+        let table = SystemSfxTable::reference_baseline();
+        let cue = |dialog: &DialogState, confirm: bool| {
+            event_answer_cue(Some(dialog), confirm, !confirm).and_then(|pick| pick(&table))
+        };
+        let page = DialogState {
+            prompt: Some("Welcome.".into()),
+            ..Default::default()
+        };
+        let armed = |dialog: &DialogState, cancel_armed| DialogState {
+            cancel_armed,
+            ..dialog.clone()
+        };
+        assert_eq!(cue(&page, true), Some(15));
+        let timed = DialogState {
+            auto_advance: Some(3),
+            ..page.clone()
+        };
+        assert_eq!(cue(&timed, true), None);
+        assert_eq!(cue(&armed(&page, true), false), Some(3));
+        assert_eq!(cue(&armed(&page, false), false), None);
+        let rows = door_list(&["a", "b"]);
+        assert_eq!(
+            cue(&rows, true),
+            None,
+            "the row list has its own confirm cue"
+        );
+        assert_eq!(cue(&armed(&rows, true), false), Some(3));
+        assert_eq!(cue(&armed(&rows, false), false), Some(4));
+    }
+
+    #[test]
+    fn placement_cues_the_step_the_placing_and_the_refusal() {
+        use kuluu_snapshot::{MogHouseMenuLevel, MOG_MENU_NPC_ID};
+        let table = SystemSfxTable::reference_baseline();
+        let at = |level: MogHouseMenuLevel, moved, confirm, fits| {
+            let mut scene = SceneState::default();
+            scene.snapshot.dialog = Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                ..Default::default()
+            });
+            layout_cue(&scene, moved, confirm, fits).and_then(|pick| pick(&table))
+        };
+        let placing = MogHouseMenuLevel::LayoutPlacing;
+        assert_eq!(at(placing, true, false, true), Some(8058));
+        assert_eq!(at(placing, false, false, true), None);
+        assert_eq!(at(placing, false, true, true), Some(8060));
+        assert_eq!(at(placing, false, true, false), Some(4));
+        assert_eq!(at(MogHouseMenuLevel::LayoutPlace, true, false, true), None);
     }
 
     #[test]
