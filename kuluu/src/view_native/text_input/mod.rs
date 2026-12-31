@@ -527,6 +527,20 @@ fn sub_target_key_taken(
     ) || claimed.contains(key)
 }
 
+/// Moves Trade's target pick for a targeting key. Trade's own key system has no targeting sources.
+fn step_trade_pick(
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    key: KeyCode,
+    bindings: &Bindings,
+    scene: &SceneState,
+    writers: &SlashWriters,
+) {
+    use kuluu_render::input_mode::SubTargetAction;
+    if matches!(state.action, SubTargetAction::Trade { .. }) {
+        target_key_over_cursor(state, key, bindings, scene, &writers.pick_sources());
+    }
+}
+
 /// Whether the player fights. The server's status byte counts too: it can start a fight that no
 /// local goal asked for.
 fn in_a_fight(snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
@@ -779,12 +793,7 @@ pub(crate) fn text_input_system(
             InputMode::SubTarget(state)
                 if sub_target_key_taken(state.action, &claimed, &ev.logical_key) =>
             {
-                // Trade's owner has no targeting sources, so its targeting keys act here.
-                use kuluu_render::input_mode::SubTargetAction;
-                if matches!(state.action, SubTargetAction::Trade { .. }) {
-                    let sources = slash_writers.pick_sources();
-                    target_key_over_cursor(state, ev.key_code, &bindings, &scene_state, &sources);
-                }
+                step_trade_pick(state, ev.key_code, &bindings, &scene_state, &slash_writers);
             }
             InputMode::SubTarget(state) => {
                 if !slash_writers
