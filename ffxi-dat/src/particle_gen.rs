@@ -2105,6 +2105,10 @@ pub(crate) struct GeneratorSections {
     /// sec2 0x6B — the Sph rail resource (chunk kind 0x4A) whose nearest point to the camera eye
     /// is a sound generator's attenuation origin (CYyGenerator.cpp ElemGenerate case 0x6B).
     pub(crate) sound_path_ref: Option<[u8; 4]>,
+    /// [`SoundGeneratorDef::height_weight`].
+    pub(crate) sound_height_weight: Option<f32>,
+    /// [`SoundGeneratorDef::keep_audible`].
+    pub(crate) sound_keep_audible: bool,
 }
 
 /// The blend byte at which a D3m draw promotes its TEXTUREFACTOR alpha and halves the alpha gain
@@ -2482,6 +2486,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut sound_far = 0.0f32;
     let mut sound_near = 0.0f32;
     let mut sound_path_ref: Option<[u8; 4]> = None;
+    let mut sound_height_weight: Option<f32> = None;
+    let mut sound_keep_audible = false;
     let mut emit_child_ids = [None; MAX_EXPIRY_CHILDREN];
     let mut emit_child_count = 0usize;
     let mut init_scale = [1.0f32; 3];
@@ -3241,6 +3247,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     body[payload + 3],
                 ]);
             }
+            SOUND_HEIGHT_ONCE_OPCODE => sound_height_weight = Some(1.0),
+            SOUND_HEIGHT_IGNORED_OPCODE => sound_height_weight = Some(0.0),
+            SOUND_KEEP_AUDIBLE_OPCODE => sound_keep_audible = true,
             _ => decoded = false,
         }
         blocks.push((
@@ -3953,6 +3962,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             sound_far,
             sound_near,
             sound_path_ref,
+            sound_height_weight,
+            sound_keep_audible,
         },
         blocks,
     )))
@@ -3967,10 +3978,15 @@ pub(crate) const LINKED_DATA_SOUND: u8 = LinkedDataKind::AUDIO;
 const SOUND_SETUP_OPCODE: u8 = 0x4C;
 
 // research/XIClient CYyGenerator.cpp ElemGenerate case 0x6B — a sound elem binds its attenuation
-// origin to an Sph rail resource (ResourceType.h `Sph = 74`): at generation the resolved
+// origin to an Sph rail resource (ResourceType.h `Sph = 74`): at every update the resolved
 // CMoSphRes's nearest point to the camera eye replaces the generator position. The two trailing
 // words are zero in every shipped use.
 const SOUND_PATH_REF_OPCODE: u8 = 0x6B;
+
+// The flags of a sound, without operands (docs/charts/effects-sound-rail-and-height.md).
+const SOUND_KEEP_AUDIBLE_OPCODE: u8 = 0x8A;
+const SOUND_HEIGHT_ONCE_OPCODE: u8 = 0x92;
+const SOUND_HEIGHT_IGNORED_OPCODE: u8 = 0x9E;
 
 /// A 0x05 Generator whose setup links a 0x3D `Sep` — a placed sound emitter rather than a
 /// particle. [`ParticleGeneratorDef::parse`] rejects the same chunks, so the two views
@@ -4023,9 +4039,16 @@ pub struct SoundGeneratorDef {
     pub clock_emission_rate_curve: KeyFrameCurve,
 
     /// sec2 0x6B — the Sph rail resource (chunk kind 0x4A) whose nearest point to the camera eye
-    /// is this emitter's attenuation origin. No parser for that chunk exists yet, so the engine
-    /// falls back to the generator origin and diagnostics records the gap.
+    /// is this emitter's attenuation origin ([`crate::sound_rail::SoundRail`]). Without the
+    /// resource the sound stays at the generator origin.
     pub path_ref: Option<[u8; 4]>,
+
+    /// The factor that sec2 0x92 (1) or 0x9E (0) puts on the height difference of the distance.
+    /// `None` leaves the choice to the attachment: 3 for an attached sound, 1 for any other.
+    pub height_weight: Option<f32>,
+
+    /// sec2 0x8A: past `far` the sound stays at the lowest volume index instead of ending.
+    pub keep_audible: bool,
 }
 
 impl SoundGeneratorDef {
@@ -4075,6 +4098,8 @@ impl SoundGeneratorDef {
             clock_emission_rate_track: s.clock_emission_rate_track,
             clock_emission_rate_curve: s.clock_emission_rate_curve,
             path_ref: s.sound_path_ref,
+            height_weight: s.sound_height_weight,
+            keep_audible: s.sound_keep_audible,
         }
     }
 
@@ -8709,6 +8734,26 @@ mod tests {
         setup.extend(op(SOUND_PATH_REF_OPCODE, 4, &p));
         let body = build(&setup, 30, GEN_FLAG_AUTO_RUN);
         assert!(SoundGeneratorDef::parse(&body).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_sound_reads_its_height_rule_and_its_audible_floor() {
+        let def_of = |opcodes: &[u8]| {
+            let mut setup = setup_with_link(LinkedDataKind::AUDIO);
+            for &opcode in opcodes {
+                setup.extend(op(opcode, 1, &[]));
+            }
+            let body = build(&setup, 30, GEN_FLAG_AUTO_RUN);
+            SoundGeneratorDef::parse(&body).unwrap().unwrap()
+        };
+        let rules = |opcodes: &[u8]| {
+            let def = def_of(opcodes);
+            (def.height_weight, def.keep_audible)
+        };
+        assert_eq!(rules(&[]), (None, false));
+        assert_eq!(rules(&[SOUND_HEIGHT_ONCE_OPCODE]), (Some(1.0), false));
+        assert_eq!(rules(&[SOUND_HEIGHT_IGNORED_OPCODE]), (Some(0.0), false));
+        assert_eq!(rules(&[SOUND_KEEP_AUDIBLE_OPCODE]), (None, true));
     }
 
     fn with_sec1(mut body: Vec<u8>, sec1: &[u8]) -> Vec<u8> {

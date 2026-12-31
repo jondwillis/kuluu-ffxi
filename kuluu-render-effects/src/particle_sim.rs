@@ -1003,6 +1003,7 @@ enum ChildPayload {
         far: f32,
         vertical_weight: f32,
         release_frames: f32,
+        keep_audible: bool,
     },
     Rumble {
         envelope: ffxi_dat::particle_gen::KeyFrameTrack,
@@ -2581,6 +2582,9 @@ fn generator_se_id(
 // mode 0 builds no frame is a static read
 // (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json).
 fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f32 {
+    if let Some(weight) = sound.height_weight {
+        return weight;
+    }
     if sound.attach_type == ffxi_dat::particle_gen::AttachType::None {
         crate::audio::UNATTACHED_VERTICAL_WEIGHT
     } else {
@@ -2700,6 +2704,7 @@ fn play_generator_sound(
     far: f32,
     vertical_weight: f32,
     release_frames: f32,
+    keep_audible: bool,
     origin_pos: Vec3,
     follow: Option<crate::audio::SfxFollow>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
@@ -2709,6 +2714,7 @@ fn play_generator_sound(
         source,
         aimed_at,
         release_frames,
+        keep_audible,
         follow,
         ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
     });
@@ -2974,6 +2980,7 @@ pub fn spawn_particle_generators(
                             sound.far,
                             sound_vertical_weight(sound),
                             sound.max_life_frames,
+                            sound.keep_audible,
                             origin,
                             follow,
                             &mut sfx_writer,
@@ -4971,6 +4978,7 @@ fn instantiate_child_generators(
                 far,
                 vertical_weight,
                 release_frames,
+                keep_audible,
             } => {
                 if tracing {
                     let line = format!(
@@ -4998,6 +5006,7 @@ fn instantiate_child_generators(
                     *far,
                     *vertical_weight,
                     *release_frames,
+                    *keep_audible,
                     r.pos,
                     None,
                     sfx_writer,
@@ -5234,6 +5243,7 @@ fn resolve_child_bindings(
                             far: sound.far,
                             vertical_weight: sound_vertical_weight(sound),
                             release_frames: sound.max_life_frames,
+                            keep_audible: sound.keep_audible,
                         },
                         children: Vec::new(),
                     });
@@ -20720,6 +20730,7 @@ mod tests {
                 far: 30.0,
                 vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
                 release_frames: 0.0,
+                keep_audible: false,
             },
             children: Vec::new(),
         });
@@ -20760,6 +20771,7 @@ mod tests {
                 far: 30.0,
                 vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
                 release_frames: 0.0,
+                keep_audible: false,
             },
             children: Vec::new(),
         });

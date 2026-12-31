@@ -2,6 +2,7 @@
 
 use ffxi_dat::ChunkKind;
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::task::Poll;
 
 use bevy::prelude::*;
@@ -10,6 +11,7 @@ use ffxi_dat::particle_gen::{
     attach_mode, clock_emission_rate, AttachType, EmissionTiming, KeyFrameTrack, SoundGeneratorDef,
 };
 use ffxi_dat::sep::Sep;
+use ffxi_dat::sound_rail::SoundRail;
 use ffxi_dat::weather::WeatherTypeId;
 use kuluu_snapshot::Vec3 as WireVec3;
 
@@ -71,6 +73,10 @@ pub struct ZonePlacedSfx {
     far: f32,
     origin: Vec3,
     anchor: SoundAnchor,
+    /// The line that the origin moves along with the listener.
+    rail: Option<Arc<SoundRail>>,
+    /// The generator's own weight of the height difference, before the one of its anchor.
+    height_weight: Option<f32>,
     frames_per_emission: f32,
     emission_variance: f32,
     countdown_frames: f32,
@@ -87,10 +93,19 @@ pub struct ZonePlacedSfx {
 }
 
 impl ZonePlacedSfx {
+    /// Moves the origin to the point of the rail that sounds for a listener at `eye`. The
+    /// reference does this at every update, and it does not use the generator's own position.
+    fn follow_rail(&mut self, eye: Vec3) {
+        let Some(rail) = &self.rail else { return };
+        if let Some([x, y, z]) = rail.nearest(bevy_to_mzb(eye)) {
+            self.origin = mzb_to_bevy(WireVec3 { x, y, z });
+        }
+    }
+
     /// Where the emitter sounds from now, and the weight of the vertical distance. Every attach
-    /// mode except 0 takes the attached weight.
+    /// mode except 0 takes the attached weight, unless the generator states its own.
     fn source(&self, own: Option<&GlobalTransform>, voyage: Mat4) -> (Vec3, f32) {
-        match self.anchor {
+        let (origin, weight) = match self.anchor {
             SoundAnchor::Zone => (self.origin, UNATTACHED_VERTICAL_WEIGHT),
             SoundAnchor::Voyage => (
                 voyage.transform_point3(self.origin),
@@ -100,7 +115,8 @@ impl ZonePlacedSfx {
                 own.map_or(self.origin, |t| t.translation()),
                 ATTACHED_VERTICAL_WEIGHT,
             ),
-        }
+        };
+        (origin, self.height_weight.unwrap_or(weight))
     }
 
     /// The volume before the distance and the user's setting, 1.0 for full, in whole steps of
@@ -195,13 +211,18 @@ impl ZoneSfx {
 }
 
 // WeatherTransition.cpp ActivateWeatherGenerators gates activation on the generator's auto-run bit. The rest is
-// ours: an emitter with no base position has no world placement to mix from (those are the
-// scheduler-driven cues, e.g. `s_ju/weat/clod/tobi/naki`), and an actor-attached emitter
+// ours: an emitter with no base position and no rail has no world placement to mix from (those are
+// the scheduler-driven cues, e.g. `s_ju/weat/clod/tobi/naki`), and an actor-attached emitter
 // rides a target this module does not own. The reference starts a voyage-frame generator with
 // the unattached ones.
 fn is_zone_placed(def: &SoundGeneratorDef) -> bool {
     let anchored = zone_anchor(def) == SoundAnchor::Voyage || def.attach_type == AttachType::None;
-    def.auto_run && def.is_placed() && anchored
+    def.auto_run && (def.is_placed() || def.path_ref.is_some()) && anchored
+}
+
+/// The inverse of [`mzb_to_bevy`].
+fn bevy_to_mzb(point: Vec3) -> [f32; 3] {
+    [point.x, -point.y, -point.z]
 }
 
 fn zone_anchor(def: &SoundGeneratorDef) -> SoundAnchor {
@@ -235,6 +256,37 @@ struct PlacedSound {
     def: SoundGeneratorDef,
     sep: Sep,
     tracks: SoundTracks,
+    rail: Option<Arc<SoundRail>>,
+}
+
+/// The rail that a sound names, from the directory of its generator, else from anywhere in the
+/// file. 52 of the 217 rail sounds of the installed zones name one of another directory.
+fn find_rail(node: &ChunkNode<'_>, name: [u8; 4], deep: bool) -> Option<Arc<SoundRail>> {
+    let own = node
+        .children
+        .iter()
+        .map(|child| &child.chunk)
+        .find(|chunk| chunk.kind == ChunkKind::Path as u8 && chunk.name == name)
+        .and_then(|chunk| SoundRail::parse(chunk.data).ok())
+        .map(Arc::new);
+    if own.is_some() || !deep {
+        return own;
+    }
+    node.children
+        .iter()
+        .find_map(|child| find_rail(child, name, deep))
+}
+
+/// Finds the rails that no directory of a generator has. A sound that has neither a rail nor a
+/// position of its own is dropped.
+fn settle_rails(zone: &ChunkNode<'_>, sounds: &mut Vec<PlacedSound>) {
+    for sound in sounds.iter_mut().filter(|sound| sound.rail.is_none()) {
+        sound.rail = sound
+            .def
+            .path_ref
+            .and_then(|name| find_rail(zone, name, true));
+    }
+    sounds.retain(|sound| sound.rail.is_some() || sound.def.is_placed());
 }
 
 /// The clock tracks that a sound generator names, with the curves its records select.
@@ -315,6 +367,7 @@ fn collect_placed_sounds(
             def,
             sep: *sep,
             tracks,
+            rail: def.path_ref.and_then(|name| find_rail(node, name, false)),
         });
     }
 }
@@ -342,6 +395,8 @@ fn emitter(
         far: def.far,
         origin,
         anchor,
+        rail: None,
+        height_weight: def.height_weight,
         frames_per_emission: def.frames_per_emission,
         emission_variance: def.emission_variance,
         countdown_frames,
@@ -366,14 +421,17 @@ fn spawn_emitters(sounds: &[PlacedSound], commands: &mut Commands, out: &mut Vec
             commands
                 .spawn((
                     InGameEntity,
-                    emitter(
-                        &sound.def,
-                        &sound.sep,
-                        sound.tracks.clone(),
-                        origin,
-                        zone_anchor(&sound.def),
-                        index,
-                    ),
+                    ZonePlacedSfx {
+                        rail: sound.rail.clone(),
+                        ..emitter(
+                            &sound.def,
+                            &sound.sep,
+                            sound.tracks.clone(),
+                            origin,
+                            zone_anchor(&sound.def),
+                            index,
+                        )
+                    },
                 ))
                 .id(),
         );
@@ -524,6 +582,7 @@ fn sync_zone_sfx(
     if zone_stale {
         let mut defs = Vec::new();
         collect_placed_sounds(&tree, &flat, true, &mut defs);
+        settle_rails(&tree, &mut defs);
         spawn_emitters(&defs, &mut commands, &mut store.zone_entities);
         info!(
             "zone_sfx: DAT {file_id:?} → {} placed emitter(s)",
@@ -536,6 +595,7 @@ fn sync_zone_sfx(
         };
         let mut defs = Vec::new();
         collect_placed_sounds(weat, &flat, false, &mut defs);
+        settle_rails(&tree, &mut defs);
         let mut entities = Vec::new();
         spawn_emitters(&defs, &mut commands, &mut entities);
         if !entities.is_empty() {
@@ -614,6 +674,7 @@ fn update_zone_sfx(
     // A playing cue is a CHILD of its emitter: despawn is recursive, so a zone warp or an
     // OnExit(InGame) that reaps the emitter cannot leave a waterfall looping in the void.
     for (emitter, mut em, xf) in emitters.iter_mut() {
+        em.follow_rail(eye);
         let (origin, vertical_weight) = em.source(xf, voyage_frame);
         // The SE mixer indexes the falloff through the reference curve. Zone sounds stay
         // centred: their pan is unobserved.
@@ -638,7 +699,7 @@ fn update_zone_sfx(
             // A muted run still records each loop, so a silent verification run keeps its log.
             if em.in_range != (index > 0) {
                 em.in_range = index > 0;
-                info!(target: "audio::sfx", se_id = em.se_id, in_range = em.in_range, index, base, "zone loop");
+                info!(target: "audio::sfx", se_id = em.se_id, in_range = em.in_range, index, base, rail = em.rail.is_some(), "zone loop");
             }
             if em.voices.is_empty() && gain > 0.0 {
                 if let Some(handle) = cache
@@ -732,6 +793,7 @@ mod tests {
         flat_sep_index(&tree, &mut flat);
         let mut out = Vec::new();
         collect_placed_sounds(&tree, &flat, skip_weat, &mut out);
+        settle_rails(&tree, &mut out);
         out
     }
 
@@ -894,8 +956,10 @@ mod tests {
             eprintln!("skipping: no FFXI install");
             return;
         };
-        for (def, _) in placed(&bytes, true) {
-            assert!(def.is_placed() && def.auto_run, "{def:?}");
+        for sound in placed_sounds(&bytes, true) {
+            let def = sound.def;
+            let sited = def.is_placed() || sound.rail.is_some();
+            assert!(sited && def.auto_run, "{def:?}");
         }
     }
 
@@ -1044,6 +1108,103 @@ mod tests {
         assert!(!due.is_empty());
         assert_eq!(period, def.frames_per_emission);
         assert_eq!(run(NIGHT), (due, period));
+    }
+
+    /// A rail along the x axis of the zone file, 100 yalms long and with a radius of 5.
+    fn rail_body() -> Vec<u8> {
+        const POINTS: u32 = 0x20;
+        const SEGMENTS: u32 = POINTS + 0x10 + 2 * 0x20;
+        let mut body = vec![0u8; 0x10];
+        body.extend([POINTS, SEGMENTS, 0, 0].map(u32::to_le_bytes).concat());
+        body.extend([2u32, 0, 0, 0].map(u32::to_le_bytes).concat());
+        for x in [0.0f32, 100.0] {
+            body.extend([x, 0.0, 0.0, 5.0].map(f32::to_le_bytes).concat());
+            body.extend([0; 16]);
+        }
+        body.extend([1u32, 0, 0, 0, 0, 1].map(u32::to_le_bytes).concat());
+        body
+    }
+
+    #[test]
+    fn a_rail_sound_follows_the_listener_and_keeps_its_place_without_a_rail() {
+        let def = SoundGeneratorDef::default();
+        let mut em = untracked(&def, &test_sep());
+        em.follow_rail(Vec3::new(40.0, 0.0, 30.0));
+        assert_eq!(em.origin, Vec3::ZERO);
+
+        em.rail = Some(Arc::new(SoundRail::parse(&rail_body()).unwrap()));
+        for (eye, sounds_at) in [
+            (Vec3::new(40.0, 0.0, 30.0), Vec3::new(40.0, 0.0, 5.0)),
+            (Vec3::new(60.0, 15.0, 0.0), Vec3::new(60.0, 5.0, 0.0)),
+            (Vec3::new(70.0, 0.0, -3.0), Vec3::new(70.0, 0.0, -3.0)),
+        ] {
+            em.follow_rail(eye);
+            assert!(em.origin.distance(sounds_at) < 1e-3, "{:?}", em.origin);
+        }
+    }
+
+    #[test]
+    fn a_sound_without_a_position_needs_the_rail_it_names() {
+        let def = SoundGeneratorDef {
+            auto_run: true,
+            path_ref: Some(*b"gake"),
+            ..Default::default()
+        };
+        assert!(is_zone_placed(&def));
+        assert!(!is_zone_placed(&SoundGeneratorDef {
+            path_ref: None,
+            ..def
+        }));
+
+        let body = rail_body();
+        let chunk = |name, kind, data| ffxi_dat::chunk::Chunk {
+            name,
+            kind,
+            data,
+            offset: 0,
+        };
+        let node = |chunk, children| ChunkNode { chunk, children };
+        let directory = ChunkKind::Rmp as u8;
+        let rail = node(
+            chunk(*b"gake", ChunkKind::Path as u8, &body[..]),
+            Vec::new(),
+        );
+        let zone = node(
+            chunk(*b"zone", directory, &[]),
+            vec![node(chunk(*b"path", directory, &[]), vec![rail])],
+        );
+        let sound = |path_ref| PlacedSound {
+            def: SoundGeneratorDef { path_ref, ..def },
+            sep: test_sep(),
+            tracks: SoundTracks::default(),
+            rail: None,
+        };
+        assert!(find_rail(&zone, *b"gake", false).is_none());
+        let mut sounds = vec![sound(Some(*b"gake")), sound(Some(*b"none"))];
+        settle_rails(&zone, &mut sounds);
+        assert_eq!(sounds.len(), 1);
+        assert!(sounds[0].rail.is_some());
+    }
+
+    #[test]
+    fn a_height_rule_replaces_the_weight_of_the_anchor() {
+        for weight in [0.0, 1.0] {
+            let def = SoundGeneratorDef {
+                height_weight: Some(weight),
+                ..Default::default()
+            };
+            for anchor in [SoundAnchor::Zone, SoundAnchor::Voyage, SoundAnchor::Actor] {
+                let em = emitter(
+                    &def,
+                    &test_sep(),
+                    SoundTracks::default(),
+                    Vec3::ONE,
+                    anchor,
+                    0,
+                );
+                assert_eq!(em.source(None, Mat4::IDENTITY), (Vec3::ONE, weight));
+            }
+        }
     }
 
     fn voyage_sound() -> SoundGeneratorDef {

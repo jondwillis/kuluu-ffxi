@@ -983,14 +983,11 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.61",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Zones 1 to 4 for 0x6B (water beside the boat); walk the bank in any of the 123 zones. Zone 159 (Temple of Uggalepih) pt17/g001 for 0x92 and 0x9E.",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Rail: zone 4 (Bibiki Bay) f_pa/effe/se gake, walk along the bank. 0x9E: zone 159 (Temple of Uggalepih) d_ug/effe/d_ug g001 and hi01.",
+   "chart": "docs/charts/effects-sound-rail-and-height.md#rail-position-height-rule-and-audible-floor-of-a-sound",
    "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "Rail interpolation between points"
-   ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-sound-rail-and-height.md; artifacts/implement-2d89-w287/scan.json"
   },
   {
    "family": "audio",
