@@ -250,3 +250,4 @@ Option box with its Done row (docs/feature-census-treasure.json).
 Unknowns:
 
 - Whether the server answers each pass with its own line was not compared.
+- A click on Done was not read. In Kuluu it does nothing.

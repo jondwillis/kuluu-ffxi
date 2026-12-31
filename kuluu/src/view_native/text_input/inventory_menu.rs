@@ -1,3 +1,4 @@
+use super::window_cues::{pool_box_cues, LevelCues};
 use super::*;
 use kuluu_render::hud::stack_count::StackCount;
 
@@ -321,6 +322,7 @@ fn inventory_menu_input_system(
     mut mode: ResMut<InputMode>,
     mut writers: InventoryWriters,
     mut claims: ResMut<WorldKeyClaims>,
+    mut cues: LevelCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let presses: Vec<&KeyboardInput> = events
@@ -354,8 +356,13 @@ fn inventory_menu_input_system(
         let InputMode::Menu(stack) = &mut *mode else {
             return;
         };
+        let in_pool_box =
+            *writers.item_menu_focus == kuluu_render::hud::item_detail::ItemMenuFocus::PoolDone;
         if let InventoryKey::Claimed(next) = inventory_key(&key, stack, &mut writers.targets()) {
             claims.claim(&key);
+            if in_pool_box {
+                cues.report(pool_box_cues(&key, &writers.bindings));
+            }
             if let Some(next) = next {
                 *mode = *next;
             }
@@ -393,6 +400,49 @@ fn options_box_key(bindings: &Bindings, key: &Key) -> kuluu_render::hud::item_de
     }
 }
 
+/// One key on the Treasure Pool list. The window key goes to the Option box and back, and the box
+/// then has every key; the shared menu has the rest of the list
+/// (docs/charts/ui-menus-window-key-panes.md#treasure-pool).
+fn pool_options_key(key: &Key, t: &mut InventoryTargets) -> InventoryKey {
+    use kuluu_render::hud::item_detail::ItemMenuFocus;
+    let in_box = *t.item_menu_focus == ItemMenuFocus::PoolDone;
+    if t.bindings.matches_logical(Action::SelectActiveWindow, key) {
+        *t.item_menu_focus = if in_box {
+            ItemMenuFocus::List
+        } else {
+            ItemMenuFocus::PoolDone
+        };
+        return InventoryKey::Claimed(None);
+    }
+    if !in_box {
+        return InventoryKey::Unclaimed;
+    }
+    if t.bindings.matches_logical(Action::NavCancel, key) {
+        *t.item_menu_focus = ItemMenuFocus::List;
+    } else if t.bindings.matches_logical(Action::NavConfirm, key) {
+        pass_on_undecided(t);
+        *t.item_menu_focus = ItemMenuFocus::List;
+    }
+    InventoryKey::Claimed(None)
+}
+
+/// Passes on each pool item for which the player has neither cast a lot nor passed.
+fn pass_on_undecided(t: &mut InventoryTargets) {
+    let undecided: Vec<u8> = t
+        .scene_state
+        .snapshot
+        .treasure_pool
+        .iter()
+        .filter(|item| item.own_entry == kuluu_snapshot::TreasureEntry::None)
+        .map(|item| item.slot)
+        .collect();
+    for slot in undecided {
+        if let Err(e) = t.cmd_tx.try_send(AgentCommand::TreasurePass { slot }) {
+            push_debug_chat_line(t.scene_state, format!("pass dropped (channel): {e}"));
+        }
+    }
+}
+
 /// One key on an Items level.
 pub(super) fn inventory_key(
     key: &Key,
@@ -402,6 +452,9 @@ pub(super) fn inventory_key(
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return InventoryKey::Unclaimed;
     };
+    if kind == MenuKind::TreasurePool {
+        return pool_options_key(key, t);
+    }
     if !owns_inventory_menu(kind) {
         return InventoryKey::Unclaimed;
     }

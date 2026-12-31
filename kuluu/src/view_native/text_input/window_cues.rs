@@ -2,6 +2,7 @@
 //!
 //! The rules are in docs/charts/audio-system-sound-triggers.md, "Windows without the shared rows".
 
+use super::synthesis::HistoryOk;
 use super::*;
 use bevy::ecs::system::SystemParam;
 use kuluu_render::audio_state::{CursorRowState, MenuCue};
@@ -196,6 +197,14 @@ pub(super) fn macro_option_cue(
     cue.into_iter().chain(switch).collect()
 }
 
+/// One key in the Option box of the Treasure Pool. A cancel gives the keys back to the list, so it
+/// has the switch sound too. The window key has only that sound, from its own owner.
+pub(super) fn pool_box_cues(key: &Key, bindings: &Bindings) -> Vec<MenuCue> {
+    let cue = WindowKey::of(key, bindings).on_rows(OPEN, false);
+    let switch = (cue == Some(MenuCue::Cancel)).then_some(MenuCue::Switch);
+    cue.into_iter().chain(switch).collect()
+}
+
 /// One key on the price control of the own bazaar, or on its Sell box.
 pub(super) fn own_price_cue(
     key: &Key,
@@ -228,8 +237,12 @@ pub(super) fn trade_cues(
             .into_iter()
             .collect();
     }
+    if pressed == WindowKey::Other && before.in_partner != after.in_partner {
+        return vec![MenuCue::Switch];
+    }
+    let cursor = |state: &TradeState| (state.focus, state.partner_cell);
     let mut cues: Vec<MenuCue> = pressed
-        .on_rows(OPEN, before.focus != after.focus)
+        .on_rows(OPEN, cursor(before) != cursor(after))
         .into_iter()
         .collect();
     // The pane sounds the confirm first, and the refused offer sounds after it.
@@ -269,6 +282,36 @@ pub(super) fn synthesis_cues(
     // The window sounds the confirm first, and the refused request sounds after it.
     cues.extend(refused.then_some(MenuCue::Refuse));
     cues
+}
+
+/// Which part of the Synthesis History window has the keys: OK and Cancel, the Options box with
+/// its cursor row, or the list when there is neither.
+type HistoryCursor = (Option<GridFocus>, Option<usize>);
+
+/// One key on the History window that the shared menu did not take. `recipe` tells that the list
+/// cursor is on a recipe, and `ok` is what Enter on OK did.
+pub(super) fn synthesis_history_cues(
+    key: &Key,
+    bindings: &Bindings,
+    before: HistoryCursor,
+    after: HistoryCursor,
+    recipe: bool,
+    ok: Option<HistoryOk>,
+) -> Vec<MenuCue> {
+    let on_buttons = before.0.is_some();
+    if !on_buttons && bindings.matches_logical(Action::SelectActiveWindow, key) {
+        return vec![MenuCue::Switch];
+    }
+    let row = CursorRowState::of(if on_buttons {
+        ok != Some(HistoryOk::Dim)
+    } else {
+        recipe
+    });
+    let cue = WindowKey::of(key, bindings).on_rows(Some(row), before != after);
+    // The box gives the keys back on Cancel, and that has the switch sound too.
+    let switch = (!on_buttons && cue == Some(MenuCue::Cancel)).then_some(MenuCue::Switch);
+    let refused = (ok == Some(HistoryOk::Refused)).then_some(MenuCue::Refuse);
+    cue.into_iter().chain(switch).chain(refused).collect()
 }
 
 /// One key on the Delivery Box. `name_refused` is the answer of OK to a name it cannot send.
@@ -694,6 +737,71 @@ mod tests {
         );
         assert_eq!(cues(Key::Enter, &list(2), Some(&list(2)), false), [Refuse]);
         assert_eq!(cues(Key::Enter, &list(3), Some(&list(3)), false), []);
+    }
+
+    #[test]
+    fn the_partner_offer_sounds_the_way_in_the_way_out_and_its_moves() {
+        let own = TradeState {
+            player: true,
+            open: true,
+            ..Default::default()
+        };
+        let partner = |cell| TradeState {
+            in_partner: true,
+            partner_cell: cell,
+            ..own.clone()
+        };
+        let parked = TradeState {
+            focus: TradeFocus::Cancel,
+            ..own.clone()
+        };
+        let cues = |key: Key, before: &TradeState, after: &TradeState| {
+            trade_cues(&key, &Bindings::default(), before, after, &[])
+        };
+        let window = || Key::Character("f".into());
+        assert_eq!(cues(window(), &own, &partner(0)), [Switch]);
+        assert_eq!(cues(window(), &partner(0), &own), [Switch]);
+        assert_eq!(cues(Key::ArrowDown, &own, &partner(2)), [Switch]);
+        assert_eq!(cues(Key::ArrowRight, &partner(0), &partner(1)), [Move]);
+        assert_eq!(cues(Key::ArrowLeft, &partner(0), &partner(0)), []);
+        assert_eq!(cues(Key::Enter, &partner(0), &partner(0)), [Confirm]);
+        assert_eq!(cues(Key::Escape, &partner(0), &parked), [Cancel]);
+    }
+
+    #[test]
+    fn the_pool_box_sounds_done_and_the_cancel_that_leaves_it() {
+        let cues = |key: Key| pool_box_cues(&key, &Bindings::default());
+        assert_eq!(cues(Key::Enter), [Confirm]);
+        assert_eq!(cues(Key::Escape), [Cancel, Switch]);
+        assert_eq!(cues(Key::ArrowDown), []);
+        assert_eq!(cues(Key::Character("f".into())), []);
+    }
+
+    #[test]
+    fn the_synthesis_history_sounds_its_buttons_and_its_options_box() {
+        const OK: HistoryCursor = (Some(GridFocus::Ok), None);
+        const CANCEL: HistoryCursor = (Some(GridFocus::Cancel), None);
+        const LIST: HistoryCursor = (None, None);
+        const BOX: HistoryCursor = (None, Some(0));
+        let cues = |key: Key, before, after, recipe, ok| {
+            synthesis_history_cues(&key, &Bindings::default(), before, after, recipe, ok)
+        };
+        assert_eq!(cues(Key::ArrowDown, OK, CANCEL, true, None), [Move]);
+        assert_eq!(cues(Key::ArrowDown, CANCEL, CANCEL, true, None), []);
+        assert_eq!(cues(Key::Escape, CANCEL, CANCEL, true, None), [Cancel]);
+        assert_eq!(cues(Key::Enter, CANCEL, LIST, true, None), [Confirm]);
+        let ok = |answer| cues(Key::Enter, OK, OK, true, Some(answer));
+        assert_eq!(ok(HistoryOk::Dim), [Refuse]);
+        assert_eq!(ok(HistoryOk::Refused), [Confirm, Refuse]);
+        assert_eq!(ok(HistoryOk::Sent), [Confirm]);
+
+        assert_eq!(
+            cues(Key::ArrowDown, BOX, (None, Some(1)), true, None),
+            [Move]
+        );
+        assert_eq!(cues(Key::Enter, BOX, LIST, true, None), [Confirm]);
+        assert_eq!(cues(Key::Enter, BOX, BOX, false, None), [Refuse]);
+        assert_eq!(cues(Key::Escape, BOX, LIST, true, None), [Cancel, Switch]);
     }
 
     fn send_box(recipient_ok: bool) -> DeliveryBoxState {

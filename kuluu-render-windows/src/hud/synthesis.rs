@@ -24,6 +24,7 @@ use super::item_ui::{self, set_icon, transparent_placeholder};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ListViewport, LIST_ROWS};
 use super::menu_cell_art::{self, MenuCellArt, MenuCellCursor, MenuCellFocus};
+use super::menu_list::{self, MenuList, MenuListPlugin, MenuListRow, MenuListSet};
 use super::menu_navigation::{MenuNavigationSet, MenuPageId, MenuRoute};
 use super::stack_count::{self, StackCount, StackCountPart};
 use super::style::{self, space, text_size, theme, Length};
@@ -51,9 +52,12 @@ pub const OK_HELP: &str = "Synthesize this combination of items.";
 pub const OPTIONS_TITLE: &str = "Options";
 /// The key hint under the Options title.
 pub const OPTIONS_HINT: HintText = HintText::Window("Synthesis Options");
-/// The History window's option rows. Kuluu shows them; their activation is
-/// not observed.
+/// The History window's option rows, which mark and unmark the recipe under the list cursor.
 pub const OPTION_ROWS: [&str; 2] = ["Favorite", "Unfavorite"];
+/// The row of [`OPTION_ROWS`] that sets the mark.
+pub const OPTION_FAVORITE: usize = 0;
+/// What stands at the end of a marked History row.
+const FAVORITE_MARK: &str = "\u{2605}";
 
 pub const SLOT_COLS: usize = 4;
 pub const SLOTS: usize = 8;
@@ -430,19 +434,51 @@ impl SynthesisGrid {
     }
 }
 
+/// The item a broken synthesis leaves.
+const MANGLED_MESS: u16 = 29695;
+
+/// How many recipes History holds.
+pub const HISTORY_ROWS: usize = 10;
+
 /// One History row: the product and the recipe that made it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Recipe {
     pub product: u16,
+    /// The grade of the result that named the product.
+    pub grade: i8,
+    /// Favorite marked the row. A full History drops no marked row.
+    pub favorite: bool,
     pub crystal: u16,
     pub materials: [u16; SLOTS],
 }
 
-/// Adds a made recipe at the top of History. A repeat moves to the top.
-pub fn record_history(history: &mut Vec<Recipe>, recipe: Recipe) {
-    history.retain(|existing| {
-        (existing.crystal, existing.materials) != (recipe.crystal, recipe.materials)
+impl Recipe {
+    /// Whether a row keeps its product when the same recipe gives `latest`. The row shows the
+    /// product of the lowest grade, and no broken result takes its place.
+    fn outlasts(&self, latest: &Recipe) -> bool {
+        self.product != MANGLED_MESS
+            && (latest.grade < 0 || (self.grade >= 0 && latest.grade > self.grade))
+    }
+}
+
+/// Adds a made recipe at the top of History
+/// (docs/charts/ui-menus-window-key-panes.md#synthesis-history-options).
+pub fn record_history(history: &mut Vec<Recipe>, mut recipe: Recipe) {
+    let repeat = history.iter().position(|existing| {
+        (existing.crystal, existing.materials) == (recipe.crystal, recipe.materials)
     });
+    if let Some(at) = repeat {
+        let existing = history.remove(at);
+        recipe.favorite = existing.favorite;
+        if existing.outlasts(&recipe) {
+            recipe = existing;
+        }
+    } else if history.len() >= HISTORY_ROWS {
+        let Some(oldest) = history.iter().rposition(|existing| !existing.favorite) else {
+            return;
+        };
+        history.remove(oldest);
+    }
     history.insert(0, recipe);
 }
 
@@ -511,6 +547,10 @@ pub struct SynthesisScreen {
     pub history: Vec<Recipe>,
     /// Some while the History grid has the cursor after Enter on a row.
     pub history_focus: Option<GridFocus>,
+    /// The cursor row of the Options box while the box has the keys.
+    pub history_options: Option<usize>,
+    /// The row the box opens on: the one it had when it last gave the keys back.
+    pub history_option_row: usize,
 }
 
 impl SynthesisScreen {
@@ -522,12 +562,38 @@ impl SynthesisScreen {
             .collect()
     }
 
-    /// The History hint: the Cancel line while Cancel has the cursor.
-    pub fn history_help(&self) -> &'static str {
-        match self.history_focus {
-            Some(GridFocus::Cancel) => CANCEL_HELP,
-            _ => OK_HELP,
+    /// The History hint on a row that makes `product`; `None` when there is no recipe.
+    pub fn history_help(&self, product: Option<&str>) -> String {
+        match (self.history_options, self.history_focus) {
+            (Some(row), _) => product.map_or_else(String::new, |product| {
+                if row == OPTION_FAVORITE {
+                    format!("Register {product} as a favorite synthesis item.")
+                } else {
+                    format!("No longer have {product} recognized as a favorite synthesis item.")
+                }
+            }),
+            (None, Some(GridFocus::Cancel)) => CANCEL_HELP.into(),
+            (None, _) => OK_HELP.into(),
         }
+    }
+
+    /// Gives the keys of the History list to its Options box.
+    pub fn open_history_options(&mut self) {
+        self.history_options = Some(self.history_option_row);
+    }
+
+    /// Gives the keys of the Options box back to the History list.
+    pub fn close_history_options(&mut self) {
+        if let Some(row) = self.history_options.take() {
+            self.history_option_row = row;
+        }
+    }
+
+    /// Puts the History cursor back on the list, as when the window closes.
+    pub fn reset_history_cursor(&mut self) {
+        self.history_focus = None;
+        self.history_options = None;
+        self.history_option_row = OPTION_FAVORITE;
     }
 }
 
@@ -546,6 +612,9 @@ impl Plugin for SynthesisPresentationPlugin {
         if !app.is_plugin_added::<CatalogueLayoutPlugin>() {
             app.add_plugins(CatalogueLayoutPlugin);
         }
+        if !app.is_plugin_added::<MenuListPlugin>() {
+            app.add_plugins(MenuListPlugin);
+        }
         add_detail_icon_plates(app);
         app.insert_resource(SynthesisPresentationReady)
             .init_resource::<SynthesisScreen>()
@@ -563,7 +632,7 @@ impl Plugin for SynthesisPresentationPlugin {
                         update_scrollbar,
                     )
                         .chain(),
-                    dim_history_options,
+                    draw_history_options.before(MenuListSet),
                 )
                     .chain()
                     .after(MenuNavigationSet::Presentation)
@@ -595,9 +664,9 @@ struct WindowSurface;
 #[derive(Component)]
 struct OptionsBox;
 
-/// The Favorite or Unfavorite row of the Options box.
+/// The list of [`OPTION_ROWS`] in the Options box.
 #[derive(Component)]
-struct HistoryOption;
+struct HistoryOptions;
 
 /// A text node of the count control.
 #[derive(Component, Clone, Copy)]
@@ -1022,14 +1091,18 @@ fn spawn_options_box(commands: &mut Commands) {
                 TextColor(theme::TEXT),
                 TextLayout::no_wrap(),
             ));
-            for label in OPTION_ROWS {
-                options.spawn((
-                    HistoryOption,
-                    Text::new(label),
-                    style::text_font(text_size::VALUE),
-                    TextColor(theme::TEXT),
-                ));
-            }
+            options
+                .spawn((
+                    HistoryOptions,
+                    MenuList::default(),
+                    Node {
+                        flex_direction: FlexDirection::Column,
+                        ..default()
+                    },
+                ))
+                .with_children(|list| {
+                    menu_list::spawn_slots(list, OPTION_ROWS.len(), |_, _| {});
+                });
         });
 }
 
@@ -1376,18 +1449,25 @@ fn update_crystal_list(
     }
 }
 
-/// Favorite and Unfavorite act on a recipe, so they dim while History has none.
-fn dim_history_options(
+/// Favorite and Unfavorite act on a recipe, so they dim while History has none. The cursor shows
+/// while the box has the keys.
+fn draw_history_options(
     screen: Res<SynthesisScreen>,
-    mut options: Query<&mut TextColor, With<HistoryOption>>,
+    mut options: Query<&mut MenuList, With<HistoryOptions>>,
 ) {
-    let color = if screen.history.is_empty() {
-        theme::MUTED
-    } else {
-        theme::TEXT
-    };
-    for mut text in &mut options {
-        text.set_if_neq(TextColor(color));
+    for mut list in &mut options {
+        list.set_if_neq(MenuList {
+            question: None,
+            rows: OPTION_ROWS
+                .into_iter()
+                .map(|label| MenuListRow {
+                    enabled: !screen.history.is_empty(),
+                    ..MenuListRow::new(label)
+                })
+                .collect(),
+            cursor: screen.history_options,
+            focused: screen.history_options.is_some(),
+        });
     }
 }
 
@@ -1570,7 +1650,11 @@ fn update_window(
                     .iter()
                     .map(|recipe| RowView {
                         item_no: Some(recipe.product),
-                        count: String::new(),
+                        count: if recipe.favorite {
+                            FAVORITE_MARK.to_string()
+                        } else {
+                            String::new()
+                        },
                         color: theme::LIST_TEXT,
                     })
                     .collect()
@@ -1590,7 +1674,8 @@ fn update_window(
                 marked: None,
                 ok_lit: plan.is_some_and(|plan| plan.ready()),
             };
-            let bar = screen.history_focus.is_none().then_some(cursor);
+            let bar = (screen.history_focus.is_none() && screen.history_options.is_none())
+                .then_some(cursor);
             let detail = screen
                 .history_focus
                 .is_none()
@@ -1936,6 +2021,7 @@ mod tests {
             product: 705,
             crystal: WIND,
             materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
         };
         let exhausted = plan(&lumber, &[row(1, SWORD, 1, true)]);
         assert!(exhausted.crystal_missing && exhausted.missing[0]);
@@ -1954,17 +2040,75 @@ mod tests {
             product: 705,
             crystal: WIND,
             materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
         };
         let corn = Recipe {
             product: 4536,
             crystal: 4096,
             materials: [4237, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
         };
         let mut history = Vec::new();
         record_history(&mut history, lumber);
         record_history(&mut history, corn);
         record_history(&mut history, lumber);
         assert_eq!(history, [lumber, corn]);
+    }
+
+    /// A recipe that only its crystal tells from the others.
+    fn numbered(crystal: u16) -> Recipe {
+        Recipe {
+            product: 705,
+            crystal,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn a_full_history_drops_its_oldest_row_without_a_mark() {
+        let mut history = Vec::new();
+        for crystal in 1..=10 {
+            record_history(&mut history, numbered(crystal));
+        }
+        history[9].favorite = true;
+        record_history(&mut history, numbered(11));
+        let crystals: Vec<u16> = history.iter().map(|recipe| recipe.crystal).collect();
+        assert_eq!(crystals, [11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
+
+        for recipe in &mut history {
+            recipe.favorite = true;
+        }
+        let marked = history.clone();
+        record_history(&mut history, numbered(12));
+        assert_eq!(history, marked, "ten marked rows take no new recipe");
+    }
+
+    #[test]
+    fn a_repeat_keeps_its_mark_and_the_product_of_the_lowest_grade() {
+        let made = |product, grade| Recipe {
+            product,
+            grade,
+            ..numbered(WIND)
+        };
+        let after = |results: &[Recipe]| {
+            let mut history = Vec::new();
+            for &recipe in results {
+                record_history(&mut history, recipe);
+            }
+            assert_eq!(history.len(), 1);
+            history[0].product
+        };
+        assert_eq!(after(&[made(100, 0), made(101, 1)]), 100);
+        assert_eq!(after(&[made(101, 1), made(100, 0)]), 100);
+        assert_eq!(after(&[made(100, 0), made(MANGLED_MESS, -1)]), 100);
+        assert_eq!(after(&[made(MANGLED_MESS, -1), made(101, 1)]), 101);
+
+        let mut history = vec![Recipe {
+            favorite: true,
+            ..made(100, 0)
+        }];
+        record_history(&mut history, made(100, 0));
+        assert!(history[0].favorite);
     }
 
     fn app_on(page: SynthesisPage) -> App {
@@ -2195,18 +2339,21 @@ mod tests {
 
     #[test]
     fn history_options_dim_until_a_recipe_is_recorded() {
-        fn colors(app: &mut App) -> Vec<Color> {
+        fn options(app: &mut App) -> MenuList {
             let world = app.world_mut();
             world
-                .query_filtered::<&TextColor, With<HistoryOption>>()
-                .iter(world)
-                .map(|color| color.0)
-                .collect()
+                .query_filtered::<&MenuList, With<HistoryOptions>>()
+                .single(world)
+                .expect("the Options box has one list")
+                .clone()
         }
+        let lit = |app: &mut App| -> Vec<bool> {
+            options(app).rows.iter().map(|row| row.enabled).collect()
+        };
         let mut app = app_on(SynthesisPage::History);
         app.update();
         app.update();
-        assert_eq!(colors(&mut app), [theme::MUTED; 2]);
+        assert_eq!(lit(&mut app), [false; 2]);
         app.world_mut()
             .resource_mut::<SynthesisScreen>()
             .history
@@ -2214,9 +2361,18 @@ mod tests {
                 product: LOG,
                 crystal: WIND,
                 materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+                ..Default::default()
             });
         app.update();
-        assert_eq!(colors(&mut app), [theme::TEXT; 2]);
+        assert_eq!(lit(&mut app), [true; 2]);
+        assert!(!options(&mut app).focused);
+
+        app.world_mut()
+            .resource_mut::<SynthesisScreen>()
+            .open_history_options();
+        app.update();
+        let list = options(&mut app);
+        assert_eq!((list.cursor, list.focused), (Some(OPTION_FAVORITE), true));
     }
 }
 
@@ -2262,6 +2418,7 @@ mod layout_tests {
                 product: 4536,
                 crystal: 4096,
                 materials: [4309; SLOTS],
+                ..Default::default()
             };
             20
         ];
