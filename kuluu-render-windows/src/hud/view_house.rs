@@ -84,6 +84,15 @@ pub enum StoragePane {
     Inventory,
 }
 
+impl StoragePane {
+    pub fn other(self) -> Self {
+        match self {
+            Self::Storage => Self::Inventory,
+            Self::Inventory => Self::Storage,
+        }
+    }
+}
+
 /// How the storage window was reached. A typed container command opens the
 /// window alone: no container list beside it, and cancel returns to the world
 /// (docs/storage-command-observations.json).
