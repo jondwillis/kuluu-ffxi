@@ -746,9 +746,19 @@ fn sounding_rows(
 
 /// The cue of a confirm on row `choice`. A dim row of a Mog House menu plays the error cue. The
 /// job menus have a dim mark of their own: a job that is not unlocked and the locked Support Job.
+/// No changes of the Remodel list plays the cancel cue
+/// (docs/charts/slash-commands-mog-house-words.md).
 fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick {
     use kuluu_snapshot::{MogHouseMenuLevel, JOB_RUN_DIM};
     let row = choice as usize;
+    let keeps_style = dialog.mog_house_menu_level() == Some(MogHouseMenuLevel::RemodelStyles)
+        && dialog
+            .choices
+            .get(row)
+            .is_some_and(|label| label == kuluu_session::local_menu::NO_CHANGES_ROW);
+    if keeps_style {
+        return |table| table.ui_menu_cancel;
+    }
     let dim = match dialog.mog_house_menu_level() {
         Some(MogHouseMenuLevel::JobGrid) => dialog
             .choices
@@ -2003,6 +2013,28 @@ mod plugin_tests {
             ),
             [1, 3]
         );
+    }
+
+    #[test]
+    fn no_changes_of_the_remodel_list_plays_the_cancel_cue_alone() {
+        let list = |cursor| DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(
+                kuluu_snapshot::MogHouseMenuLevel::RemodelStyles
+                    .prompt()
+                    .into(),
+            ),
+            choices: vec![
+                kuluu_session::local_menu::NO_CHANGES_ROW.into(),
+                "Bastokan style".into(),
+            ],
+            default_choice: Some(cursor),
+            cancel_armed: true,
+            ..Default::default()
+        };
+        assert_eq!(cues_of(list(0), &[Key::Enter]), [3]);
+        assert_eq!(cues_of(list(1), &[Key::Enter]), [2]);
+        assert_eq!(cues_of(list(1), &[Key::Escape]), [3]);
     }
 
     #[test]

@@ -45,7 +45,8 @@ The handlers do not read an argument.
 - `/layout` prints the Moogle's line and opens Layout. The Mog Menu is open beneath it.
 - `/garden` opens the Gardening chooser.
 - `/remodel` opens the style list by itself. No Mog Menu is beneath it.
-  No changes and cancel close the list with sound 3, and the player is in the field again.
+  No changes and cancel close the list with sound 3, and the player is in the field again. No changes plays no 2 before it.
+  The list is the same one from the Mog Menu, so its sounds are the same there.
   A style asks its question with sound 2. No returns to the list. Yes sends c2s `0x0CB`, plays 2 and closes the list.
   The Mog Patio row without its plan plays 4 and the list stays.
 
@@ -53,7 +54,9 @@ The handlers do not read an argument.
 
 - Handlers `0x1007E630` (`/layout`), `0x1007E7A0` (`/remodel`), `0x1007E8D0` (`/garden`).
 - State tests: `0x101CD6A0` (state mask), `0x101D75B0` (home nation), `0x100F9820` (open house), `0x100F98E0` (second floor), `0x10097B40` (Moogle).
-- Record handler `0x1009CEE0`. Mog Menu `0x10146860`. Style list `0x101D7E60`, `0x101D80E0`, `0x101D80A0`.
+- Record handler `0x1009CEE0`. Mog Menu `0x10146860`. Style list `0x101D7E60`, `0x101D80E0`, `0x101D80A0`, its rows `0x101D80F0`.
+- The style list takes the opening rule of the scrolled lists (`0x101F7EC0`), which turns off the generic confirm sound (`0x101196F0`).
+  So the 2, 3 and 4 of its rows come only from its own handler.
 - The texts are entries of the Errors table of that build.
 
 ## Kuluu
@@ -63,10 +66,9 @@ The handlers do not read an argument.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.
 - Not built: the storage window test of `/layout`, the Moogle that is away, and the record that has not arrived.
-- Not built: sound 3 of No changes. Kuluu plays 2 for it, as for every other row.
+- Built, not compiled: sound 3 of No changes, in `row_confirm_cue` of `dialog.rs`.
 - A word with an argument does nothing in Kuluu.
 
 ## Unknowns
 
-- Whether the row of No changes also plays 2 before the 3.
 - Whether 2 of the typed line or 4 of the refusal is heard first.

@@ -727,13 +727,14 @@
    "family": "mog-house",
    "scenario": "Remodel style list: sound of No changes",
    "feature_id": "mog-house.remodel-style-list-sound-of-no-changes-db65f9",
-   "state": "open",
+   "state": "charted 2026-12-30",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.37",
    "chart": "docs/charts/slash-commands-mog-house-words.md",
    "chart_game": "30261102_0",
-   "basis": "Static read. No changes closes the list with sound 3. Whether 2 comes first is unknown. Kuluu plays 2 only. Not built.",
-   "reachability": "Own Mog House with the second floor; sound log."
+   "basis": "Static read of 0x101D80F0: No changes plays 3 alone. The style list turns the generic confirm sound off (0x101F7EC0). Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Own Mog House with the second floor; sound log.",
+   "chart_kuluu": "missing"
   },
   {
    "family": "mog-house",
