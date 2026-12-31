@@ -1,0 +1,44 @@
+//! Creation and update commands that hold plain values rather than a track
+//! (docs/charts/effects-stages-and-commands-ignored.md).
+
+use super::f32_le;
+
+/// Saves the start position of the element for [`SEC3_OPCODE_TURN_BANK`].
+pub(super) const SEC2_OPCODE_TURN_BANK_STORE: u8 = 0x87;
+pub(super) const SEC3_OPCODE_TURN_BANK: u8 = 0x64;
+
+/// Reads three consecutive floats at `at`.
+pub(super) fn vec3_le(body: &[u8], at: usize) -> [f32; 3] {
+    std::array::from_fn(|axis| f32_le(body, at + axis * size_of::<f32>()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::test_support::*;
+    use super::super::{LinkedDataKind, ParticleGeneratorDef};
+
+    fn floats(values: &[f32]) -> Vec<u8> {
+        values.iter().flat_map(|v| v.to_le_bytes()).collect()
+    }
+
+    fn parse(creation: &[Vec<u8>], updates: &[Vec<u8>]) -> ParticleGeneratorDef {
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        sec2.extend(creation.concat());
+        let mut body = build(&sec2, 1, 1);
+        body.extend_from_slice(&SEC2_TERMINATOR);
+        let sec3 = body.len();
+        body[0x78..0x7C].copy_from_slice(&((sec3 + 0x10) as u32).to_le_bytes());
+        body.extend(updates.concat());
+        ParticleGeneratorDef::parse(&body).unwrap().unwrap()
+    }
+
+    #[test]
+    fn op_0x64_needs_the_position_that_op_0x87_stores() {
+        let store = op(0x87, 1, &[]);
+        let bank = op(0x64, 4, &floats(&[-30.0, 0.0, 0.5]));
+        let both = parse(&[store.clone()], &[bank.clone()]);
+        assert_eq!(both.turn_bank, Some([-30.0, 0.0, 0.5]));
+        assert_eq!(parse(&[], &[bank]).turn_bank, None);
+        assert_eq!(parse(&[store], &[]).turn_bank, None);
+    }
+}

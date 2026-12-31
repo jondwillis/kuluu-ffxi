@@ -2,8 +2,10 @@ use crate::mzb::AreaResourceId;
 use crate::{DatError, Result};
 
 mod bound_tracks;
+mod element_commands;
 use bound_tracks::*;
 pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
+use element_commands::*;
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
 //
@@ -1173,6 +1175,10 @@ pub struct ParticleGeneratorDef {
     /// sec2 0x74..0x78 keyframe tracks that add to the texture offset and the rotation in each
     /// update, kept only for the channels whose sec3 0x54..0x58 updater is present.
     pub rate_tracks: RateTracks,
+    /// sec3 0x64 with the position that sec2 0x87 saves: each update replaces an angle of the
+    /// element by its factor times the change of the direction of travel since the update before.
+    /// A factor of 0 leaves that angle alone.
+    pub turn_bank: Option<[f32; 3]>,
     pub accel: Option<[f32; 3]>,
     pub rotation_accel: Option<[f32; 3]>,
     pub scale_accel: Option<[f32; 3]>,
@@ -1974,6 +1980,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) rate_tracks: RateTracks,
+    pub(crate) turn_bank: Option<[f32; 3]>,
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
@@ -2265,6 +2272,7 @@ impl ParticleGeneratorDef {
             uv_tracks: s.uv_tracks,
             uv_track_curves: s.uv_track_curves,
             rate_tracks: s.rate_tracks,
+            turn_bank: s.turn_bank,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
@@ -2524,6 +2532,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut haze_offset = None;
     let mut ring = None;
     let mut environment_lit = false;
+    let mut turn_bank_stored = false;
+    let mut turn_bank = None;
     let mut saved_color_slot = None;
     let mut parent_rotate = false;
     let mut parent_rotate_add = false;
@@ -3163,6 +3173,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 };
             }
             SEC2_OPCODE_GROUND_SNAP => ground_snap = true,
+            SEC2_OPCODE_TURN_BANK_STORE => turn_bank_stored = true,
             SEC2_OPCODE_GROUND_BLEND if payload + 2 <= body.len() => {
                 ground_blend_word = Some(u16_le(body, payload));
             }
@@ -3351,6 +3362,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 // not read.
                 SEC3_OPCODE_DRAW_DISTANCE_BAND if payload + 16 <= body.len() => {
                     draw_distance_band = Some(DrawDistanceBand::read(body, payload));
+                }
+                SEC3_OPCODE_TURN_BANK if payload + 12 <= body.len() => {
+                    turn_bank = Some(vec3_le(body, payload));
                 }
                 SEC3_OPCODE_WEIGHT_DISTANCE_BAND if payload + 16 <= body.len() => {
                     weight_distance_band = Some(DrawDistanceBand::read(body, payload));
@@ -3791,6 +3805,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_tracks,
             uv_track_curves,
             rate_tracks: rate_tracks.into(),
+            turn_bank: turn_bank.filter(|_| turn_bank_stored),
             accel,
             rotation_accel,
             scale_accel,

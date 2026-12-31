@@ -25,6 +25,7 @@ pub mod rumble_source;
 mod screen_flash;
 mod specular;
 mod trace_frame;
+mod turn_bank;
 mod voyage;
 mod weighted;
 
@@ -1779,6 +1780,7 @@ struct Particle {
     rel_vel: Vec3,
     // Movement billboards only: the displacement of the last update, in the mesh frame.
     motion: Option<Vec3>,
+    bank: turn_bank::Bank,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
@@ -5508,18 +5510,21 @@ fn emitter_position(g: &LiveGenerator) -> Vec3 {
         }
 }
 
-// Where each movement element is before an update, in its frame's axes. Empty for other billboard
-// types and for an update of no time.
+fn is_movement_billboard(g: &LiveGenerator) -> bool {
+    matches!(
+        g.def.billboard,
+        ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+    )
+}
+
+// Where each movement or banking element is before an update, in its frame's axes. Empty for any
+// other element and for an update of no time.
 fn movement_positions(
     g: &LiveGenerator,
     elements: std::ops::Range<usize>,
     frames: f32,
 ) -> Vec<Vec3> {
-    let movement = matches!(
-        g.def.billboard,
-        ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
-    );
-    if !movement || frames <= 0.0 {
+    if !(is_movement_billboard(g) || g.def.turn_bank.is_some()) || frames <= 0.0 {
         return Vec::new();
     }
     g.particles[elements]
@@ -5701,7 +5706,10 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         relight(p, g.environment_light);
     }
     roll_by_order_key(g, elements.clone());
-    store_motion(g, elements.start, positions_before);
+    turn_bank::advance(g, elements.start, &positions_before, frames);
+    if is_movement_billboard(g) {
+        store_motion(g, elements.start, positions_before);
+    }
 }
 
 // sec3 0x59 replaces the Z rotation from the ordering key. The key reads the camera of the last
@@ -6493,6 +6501,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         spin,
         rel_vel: rel_vel * g.vel_basis,
         motion: None,
+        bank: Default::default(),
         osc,
         id,
         child_gens: Vec::new(),
@@ -8494,6 +8503,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod turn_bank;
     #[cfg(not(target_arch = "wasm32"))]
     mod unattached_frame;
     mod view_basis_depth;
@@ -8633,6 +8643,7 @@ mod tests {
             uv_tracks: [None; 2],
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             rate_tracks: Default::default(),
+            turn_bank: None,
             accel: None,
             rotation_accel: None,
             scale_accel: None,
@@ -11001,6 +11012,7 @@ mod tests {
                 spin: Vec3::ZERO,
                 rel_vel: Vec3::ZERO,
                 motion: None,
+                bank: Default::default(),
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -12298,6 +12310,7 @@ mod tests {
             spin: Vec3::ZERO,
             rel_vel: Vec3::ZERO,
             motion: None,
+            bank: Default::default(),
             color_transform: None,
             unlit_rgb: None,
             copied_alpha: None,
@@ -12468,6 +12481,7 @@ mod tests {
                 spin: Vec3::ZERO,
                 rel_vel: Vec3::ZERO,
                 motion: None,
+                bank: Default::default(),
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -13760,6 +13774,7 @@ mod tests {
             spin: Vec3::ZERO,
             rel_vel: Vec3::ZERO,
             motion: None,
+            bank: Default::default(),
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -15975,6 +15990,7 @@ mod tests {
             spin: Vec3::ZERO,
             rel_vel: Vec3::ZERO,
             motion: None,
+            bank: Default::default(),
             osc: None,
             id: 0,
             child_gens: Vec::new(),

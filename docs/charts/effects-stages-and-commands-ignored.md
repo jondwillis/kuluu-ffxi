@@ -45,7 +45,7 @@ An update command and its creation command are one row. The creation command is 
 | 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | no arm | kuluu-next-dwfc.4.62 |
 | 78 | zone 25, other 24, event scene 14, monster skill 7, monster or model 6, item 1, weapon skill 1 | creation `0x92` | A sound counts the height difference once. An attached sound counts it three times. | `0x10050291` | no arm | kuluu-next-dwfc.4.61 |
 | 76 | monster or model 76 | stage `0xB7` | Sets the animation sub value of a trust and marks it as set by the model. | `0x1005C1FB` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
-| 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part turns with its direction of travel (creation `0x87`). | `0x1004B249` | no arm | kuluu-next-dwfc.4.60 |
+| 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part leans while its path bends (creation `0x87`). See [banking](#banking-creation-0x87-update-0x64). | `0x1004B249` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.60 |
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 43 | monster or model 43 | stage `0x6E` | Moves the body along its heading line at 8 to 12 yalms per second. | `0x1005AEE0` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
@@ -191,6 +191,20 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
   Without the bit, the highlight has a fixed angle, and the element colour over 128 scales the highlight colour.
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
+
+## Banking (creation `0x87`, update `0x64`)
+
+- Creation `0x87` (`0x1004FE79`) stores the position of the new element and clears a stored movement.
+- Update `0x64` takes the movement since the update before, in the frame of the generator.
+  Its angle is the bearing of this movement (atan2 of z and x) minus the bearing of the stored movement. Then it stores both.
+- So the command does not turn the element to its heading. It leans the element by the rate of its turn.
+- The payload has three factors: x, y and z. A factor that is not 0 replaces that rotation by factor x angle.
+  A result outside half a turn moves by one whole turn. A factor of 0 leaves that rotation alone.
+- 155 of 173 installed generators have only an x factor: -30 (85), -20 (47) or -10 (23). One has -30 and a y factor of 1. 17 have three zeros.
+  A bird that turns 1 degree in each tick of 1/30 s leans by 30 degrees.
+- A movement of 0 has the bearing 0. So the lean is 0 in that tick, and in the next tick it is factor x the whole bearing.
+  The first tick of an element has no stored movement, and does the same. Kuluu keeps the lean at 0 in both ticks.
+- The angle belongs to one tick of the reference. Kuluu collects shorter steps until a tick is full.
 
 ## No visible effect in the reference
 
