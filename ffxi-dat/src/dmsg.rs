@@ -1609,4 +1609,4 @@ fn push_param(out: &mut String, bytes: &[u8], i: &mut usize, name: &str) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

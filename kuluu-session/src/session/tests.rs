@@ -4992,6 +4992,65 @@ fn battle_message_43_readies_weaponskill_substitutes_entity() {
     );
 }
 
+/// The modifier field of a 0x028 result prints its words before that result,
+/// once for each result. Self-skips without game files.
+#[test]
+fn battle2_result_words_print_before_their_own_result() {
+    let Some(tables) = test_dat_root().and_then(|root| MesBasicTables::open(&root)) else {
+        eprintln!("skipping: no basic-message table");
+        return;
+    };
+    const CASTER: u32 = 7;
+    const TARGET: u32 = 8;
+    const STONE: u64 = 159;
+    const CASTS_FOR_DAMAGE: u64 = 2;
+    const RESIST: u64 = 0b10;
+    let mut w = BattleBitWriter::new(8);
+    w.write(u64::from(CASTER), 32);
+    w.write(1, 6);
+    w.write(0, 4);
+    w.write(u64::from(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH), 4);
+    w.write(STONE, 32);
+    w.write(0, 32);
+    w.write(u64::from(TARGET), 32);
+    w.write(2, 4);
+    for modifier in [RESIST, 0] {
+        w.write(0, 3 + 2 + 12 + 5 + 5);
+        w.write(9, 17);
+        w.write(CASTS_FOR_DAMAGE, 10);
+        w.write(modifier, 31);
+        w.write(0, 1);
+        w.write(0, 1);
+    }
+    let names = std::collections::HashMap::from([
+        (CASTER, "Daisy".to_string()),
+        (TARGET, "Oldman".to_string()),
+    ]);
+    let kinds = std::collections::HashMap::from(
+        [CASTER, TARGET].map(|id| (id, CachedEntityKind::from(EntityKind::Pc))),
+    );
+    let lines = super::decode_battle2_action(
+        &w.into_bytes(),
+        &names,
+        &kinds,
+        Some(&tables),
+        0,
+        &super::PartyRoster::default(),
+    );
+    let results: Vec<&str> = lines
+        .iter()
+        .map(|line| line.text.as_str())
+        .filter(|text| text.contains("9 points"))
+        .collect();
+    assert_eq!(
+        results,
+        [
+            "Resist! Oldman takes 9 points of damage.",
+            "Oldman takes 9 points of damage."
+        ]
+    );
+}
+
 /// Monster TP move names come from the install's ROM/27/80.DAT entry
 /// `skill id - 256`, keyed by the action packet's skill id. Self-skips
 /// without game files.

@@ -47,7 +47,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 1F 0F, log mode 15 | 630 (3462) | An act told in a sentence has the Emotes row colour | 0x1012b160 | General pale yellow; the Emotes row does not reach it | kuluu-next-dwfc.3.44 |
 | 1F 97, 7C, 0D, 0E, D6 | 11, 5, 3, 3, 3 | White; the pink of mode 123; Party, Linkshell and a Linkshell 2 row | 0x1012b160 | General pale yellow | kuluu-next-dwfc.3.44 |
 | 7F 87 n | 415 (447) | Second verb or possessive form when the entity is marked plural (0x00D and 0x00E, byte 0x27 bit 6) | 0x100c21a5, 0x1008aa60 | Always the first form | kuluu-next-dwfc.3.45 |
-| 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text; the packet field is read and dropped | kuluu-next-dwfc.3.43 |
+| 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text until kuluu-next-dwfc.3.43; now the same words | kuluu-next-dwfc.3.43 |
 | Lead byte 88 | 75 (124) | Accented Latin letters | Font page, not read | Replacement character | kuluu-next-dwfc.3.48 |
 | Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The prompt walk stops at the 00, so the line closes on its own | kuluu-next-dwfc.3.54 |
 | Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank | kuluu-next-dwfc.3.50 |
@@ -66,8 +66,19 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
 
 ### Notes to the rows
 
-- 7F 84: the words come from the fifth battle parameter, one bit each. Two or more words have a space between them.
-  LSB names the bits of the 31-bit result field in the same order, so that field is taken as the source. The copy was not read.
+- 7F 84: the words come from the fifth battle parameter, one bit each, low bit first. Bank n starts at entry 32 n of file 7023.
+  Every basic message uses bank 0. One space separates two words. Case codes do not change the words.
+  The parameter is the 31-bit field of a 0x028 result (reader 0x1018e010, load 0x1009e090).
+  The main, added-effect and reaction lines of one result share it; the text of the message decides if the words show.
+  "Cover! ", "Resist! " and "Magic Burst! " end with a space in the file. "Immunobreak!" and "Critical Hit!" do not, so the next word touches them.
+- 7F 84, double words: neither client removes a word. Three groups follow from the table.
+  Words in the text and no code: 252, 265, 268, 269, 271, 272, 274, 275, 353, 379, 650, 751, 753, 803. The bits change nothing.
+  Magic Burst in the text and the code: 747, 748, 749, 750, 752, 754, 755, 804. Immunobreak in the text and the code: 653, 654.
+  Critical hit in the text and the code: 67. 746, 747 and 748 hold the code twice.
+  These print the word again only if the server also sets its bit. LSB sets no burst bit with the second group:
+  it sends the bit for Swipe, Lunge and a dragoon breath, and the Immunobreak and Resist bits with the plain spell messages.
+- 7F 84 after 0x029 or 0x02D: these handlers (0x1009e8d0, 0x1009eb10) write only the first two parameters.
+  The reference can thus keep the words of an earlier result. No trial showed it. Kuluu prints no word there.
 - Mode 15: the colour of the row is 96, 80, 160 at half scale, the Font Colors default of Emotes.
   Mode 208 has the same row in the reference. Kuluu already draws 208 in a measured lavender, but not on the Emotes row.
 - Lead 88: the trail is 60 plus the distance from a grave in Latin-1. This rule is inferred from the words.

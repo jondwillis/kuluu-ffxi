@@ -649,7 +649,7 @@ pub(super) fn decode_battle2_action(
             let _scale = br.read(5);
             let value = br.read(17).unwrap_or(0) as u32;
             let message_num = br.read(10).unwrap_or(0) as u16;
-            let _modifier = br.read(31);
+            let result_words = br.read(31).unwrap_or(0) as u32;
 
             let has_proc = br.read(1).unwrap_or(0) != 0;
             let mut proc_message: u16 = 0;
@@ -680,6 +680,7 @@ pub(super) fn decode_battle2_action(
             numbers[MES_PARAM_MAIN_VALUE] = value as i64;
             numbers[MES_PARAM_ADDITIONAL_EFFECT_VALUE] = proc_value as i64;
             numbers[MES_PARAM_SPIKES_VALUE] = react_value as i64;
+            numbers[sysmes::RESULT_WORD_PARAM] = result_words as i64;
 
             for (slot, num, amount) in [
                 (kuluu_snapshot::BattleResultSlot::Main, message_num, value),
@@ -1158,6 +1159,7 @@ pub(super) fn compose_mes_basic(
         target_article: !tar_articleless,
         caster_female: cas_female,
         target_female: tar_female,
+        result_words: tables.result_words.as_ref(),
         ..Default::default()
     };
     for (r, name) in refs.iter().zip(&resolved) {
@@ -1277,6 +1279,7 @@ pub(crate) struct MesBasicTables {
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
     /// The install's alter ego category names, for basic message 828.
     alter_ego_categories: Option<sysmes::AlterEgoCategoryDat>,
+    result_words: Option<sysmes::ResultWordDat>,
     /// The install's job point category names, for basic message 720.
     job_points: ffxi_dat::job_points::JobPointTable,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
@@ -1375,6 +1378,7 @@ impl MesBasicTables {
             job_points: ffxi_dat::job_points::JobPointTable::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
             alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
+            result_words: sysmes::ResultWordDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
             item_lookups: Default::default(),
         })
@@ -1393,6 +1397,7 @@ impl MesBasicTables {
             skill_names: None,
             mob_skill_names: None,
             alter_ego_categories: None,
+            result_words: None,
             job_points: Default::default(),
             item_lookups: Default::default(),
             roe_objectives: Default::default(),

@@ -1,7 +1,7 @@
 use super::*;
 
 /// Build a synthetic DialogTable from per-entry (already-plain) text bytes.
-fn synth(entries: &[&[u8]]) -> Vec<u8> {
+pub(crate) fn synth(entries: &[&[u8]]) -> Vec<u8> {
     let count = entries.len();
     let table_size = 4 * count;
     let mut offsets = Vec::with_capacity(count);
