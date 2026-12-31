@@ -79,6 +79,7 @@ Many stacked layouts are two-command menus, not Yes/No boxes. They are listed be
 - Delivery: `f_1014f150`. Shop `f_102113c0`, `f_10211870`; guild shop `f_101ee240`, `f_101ee960`.
 - A question that follows another opens through `f_10212520`: auction `f_101d8a60`, linkshell `f_101e7420`, item `f_101f4650`, Mog House `f_101d5290`.
 - Wide Scan `f_101f9270`. Level Sync `f_10206100`; its answers `f_10206060` and `f_102060b0` close the `levelsyn` window.
+- Which items bring up the second Item Drop question: [chat lines chart](chat-client-side-lines.md#second-drop-question).
 - `sortyn` class: open `f_10223d80`, key handler `f_10223ec0` (it acts on confirm and cancel only). Item Drop `f_101f4970`, then `f_101f4690`.
 - Prompt text: `ROM/165/72.DAT` entries `0x34`, `0x35`, `0x3A`; `ROM/165/73.DAT` entries `0x1C`, `0x1D` (fee) and `0x1E` (bid).
 
@@ -88,5 +89,4 @@ Many stacked layouts are two-command menus, not Yes/No boxes. They are listed be
 - The label on each button. It is drawn from a sprite, and only the answer of the button was read.
 - Whether the handlers of the two-command menus and of `confyn`, which have their own classes, add an action for Left or Right.
 - The text of the Level Sync questions. Their ids are past the end of `ROM/165/73.DAT`.
-- Which items bring up the second Item Drop question.
 - Whether a layout with no name found in the code is opened by a name built at run time.

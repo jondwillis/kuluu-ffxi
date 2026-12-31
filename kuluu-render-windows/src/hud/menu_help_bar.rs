@@ -523,6 +523,8 @@ fn entry_help(
             _ => "Select an action.".to_string(),
         },
         MenuKind::ItemDropConfirm { .. } => ITEM_DROP_CONFIRM_HELP.to_string(),
+        // The bar is blank under the reference's side-by-side question box.
+        MenuKind::ItemDropQuestion { .. } => String::new(),
         MenuKind::ItemRetrieve { .. } => crate::hud::trade::TRADE_QUANTITY_HINT.to_string(),
         // The reference help bar is blank on the examine confirm and detail
         // screens.

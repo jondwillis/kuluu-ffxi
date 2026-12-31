@@ -556,6 +556,7 @@ pub fn is_item_submenu(kind: MenuKind) -> bool {
         kind,
         MenuKind::ItemAction { .. }
             | MenuKind::ItemDropConfirm { .. }
+            | MenuKind::ItemDropQuestion { .. }
             | MenuKind::ItemRetrieve { .. }
             | MenuKind::TreasureAction { .. }
     )

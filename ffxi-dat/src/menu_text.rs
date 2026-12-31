@@ -50,6 +50,11 @@ pub const NOTICE_MESSAGE_FILE_ID: u32 = 55648;
 /// (the Ballista Scout answer without a Rook).
 pub const NOTICE_NO_ROOKS_NEARBY: u16 = 223;
 
+/// The two questions of throwing a linkshell away, in
+/// [`NOTICE_MESSAGE_FILE_ID`].
+pub const NOTICE_SHELL_UNRECYCLED: u16 = 343;
+pub const NOTICE_SHELL_DISBANDED: u16 = 344;
+
 /// `You cannot perform that action on the selected target.` in [`ERROR_MESSAGE_FILE_ID`]:
 /// the line a refused `/follow` prints (retail-2026-11, observed in the reference).
 pub const ERROR_FOLLOW_REFUSED: u16 = 165;

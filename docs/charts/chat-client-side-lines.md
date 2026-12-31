@@ -241,8 +241,8 @@ These functions build the text themselves and call the log (`0x10129090`) or the
 | Verdict | Functions |
 | --- | ---: |
 | Same | 45 |
-| Different or missing, built here | 4 |
-| Missing, owned by a Bead | 6 |
+| Different or missing, built here | 5 |
+| Missing, owned by a Bead | 5 |
 | Auction house, not compared here | 2 |
 | Not reachable in play | 9 |
 | Trigger not read | 6 |
@@ -277,7 +277,7 @@ The count leaves out the five shared printers and the log's own line wrapper (`0
 | `0x100D9B20`, `0x100D9E50` | Battle and basic messages of the server | Server text tables | By message | Same |
 | `0x101DE220`, `0x101F4370` | Layout: a furnishing of the other floor | Notice 296 | 121 | Missing: `kuluu-next-dwfc.6.16` |
 | `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
-| `0x101F4690` | Drop of a protected item | Format 48 | Message box | Missing: `kuluu-next-dwfc.6.22` |
+| `0x101F4690` | Drop of a protected item | Format 48 | Message box | [Different; built](#second-drop-question) |
 | `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Window text | Missing: `kuluu-next-dwfc.6.23` |
 | `0x10207960` | Window of a pending invitation | Formats 0, 1 | Window text | Missing: `kuluu-next-dwfc.6.23` |
 | `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
@@ -327,6 +327,33 @@ Form 6 answers as form 3, but status 3 gives error 156 there. No server source u
 
 Kuluu: ignored form 3 and read no status. It now follows this table. A form 1 or 2 with status 0 needs bit 0x40 of byte 0
 in the reference. Kuluu does not test that bit.
+
+## Second drop question
+
+Items > Drop asks `Dispose of item?` in the stacked `sortyn` box. Yes there runs `0x101F4690` with the held item.
+
+The item drops at that Yes unless one of these holds:
+
+- Its DAT flags hold Rare (`0x8000`) or Ex (`0x4000`), the bits that `ffxi-dat` decodes.
+- It is item 513, a linkshell.
+- It is a weapon or armor piece (item type 4 or 5) whose extdata byte 0 is 2, and its id is not listed at `0x1037E440`.
+- It is a weapon or armor piece whose extdata byte 0 is 3. The list does not apply.
+
+The list holds 50 item ids and only excludes: a listed id is not augmented by kind 2 (`0x101CCE70`, `0x101CCF60`).
+Both tests also need an id that takes augments at all (`0x100FEF10`).
+
+Otherwise the side-by-side `comyn` box opens with format 48, `Really dispose of the %s?`, with the item's list name.
+It opens on No. Left and Right toggle the button. Cancel answers No. No count prompt precedes either question.
+
+- No on the second question keeps the item. The Use and Drop box (`iuse`) is still open under it.
+- Yes drops the whole stack that the slot holds, and closes `iuse` (`0x101F45C0`).
+- A linkshell then asks notice 343 and notice 344, each on No. Only the third Yes drops it (`0x101F4610`, `0x101F4650`).
+
+The only caller of `0x101F4690` is the Drop row of the item command box (`0x101F4970`).
+The linkshell menu and the delivery box ask their own questions.
+
+Static read, not compared: No or Cancel on the first question closes only `sortyn`, so `iuse` stays open.
+Kuluu returns to the item list after No there.
 
 ## Not read
 

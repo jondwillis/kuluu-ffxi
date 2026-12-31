@@ -880,6 +880,15 @@ impl SessionExit {
     }
 }
 
+/// Which question of [`MenuKind::ItemDropQuestion`] is open. A linkshell
+/// answers all three, another protected item the first.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum ItemDropStep {
+    Protected,
+    ShellUnrecycled,
+    ShellDisbanded,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum MenuKind {
     Root,
@@ -969,6 +978,16 @@ pub enum MenuKind {
         index: u8,
         item_no: u16,
         quantity: u32,
+    },
+
+    /// A further Yes/No question before a protected item is dropped, cursor
+    /// defaulting to No. It stands over the Item submenu and replaces
+    /// [`MenuKind::ItemDropConfirm`].
+    ItemDropQuestion {
+        container: u8,
+        index: u8,
+        item_no: u16,
+        step: ItemDropStep,
     },
 
     /// The amount selector opened by Enter on a stacked Recycle Bin row; the
