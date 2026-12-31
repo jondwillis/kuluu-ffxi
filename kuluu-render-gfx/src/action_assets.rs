@@ -165,6 +165,9 @@ pub struct ActionAssets {
     /// resolves against these. No parser for the chunk body exists yet, so only the names are
     /// kept and diagnostics can tell "absent" from "present but unparsed".
     pub sph_names: HashSet<[u8; 4]>,
+    /// The weapon traces in file order. A trace stage takes the first one of its name
+    /// ([`Self::weapon_trace`]), and a file can hold several.
+    pub weapon_traces: Vec<([u8; 4], Arc<ffxi_dat::weapon_trace::WeaponTrace>)>,
     /// The routines of the directory tree this set was read from, for stage 0x73's
     /// nearest-first lookup. Empty for sets whose routines resolve by name alone.
     pub routine_tree: RoutineTree,
@@ -243,6 +246,8 @@ impl ActionAssets {
         merge_map!(keyframes);
         merge_map!(keyframes_by_dir);
         self.sph_names.extend(lower.sph_names.iter().copied());
+        self.weapon_traces
+            .extend(lower.weapon_traces.iter().cloned());
         for (k, v) in &lower.texture_links.by_dir {
             self.texture_links
                 .by_dir
@@ -357,6 +362,15 @@ impl ActionAssets {
             .get(&(local_dir, *id))
             .or_else(|| self.weighted_meshes_by_name.get(id))
             .map(Arc::as_ref)
+    }
+
+    /// The trace a weapon trace stage names: the first in file order whose first three
+    /// characters match, because the fourth character of the stage is a wildcard.
+    pub fn weapon_trace(&self, id: &[u8; 4]) -> Option<&Arc<ffxi_dat::weapon_trace::WeaponTrace>> {
+        self.weapon_traces
+            .iter()
+            .find(|(name, _)| name[..3] == id[..3])
+            .map(|(_, trace)| trace)
     }
 }
 
@@ -713,6 +727,11 @@ pub fn parse_action_tree_reporting(
                     assets.weighted_meshes.entry((dir, c.name)).or_insert(mesh);
                 }
             }
+            ChunkKind::WeaponTrace => {
+                if let Some(trace) = ffxi_dat::weapon_trace::WeaponTrace::parse(c.data) {
+                    assets.weapon_traces.push((c.name, Arc::new(trace)));
+                }
+            }
             ChunkKind::PointList => {
                 if let Some(list) = ffxi_dat::vehicle::PointList::parse(c.data) {
                     let points: Arc<[[f32; 3]]> = list.0.as_slice().into();
@@ -980,6 +999,29 @@ mod tests {
         assert_eq!(merged.parts, [part("suisya1", 9)]);
         assert_eq!(merged.indices.len(), 9);
         assert_eq!(merged.texture_name, "suisya1");
+    }
+
+    #[test]
+    fn a_trace_stage_takes_the_first_trace_of_its_name() {
+        use ffxi_dat::weapon_trace::WeaponTrace;
+        let set = |traces: &[(&[u8; 4], u8)]| ActionAssets {
+            weapon_traces: traces
+                .iter()
+                .map(|(name, start)| {
+                    let trace = WeaponTrace::new(30, *start, 45, Vec::new());
+                    (**name, Arc::new(trace))
+                })
+                .collect(),
+            ..Default::default()
+        };
+        let start =
+            |assets: &ActionAssets, id| assets.weapon_trace(id).map(|trace| trace.sample_frame(0));
+        let mut assets = set(&[(b"b1a0", 1), (b"b0a0", 2), (b"b0a1", 3)]);
+        assert_eq!(start(&assets, b"b0a?"), Some(2.0));
+        assert_eq!(start(&assets, b"b2a?"), None);
+        assets.extend_missing_from(&set(&[(b"b0a0", 4), (b"b2a0", 5)]));
+        assert_eq!(start(&assets, b"b0a?"), Some(2.0));
+        assert_eq!(start(&assets, b"b2a?"), Some(5.0));
     }
 
     #[test]

@@ -89,6 +89,7 @@ pub mod trust_message;
 pub mod ui_element;
 pub mod vos2;
 pub mod vtable;
+pub mod weapon_trace;
 pub mod weather;
 pub mod weather_names;
 pub mod xistring;
