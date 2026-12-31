@@ -16,8 +16,8 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::stack_count::StackCount;
 use kuluu_render::hud::view_house::{
-    StorageComposition, StorageMove, StorageOptionsFocus, StorageOrigin, StoragePane,
-    StorageSelector, StorageSwitchRow, StorageView, ViewHouseItemIdentity,
+    on_other_floor, StorageComposition, StorageMove, StorageOptionsFocus, StorageOrigin,
+    StoragePane, StorageSelector, StorageSwitchRow, StorageView, ViewHouseItemIdentity,
     ViewHousePresentationAvailable, ViewHouseRowHovered, ViewHouseRowPressed,
     ViewHouseRowSelection, ViewHouseScreen, OPTION_BUTTONS, SWITCH_OPTION,
 };
@@ -31,7 +31,7 @@ use super::{KeyEventStreams, WorldKeyClaims};
 use crate::item_order_store::StorageOrders;
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{
-    error_message, system_message, CommandFeedback, MessageResource,
+    error_message, notice_message, system_message, CommandFeedback, MessageResource,
 };
 use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::StorageCommandIssued;
@@ -1303,6 +1303,18 @@ fn moved_item(view: &StorageView) -> Option<(&InventoryItem, u8)> {
     (room && !item.locked && !item.unselectable).then_some((item, to_container))
 }
 
+/// Whether the cursor of a storage pane is on a furnishing of the other floor.
+fn other_floor_row(view: &StorageView, snapshot: &SceneSnapshot) -> bool {
+    view.composition == StorageComposition::Bank
+        && view.focused == StoragePane::Storage
+        && view.quantity.is_none()
+        && view.inventory.len() < usize::from(view.inventory_capacity)
+        && view
+            .storage
+            .get(view.storage_cursor)
+            .is_some_and(|item| on_other_floor(item, snapshot))
+}
+
 /// Moves a list cursor one row up or down. Both lists beside the window wrap
 /// at either end, as the reference's did.
 fn wrap_step(cursor: usize, len: usize, down: bool) -> usize {
@@ -1533,6 +1545,7 @@ fn storage_keys(
     mut orders: Option<ResMut<StorageOrders>>,
     sort_values: Option<Res<ItemSortValues>>,
     auto_sort: Option<Res<ItemAutoSort>>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let keys: Vec<_> = events
         .keyboard
@@ -1620,6 +1633,13 @@ fn storage_keys(
                 }
             } else if focus_options(view, &key, &bindings, &runtime) {
                 bump(&mut screen);
+            } else if bindings.matches_logical(Action::NavConfirm, &key)
+                && other_floor_row(view, &scene.snapshot)
+            {
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                    MessageResource::Notices,
+                    notice_message::OTHER_FLOOR,
+                )));
             } else if let Transfer::Handled(command) = transfer(view, &key, &bindings) {
                 // The panes follow the server's inventory update.
                 if let (Some(command), Some(commands)) = (command, commands.as_ref()) {
@@ -3149,6 +3169,7 @@ mod tests {
             .init_resource::<WorldKeyClaims>()
             .add_message::<KeyboardInput>()
             .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_systems(Update, storage_keys);
         for (logical_key, key_code) in
             [(Key::Escape, KeyCode::Escape), (Key::Enter, KeyCode::Enter)]

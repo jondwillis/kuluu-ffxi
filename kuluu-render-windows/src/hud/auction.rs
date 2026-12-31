@@ -12,6 +12,7 @@ use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+pub use depleted::CHAT_DEPLETED_ITEM;
 use ffxi_proto::decode::{
     AugmentBadges, AUCTION_RESULT_REFUSED, AUCTION_RESULT_SALES_FULL, AUCTION_RESULT_UNAVAILABLE,
 };
@@ -39,6 +40,7 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 
+mod depleted;
 mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
@@ -1005,6 +1007,8 @@ pub struct SellRow {
     pub quantity: u32,
     /// The reference lists every inventory item and dims those it cannot sell.
     pub sellable: bool,
+    /// A charged item that is not full, which Enter refuses.
+    pub depleted: bool,
 }
 
 /// The AH sell picker list, rebuilt on snapshot change while the UI is open.
@@ -1067,6 +1071,7 @@ pub fn build_sell_rows(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) ->
             inv_slot: it.index,
             item_no: it.item_no,
             quantity: it.quantity,
+            depleted: depleted::charges_spent(facts.get(&it.item_no), it.charges_remaining),
             sellable: !it.locked
                 && !equipped(it.index)
                 && !LINKSHELL_ITEMS.contains(&it.item_no)
@@ -2290,6 +2295,8 @@ pub struct ItemFacts {
     pub flags: Option<u16>,
     /// The item DAT type word; 0 when the DAT has no record.
     pub item_type: u8,
+    /// The charges of a full item; 0 for an item without charges.
+    pub max_charges: u8,
 }
 
 impl ItemFacts {
@@ -2301,6 +2308,7 @@ impl ItemFacts {
             article: None,
             flags: Some(item.flags),
             item_type: item.item_type,
+            max_charges: item.max_charges,
         }
     }
 

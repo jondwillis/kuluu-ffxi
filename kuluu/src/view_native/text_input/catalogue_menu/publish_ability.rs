@@ -103,8 +103,11 @@ fn page_counters(
     mode: Option<&InputMode>,
     category: AbilityCategory,
     rows: &[MenuProviderRow],
+    monster: bool,
+    art: &CatalogueArtAccess,
     now: u32,
 ) -> Vec<CatalogueCounter> {
+    let selected = rows.get(selected_cursor(mode, MenuRoute::Abilities, category.page()));
     match category {
         AbilityCategory::Traits => vec![],
         AbilityCategory::Weapon => snapshot
@@ -112,37 +115,31 @@ fn page_counters(
             .iter()
             .find(|m| Some(m.id) == snapshot.self_char_id)
             .filter(|_| snapshot.self_vitals_ready)
-            .map(|m| vec![monster::tp_counter(snapshot.is_monipulator(), m.tp)])
+            .map(|m| {
+                let skill = selected.and_then(row_ability).unwrap_or(u16::MAX);
+                let cost = monster.then(|| monster::skill_tp_cost(art, skill));
+                vec![monster::tp_counter(cost, m.tp)]
+            })
             .unwrap_or_default(),
-        _ => recast_counters(
-            snapshot,
-            rows.get(selected_cursor(mode, MenuRoute::Abilities, category.page())),
-            now,
-        ),
+        _ => recast_counters(snapshot, selected, now),
     }
 }
 
-/// A group that a stance shuts off keeps its row, which answers with a line
-/// and opens no list: the row carries its ability instead of its page.
-fn refuse_group_rows(
-    snapshot: &SceneSnapshot,
-    art: &CatalogueArtAccess,
-    rows: &mut [MenuProviderRow],
-) {
-    for row in rows {
+/// A group that is refused keeps its row, which answers with a line and opens
+/// no list: the row carries its ability instead of its page.
+fn refuse_group_rows(rows: &mut [MenuProviderRow], refused: &[bool]) {
+    for (row, _) in rows
+        .iter_mut()
+        .zip(refused)
+        .filter(|(_, refused)| **refused)
+    {
         let MenuRowAction::OpenPage(page) = row.action else {
             continue;
         };
         let Some(ability) = group_of_page(page) else {
             continue;
         };
-        let refused = art
-            .command_kinds(CatalogueCommandMetadataId(JOB_ORDINAL_BASE + ability))
-            .and_then(|(_, member)| member)
-            .is_some_and(|member| refusals::by_stance(snapshot, member).is_some());
-        if refused {
-            row.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
-        }
+        row.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
     }
 }
 
@@ -297,7 +294,8 @@ pub(super) fn publish_abilities(
             models.abilities.remove(&category.page());
             continue;
         };
-        refuse_group_rows(snapshot, &art, &mut rows);
+        let dim = refusals::dim_ability_rows(snapshot, &rows, category, monster, &art, now);
+        refuse_group_rows(&mut rows, &dim);
         let empty = if category == AbilityCategory::Mount {
             "No mounts available."
         } else {
@@ -314,8 +312,15 @@ pub(super) fn publish_abilities(
             AbilityCategory::Weapon => (CatalogueOptions::Manual, Some(CatalogueOptions::None)),
             _ => (CatalogueOptions::None, None),
         };
-        let counters = page_counters(snapshot, mode.as_deref(), category, &rows, now);
-        let dim = recast_dim(snapshot, &rows, category, now);
+        let counters = page_counters(
+            snapshot,
+            mode.as_deref(),
+            category,
+            &rows,
+            monster,
+            &art,
+            now,
+        );
         let model = CataloguePage {
             context: CataloguePageContext::Ordinary,
             phase: CataloguePhase::Browse,

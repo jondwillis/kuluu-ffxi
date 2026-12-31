@@ -310,7 +310,10 @@ fn auction_row(
             overlay: Some(CatalogOverlay::ItemMenu { cursor }),
             ..
         } => *cursor != auction::ITEM_MENU_BID_ROW || auction::bid_available(state, snapshot),
-        AhScreen::SellList { cursor } => inv.rows.get(*cursor)?.sellable,
+        AhScreen::SellList { cursor } => {
+            let row = inv.rows.get(*cursor)?;
+            row.sellable && !row.depleted
+        }
         AhScreen::SalesStatus { cursor } => {
             let sale = auction::sale_in_slot(snapshot, *cursor)?;
             if !auction::market::sale_menu_opens(sale) {
@@ -541,13 +544,14 @@ mod tests {
             screen: AhScreen::SellList { cursor: 0 },
             ..Default::default()
         };
-        let enter = |sellable| {
+        let enter = |sellable, depleted| {
             let inv = AuctionSellInventory {
                 rows: vec![auction::SellRow {
                     inv_slot: 1,
                     item_no: 4112,
                     quantity: 1,
                     sellable,
+                    depleted,
                 }],
             };
             auction_cue(
@@ -559,8 +563,13 @@ mod tests {
                 &SceneSnapshot::default(),
             )
         };
-        assert_eq!(enter(true), Some(Confirm));
-        assert_eq!(enter(false), Some(Refuse));
+        assert_eq!(enter(true, false), Some(Confirm));
+        assert_eq!(enter(false, false), Some(Refuse));
+        assert_eq!(
+            enter(true, true),
+            Some(Refuse),
+            "a charged item that is not full"
+        );
     }
 
     #[test]

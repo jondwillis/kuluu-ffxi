@@ -2024,15 +2024,30 @@ fn parse_trade(c: &SlashCtx) -> SlashOutcome {
 /// The name selects the mount by its place in the install's table. The
 /// reference sends the request without checking that the player owns the
 /// mount; the server answers.
+///
+/// The player's state refuses a named mount before the name is read. The wait
+/// after the last mount refuses the rows of the mount list alone
+/// (docs/charts/chat-client-side-lines.md#refusals-of-the-magic-and-ability-lists).
 fn parse_mount(c: &SlashCtx) -> SlashOutcome {
-    // The reference refused before sending anything.
-    if c.facts.mounted {
+    let args = split_command_args(c.rest);
+    if args.is_empty() {
+        return command_error(c);
+    }
+    let state = [
+        (c.facts.healing, error_message::WHILE_HEALING),
+        (
+            c.facts.on_chair || c.facts.own_status == ffxi_proto::decode::animation::SIT,
+            error_message::WHILE_SITTING,
+        ),
+        (c.facts.mounted, error_message::WHILE_MOUNTED),
+        (c.facts.costume, error_message::WHILE_IN_COSTUME),
+    ];
+    if let Some((_, entry)) = state.into_iter().find(|(refuses, _)| *refuses) {
         return SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
-            error_message::WHILE_MOUNTED,
+            entry,
         ));
     }
-    let args = split_command_args(c.rest);
     let mount_id = args.first().and_then(|name| c.surface.mount_number(name));
     let (Some(mount_id), Some(target_id), Some(target_index)) = (
         mount_id,
@@ -5589,38 +5604,67 @@ pub(crate) mod tests {
         }
     }
 
-    /// A player riding is refused before any request.
+    /// The state of the player refuses a named mount before any request, in
+    /// this order. A line without a name stays a command error.
     #[test]
-    fn mount_while_mounted_is_refused() {
+    fn mount_is_refused_by_the_state_of_the_player() {
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
-        let out = parse_slash_with(
-            "/mount chocobo",
-            &all_plugin_commands(),
-            &test_surface(),
-            &entities,
-            origin(),
-            None,
-            None,
-            Some(1),
-            &[],
-            kuluu_render::fishing_spot::FishingGate::Ready,
-            None,
-            None,
-            SlashFacts {
-                mounted: true,
-                ..Default::default()
-            },
-        );
+        let parse = |line: &str, facts: SlashFacts| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                facts,
+            )
+        };
+        let facts = |healing, on_chair, mounted, costume| SlashFacts {
+            healing,
+            on_chair,
+            mounted,
+            costume,
+            ..Default::default()
+        };
+        for (state, entry) in [
+            (facts(true, true, true, true), error_message::WHILE_HEALING),
+            (facts(false, true, true, true), error_message::WHILE_SITTING),
+            (
+                facts(false, false, true, true),
+                error_message::WHILE_MOUNTED,
+            ),
+            (
+                facts(false, false, false, true),
+                error_message::WHILE_IN_COSTUME,
+            ),
+        ] {
+            let out = parse("/mount chocobo", state);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index,
+                        ..
+                    }) if index == entry
+                ),
+                "{entry}: {out:?}"
+            );
+        }
+        let bare = parse("/mount", facts(false, false, true, false));
         assert!(
             matches!(
-                out,
-                SlashOutcome::Feedback(CommandFeedback::GameMessage {
-                    resource: MessageResource::Errors,
-                    index: error_message::WHILE_MOUNTED,
-                    ..
-                })
+                bare,
+                SlashOutcome::Feedback(CommandFeedback::CommandError { .. })
             ),
-            "{out:?}"
+            "{bare:?}"
         );
     }
 

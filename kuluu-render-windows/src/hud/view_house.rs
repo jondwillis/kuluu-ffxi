@@ -941,6 +941,13 @@ fn update_rows(
             item_ui::PENDING_EQUIPMENT
         } else if picked {
             PICKED
+        } else if tag.pane == StoragePane::Storage
+            && !whole_row_dim
+            && item
+                .zip(scene.as_ref())
+                .is_some_and(|(item, scene)| on_other_floor(item, &scene.snapshot))
+        {
+            theme::OTHER_FLOOR_TEXT
         } else if item.is_some_and(|item| {
             blocked
                 || whole_row_dim
@@ -1104,6 +1111,20 @@ fn dim_whole_row(view: &StorageView, pane: StoragePane, row: usize, in_mog_house
             view.origin == StorageOrigin::Selector && !in_mog_house && row != view.storage_cursor
         }
     }
+}
+
+/// Whether `item` of a safe is a furnishing that stands on the other floor of
+/// the Mog House. The reference draws its row dim red, and Enter prints a line
+/// (docs/charts/chat-client-side-lines.md#refusals-of-other-menus).
+pub fn on_other_floor(item: &InventoryItem, snapshot: &SceneSnapshot) -> bool {
+    let Some(room) = snapshot.myroom else {
+        return false;
+    };
+    let floor = u8::from(room.sub_map == ffxi_proto::decode::ServerLoginMyroom::SUB_MAP_2F);
+    snapshot.furnishings.iter().any(|placed| {
+        (placed.container, placed.slot, placed.item) == (item.container, item.index, item.item_no)
+            && placed.floor != floor
+    })
 }
 
 fn dim_locked_safe_furnishing(
@@ -1533,6 +1554,36 @@ mod tests {
         assert!(!dim_locked_safe_furnishing(&slot, false, true));
         slot.container = ffxi_proto::map::container::LOC_INVENTORY;
         assert!(!dim_locked_safe_furnishing(&slot, true, true));
+    }
+
+    #[test]
+    fn a_furnishing_of_the_other_floor_is_told_apart() {
+        let slot = item();
+        let mut snapshot = SceneSnapshot::default();
+        let placed = |floor| kuluu_snapshot::FurnishingPlacement {
+            container: slot.container,
+            slot: slot.index,
+            item: slot.item_no,
+            floor,
+            column: 0,
+            level: 0,
+            row: 0,
+            rotation: 0,
+            growth: 0,
+            seed: 0,
+            mannequin: None,
+        };
+        snapshot.furnishings = vec![placed(1)];
+        assert!(!on_other_floor(&slot, &snapshot), "outside the Mog House");
+        snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 0,
+            sub_map: 0,
+        });
+        assert!(on_other_floor(&slot, &snapshot));
+        snapshot.furnishings = vec![placed(0)];
+        assert!(!on_other_floor(&slot, &snapshot));
+        snapshot.furnishings.clear();
+        assert!(!on_other_floor(&slot, &snapshot));
     }
 
     fn screen() -> ViewHouseScreen {

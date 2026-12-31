@@ -601,7 +601,9 @@ pub(super) fn dispatch_menu_key(
         scene_state,
         current_target: pressed.current_target,
     };
-    if let Some(next) = super::emote_list::handle_emote_list_key(emote_key, stack, slash_writers) {
+    if let Some(next) =
+        super::emote_list::handle_emote_list_key(emote_key, stack, cmd_tx, slash_writers)
+    {
         return next;
     }
     handle_menu_key(

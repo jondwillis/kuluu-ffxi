@@ -675,6 +675,10 @@ pub mod error_message {
     pub const NO_ABILITY_TARGET: u16 = 93;
     /// "Not enough TP."
     pub const NOT_ENOUGH_TP: u16 = 95;
+    /// "You do not possess that chair."
+    pub const CHAIR_NOT_POSSESSED: u16 = 194;
+    /// "You must wait longer to use that ability."
+    pub const ABILITY_ON_RECAST: u16 = 92;
     /// "You are unable to use Trust magic at this time."
     pub const TRUST_NOT_NOW: u16 = 191;
     /// "You cannot perform that action on the selected sub-target."
@@ -761,6 +765,8 @@ pub mod notice_message {
     /// "Spelling of name is incorrect." The reference printed it before the
     /// command error of '/pcmd kick' and '/pcmd leader' with no name.
     pub const NAME_SPELLING: u16 = 101;
+    /// "That furnishing is not placed on this floor."
+    pub const OTHER_FLOOR: u16 = 296;
     /// "(※ Note: The list of people found has been truncated.)"
     pub const SEARCH_LIST_TRUNCATED: u16 = 191;
 }

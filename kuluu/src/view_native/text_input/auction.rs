@@ -848,6 +848,10 @@ pub(super) fn auction_confirm(
             if !row.sellable {
                 return None;
             }
+            if row.depleted {
+                scene_state.push_local_toast(sell_notice(auction::CHAT_DEPLETED_ITEM.into()));
+                return None;
+            }
             let sell = SellPick {
                 inv_slot: row.inv_slot,
                 item_no: row.item_no,
@@ -855,7 +859,7 @@ pub(super) fn auction_confirm(
             };
             let stack_size = u32::from(ffxi_vocab::item_flags::stack_size(row.item_no));
             if auction::is_partial_stack(row.quantity, stack_size) {
-                scene_state.push_local_toast(partial_stack_line(stack_size));
+                scene_state.push_local_toast(sell_notice(auction::partial_stack_text(stack_size)));
             }
             let unit = auction::sale_unit(row.quantity, stack_size);
             open_sell_price(screen, scene_state, cmd_tx, sell, unit == SaleUnit::Stack);
@@ -1013,12 +1017,12 @@ pub(super) fn auction_confirm(
 /// Enter the Price Set screen for a sale: prefetch the item's sale history for
 /// the table and open the capped digit spinner.
 /// The reference prints this in the pink refusal colour as Price Set opens.
-fn partial_stack_line(stack_size: u32) -> kuluu_snapshot::ChatLine {
+fn sell_notice(text: String) -> kuluu_snapshot::ChatLine {
     kuluu_snapshot::ChatLine {
         channel: kuluu_snapshot::ChatChannel::GameMessage {
             log_mode: Some(auction::PARTIAL_STACK_LOG_MODE),
         },
-        text: auction::partial_stack_text(stack_size),
+        text,
         ..Default::default()
     }
 }
@@ -1100,12 +1104,14 @@ mod tests {
                     item_no: 4570,
                     quantity: 12,
                     sellable: true,
+                    depleted: false,
                 },
                 SellRow {
                     inv_slot: 2,
                     item_no: 5000,
                     quantity: 1,
                     sellable: true,
+                    depleted: false,
                 },
             ],
         };
@@ -1332,6 +1338,34 @@ mod tests {
         ));
     }
 
+    /// A charged item that is not full prints its line, and nothing opens.
+    #[test]
+    fn a_depleted_item_is_refused_and_the_list_stays_open() {
+        let (mut screen, mut scene, _, tx, mut rx) = fixture();
+        let inv = AuctionSellInventory {
+            rows: vec![SellRow {
+                inv_slot: 3,
+                item_no: 4570,
+                quantity: 6,
+                sellable: true,
+                depleted: true,
+            }],
+        };
+        screen.screen = AhScreen::SellList { cursor: 0 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(screen.screen, AhScreen::SellList { cursor: 0 }));
+        assert!(rx.try_recv().is_err());
+        let toast = scene.local_toasts.last().unwrap();
+        assert_eq!(toast.text, auction::CHAT_DEPLETED_ITEM);
+        assert_eq!(
+            toast.channel,
+            kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(123)
+            }
+        );
+        assert_eq!(scene.local_toasts.len(), 1, "no partial stack notice");
+    }
+
     /// A partial stack opens Price Set as one item and prints the pink
     /// notice; there is no unit chooser (kuluu-next-zdd.48).
     #[test]
@@ -1343,6 +1377,7 @@ mod tests {
                 item_no: 4570,
                 quantity: 6,
                 sellable: true,
+                depleted: false,
             }],
         };
         screen.screen = AhScreen::SellList { cursor: 0 };
@@ -1627,6 +1662,7 @@ mod tests {
                     item_no: 4570,
                     quantity: 1,
                     sellable: true,
+                    depleted: false,
                 })
                 .collect(),
         };
