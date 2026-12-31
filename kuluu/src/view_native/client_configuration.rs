@@ -5,7 +5,8 @@
 //! ([`LoadedGraphics`]). Every other domain reads its file when its `*ConfigurationPlugin`
 //! member builds. The stores own their paths, formats and defaults, and keep a damaged file
 //! aside as `<name>.damaged`. Disable a `*PersistencePlugin` member to run a domain read-only;
-//! disable its `*ConfigurationPlugin` member too, and the domain touches no file.
+//! disable its `*ConfigurationPlugin` member too, and the domain touches no file. The marker
+//! domain's pair is `MarkerStorePlugin` and `MarkerPersistencePlugin`.
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
@@ -247,7 +248,8 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(self.pad)
             .add(PadBindsPersistencePlugin)
             .add(OverlayRegistryPlugin)
-            .add(crate::marker_store::MarkerStorePlugin)
+            .add(crate::marker_store::MarkerStorePlugin::default())
+            .add(crate::marker_store::MarkerPersistencePlugin)
             .add(crate::item_order_store::ItemOrderStorePlugin)
             .add(crate::emote_order_store::EmoteOrderStorePlugin)
             .add(crate::keybinds_store::KeyAssignmentBindingsPlugin)
@@ -546,6 +548,66 @@ mod tests {
                 let _ = std::fs::remove_file(&path);
                 let _ = std::fs::remove_file(aside);
             }
+        }
+    }
+
+    /// The markers of a character load with or without the persistence member, and only that
+    /// member writes an edit back.
+    #[test]
+    fn marker_persistence_can_be_omitted_without_losing_the_load() {
+        use crate::marker_store::{MarkerPersistencePlugin, MarkerStore, MarkerStorePlugin};
+        use kuluu_render::hud::map_screen::{MapMarker, MapMarkers};
+        const CHAR_ID: u32 = 7;
+        let marker = |label: &str| {
+            let at = kuluu_snapshot::Vec3 {
+                x: 1.0,
+                y: 0.0,
+                z: 2.0,
+            };
+            MapMarker::at(at, label)
+        };
+        for persists in [false, true] {
+            let path = tmp_path("markers");
+            let by_zone = [(231u16, vec![marker("Home")])].into_iter().collect();
+            MarkerStore::new(&path).save_for(CHAR_ID, &by_zone).unwrap();
+            let saved = std::fs::read(&path).unwrap();
+
+            let mut app = App::new();
+            app.insert_resource(kuluu_render::snapshot::SceneState {
+                snapshot: kuluu_snapshot::SceneSnapshot {
+                    self_char_id: Some(CHAR_ID),
+                    ..default()
+                },
+                ..default()
+            })
+            .insert_resource(MapMarkers::default())
+            .add_plugins(MarkerStorePlugin {
+                store: Some(MarkerStore::new(&path)),
+            });
+            if persists {
+                app.add_plugins(MarkerPersistencePlugin);
+            }
+            app.update();
+            assert!(app
+                .world()
+                .resource::<MapMarkers>()
+                .by_zone
+                .contains_key(&231));
+
+            app.world_mut()
+                .resource_mut::<MapMarkers>()
+                .by_zone
+                .insert(100, vec![marker("AH")]);
+            app.update();
+            app.world_mut().write_message(AppExit::Success);
+            app.update();
+            if persists {
+                let stored = MarkerStore::new(&path).load_for(CHAR_ID).unwrap();
+                assert!(stored.contains_key(&100));
+            } else {
+                assert_eq!(std::fs::read(&path).unwrap(), saved);
+            }
+            let _ = std::fs::remove_file(&path);
         }
     }
 

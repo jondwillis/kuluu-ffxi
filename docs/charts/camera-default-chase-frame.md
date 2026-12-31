@@ -9,7 +9,14 @@ Scenario: `Default chase frame substituted at a camera route end or invalid rout
 
 ### Question
 
-Which eye and look-at point does the reference use when a camera route ends on the default chase frame, or when the route is invalid?
+Which eye and look-at point does the reference use for its default chase frame, and what draws that frame?
+
+### When it is drawn
+
+- A camera route with the flag "end at the current position" takes this frame as its end point.
+- A camera chunk with no authored point applies this frame.
+- Scheduler stage 0x58 writes this frame to the live camera.
+- A route that reaches its end draws nothing from this rule.
 
 ### Rule
 
@@ -22,10 +29,16 @@ Which eye and look-at point does the reference use when a camera route ends on t
 
 ### Where it was read
 
-`f_10021280`, called from the route task apply functions `f_1003c970` and `f_1003cc80`.
+`f_10021280`. Its callers are `f_1003c970` (chunk with no point), `f_1003cc80` (end flag) and the stage 0x58 case of
+`f_10057fb0`.
+
+### Installed data
+
+The scan of 30261102_0 found no camera chunk with the end flag, none with no point, and no stage 0x58.
+It read 52957 DAT files, 82664 camera chunks and 304287 scheduler chunks.
+The scan is `artifacts/implement-2d89-w322/default-chase-route-scan.json`.
 
 ### Unknowns
 
-- No trial ran a route that ends this way.
-- The installed camera data never uses the "end at the current position" flag, so the event that shows this frame is not known.
+- No trial drew this frame, and no installed data can draw it.
 - How the live chase camera takes over after the substituted frame.

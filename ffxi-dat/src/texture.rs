@@ -363,8 +363,9 @@ fn decode_fmt0(body: &[u8]) -> std::result::Result<DecodedTexture, TextureError>
     }
     match bits {
         imginfo::BIT_COUNT_32 => decode_bitmap_bgra32(body, imginfo::PALETTE_OFF),
-        // Only 32-bit palette entries are decoded. Six installed 0x01 chunks declare depth 16
-        // while their length holds 32-bit entries, so the uncompressed type keeps them.
+        // Only 32-bit palette entries are decoded. The six installed depth 16 chunks of type
+        // 0x01 decode wrongly here; their files have no file id, so nothing loads them
+        // (docs/imginfo-0x81-loader-static-implement-2d89-w184-20261229.json).
         imginfo::BIT_COUNT_4 | imginfo::BIT_COUNT_8 if compressed && depth != imginfo::DEPTH_32 => {
             Err(TextureError::UnsupportedLayout { bits, depth })
         }

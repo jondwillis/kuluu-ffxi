@@ -17,8 +17,9 @@
     "function": "f_10021280",
     "source": "build/reference-november/generated/all/funcs_002.c:26999",
     "callers": [
-      "f_1003c970 route task apply at 0x1003cad5, when the route is invalid: arg1 is copied to camera +0x8c (route eye) and arg2 to camera +0x98 (route target)",
-      "f_1003cc80 route task apply at 0x1003cd20, same substitution"
+      "f_1003c970 route task apply at 0x1003cad5, when the camera chunk has no authored point (byte +0x70 is 0): arg1 is copied to camera +0x8c (route eye) and arg2 to camera +0x98 (route target)",
+      "f_1003cc80 route task constructor at 0x1003cd20, when flag END_AT_CURRENT_POS is set (bit 20 of the dword at +0x70): the two points become the route end point",
+      "f_10057fb0 scheduler stage 0x58 at 0x10059404: the two points are written to the live camera, with focal 280 or 350"
     ],
     "actor_getter": "f_10081550 on the global 0x1047e7b0, called twice; a null actor copies the two input vectors into camera +0x44 (eye) and +0x50 (look-at) and returns"
   },
@@ -59,5 +60,10 @@
     "The callers' pre-fill of the two vectors for the no-actor path was not traced further.",
     "The live chase camera f_1001ee60 is a separate rule and matches Kuluu (kuluu-next-fk50.205)."
   ],
+  "installed_data": {
+    "scan": "artifacts/implement-2d89-w322/default-chase-route-scan.json (implement-2d89-w322, 2026-12-30)",
+    "result": "52957 DAT files: 0 of 82664 camera chunks (kind 0x06) set END_AT_CURRENT_POS, 0 have no authored point, and 0 of 304287 scheduler chunks (kind 0x07) hold a stage 0x58. No installed input draws this frame.",
+    "correction": "Earlier text of this record said that an invalid route substitutes the frame. The only route condition besides the END flag is a camera chunk with no authored point. A route that reaches its end draws nothing from this function."
+  },
   "follow_up": "kuluu-next-dwfc.7.19 and the camera census gap 'Default chase frame substituted at a camera route end or invalid route: eye at locator 2 height, target at pivot height'."
 }
