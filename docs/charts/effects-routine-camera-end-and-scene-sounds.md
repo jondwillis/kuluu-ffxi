@@ -19,8 +19,9 @@ An earlier reading said that stage `0xB0` stops playing sounds. What does the na
 - The actor and the routine that started the task do not matter. The camera manager holds one route, so at most one ends.
 - A name that no camera resource has does nothing.
 - All 525 uses, in 114 files, name a camera resource. None names a sound.
-- Typical use: a routine starts a slow route, and a second routine ends it at the next shot.
-  File 30998 `rm00` runs for 3631 frames, and `kc00` ends it. File 56978 `kc06` ends `rm06`, which runs for 906 frames.
+- 441 uses come in the same frame as the start of the next route. That route replaces the old one anyway, so the end changes nothing.
+- 84 uses have no new route in their routine at that frame, so the end can show.
+  File 70958 `s016` ends its 400-frame route `c017` at frame 310. File 30998 `kc00` ends the 3631-frame route of `rm00`.
 - A route with one point and a duration of 0 makes no task, so the stage cannot end it.
 
 ### Kuluu
@@ -31,6 +32,11 @@ An earlier reading said that stage `0xB0` stops playing sounds. What does the na
 - A stage with a delay waits in the queue of delayed routes. An end and a start of the same frame run in that order.
 - The names are compared, not the resources. Two files with routes of the same name in one event would not be told apart.
 - The clear at the event end, a zone change or a disconnect also clears the queued ends.
+
+### Where to see it
+
+- `!cs 67` in zone 257 (Eastern Adoulin) runs `s009`, `s011`, `s012` and `s016` of file 70958 without a branch.
+- The chocobo races of zone 70 use file 30998. More events: `artifacts/implement-2d89-w287/events.txt`.
 
 ### Where it was read
 
@@ -69,6 +75,11 @@ How does the sound stop, and what ends it without a stop stage?
 - A looping scene sound also ends with its event, at a zone change, at a disconnect, and with its actor. This is Kuluu policy.
   In the reference, a skipped stop stage leaves the loop on. A one-shot plays out in both clients.
 - The end of the routine alone ends nothing, because `0x8B` usually lies in another routine.
+
+### Where to hear it
+
+- `!cs 174` in zone 26 (Tavnazian Safehold) runs `seas` and `seae` of file 30865 twice without a branch: the loop 2271.
+- `!cs 3` in zone 10 runs `s007` to `s010` of file 30856: one-shots without a stop.
 
 ### Where it was read
 
