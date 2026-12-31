@@ -225,6 +225,10 @@ fn consumer_config_initials_match_the_page_tables() {
             crate::pose_update_gate::ANIMATION_FRAME_RATE,
             crate::pose_update_gate::ANIMATION_FRAME_RATE_INITIAL,
         ),
+        (
+            kuluu_render_core::config_values::ConfigKey::PC_ARMOR_DISPLAY,
+            kuluu_render_actors::static_armor::PC_ARMOR_DISPLAY_INITIAL,
+        ),
     ];
     for (key, initial) in consumers {
         assert!(key.field().is_some(), "{} has a page field", key.name());

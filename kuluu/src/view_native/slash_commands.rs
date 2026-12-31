@@ -741,8 +741,8 @@ pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
     (
         ["layoutctrl"],
         OptionCommand::LayoutControl,
-        "",
-        "report the layout control style"
+        "[type1|type2]",
+        "set or report how arrows move a furnishing"
     ),
     (
         ["partyinfo"],

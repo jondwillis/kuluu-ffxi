@@ -28,8 +28,7 @@ use kuluu_render::weather::ZoneWeather;
 use kuluu_render::weather_transition::{WeatherObject, WeatherTransition};
 use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
 
-/// The bit of actor +0x128 that mirrors the entity update's untargetable flag, the reference
-/// handler at `FFXiMain.dll` 30261102_0 VA 0x1009C0C7.
+/// The bit of actor +0x128 that mirrors the entity update's untargetable flag.
 const UNTARGETABLE_128: u32 = 0x10;
 
 /// Ticks in one real second, the unit of the reference weather object timers.

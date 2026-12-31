@@ -1,6 +1,7 @@
 """Checks for the synthetic provider's packet encoding and registry coverage."""
 
 import argparse
+import contextlib
 import importlib.util
 import io
 import json
@@ -3484,6 +3485,14 @@ class LocalServer(unittest.TestCase):
         self.assertIn('compose down', self.calls)
         self.assertEqual(self.calls[-1], 'lease_release')
         self.assertEqual(self.logged[-1], ('stop', {'owner': 'someone-else', 'idle_s': 1260, 'reaped': 'idle'}))
+
+    def test_a_second_acquire_by_the_holder_restarts_the_idle_time(self):
+        self.local.local_acquire(self.args)
+        self.holder, self.present = 'me', True
+        self.local.started_marker().write_text('400\n')
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.local.local_acquire(self.args)
+        self.assertGreater(float(self.local.started_marker().read_text()), 400)
 
     def test_idle_time_is_zero_with_a_session_and_capped_by_the_stack_age(self):
         local = load_local_provider()

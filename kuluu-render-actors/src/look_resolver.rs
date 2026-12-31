@@ -7,7 +7,9 @@ use crate::held_look_change::{HeldLookAbsent, HeldLookBuild, HeldLooks};
 use crate::routine_colour::RoutineActorColour;
 use crate::routine_timeline::{ActionTarget, ActiveScheduler, ActiveSchedulers};
 use crate::scene::TrackedEntities;
-use kuluu_render_core::components::{BodylessLook, EntityModel, LookComp, WorldEntity};
+use kuluu_render_core::components::{
+    BodylessLook, EntityModel, LookComp, ReplacedLook, WorldEntity,
+};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::action_assets::ActionAssets;
@@ -604,6 +606,7 @@ pub fn dispatch_look_driven_models(
     q_changed: Query<(
         &WorldEntity,
         &LookComp,
+        Option<&ReplacedLook>,
         Option<&EntityModel>,
         Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
         Option<&ActiveSchedulers>,
@@ -687,11 +690,12 @@ pub fn dispatch_look_driven_models(
             .is_some_and(|record| record.without_actor())
     };
     let mut was_held = std::mem::take(&mut *held);
-    for (we, look, current_model, render_root, routines) in q_changed.iter() {
+    for (we, look, replaced, current_model, render_root, routines) in q_changed.iter() {
         if released(we.id) {
             continue;
         }
-        if render_root.is_none() && awaits_spawn_look(we.id, &look.0) {
+        if render_root.is_none() && awaits_spawn_look(we.id, &ReplacedLook::source(replaced, look))
+        {
             continue;
         }
         let mounted = mounted_riders.contains(&we.id);
@@ -1146,6 +1150,22 @@ mod tests {
             monster_name: None,
             costume: None,
         }
+    }
+
+    #[test]
+    fn a_first_body_in_a_replaced_look_loads() {
+        use bevy::ecs::message::Messages;
+        let Some((mut app, wire)) = pc_dispatch_app("replaced-look", equipped_body(50)) else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert((LookComp(equipped_body(8)), ReplacedLook(equipped_body(50))));
+        app.update();
+        let requests = app
+            .world()
+            .resource::<Messages<crate::ffxi_actor_render::LoadActorRequest>>();
+        assert_eq!(requests.len(), 1);
     }
 
     /// One tracked PC wire entity with `look`, in a dispatch-only app over the test install.

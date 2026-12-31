@@ -1523,10 +1523,19 @@
    "family": "status",
    "scenario": "Status icon labels when the effect expiry is behind the client clock",
    "status": "matched",
-   "reason": "Stage 79, both clients, injected 0x063: icons that expired 30 s, 1 h and 100 h ago show no label. The controls with 5 min, 30 min and 2.5 h left read 4m, 29m and 2h.",
+   "reason": "Stage 80, both clients, injected 0x063: icons 3 to 5, expired 30 s, 1 h and 100 h ago, show no label; icon 6 with 2.5 h left reads 2h. Stage 79: 5 min and 30 min left read 4m and 29m. Slots 1 and 2 hold other effects than the packet names, so both clients draw no label there.",
    "bead": "kuluu-next-3boga",
-   "evidence": "artifacts/implement-2d89/s79/expired/sheet.png; artifacts/implement-2d89/s79/expired/result.txt",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/expired/sheet.png; artifacts/implement-2d89/s80/expired/result.txt; artifacts/implement-2d89/s79/expired/sheet.png",
+   "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "status",
+   "scenario": "Status icon pulse when the effect expiry is behind the client clock",
+   "status": "matched",
+   "reason": "Stage 81, one injected 0x063 in both clients, 16 samples in 3.2 s: the three icons that expired 30 s, 1 h and 100 h ago pulse together without a label, with 5 rises in about 2.9 s in each client (period about 0.7 s). Mean brightness of icon 3 runs 80 to 144 in the reference and 57 to 150 in Kuluu. Icons 1, 2 and 6 hold steady in both.",
+   "bead": "kuluu-next-3boga",
+   "evidence": "artifacts/implement-2d89/s81/pulse/sheet.png; artifacts/implement-2d89/s81/pulse/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

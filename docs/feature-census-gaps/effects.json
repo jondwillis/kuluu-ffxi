@@ -405,6 +405,18 @@
   },
   {
    "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard (Corsair file ROM/265/33 cor_/d_29 oya1, oya2): turn of its quads from two camera yaws",
+   "feature_id": "effects.batched-sheet-with-the-eye-aimed-billboa-64f28e",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.51",
+   "basis": "static read only: the reference turns the quads with the element, Kuluu kept them on the screen; no trial",
+   "scorecard_rows": [
+    "effects: Batched sheet with the eye-aimed billboard: comet trails of Avenger's Roll from two camera headings"
+   ]
+  },
+  {
+   "family": "effects",
    "scenario": "Weapon trace: a weapon skill or dance draws a coloured streak behind the blade (routine stage 0x2C)",
    "feature_id": "effects.weapon-trace-a-weapon-skill-or-dance-dra-9526e1",
    "state": "charted 2026-12-30",

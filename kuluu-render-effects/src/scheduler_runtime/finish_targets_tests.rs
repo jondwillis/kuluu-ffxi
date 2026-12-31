@@ -2,7 +2,7 @@
 
 use super::*;
 use kuluu_render_actors::ffxi_actor_render::{FfxiRenderRoot, LookChangeGap};
-use kuluu_render_core::components::{EntityModel, LookComp, WorldEntity};
+use kuluu_render_core::components::{EntityModel, LookComp, ReplacedLook, WorldEntity};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_snapshot::EntityLook;
 
@@ -101,6 +101,17 @@ fn a_target_with_its_own_model_lets_the_finish_start() {
     app.insert_resource(SwinglessRounds::default());
     assert_eq!(admitted(&mut app), FinishStart::Main);
     assert!(!results_due(&app));
+}
+
+#[test]
+fn a_target_that_draws_a_replaced_look_waits_for_no_look_change() {
+    let (mut app, target) = app();
+    app.world_mut().entity_mut(target).insert((
+        LookComp(EntityLook::Standard { modelid: COSTUME }),
+        ReplacedLook(OWN_LOOK),
+    ));
+    app.update();
+    assert_eq!(admitted(&mut app), FinishStart::Main);
 }
 
 #[test]

@@ -91,6 +91,7 @@ pub mod self_battle_status;
 pub mod self_facing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;
+pub mod static_armor;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod target_point_hold;
 #[cfg(not(target_arch = "wasm32"))]

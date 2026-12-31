@@ -14,7 +14,7 @@
 use bevy::prelude::*;
 use kuluu_snapshot::MogHouseMenuLevel;
 
-pub use kuluu_render_core::mog_view_state::{LayoutViewMode, MogLayoutView};
+pub use kuluu_render_core::mog_view_state::{LayoutControl, LayoutViewMode, MogLayoutView};
 pub use kuluu_render_core::schedule_sets::MogLayoutCameraSet;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::{CameraMode, OperatorCamera};

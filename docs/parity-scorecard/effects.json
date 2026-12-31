@@ -201,12 +201,29 @@
   {
    "family": "effects",
    "scenario": "Server action (0x038) in the datagram of its actor's spawn: dropped, not played late",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Synthetic packets, stage 79: the fade-out 'kesu' sent with the spawn does nothing in the reference, and fades the body when it is sent again 5 s later. Kuluu fades the body on the first send.",
+   "status": "matched",
+   "reason": "Stage 80, both clients, injected spawn and 0x038 in one datagram, then the same 0x038 alone: the character stays drawn after the first, and its body fades out after the second while the name stays. Same result in both clients.",
    "bead": "kuluu-next-dwfc.4.2",
-   "evidence": "artifacts/implement-2d89/s79/unready/sheet.png",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/unready/sheet.png; artifacts/implement-2d89/s80/unready/result.txt",
+   "identity": "implement-2d89-b26ee4180"
+  },
+  {
+   "family": "effects",
+   "scenario": "Effect mesh with several textures: Avenger's Roll cards show their numerals",
+   "status": "matched",
+   "reason": "Stage 81, one camera, 30 fps film of both windows: six cards with numerals on the faces and the round pattern on the backs, the same fade in, turn, still phase and fade out, and the rolled number in the sphere. Both clients leave out the cards for 1 or 2 frames where the turning set hands over to the still set (reference 3.50 s, Kuluu 3.45 to 3.51 s).",
+   "bead": "kuluu-next-dwfc.4.52",
+   "evidence": "artifacts/implement-2d89/s81/cards/cards.png; artifacts/implement-2d89/s81/cards/gap.png; artifacts/implement-2d89/s81/cards/result.txt",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard: comet trails of Avenger's Roll from two camera headings",
+   "status": "matched",
+   "reason": "Stage 80, matched camera at headings 0 and 64 (0.000 rad, 0.000 yalm apart): the two comet trails around the character, their heads, the flash and the ring have the same place, shape and turn in both clients.",
+   "bead": "kuluu-next-dwfc.4.51",
+   "evidence": "artifacts/implement-2d89/s80/avroll/late0.png; artifacts/implement-2d89/s80/avroll/late1.png; artifacts/implement-2d89/s80/avroll/result.txt",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }

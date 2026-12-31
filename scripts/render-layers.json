@@ -215,6 +215,7 @@
   "source": "core",
   "source_receipts": "core",
   "spell_catalog": "core",
+  "static_armor": "actors",
   "static_look_model": "world",
   "sub_area_activation": "gfx",
   "sub_target": "world",

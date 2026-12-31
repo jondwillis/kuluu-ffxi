@@ -983,12 +983,11 @@
   {
    "family": "audio",
    "scenario": "Delivery box: menu error sound when the server refuses a request",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Static read of 30261102_0: the Send window plays the menu error sound for each refused command (0x1012FC80), the Receive window for a refused Get (0x1014EBB0). Kuluu 79 plays it for an unknown recipient only. No sound was recorded yet.",
+   "status": "matched",
+   "reason": "Stage 80, a Take of a rare item the character already holds: both clients play sound effect 4 (menu error), the reference 0.76 s and Kuluu 0.64 s after the key, with the same refusal line. Refused Send commands share the code path and are unit tested only.",
    "bead": "kuluu-next-zdd.163",
-   "evidence": "artifacts/implement-2d89/s79/takefail/result.txt",
-   "identity": "implement-2d89-a8f0b210c"
+   "evidence": "artifacts/implement-2d89/s80/takefail/result.txt; artifacts/implement-2d89/s80/takefail/sheet.png",
+   "identity": "implement-2d89-b26ee4180"
   }
  ]
 }

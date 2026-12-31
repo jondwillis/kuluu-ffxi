@@ -1,5 +1,6 @@
 use super::*;
 
+use crate::view_native::client_options::ClientOptions;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
@@ -7,6 +8,7 @@ use kuluu_render::hud::dialog::{DialogChoiceActivated, DialogPresentationSet};
 use kuluu_render::hud::event_item_help::{row_item, EventItemHelpPage};
 use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
+use kuluu_render::mog_layout_view::LayoutControl;
 use kuluu_render::zone_doors::MogHouseExitChosen;
 
 use super::inventory_menu::is_card_page_key;
@@ -326,6 +328,7 @@ pub(crate) fn dialog_input_system(
     exit_hold: Option<Res<MogHouseExitHold>>,
     change_map: Option<Res<ChangeMapCatalog>>,
     mut help_page: Option<ResMut<EventItemHelpPage>>,
+    options: Option<Res<ClientOptions>>,
 ) {
     // The door menu stays drawn into the exit fade and takes no input, so one
     // confirm sends one exit request.
@@ -388,6 +391,9 @@ pub(crate) fn dialog_input_system(
                 &scene_state,
                 layout,
                 view,
+                options
+                    .as_deref()
+                    .map_or_else(Default::default, ClientOptions::layout_control),
                 &cmd_tx.0,
             ) {
                 continue;
@@ -473,6 +479,7 @@ fn layout_placing_key(
     scene_state: &SceneState,
     layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
     view: kuluu_render::mog_layout_view::MogLayoutView,
+    control: LayoutControl,
     cmd_tx: &Sender<AgentCommand>,
 ) -> bool {
     let level = scene_state
@@ -498,7 +505,7 @@ fn layout_placing_key(
             let (east, north) = view.mode.screen_arrow(columns, rows);
             layout.step_object(east, north);
         } else if !ctrl_or_alt {
-            let (east, north) = view.placement_arrow(columns, rows);
+            let (east, north) = view.placement_arrow(control, columns, rows);
             layout.step(east, north);
         }
         return true;
@@ -1681,6 +1688,7 @@ mod plugin_tests {
                 &scene,
                 &mut layout,
                 view,
+                LayoutControl::default(),
                 &cmd_tx,
             );
             assert!(taken);

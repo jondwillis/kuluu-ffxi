@@ -145,9 +145,28 @@ pub(super) fn assert_required_consumers(app: &App) {
 /// [`super::SchedulerRuntimePlugin`], because the end of a routine clears it.
 pub struct RoutineParticlePlugin;
 
+/// Marks an app that already ends generator voices at a dampen stage.
+#[derive(Resource)]
+struct SoundDampenAdded;
+
+/// Ends a generator's voices at its dampen stage. The particle and the sound consumers each start
+/// generator voices, so either one adds this, once.
+fn add_sound_dampen(app: &mut App) {
+    if app.world().contains_resource::<SoundDampenAdded>() {
+        return;
+    }
+    app.insert_resource(SoundDampenAdded).add_systems(
+        Update,
+        dispatch_sound_dampen_stages
+            .in_set(RoutineStageSet::Sounds)
+            .before(dispatch_sound_stages),
+    );
+}
+
 impl Plugin for RoutineParticlePlugin {
     fn build(&self, app: &mut App) {
         configure_routine_stage_order(app);
+        add_sound_dampen(app);
         app.add_message::<SfxEvent>();
         // A haze field is armed while its generator runs, so the resource must exist first. The
         // render world gets its own copy from DistortionPassPlugin.
@@ -196,13 +215,12 @@ pub struct RoutineSoundPlugin;
 impl Plugin for RoutineSoundPlugin {
     fn build(&self, app: &mut App) {
         configure_routine_stage_order(app);
+        add_sound_dampen(app);
         app.add_message::<SfxEvent>()
             .init_resource::<BellSounds>()
             .add_systems(
                 Update,
-                (dispatch_sound_dampen_stages, dispatch_sound_stages)
-                    .chain()
-                    .in_set(RoutineStageSet::Sounds),
+                dispatch_sound_stages.in_set(RoutineStageSet::Sounds),
             );
     }
 }
