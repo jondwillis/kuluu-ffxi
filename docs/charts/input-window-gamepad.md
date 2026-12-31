@@ -52,11 +52,14 @@ A page keeps the drawn row of the cursor. At an end of the list the cursor goes 
 | --- | --- | --- |
 | Quest lists, 11 tabs (`0x102346c0`) | Previous or next tab | Pages with the modifier |
 | Mission list, 15 titles (`0x1022fd70`) | Previous or next title that is available | Pages with the modifier. The place of the headings in a page is inferred |
-| Storage, two panes (`0x101dcc60`) | The other pane, on the same drawn row, sound 13 | Pages with the modifier; the row is not carried over |
+| Storage, two panes (`0x101dcc60`) | The other pane, on the same drawn row, sound 13 | Follows both rules |
 | Trust Ascension own list (`0x101170f0`) | Nothing in the slot window | Gap: not checked |
-| Friend style tabbed list (`0x10235980`) | Previous or next tab | Gap |
-| Primer lists (`0x1014cc40`, `0x1014d030`) | Previous or next topic | Gap |
-| Job point lists (`0x1014bd30`, `0x1014bf50`) | No page | Gap |
+| Adventuring Primer entries of a topic, menu `guide01` (`0x10235980`) | Previous or next topic that has entries, with a wrap, sound 1 | Pages with the modifier |
+| Alter Ego Points categories and points, menus `fp_cat` and `fp_cat2` (`0x1014cc40`, `0x1014d030`) | No page | Goes to the first or last row, because Kuluu draws every row |
+| Job point categories, menu `jbpcat` (`0x1014bd30`, `0x1014bf50`) | No page | Pages with the modifier |
+| Records of Eminence tree (`0x102330d0`, `0x10234190`) | A sibling category, in one state of the tree only | Pages with the modifier |
+
+The merit lists `levmerit` (`0x1014a3b0`) and `levmeri2` (`0x1014b5e0`) page with bare Left and Right. Kuluu now pages them both ways.
 
 ## Both triggers
 
@@ -67,8 +70,8 @@ Rule: with LT and RT held together, or with Alt held, Left and Right step the wh
   A window on container 17 does not step.
 - Trust Ascension editor: the previous or next of six types, with a wrap (`0x10117750`, `0x10117980`). Ctrl alone, or one trigger, pages.
 
-Kuluu state: both follow the rule. The inventory pane of a storage window takes the keys and does not change, because it holds the
-inventory only.
+Kuluu state: both follow the rule for the left pane. The inventory pane takes the keys and does not change. Its container is fixed: the
+transfer, the sort, the saved order, the pointer selection and the captions all assume container 0. The step needs a container for each pane.
 
 An earlier trial tried Ctrl alone and Ctrl with Alt, and found that Ctrl with Alt steps. It did not try Alt alone.
 
@@ -77,22 +80,24 @@ An earlier trial tried Ctrl alone and Ctrl with Alt, and found that Ctrl with Al
 Rule: X turns the page of the item description card in every window that shows it, unless the windows are hidden (`0x1013dfa0`).
 On a Records of Eminence detail X turns the text (`0x10233cc0`). The main menu key does the same.
 
-Kuluu state: X now does it in Items, the Equipment windows, the event item row and the Records detail. The other windows with a card have no
-page key in Kuluu, for the pad or the keyboard.
+Kuluu state: X and the main menu key do it in Items, the Equipment windows, the event item row, the Records detail, the Auction House, the
+Delivery Box outside a typed name, and Check. Gap: the shop, trade, own bazaar, synthesis, equipment set, storage and layout cards.
+The compact cards of Kuluu page after 8 rows; the reference card pages after 11.
 
 ## Equipment comparison
 
-Rule: a press of LT or Ctrl in the equipment item list shows the picked item beside the item under the cursor (`0x10131e80`, `0x1013bfa0`).
-For ears and rings, the press steps between the two slots.
-
-Kuluu state: gap. Kuluu shows the help line that names the function, without the function.
+Rule: a press of LT or Ctrl in the equipment item list opens a second card with the worn item
+([equipment comparison](ui-menus-equipment-comparison.md)). Kuluu state: follows it.
 
 ## Macro windows
 
-Rule: in the palette editor LT picks the Ctrl row and RT the Alt row, after an open pick is cancelled (`0x101a6fd0`).
+Rule: in the button edit window LT is Prev and RT is Next, on the press (`0x101a6fd0`, handler `0x101a6c60`). An open text edit is
+cancelled first. The button is saved, and the previous or next of the twenty buttons opens. The first and last refuse. The cursor stays.
 The page modifier held for more than 30 frames changes the Options rows to the whole-set rows until the release (`0x101a7510`).
 
-Kuluu state: the whole-set rows agree. The trigger picks are a gap.
+An earlier version of this chart named the two picks the Ctrl and Alt rows. They are items 1 and 2 of the window, Prev and Next.
+
+Kuluu state: both agree. Kuluu drops the text of an open edit. Whether the reference keeps it is unknown.
 
 ## Text fields
 
@@ -118,11 +123,14 @@ Kuluu gives them the same d-pad, A and B messages, so no difference is known.
 ## Launcher
 
 Kuluu's launcher lets the left stick move the focus and lets the shoulder buttons page. The reference has neither.
-The reason class is undecided.
+It hides nothing of the reference. Proposed reason class: `intentional`, intent `port-addition`.
 
 ## Unknowns
 
-- Auction, synthesis and the map with its markers were not read for a pad rule of their own.
+- Auction (`0x101d9240` to `0x101dc800`) and map (`0x101f9200` to `0x101fe400`): no function there polls a pad action. The map polls the release of the
+  left mouse button only (`0x101fbf10`). The auction confirm window takes confirm and cancel (`0x101dae20`); the other auction handlers and the
+  message handler of the map were not opened. The marker name takes RB (`0x101fd680`).
+- The synthesis windows were not located.
 - Two key and stick combinations of the lobby (`0x1023e8f0`, `0x10242e30`) are not decoded.
 - The windows behind `0x10142bc0` and `0x101ff8a0`, which take the main menu message, are not identified.
 - No paired trial covers any row of this chart.

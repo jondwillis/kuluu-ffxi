@@ -2566,6 +2566,7 @@ fn update_auction_screen(
     mut bars: Query<(&AhRowBar, &mut Visibility)>,
     mut field_q: Query<(&AhText, &mut BackgroundColor), Without<Text>>,
     mut page: ResMut<list_box::AhListPage>,
+    mut card_page: Option<ResMut<crate::hud::item_detail::WindowCardPage>>,
 ) {
     let Ok(mut root_node) = root_q.single_mut() else {
         return;
@@ -2625,12 +2626,13 @@ fn update_auction_screen(
     let (detail_name, detail_rows) = if model.empty_slot {
         Default::default()
     } else {
-        item_ui::focus_detail(
+        item_ui::focus_detail_page(
             model.detail,
             item_ui::ItemInstance::from_slot(model.detail_slot),
             snap,
             &dat_root,
             &mut icon_cache,
+            card_page.as_deref_mut().map(|page| &mut page.0),
         )
     };
     let badge_input = item_ui::with_slot(

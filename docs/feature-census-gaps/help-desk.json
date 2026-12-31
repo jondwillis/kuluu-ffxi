@@ -155,7 +155,7 @@
    "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right turn the topic. Kuluu turns the topic with the modifier too; its list start is private to help_desk_list.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right turn the topic. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
    "chart_game": "30261102_0"
   }

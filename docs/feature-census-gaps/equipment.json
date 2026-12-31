@@ -260,13 +260,13 @@
   },
   {
    "family": "equipment",
-   "scenario": "Equipment item list: holding the left trigger or Ctrl compares the picked item with the one under the cursor",
-   "feature_id": "equipment.equipment-item-list-holding-the-left-tri-ba9162",
+   "scenario": "Equipment item list: Ctrl or the left trigger opens a card of the worn item above the item card",
+   "feature_id": "equipment.equipment-item-list-ctrl-or-the-left-tri-e9d045",
    "state": "charted",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. On the press edge the card shows the other item, and for ears and rings steps the two slots. Kuluu shows the help line that names the function and has no comparison.",
-   "chart": "docs/charts/input-window-gamepad.md#equipment-comparison",
+   "basis": "docs/charts/ui-menus-equipment-comparison.md (static read, game 30261102_0). No client ran. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Left: the two cards keep their own heights, and the worn card has no augments and no second page.",
+   "chart": "docs/charts/ui-menus-equipment-comparison.md",
    "chart_game": "30261102_0"
   }
  ]

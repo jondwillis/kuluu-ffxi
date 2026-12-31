@@ -66,6 +66,32 @@ pub fn focus_detail(
     (name, rows)
 }
 
+/// The name and the rows of the page that `turn` shows, for a window with a compact card. A slot
+/// item has its own rows and pages, such as its augments. Without `turn` the first page shows.
+pub(crate) fn focus_detail_page(
+    item_no: Option<u16>,
+    instance: ItemInstance,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+    turn: Option<&mut item_detail::ItemDetailPage>,
+) -> (String, Vec<String>) {
+    let slot = match instance {
+        ItemInstance::Slot { container, index } => Some((container, index)),
+        _ => None,
+    };
+    let (name, card, _) = focus_card(item_no, instance, snap, dat_root, icon_cache);
+    let focus = item_no.map(|item_no| {
+        let (container, index) = slot.unwrap_or((u8::MAX, u8::MAX));
+        (container, index, item_no)
+    });
+    let detail = instance_detail(snap, focus.filter(|_| slot.is_some()), dat_root, icon_cache);
+    let mut first = item_detail::ItemDetailPage::default();
+    let turn = turn.unwrap_or(&mut first);
+    let page = card.instance_page(turn, focus, super::style::DETAIL_ROWS_COMPACT, detail);
+    (name, page.rows_with_arrow())
+}
+
 pub(crate) fn focus_detail_with_footer(
     item_no: Option<u16>,
     instance: ItemInstance,

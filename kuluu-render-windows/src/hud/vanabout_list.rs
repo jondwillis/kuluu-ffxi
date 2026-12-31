@@ -35,6 +35,7 @@ use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use super::list_page_turn::{self, ListPageTurn};
 use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_cell_art::{self, MenuCellCursor};
@@ -267,12 +268,13 @@ impl Plugin for VanaboutListPresentationPlugin {
             .init_resource::<VanaboutWindow>()
             .add_systems(
                 Update,
-                drag_grip
+                (drag_grip, turn_page)
                     .run_if(resource_exists::<InputMode>)
                     .before(MenuNavigationSet::Presentation),
             )
             .init_resource::<VanaboutListView>()
             .init_resource::<QuestsListPages>()
+            .add_message::<ListPageTurn>()
             .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
@@ -315,6 +317,32 @@ fn drag_grip(
     };
     if let Some(level) = stack.current_mut() {
         first.0 = start;
+        level.cursor = cursor;
+    }
+}
+
+/// Turns the open list one page.
+fn turn_page(
+    mut turns: MessageReader<ListPageTurn>,
+    mut mode: ResMut<InputMode>,
+    mut first: ResMut<VanaboutWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    pages: Option<Res<QuestsListPages>>,
+) {
+    if turns.is_empty() {
+        return;
+    }
+    let open = open_page(Some(&mode), dynamic.as_deref(), pages.as_deref())
+        .map(|(_, cursor, projection)| (cursor, projection.rows.len()));
+    let Some((mut cursor, total)) = open else {
+        turns.clear();
+        return;
+    };
+    list_page_turn::apply(&mut turns, &mut first.0, &mut cursor, total, VISIBLE_ROWS);
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    if let Some(level) = stack.current_mut() {
         level.cursor = cursor;
     }
 }

@@ -550,7 +550,7 @@
    "state": "charted",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. In the reference only the d-pad moves a menu cursor and no shoulder button pages. Reason class undecided; it reads as a port addition.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. In the reference only the d-pad moves a menu cursor and no shoulder button pages. Kuluu accepts both as an addition that hides nothing. Proposed reason class intentional, intent port-addition.",
    "chart": "docs/charts/input-window-gamepad.md#launcher",
    "chart_game": "30261102_0"
   }

@@ -815,7 +815,7 @@
    "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right do not page. Kuluu swaps the side with the modifier too.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right do not page in the job point lists or in the Alter Ego Points lists; they do in the merit lists. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
    "chart_game": "30261102_0"
   }

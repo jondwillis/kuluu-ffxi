@@ -20,6 +20,7 @@ use super::help_desk::HelpDeskArt;
 use super::help_desk_page::PrimerPageView;
 use super::item_screen::CoversCompassClock;
 use super::layout::{HudPlace, HudRegion};
+use super::list_page_turn::{self, ListPageTurn};
 use super::list_view::{ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
@@ -209,6 +210,50 @@ fn drag_grip(
     }
 }
 
+/// Turns a paged list; the wrapped pages show every row and take no turn.
+fn turn_page(
+    mut turns: MessageReader<ListPageTurn>,
+    mut mode: ResMut<InputMode>,
+    mut window: ResMut<ListWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    pages: Res<HelpDeskListPages>,
+    budgets: Query<&RowBudget, With<Surface>>,
+) {
+    if turns.is_empty() {
+        return;
+    }
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        turns.clear();
+        return;
+    };
+    let list = stack.current_mut().and_then(|level| {
+        let MenuKind::Provided { page, .. } = level.kind else {
+            return None;
+        };
+        let full = pages.0.get(&page)?.layout.metrics().visible;
+        let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
+        (window.page == Some(page) && full != usize::MAX).then_some((
+            level,
+            projection.rows.len(),
+            full,
+        ))
+    });
+    let Some((level, total, full)) = list else {
+        turns.clear();
+        return;
+    };
+    let visible = budgets.single().map_or(full, RowBudget::visible);
+    if list_page_turn::apply(
+        &mut turns,
+        &mut window.start,
+        &mut level.cursor,
+        total,
+        visible,
+    ) {
+        mode.set_changed();
+    }
+}
+
 /// The first row in view; it follows the cursor and resets with the page. A
 /// wrapped page keeps a scroll offset in logical pixels instead.
 #[derive(Resource, Default)]
@@ -242,10 +287,11 @@ impl Plugin for HelpDeskListPlugin {
             .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
+            .add_message::<ListPageTurn>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
             .add_systems(
                 Update,
-                drag_grip
+                (drag_grip, turn_page)
                     .run_if(resource_exists::<InputMode>)
                     .before(MenuNavigationSet::Presentation),
             )
@@ -820,6 +866,7 @@ mod tests {
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
     };
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
     use kuluu_render_ui::ui_element_atlas::UiElementQuad;
 
     const PAGE: MenuPageId = MenuPageId(0x100);
@@ -996,6 +1043,42 @@ mod tests {
         follow(&mut window, PAGE, 11, 8, 12);
         follow(&mut window, MenuPageId(7), 0, 8, 12);
         assert_eq!(window.start, 0);
+    }
+
+    #[test]
+    fn a_page_turn_moves_the_entries_and_leaves_a_wrapped_page() {
+        for (layout, cursors) in [
+            (ListLayout::Entries, [6, 11, 7]),
+            (ListLayout::Wrapped, [2, 2, 2]),
+        ] {
+            let mut app = app(12, layout, Some("Basics"));
+            app.insert_resource(ListWindow {
+                page: Some(PAGE),
+                ..default()
+            })
+            .add_message::<ListPageTurn>();
+            let cursor = |app: &App| {
+                let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                    unreachable!()
+                };
+                stack.current().unwrap().cursor
+            };
+            {
+                let mut mode = app.world_mut().resource_mut::<InputMode>();
+                let InputMode::Menu(stack) = &mut *mode else {
+                    unreachable!()
+                };
+                stack.current_mut().unwrap().cursor = 2;
+            }
+            for (forward, want) in [true, true, false].into_iter().zip(cursors) {
+                app.world_mut().write_message(ListPageTurn { forward });
+                app.world_mut().run_system_once(turn_page).unwrap();
+                app.world_mut()
+                    .resource_mut::<Messages<ListPageTurn>>()
+                    .clear();
+                assert_eq!(cursor(&app), want, "forward {forward}");
+            }
+        }
     }
 
     /// The paged list draws whole rows clear of the log and keeps the cursor's

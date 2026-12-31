@@ -51,6 +51,13 @@ impl HeldModifiers<'_> {
     pub(super) fn sideways(&self) -> SidewaysTurn {
         SidewaysTurn::of(self.keys.as_deref(), self.pad.as_deref())
     }
+
+    /// Whether the button of the item comparison is down: Ctrl, or the left trigger.
+    pub(super) fn compares(&self) -> bool {
+        let keys = self.keys.as_ref();
+        keys.is_some_and(|keys| keys.any_pressed(CTRL))
+            || self.pad.as_ref().is_some_and(|pad| pad.ctrl_trigger_held())
+    }
 }
 
 #[cfg(test)]

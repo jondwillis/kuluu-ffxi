@@ -904,7 +904,7 @@
    "state": "charted",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. Kuluu turns the card only in Items, Equipment, the event item row and the Records detail; the reference turns it in every window that shows it.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Covered: Items, Equipment, the event item row, the Records detail, Auction House, Delivery Box, Check. Left: shop, trade, own bazaar, synthesis, equipment set, storage and layout cards. The compact cards page after 8 rows, the reference card after 11.",
    "chart": "docs/charts/input-window-gamepad.md#item-card",
    "chart_game": "30261102_0"
   },
