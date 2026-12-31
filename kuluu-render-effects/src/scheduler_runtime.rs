@@ -2801,7 +2801,6 @@ pub fn dispatch_knockback_stages(
         let Some(source) = knockback_position(snap, caster.id) else {
             continue;
         };
-        let animation_frames = ev.stage.stage.flinch_duration.unwrap_or(0.0);
         for (target_id, level) in hits {
             let Some(target) = knockback_position(snap, target_id) else {
                 continue;
@@ -2830,8 +2829,8 @@ pub fn dispatch_knockback_stages(
             // A reversed stage swaps the front and rear clips
             // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
             let rear = behind != ev.stage.stage.knockback.is_some_and(|k| k.reverse);
-            tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={} rear={}", caster.id, target_id, level, animation_frames, rear);
-            actor.begin_knockback(shove, animation_frames, rear);
+            tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} rear={}", caster.id, target_id, level, rear);
+            actor.begin_knockback(shove, rear);
         }
     }
 }
@@ -2975,7 +2974,7 @@ pub fn tick_knockbacks(
             if settings.as_deref().is_none_or(self_knockback_travels) {
                 self_kb.pending += shove.truncate();
             }
-            self_active |= actor.knockback_shoving();
+            self_active |= actor.knockback_active();
         }
     }
     if self_kb.active != self_active {
@@ -15586,7 +15585,6 @@ mod tests {
             .expect("the remote's render actor")
             .begin_knockback(
                 KnockbackShove::new(None, 4, Vec3::ZERO, Vec3::X).expect("a level 4 shove"),
-                12.0,
                 false,
             );
         run(&mut app);

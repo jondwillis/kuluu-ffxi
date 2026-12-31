@@ -4,6 +4,7 @@
 
 use bevy::math::Vec3;
 use ffxi_dat::scheduler::KnockbackStage;
+use ffxi_proto::decode::animation;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 
 /// One row of the reference level table; velocity is yalms per tick.
@@ -44,6 +45,31 @@ const PULL_FLOOR_YALMS: f32 = 0.9;
 const WATCHDOG_TICKS: u32 = 1800;
 /// Float slack on a whole tick, so a 60 Hz frame delta a hair short still ticks.
 const TICK_SLACK: f32 = 1.0e-3;
+
+/// Whether a knockback moves an actor of this server status. A rider, an angler and a defeated
+/// actor stay where they are.
+pub fn status_moves(status: u8) -> bool {
+    const UNNAMED_FISHING: std::ops::RangeInclusive<u8> = 51..=53;
+    !(animation::is_defeated(status)
+        || animation::is_mounted(status)
+        || animation::fishing_phase(status).is_some()
+        || UNNAMED_FISHING.contains(&status))
+}
+
+/// Whether the knock-down and stand-up clips play on an actor of this server status. The name of
+/// status 7 is unknown.
+pub fn status_plays_clips(status: u8) -> bool {
+    matches!(
+        status,
+        animation::NONE
+            | animation::ATTACK
+            | 7
+            | animation::HEALING
+            | animation::SIT
+            | animation::RANGED
+            | animation::SITCHAIR_FIRST..=animation::SITCHAIR_LAST
+    )
+}
 
 /// One shove in flight: constant velocity for the timer, then a geometric ease-out.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -105,6 +131,11 @@ impl KnockbackShove {
     pub fn active(&self) -> bool {
         self.ticks == 0
             || (self.velocity.length_squared() >= END_SPEED_SQUARED && self.ticks < WATCHDOG_TICKS)
+    }
+
+    /// Whether the constant part of the shove is over and the ease-out runs.
+    pub fn timer_ran_out(&self) -> bool {
+        self.timer <= 0.0
     }
 
     /// Runs the whole ticks that `elapsed_ticks` completes and returns their
