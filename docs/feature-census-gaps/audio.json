@@ -1051,7 +1051,7 @@
    "chart_unknowns": [
     "Which windows have a second pane that the key can reach"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "evidence": "docs/charts/audio-system-sound-triggers.md"
   },
   {

@@ -113,11 +113,13 @@ mod chat_over_choice_menu_tests;
 mod chat_over_equipment_tests;
 mod dialog;
 mod menu_key_repeat;
+mod pane_switch_sound;
 mod query_confirm;
 mod window_lock;
 pub use dialog::{add_event_dialog_presentation, dialog_mode_sync_system, DialogUiPlugin};
 pub use gm_tell::GmTellUiPlugin;
 pub use menu_key_repeat::MenuKeyRepeatPlugin;
+pub use pane_switch_sound::PaneSwitchSoundPlugin;
 pub use window_lock::WindowLockPlugin;
 
 mod event_map;

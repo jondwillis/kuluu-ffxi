@@ -23,7 +23,7 @@ The client loads each system sound by a four-digit name. `0002` is the file `se0
 | 9 | The first target, and a confirm on a target | Same (`docs/world-target-sounds-paired-implement-084c-w18-20261223.json`) |
 | 10 | The target changed to another one | Same |
 | 11 | The Commands window opened from the field | Same |
-| 13 | The focus went to another pane, or the active-window key stepped the log focus | Trust Ascension editor only: kuluu-next-dwfc.6.19 |
+| 13 | The focus went to another pane, or the active-window key stepped the log focus | Same for the item lists, storage, macro editor, Emote List, magic and ability lists, Trust Ascension and the log. Other windows with a second pane do not take the key in Kuluu |
 | 14 | The main menu opened. Also the key that switches between first person and the chase camera | Same |
 | 15 | A confirm turned an event message page that waits for a key. Also a rune rotation in the Maze Tabula | Same. The rune rotation was heard in `docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json` |
 | 16 | The screenshot key, in the game with the windows hidden | Same |
