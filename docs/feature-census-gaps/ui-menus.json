@@ -88,6 +88,18 @@
     "help line under an open set question"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Window key in the Automaton, Monster instinct, Trade, Treasure Pool, Mount List, Synthesis History, Search and character selection windows",
+   "feature_id": "ui-menus.window-key-in-the-automaton-monster-inst-465077",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart": "docs/charts/ui-menus-window-key-panes.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read. Kuluu has no window key in these windows. Not built.",
+   "reachability": "Shared server; each window with its second pane open, the window key, with a sound log. The character selection needs the lobby."
   }
  ]
 }

@@ -649,9 +649,11 @@ fn choice_rows(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons, act
             });
             continue;
         }
-        p.spawn(menu_field::cursor_row(selected, selected))
+        // A spell that waits for its slot stays lit; the pointer is on the slots.
+        let lit = selected || (cursor.held.is_some() && row == cursor.row);
+        p.spawn(menu_field::cursor_row(lit, selected))
             .with_children(|entry| {
-                menu_field::spawn_cursor_row_parts(entry, selected);
+                menu_field::spawn_cursor_row_parts(entry, lit);
                 icons.spawn(entry, line.icon);
                 let color = if row == REMOVE_ALL_ROW {
                     theme::WARN

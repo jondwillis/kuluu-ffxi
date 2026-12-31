@@ -1098,7 +1098,7 @@
    "feature_id": "audio.synthesis-window-sounds-of-the-grid-and-eaaa22",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.33",
+   "owner_bead": "kuluu-next-dwfc.6.37",
    "chart": "docs/charts/audio-system-sound-triggers.md#windows-without-the-shared-rows",
    "chart_game": "30261102_0",
    "basis": "The Synthesis handler was found: generic rows, and 4 for a refused OK. Kuluu does not play it yet. The key handler of the filter box was not found by its window name.",

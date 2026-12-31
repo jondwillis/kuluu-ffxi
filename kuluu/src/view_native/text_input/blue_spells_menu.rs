@@ -212,11 +212,20 @@ fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) 
             cursor.prompt = None;
             return used;
         }
-        if cursor.focus == Focus::Choices {
+        if cursor.drop_held().is_some() {
+            return used;
+        }
+        if cursor.focus == Focus::Choices && !cursor.spell_first {
             cursor.close_choices();
             return used;
         }
         return KeyResult::default();
+    }
+    if pressed(Action::SelectActiveWindow) {
+        if cursor.prompt.is_none() {
+            cursor.switch_list();
+        }
+        return used;
     }
     let (dx, dy) = if pressed(Action::NavUp) {
         (0, -1)
@@ -247,6 +256,10 @@ fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) 
     }
     match cursor.focus {
         Focus::Slots => {
+            if let Some(id) = cursor.drop_held() {
+                let edit = data.place(cursor.slot, id);
+                return KeyResult { used: true, edit };
+            }
             if data.slots > 0 {
                 cursor.open_choices(data);
             }
@@ -262,6 +275,11 @@ fn editor_key(key: &Key, bindings: &Bindings, cursor: &mut Cursor, data: &Data) 
             (Some(false), _) => cursor.prompt = None,
             (None, Some(Row::RemoveAll)) => cursor.prompt = Some(false),
             (None, Some(Row::Type)) => cursor.open_families(),
+            (None, Some(Row::Spell(id))) if cursor.spell_first => {
+                if data.holdable(id) {
+                    cursor.hold(id);
+                }
+            }
             (None, Some(Row::Spell(id))) => {
                 let edit = data.confirm(cursor.slot, id);
                 if edit.is_some() {
@@ -631,7 +649,9 @@ fn detail_of(data: &Data, catalog: &OriginalSpellCatalog, texts: Texts, id: u16)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::audio_state::MenuCue;
     use kuluu_render::hud::blue_spell_editor::Choice;
+    use kuluu_render::keybinds::KeyBind;
 
     fn data(set: &[(usize, u8)]) -> Data {
         let mut selected = [0; 20];
@@ -676,6 +696,77 @@ mod tests {
             press(&mut cursor, &data, key.clone());
             assert_eq!(cursor.prompt, Some(want), "{key:?}");
         }
+    }
+
+    #[test]
+    fn the_window_key_puts_the_spell_before_its_slot() {
+        let bindings = Bindings::from_pairs([
+            (Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF)),
+            (Action::NavConfirm, KeyBind::new(KeyCode::Enter)),
+            (Action::NavCancel, KeyBind::new(KeyCode::Escape)),
+        ]);
+        let data = data(&[(0, 1)]);
+        let mut cursor = Cursor {
+            slot: 3,
+            row: 3,
+            ..Default::default()
+        };
+        let press = |cursor: &mut Cursor, key: Key| {
+            let before = cursor.clone();
+            let result = editor_key(&key, &bindings, cursor, &data);
+            let cue = blue_editor_cue(&key, &bindings, &before, cursor, &data);
+            (result, cue)
+        };
+        let window = || Key::Character("f".into());
+
+        let (_, cue) = press(&mut cursor, window());
+        assert_eq!((cursor.focus, cursor.row), (Focus::Choices, 3));
+        assert_eq!(cue, Some(MenuCue::Switch));
+        let (_, cue) = press(&mut cursor, window());
+        assert_eq!((cursor.focus, cursor.slot), (Focus::Slots, 3));
+        assert_eq!(cue, Some(MenuCue::Switch));
+
+        press(&mut cursor, window());
+        let Some(Row::Spell(id)) = data.rows().get(3).copied() else {
+            panic!("row 3 is a spell");
+        };
+        let (_, cue) = press(&mut cursor, Key::Enter);
+        assert_eq!((cursor.focus, cursor.held), (Focus::Slots, Some(id)));
+        assert_eq!(cue, Some(MenuCue::Confirm));
+        let (_, cue) = press(&mut cursor, window());
+        assert_eq!((cursor.focus, cue), (Focus::Slots, Some(MenuCue::Refuse)));
+        let (result, cue) = press(&mut cursor, Key::Escape);
+        assert!(result.used);
+        assert_eq!((cursor.focus, cursor.held), (Focus::Choices, None));
+        assert_eq!(cue, Some(MenuCue::Cancel));
+
+        press(&mut cursor, Key::Enter);
+        let (result, cue) = press(&mut cursor, Key::Enter);
+        assert_eq!(result.edit, data.place(3, id));
+        assert!(result.edit.is_some());
+        assert_eq!((cursor.focus, cursor.held), (Focus::Choices, None));
+        assert_eq!(cue, Some(MenuCue::Confirm));
+
+        let (result, cue) = press(&mut cursor, Key::Escape);
+        assert!(!result.used, "the shared menu closes the editor");
+        assert_eq!(cue, None);
+    }
+
+    #[test]
+    fn a_slot_that_waits_for_its_spell_ignores_the_window_key() {
+        let bindings =
+            Bindings::from_pairs([(Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF))]);
+        let data = data(&[]);
+        let mut cursor = Cursor::default();
+        cursor.open_choices(&data);
+        let before = cursor.clone();
+        let key = Key::Character("f".into());
+        editor_key(&key, &bindings, &mut cursor, &data);
+        assert_eq!(cursor, before);
+        assert_eq!(
+            blue_editor_cue(&key, &bindings, &before, &cursor, &data),
+            None
+        );
     }
 
     #[test]

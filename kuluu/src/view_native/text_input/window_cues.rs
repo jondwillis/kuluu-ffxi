@@ -100,11 +100,21 @@ pub(super) fn blue_editor_cue(
     use blue_spell_editor::{Focus, Row};
     let pressed = WindowKey::of(key, bindings);
     let box_open = before.families.is_some() || before.prompt.is_some();
+    if bindings.matches_logical(Action::SelectActiveWindow, key) {
+        return if before.focus != after.focus {
+            Some(MenuCue::Switch)
+        } else {
+            (before.held.is_some() && !box_open).then_some(MenuCue::Refuse)
+        };
+    }
+    // The shared menu sounds the cancel that leaves the editor, from either list.
+    let leaves = before.held.is_none() && (before.focus == Focus::Slots || before.spell_first);
     let row = match before.focus {
         _ if box_open => OPEN,
-        Focus::Slots if pressed == WindowKey::Cancel => return None,
+        _ if pressed == WindowKey::Cancel && leaves => return None,
         Focus::Slots => OPEN.filter(|_| data.slots > 0),
         Focus::Choices => data.rows().get(before.row).map(|row| match row {
+            Row::Spell(id) if before.spell_first => CursorRowState::of(data.holdable(*id)),
             Row::Spell(id) => CursorRowState::of(data.confirm(before.slot, *id).is_some()),
             Row::RemoveAll | Row::Type => CursorRowState::Open,
         }),
