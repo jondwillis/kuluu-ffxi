@@ -1699,14 +1699,6 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
     }
 }
 
-/// The line a received party request prints, in [`PARTY_INVITATION_LOG_MODE`]
-/// (docs/party-request-packets-20261220.json).
-pub(super) fn party_request_received_line(sender: &str) -> ChatLine {
-    let mut line = party_request_line(sender);
-    line.text = format!("You have received a request to join your party from {sender}.");
-    line
-}
-
 /// The log mode of the request-removed line. It is unobserved; it follows the
 /// search result lines.
 const REQUEST_REMOVED_LOG_MODE: u8 = 121;

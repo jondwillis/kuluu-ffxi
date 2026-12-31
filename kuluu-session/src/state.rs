@@ -1223,6 +1223,12 @@ pub struct SessionState {
     /// Received party requests, newest last. It outlives a zone change and
     /// is cleared on disconnect; the reference's own retention is unobserved.
     pub party_requests: Vec<kuluu_snapshot::PartyRequestRow>,
+    /// When each listed sender last asked, in [`process_monotonic_ms`] time.
+    #[serde(skip)]
+    pub(crate) party_request_times: Vec<(u32, u64)>,
+    /// Who collects the treasure of the own party or the alliance.
+    #[serde(default)]
+    pub party_quartermaster: Option<String>,
     pub linkshell_roster: LinkshellRoster,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
@@ -2726,11 +2732,14 @@ impl SessionState {
             ChatChannel::Say | ChatChannel::Tell | ChatChannel::Shout | ChatChannel::Yell
         ) && {
             // A yell's sender carries its area: "Name[SSandOria]".
-            let speaker = line.sender.split('[').next().unwrap_or_default();
-            self.blacklist
-                .iter()
-                .any(|entry| entry.name.eq_ignore_ascii_case(speaker))
+            self.blacklist_names(line.sender.split('[').next().unwrap_or_default())
         }
+    }
+
+    fn blacklist_names(&self, name: &str) -> bool {
+        self.blacklist
+            .iter()
+            .any(|entry| entry.name.eq_ignore_ascii_case(name))
     }
 
     /// The one append path for chat, so `chat_dropped` cannot drift from the
@@ -3244,8 +3253,15 @@ impl SessionState {
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
-            AgentEvent::PartyRequestReceived { .. } | AgentEvent::PartyRequestsRemoved { .. } => {
-                self.apply_party_requests(event)
+            AgentEvent::PartyRequestReceived { .. }
+            | AgentEvent::PartyRequestStopped { .. }
+            | AgentEvent::PartyRequestsRemoved { .. } => {
+                self.apply_party_requests(event, process_monotonic_ms())
+            }
+            AgentEvent::PartyQuartermasterChanged { name } => {
+                let changed = self.party_quartermaster != *name;
+                self.party_quartermaster.clone_from(name);
+                changed
             }
             AgentEvent::TradeRequested { .. }
             | AgentEvent::TradeResult { .. }
@@ -4177,6 +4193,14 @@ pub enum AgentEvent {
         id: u32,
         index: u16,
         name: String,
+    },
+    /// s2c 0x11D with status 1: `name` took the request to join back.
+    PartyRequestStopped {
+        name: String,
+    },
+    /// Another member collects the treasure, or nobody does.
+    PartyQuartermasterChanged {
+        name: Option<String>,
     },
     /// The search server sent a player's search comment.
     PlayerCommentReceived {

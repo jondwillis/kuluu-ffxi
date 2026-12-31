@@ -22,7 +22,7 @@ Errors print in mode 123 or 122, and notices in mode 121.
 
 - The counts leave out PlayOnline lines, empty entries and window labels.
 - The work also adds new triggers for seven errors that Kuluu had: 67, 69, 75, 77, 79, 151 and 158.
-- About 75 direct prints of format entries were listed and not compared with Kuluu.
+- The functions that print a line without these shared printers are in [Direct prints](#direct-prints).
 
 ## State gate of typed commands
 
@@ -150,8 +150,105 @@ have their text in Kuluu; notice 26 belongs to PlayOnline. Twelve functions take
 Notices without an id and without a box: 4, 130, 132 and 133 (GMTELL), 191 (search list cut),
 and 195, 200 to 203, 208, 209 and 214 (Help Desk).
 
+## Direct prints
+
+These functions build the text themselves and call the log (`0x10129090`) or the plain prints of mode 121 (`0x1012B310`) and
+123 (`0x1012B340`). Text sources: formats are file 50, and entries 0 to 81 are also in 55649. Errors are 55646 and notices are 55648.
+"Same" rests on a matched row, or on the same text and trigger in the Kuluu source where the note says so.
+
+| Verdict | Functions |
+| --- | ---: |
+| Same | 45 |
+| Different or missing, built here | 4 |
+| Missing, owned by a Bead | 6 |
+| Auction house, not compared here | 2 |
+| Not reachable in play | 9 |
+| Trigger not read | 6 |
+
+The count leaves out the five shared printers and the log's own line wrapper (`0x10137A70`).
+
+| Function | Condition | Text | Mode | Verdict |
+| --- | --- | --- | --- | --- |
+| `0x101530A0` | A trade offer is sent | Format 20 | 121 | Same |
+| `0x101DE260`, `0x101DE2E0`, `0x101DE350` | Bazaar: purchase answer, closed midway, visitor in and out | Notices 40, 41; formats 14, 15; error 124 | 121, 123 | Same |
+| `0x101EEDE0` | Guild shop closed: hours, holiday | Formats 25, 26 | 121 | Same |
+| `0x10205060` | Party or alliance invitation | Formats 3, 4 | 135 | Same |
+| `0x1007D9C0`, `0x1007DC00` | `/partyrequestcmd add` | Format 118 | 135 | Same |
+| `0x100A2610` | s2c 0x11D: request, end of a request | Formats 119, 120 | 135 | Different; built |
+| `0x10206890` | Party > Distribution | Notices 194, 0; format 2 | 121 | Different; built |
+| `0x10080390` | Linkshell message | Format 52 | 205, 217 | Same |
+| `0x10080570` | Linkshell message: who may write | Notices 188 to 190; error 156 | 205, 123 | Missing; built |
+| `0x10080370` | Linkshell message: refused | Error 158 | 123 | Missing; built |
+| 14 command handlers | Own lines of `/say`, `/shout`, `/yell`, `/tell`, `/party`, `/linkshell`, `/linkshell2`, `/unity`, `/assistj`, `/assiste`, `/emote`, `/echo`, `/ver` and one more chat word | Formats in the program | By channel | Same |
+| `0x1007CAB0`, `0x1007CBA0` | `/playtime`, `/clock` | Formats 46, 47, 58, 66 | By command | Same |
+| `0x1007BC10`, `0x10079D40` | `/recast`, answer of `/translate` | Format in the program; formats 103 to 106 | 121 | Same |
+| `0x1007EC90`, `0x1015A830` | `/groundtargetst`, `/focustarget` | Notices 318, 319, 314; error 195 | 121, 123 | Same |
+| `0x1020C240` | Player search result count | Formats 5, 6, 53 | 121 | Same |
+| `0x101F9C60` | Map without the map item | Format 7 | 121 | Same |
+| `0x1019D9D0`, `0x101D2240` | Idle warning; screenshot saved or failed | Format 43; notice 66 with format 110, error 141 | 121, 123 | Same |
+| `0x101A33F0`, `0x101A35B0` | A macro file with bad data | Error 200 | 123 | Same text and trigger in the source |
+| `0x101BEE50` | Term filter without its word file | Notice 346 | 123 | Same |
+| `0x100A21C0` | Ballista Scout | Format 57, notice 223 | 121 | Same |
+| `0x100A31D0`, `0x100A3240` | Server message | Format 34 | By packet | Same |
+| `0x100A0200`, `0x100A02D0`, `0x100A03C0` | An event starts during an event | Notice 129 | 191 | Same text in the source; trigger not compared |
+| `0x10077E30` | A command that the client refuses | Error text of the command | 157 | Same |
+| `0x100D9B20`, `0x100D9E50` | Battle and basic messages of the server | Server text tables | By message | Same |
+| `0x101DE220`, `0x101F4370` | Layout: a furnishing of the other floor | Notice 296 | 121 | Missing: `kuluu-next-dwfc.6.16` |
+| `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
+| `0x101F4690` | Drop of a protected item | Format 48 | Message box | Missing: `kuluu-next-dwfc.6.22` |
+| `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Window text | Missing: `kuluu-next-dwfc.6.23` |
+| `0x10207960` | Window of a pending invitation | Formats 0, 1 | Window text | Missing: `kuluu-next-dwfc.6.23` |
+| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
+| `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
+| `0x101DA5D0`, `0x100A9700`, `0x100CEE00` | No caller found | - | - | Not reachable |
+| `0x10098610` | s2c 0x0B7: list of user names and numbers | Formats in the program | Log | Not reachable: a service list |
+| `0x10200EB0`, `0x10200F30`, `0x102010C0`, `0x102023F0` | Friend messages of PlayOnline: failed send, reading | Formats 45, 111, 112 | 123, 18 | Not reachable without PlayOnline |
+| `0x100767C0`, `0x100A1580`, `0x100A2580`, `0x100C3480`, `0x101DED50`, `0x101ED100` | Not read | - | - | Open: `kuluu-next-dwfc.6.23` |
+
+### Requests to join
+
+s2c 0x11D carries a status byte at body byte 7.
+
+- 0, a request: a name on the Blacklist changes nothing. Another name goes to the front of the View Request list with the current time.
+  Format 119 prints if the name is new, or if at least 180 clock units passed since its last request.
+  The clock is taken as seconds; the unit is an inference.
+- 1, the end of a request: the name leaves the list. Format 120 prints only if the list held the name.
+- Another value changes nothing.
+
+Kuluu: read no status byte, so the end of a request printed and listed a new one. It now follows this rule.
+
+### Party treasure setting
+
+Party > Distribution prints before its rows open, for the leader and for a member:
+
+1. Notice 194, if the player's actor has a team word (Ballista and similar).
+2. Format 2 with the quartermaster's name, or notice 0 if there is none.
+
+The quartermaster is the first member of the own party with flag 0x10, if the own party has number 0.
+Else it is the first member of the alliance with flag 0x20. The flags are those of s2c 0x0C8 and 0x0DD.
+That the actor field of rule 1 is the team word is an inference from its writers.
+
+Kuluu: always printed notice 0. It now follows this rule. The snapshot has a new field, `party_quartermaster`.
+
+### Linkshell message answers
+
+s2c 0x0CC: the low four bits of body byte 0 are the status. The word at body byte 152 is the form.
+
+| Form | Status | Line |
+| --- | --- | --- |
+| 3 | 0 | Write level (body byte 1, bits 2 and 3): 0 notice 188, 1 notice 189, 2 notice 190, mode 205 |
+| 1, 3 | 3 | Error 158 |
+| 1, 2 | 0, 5 | The message |
+| 1, 2, 3 | Other | Error 156 |
+
+Form 6 answers as form 3, but status 3 gives error 156 there. No server source uses it, and Kuluu does not read it.
+
+Kuluu: ignored form 3 and read no status. It now follows this table. A form 1 or 2 with status 0 needs bit 0x40 of byte 0
+in the reference. Kuluu does not test that bit.
+
 ## Not read
 
+- The unit of the 180 limit of a repeated request to join, and the six printers named above.
 - The writers of the state word `0x1047E5AC` and of the chat log view state.
 - Which windows have the flag that error 69 tests.
 - The order of the trade line and the notice of a partial guild trade. Kuluu keeps the recorded order: notice first.

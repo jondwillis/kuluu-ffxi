@@ -4556,6 +4556,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PartyTableReset { .. } => (),
         AgentEvent::PartyMemberListRequested => (),
         AgentEvent::PartyRequestReceived { .. } => (),
+        AgentEvent::PartyRequestStopped { .. } => (),
+        AgentEvent::PartyQuartermasterChanged { .. } => (),
         AgentEvent::PartyRequestsRemoved { .. } => (),
         AgentEvent::LinkshellMessage { .. } => (),
         AgentEvent::PartyGroupId { .. } => (),
@@ -9046,6 +9048,8 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
         poster: "Surveyref".into(),
         shell: Some("Surveyls".into()),
         op_type: 0,
+        status: 0,
+        write_level: 0,
     };
     let mut s = SessionState::default();
     assert!(s.apply_event(&AgentEvent::LinkshellMessage {
@@ -9083,23 +9087,53 @@ fn linkshell_message_renders_the_two_lines_with_the_local_post_time() {
     }
 }
 
-/// The s2c 0x0CC result form answers a request with no message, so it prints
-/// nothing. An event from before `op_type` existed reads as a message form.
+/// The s2c 0x0CC forms without a message name who may write one, or refuse. An
+/// event from before `op_type` existed reads as a message form.
 #[test]
-fn linkshell_message_result_form_prints_nothing() {
+fn linkshell_message_results_name_the_write_level_or_the_refusal() {
     use ffxi_proto::decode::LinkshellMessage;
-    let mut s = SessionState::default();
-    assert!(!s.apply_event(&AgentEvent::LinkshellMessage {
-        message: LinkshellMessage {
-            slot: 2,
-            message: String::new(),
-            posted_unix: 0,
-            poster: String::new(),
-            shell: Some("Shell".into()),
-            op_type: LinkshellMessage::OP_RESULT,
-        },
-    }));
-    assert!(s.chat.is_empty());
+    let answer = |op_type: u16, status: u8, write_level: u8| {
+        let mut s = SessionState::default();
+        let changed = s.apply_event(&AgentEvent::LinkshellMessage {
+            message: LinkshellMessage {
+                slot: 2,
+                message: String::new(),
+                posted_unix: 0,
+                poster: String::new(),
+                shell: Some("Shell".into()),
+                op_type,
+                status,
+                write_level,
+            },
+        });
+        assert_eq!(changed, !s.chat.is_empty());
+        s.chat.first().map(|line| {
+            let ChatChannel::GameMessage { log_mode } = line.channel else {
+                panic!("wrong channel");
+            };
+            (log_mode.unwrap(), line.text.clone())
+        })
+    };
+    let result = LinkshellMessage::OP_RESULT;
+    for (level, start) in [
+        (0, "Only the linkshell holder"),
+        (1, "Only linkshell or pearlsack holders"),
+        (2, "All members"),
+    ] {
+        let (mode, text) = answer(result, 0, level).unwrap();
+        assert_eq!(mode, 205);
+        assert!(text.starts_with(start), "{text}");
+    }
+    assert_eq!(answer(result, 0, 3), None);
+    let denied = Some((
+        123,
+        "You are not authorized to perform that action.".to_owned(),
+    ));
+    let failed = Some((123, "An error occurred.".to_owned()));
+    assert_eq!(answer(result, 3, 2), denied);
+    assert_eq!(answer(1, 3, 2), denied);
+    assert_eq!(answer(LinkshellMessage::OP_REQUEST, 3, 2), failed);
+    assert_eq!(answer(result, 1, 2), failed);
 
     let older: AgentEvent = serde_json::from_value(serde_json::json!({
         "type": "linkshell_message",
@@ -9338,6 +9372,64 @@ fn a_knock_out_during_an_event_waits_for_the_event_end() {
         !s.event_ko_deferred(),
         "a K.O. that precedes the event is presented through it"
     );
+}
+
+#[test]
+fn a_request_to_join_prints_once_in_three_minutes_and_its_end_only_when_listed() {
+    let mut s = SessionState::default();
+    let ask = |id: u32, name: &str| AgentEvent::PartyRequestReceived {
+        id,
+        index: 0x400,
+        name: name.into(),
+    };
+    let stop = |name: &str| AgentEvent::PartyRequestStopped { name: name.into() };
+    let received = "You have received a request to join your party from Two.";
+    assert!(s.apply_party_requests(&ask(2, "Two"), 1_000));
+    assert_eq!(s.chat[0].text, received);
+    assert!(matches!(
+        s.chat[0].channel,
+        ChatChannel::GameMessage {
+            log_mode: Some(135)
+        }
+    ));
+    s.apply_party_requests(&ask(2, "Two"), 180_999);
+    assert_eq!(s.chat.len(), 1);
+    s.apply_party_requests(&ask(2, "Two"), 360_999);
+    assert_eq!(s.chat.len(), 2, "the quiet time starts at the last request");
+
+    assert!(!s.apply_party_requests(&stop("Three"), 361_000));
+    assert!(s.apply_party_requests(&stop("Two"), 361_000));
+    assert!(s.party_requests.is_empty());
+    assert_eq!(s.chat.len(), 3);
+    assert_eq!(
+        s.chat[2].text,
+        "Two has stopped requesting to join your party."
+    );
+    s.apply_party_requests(&ask(2, "Two"), 361_500);
+    assert_eq!(s.chat[3].text, received, "a new request prints at once");
+
+    s.blacklist.push(ffxi_proto::blacklist::BlacklistEntry {
+        id: 4,
+        name: "Four".into(),
+    });
+    assert!(!s.apply_party_requests(&ask(4, "Four"), 362_000));
+    assert_eq!(s.chat.len(), 4);
+    assert_eq!(s.party_requests.len(), 1);
+}
+
+#[test]
+fn the_treasure_setting_lasts_until_the_login_ends() {
+    let mut s = SessionState::default();
+    let set = |name: Option<&str>| AgentEvent::PartyQuartermasterChanged {
+        name: name.map(Into::into),
+    };
+    assert!(s.apply_event(&set(Some("Two"))));
+    assert!(!s.apply_event(&set(Some("Two"))));
+    assert_eq!(s.party_quartermaster.as_deref(), Some("Two"));
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    });
+    assert_eq!(s.party_quartermaster, None);
 }
 
 #[test]
