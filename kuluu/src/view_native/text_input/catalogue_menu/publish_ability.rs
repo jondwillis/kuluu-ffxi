@@ -122,6 +122,30 @@ fn page_counters(
     }
 }
 
+/// A group that a stance shuts off keeps its row, which answers with a line
+/// and opens no list: the row carries its ability instead of its page.
+fn refuse_group_rows(
+    snapshot: &SceneSnapshot,
+    art: &CatalogueArtAccess,
+    rows: &mut [MenuProviderRow],
+) {
+    for row in rows {
+        let MenuRowAction::OpenPage(page) = row.action else {
+            continue;
+        };
+        let Some(ability) = group_of_page(page) else {
+            continue;
+        };
+        let refused = art
+            .command_kinds(CatalogueCommandMetadataId(JOB_ORDINAL_BASE + ability))
+            .and_then(|(_, member)| member)
+            .is_some_and(|member| refusals::by_stance(snapshot, member).is_some());
+        if refused {
+            row.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
+        }
+    }
+}
+
 pub(super) fn publish_abilities(
     scene: Option<Res<SceneState>>,
     text: Option<Res<OriginalCommandText>>,
@@ -264,7 +288,7 @@ pub(super) fn publish_abilities(
             category_rows(text, &art, category, &ids)
         };
         let Some(CategoryRows {
-            rows,
+            mut rows,
             icons,
             groups,
         }) = built
@@ -273,6 +297,7 @@ pub(super) fn publish_abilities(
             models.abilities.remove(&category.page());
             continue;
         };
+        refuse_group_rows(snapshot, &art, &mut rows);
         let empty = if category == AbilityCategory::Mount {
             "No mounts available."
         } else {

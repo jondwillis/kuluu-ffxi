@@ -641,6 +641,12 @@ pub mod error_message {
     pub const NO_TRADE_TARGETS: u16 = 127;
     /// The wait before the next mount.
     pub const WAIT_BEFORE_MOUNTING: u16 = 76;
+    /// The MP cost of the row is not held.
+    pub const NOT_ENOUGH_MP: u16 = 88;
+    /// A Blue Magic spell that is not set.
+    pub const BLUE_SPELL_NOT_SET: u16 = 181;
+    /// A dance group that the other stance shuts off.
+    pub const STANCE_SHUTS_OFF_DANCE: u16 = 189;
     /// "Cannot attack target." The answer to `/attack` with a target argument;
     /// the bare word takes [`super::basic_message::CANNOT_ATTACK_TARGET`].
     pub const CANNOT_ATTACK: u16 = 149;

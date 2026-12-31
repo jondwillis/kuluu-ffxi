@@ -109,6 +109,8 @@ pub struct OriginalCommandIconTable {
     kinds: Vec<u8>,
     member_kinds: Vec<u8>,
     range_codes: Vec<u8>,
+    mp_costs: Vec<u16>,
+    tp_costs: Vec<u16>,
 }
 
 impl OriginalCommandIconTable {
@@ -130,6 +132,8 @@ impl OriginalCommandIconTable {
         let mut kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         let mut member_kinds = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         let mut range_codes = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
+        let mut mp_costs = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
+        let mut tp_costs = Vec::with_capacity(COMMAND_ICON_RECORD_COUNT);
         for (ordinal, record) in records
             .as_chunks::<COMMAND_RECORD_WIDTH>()
             .0
@@ -152,18 +156,33 @@ impl OriginalCommandIconTable {
             kinds.push(decoded[2]);
             member_kinds.push(decoded[14]);
             range_codes.push(decoded[16]);
+            mp_costs.push(u16::from_le_bytes([decoded[6], decoded[7]]));
+            tp_costs.push(u16::from_le_bytes([decoded[12], decoded[13]]));
         }
         Ok(Self {
             entries,
             kinds,
             member_kinds,
             range_codes,
+            mp_costs,
+            tp_costs,
         })
     }
 
     /// The record's code into [`crate::command_range`], byte 16.
     pub fn range_code(&self, ordinal: CommandOrdinal) -> Option<u8> {
         self.range_codes.get(usize::from(ordinal.0)).copied()
+    }
+
+    /// The record's MP cost (byte 6) and TP cost (byte 12). A record with no
+    /// TP cost holds `u16::MAX` or 0, and is read as 0.
+    pub fn costs(&self, ordinal: CommandOrdinal) -> Option<(u16, u16)> {
+        let index = usize::from(ordinal.0);
+        let tp = *self.tp_costs.get(index)?;
+        Some((
+            *self.mp_costs.get(index)?,
+            if tp == u16::MAX { 0 } else { tp },
+        ))
     }
 
     /// Command0 is metadata-backed; membership and action eligibility remain separate.
@@ -284,6 +303,24 @@ mod tests {
 
     fn synthetic(bytes: &[u8]) -> Result<OriginalCommandIconTable, CommandIconError> {
         OriginalCommandIconTable::from_bytes(bytes)
+    }
+
+    #[test]
+    fn costs_read_the_mp_and_tp_words_of_the_record() {
+        let mut records = records();
+        // Ordinal 0 rotates by one. Byte 12 is stored as it is and counts
+        // toward the key; 0x015E has five bits there, which keeps that key.
+        for (offset, byte) in [
+            (6, 152u8.rotate_right(1)),
+            (7, 0),
+            (12, 0x5E),
+            (13, 1u8.rotate_right(1)),
+        ] {
+            records[offset] = byte;
+        }
+        let table = synthetic(&section(*b"comm", 83, &records)).unwrap();
+        assert_eq!(table.costs(CommandOrdinal(0)), Some((152, 350)));
+        assert_eq!(table.costs(CommandOrdinal(u16::MAX)), None);
     }
 
     #[test]
