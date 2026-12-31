@@ -1,13 +1,13 @@
 //! The sound of the window key: it plays when the key moved the focus to another pane.
 //!
 //! Each window handles the key itself. This module reads the focus they keep, so no window
-//! plays the sound (docs/charts/audio-system-sound-triggers.md).
+//! plays the sound (docs/charts/audio-system-sound-triggers.md). The magic and ability lists go to
+//! their Options box by a menu level, so `apply_sort_navigation` reports that switch.
 
 use bevy::ecs::system::SystemParam;
 use bevy::input::ButtonState;
 use bevy::prelude::*;
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
-use kuluu_render::hud::catalogue_menu::CatalogueModels;
 use kuluu_render::hud::chat_panel::{ActiveChatTab, ChatKind};
 use kuluu_render::hud::emote_list::{EmoteListState, EmoteSort};
 use kuluu_render::hud::equip_set::EquipmentSets;
@@ -39,7 +39,6 @@ struct PaneFocus {
     macro_button_options: bool,
     macro_line_options: bool,
     emote_options: bool,
-    catalogue_sort: bool,
     equip_set_pieces: bool,
     event_list_filter: bool,
 }
@@ -61,7 +60,6 @@ struct FocusSources<'w> {
     storage: Option<Res<'w, ViewHouseScreen>>,
     macros: Option<Res<'w, MacroOptionsFocus>>,
     emotes: Option<Res<'w, EmoteListState>>,
-    catalogue: Option<Res<'w, CatalogueModels>>,
     equip_sets: Option<Res<'w, EquipmentSets>>,
 }
 
@@ -99,13 +97,6 @@ impl FocusSources<'_> {
                 .emotes
                 .as_deref()
                 .is_some_and(|state| state.sort != EmoteSort::Browse),
-            catalogue_sort: self.catalogue.as_deref().is_some_and(|model| {
-                model
-                    .magic
-                    .values()
-                    .chain(model.abilities.values())
-                    .any(|page| page.sort.is_some())
-            }),
             equip_set_pieces: self
                 .equip_sets
                 .as_deref()
