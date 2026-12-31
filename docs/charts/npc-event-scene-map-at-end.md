@@ -15,6 +15,10 @@ An event script can replace the zone map with a scene map (opcode `34`). What br
   - A script runs opcode `34` again.
   - The client enters a zone.
 - The player keeps the position that the client had. Only the map around it differs.
+- The scene map gives the ground and the walls, so the player walks in the room and stops at its furniture.
+- The event end does not give the camera back to the player. The camera follows only while its flag `0x10352220` is 1.
+  Opcode `46` case 0 and case 3 and a zone entry set the flag. Opcode `46` case 1 clears it.
+  An event that is cut off before its own case 0 leaves the camera in place while the player walks away.
 
 ## Seen in a paired run
 
@@ -22,6 +26,22 @@ Western Adoulin (zone 256), event 185, cancelled by s2c `0x052` case 2 on its se
 The reference draws the event's room 3, 8 and 20 s after the cancel. The player, the NPC and the chest stand in that room.
 Kuluu draws the street from the first picture. The player position is the same in both and does not move.
 Evidence: `artifacts/implement-2d89/s81/cancelplace/`.
+
+A second run walked after the cancel. The reference player went 3.4, 0.2, 7.8 and 3.6 yalms in four steps and stopped at the furniture.
+The reference camera did not move. In Kuluu the player walked the street and the camera followed.
+Evidence: `artifacts/implement-2d89/s81/cancelwalk/`.
+
+Three server events were released while the script held the camera: zone 230 events 75 and 523, and zone 246 event 10010.
+The reference player then walked 17.5, 17.5 and 20.3 yalms, and the camera moved 0.0 yalms each time.
+In Kuluu the camera followed by 13.1, 11.4 and 5.8 yalms. The HUD is drawn in both.
+After event 75 the reference draws the street around the player, not the shop: the camera went to the player once and stayed there.
+That is the seat of an event whose mode word returns the player.
+Evidence: `artifacts/implement-2d89/s81/eventcamera/release/`.
+
+Three events that ended by their own script gave the camera back in both clients: 234/61, 236/70 and 246/10010.
+Evidence: `artifacts/implement-2d89/s81/eventcamera/`.
+
+Of 5889 events that take the camera in the event DATs, 110 have no case 0 or 3 of their own.
 
 ## Where it was read
 
@@ -32,7 +52,7 @@ Evidence: `artifacts/implement-2d89/s81/cancelplace/`.
 
 ## Unknowns
 
-- Whether the player walks on the ground of the scene map after the end, or on that of the zone.
+- Whether the camera stays after an Escape that the script allows. Escape did not end event 75 in either client.
 - Whether the zone's own NPCs that the script hid come back in the scene map. The event's NPC and one other player were drawn.
 - Whether a normal end differs in a picture. Only the cancel was compared; the normal end is read from the code.
 - Calls through a pointer would not show in the caller lists.

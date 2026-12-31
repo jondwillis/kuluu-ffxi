@@ -1396,6 +1396,15 @@
    "bead": "kuluu-next-ptu4.47",
    "evidence": "artifacts/implement-2d89/s81/tradekeys/trade.png; artifacts/implement-2d89/s81/tradekeys/result.txt",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Model pulse of the sub-target candidate: red out of range, party row <stpt>, and area member with Area Display on and off",
+   "status": "matched",
+   "reason": "Red arrow at 21.6 yalms: three selection pulses, then no pulse. <stpt> on a member at 20.2 yalms: the member pulses. Curaga on self: the area member pulses with Area Display on and stays flat with it off. Same in both clients.",
+   "bead": "kuluu-next-fk50.264",
+   "evidence": "artifacts/implement-2d89/s81/candname/sheet.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

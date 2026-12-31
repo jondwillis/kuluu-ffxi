@@ -52,6 +52,15 @@
    "residual_of": "ui-menus: Fighting with own status 1: the engaged Commands list stays on screen after chat, a weapon skill, an item on oneself, Check, an event and a fight that starts from the field",
    "basis": "Static reading in the Bead: no automatic reopen; world Confirm on the target opens the list. No trial: LSB never keeps status 1 across an event (LandSandBoat base, src/map/entities/char_entity.cpp, tryStartNextEvent: own status becomes 4 at the start and 0 at the end), and !cs 12 ended the fight in the w151 trial.",
    "reason": "LSB sets own status to 4 when an event starts and to 0 when it ends, so only a retail server can keep status 1 across an event."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Refusals left over: dim ability rows, type 20 TP, typed /mount wait, chair, furnishing on the other floor, charged item",
+   "feature_id": "ui-menus.refusals-left-over-dim-ability-rows-type-0e668e",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.28",
+   "basis": "Static read of game 30261102_0 (docs/charts/chat-client-side-lines.md on branch implement-2d89-s86); Kuluu has none of them. No client ran."
   }
  ]
 }
