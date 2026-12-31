@@ -1,0 +1,115 @@
+# Requests the reference builds and Kuluu did not send
+
+Read from the baseline game, build 2026-11-02 (30261102_0). No client or server ran.
+The id census with every sender is `docs/census/packet-handlers.md`. Its "Kuluu sends" column is older than this chart.
+The server answers below come from the LSB sources of the local trial server.
+
+The client puts each outbound packet in one queue function, `0x100FC510`. It takes the id first.
+171 places call it. They name 155 ids. One shared sender adds `0x10E`.
+All offsets count from the start of the packet. The first four bytes are the header.
+
+## The list
+
+Status `built` means built with this chart, with unit tests and no client trial.
+
+| Id | Kind | Trigger | Kuluu | Effect of the missing request |
+| --- | --- | --- | --- | --- |
+| `0x077` | change 4 | Distribution > Quartermaster, then a member; `/pcmd looter`, `/acmd looter` | built | The leader cannot give the treasure to one member |
+| `0x077` | change 5 | Distribution > Lottery in a party with a quartermaster | built | The leader cannot return to lots |
+| `0x070` | group 5 | `/acmd breakup` by the alliance leader | built | The command did nothing; the menu row worked |
+| `0x0E4` | - | `/lsmes level` | built | None on LSB, which only logs it |
+| `0x0E2` | level | `/lsmes level ls`, `ps` or `all` | built | The owner cannot change who writes the message |
+| `0x0E2` | text | `/lsmes clear`, `/lsmes <text>` | built | The message stays; Kuluu asked for it instead |
+| `0x11C` | 1 | `/partyrequestcmd remove <name>` | built | The command did nothing; the menu row worked |
+| `0x0A2` | number | `/random <number>` | built | None on LSB, which ignores the number |
+| `0x0C3` | number | `/makelinkshell <number>`, `/makelinkshell2 <number>` | built | Kuluu made a pearl; LSB refuses a number other than 0 |
+| `0x0D3` | 1, 2, 3 | Help Desk: GM call leaves | kuluu-next-dwfc.6.9 | No GM call |
+| `0x0D4` | count | Help Desk opens | kuluu-next-dwfc.6.9 | The server sends no call state |
+| `0x0D5` | 0 | Help Desk: first row of the GM answer list | kuluu-next-dwfc.6.9 | The GM answer stays unread |
+| `0x0F0` | 0 | Help Desk: the leaf that names the rescue action | kuluu-next-dwfc.6.9 | A stuck character is not moved |
+| `0x116` | 0, 1 | Status > Unity > Ranking Info opens, for each kind marked stale | kuluu-next-dwfc.6.10 | The window shows the values of the last zone-in |
+| `0x117` | 0 | Quests or Records of Eminence opens, once per arrived s2c `0x110` | kuluu-next-dwfc.6.10 | The same |
+| `0x01C` | 1 | The Weapon Skills list opens with no entry; `/weaponskill` finds none | kuluu-next-dwfc.6.11 | A lost list stays empty until the next zone |
+| `0x017` | - | An actor index takes another unique id before its earlier updates completed | kuluu-next-dwfc.6.11 | The actor can stay without data |
+| `0x052` | - | The equipment set editor: an item is chosen | kuluu-next-dwfc.6.12 | The server does not check the set |
+| `0x00D` | - | The answer to s2c `0x00B` on zone change and logout | kuluu-next-dwfc.6.13 | None on LSB |
+| `0x00F` | - | After the search comment `0x0E0` | kuluu-next-dwfc.6.13 | None on LSB |
+| `0x059` | 0, 1 | The end of a synthesis effect | kuluu-next-dwfc.6.13 | None on LSB |
+| `0x063` | `0x11` | The end of the dig motion | kuluu-next-dwfc.6.13 | None on LSB |
+| `0x066` | - | The older fishing request | kuluu-next-dwfc.6.13 | None; Kuluu sends `0x110`, and LSB treats both alike |
+| `0x112` | 2 | The map overlay | kuluu-next-dwfc.6.13 | None on LSB |
+| `0x0E0` | genre | Search > Edit Comment, a genre other than Exp. Party and Seek Party | kuluu-next-dwfc.6.13 | The comment is not stored |
+| `0x03C` | - | The blacklist is not loaded and a tell, `/blist`, poll, emote or party request needs it | kuluu-next-1yjl.85 (another owner) | The list stays empty if the login list is lost |
+| `0x01F` | - | The GM command line of an operator client | none | Not reachable for a player |
+
+Two kinds of ids need no work.
+
+- No caller in the reference: `0x00B`, `0x02A`, `0x035`, `0x038`, `0x039`, `0x072`, `0x073`, `0x075`, `0x082`, `0x08C`, `0x08D`, `0x0C9`, `0x0CA`, `0x0CD`, `0x0CE`, `0x0CF`, `0x0D0`, `0x0D1`, `0x0E9`, `0x0EC`, `0x101`, `0x111`, `0x11A`. A few of these have a caller that itself has none. For `0x08D` only a data table holds that caller.
+- No caller for one kind: `0x0DB` kinds 2 and 3, `0x0BE` kind 1, `0x117` kinds 1 and 2.
+
+## Treasure distribution
+
+1. Distribution opens a list of two rows for the party leader: Lottery, then Quartermaster.
+2. Enter on Lottery walks the own party. For each member with the quartermaster flag it sends one packet. Then the list closes.
+3. A party without a quartermaster sends nothing. The trial of 2026-11-13 saw this case.
+4. Enter on Quartermaster opens the member pick on the party list, as Chg. Leader does. Enter on a member sends one packet. The own row is accepted.
+5. The pick keeps the Party rows open afterwards. The client prints no line for either.
+6. `/pcmd looter <name>` and `/acmd looter <name>` send for any name. Without a name the client prints the name line, then the command error.
+
+The flag is bit 4 of the member flags, in s2c `0x0C8` at byte 6 of an entry and in s2c `0x0DD` at the attribute word.
+
+| Offset | Value |
+| --- | --- |
+| 4 | member name, 15 characters |
+| `0x14` | group kind: 0 party, 5 alliance |
+| `0x15` | change kind: 4 give the treasure, 5 end it |
+
+## Alliance breakup command
+
+`/acmd breakup` sends c2s `0x070` with group kind 5 only when the own flags hold the alliance leader bit.
+Anyone else sends nothing and sees no line. See `party-menu-actions.md#alliance-dissolve`.
+`/pcmd breakup` has the same test with the party leader bit. Kuluu sends that one for a member too; the server refuses it.
+
+## Linkshell message level
+
+These forms work for linkshell No.1 only. Without a shell the client prints the error line of the bare command.
+
+1. `/lsmes level` sends c2s `0x0E4`, 144 bytes. Offset 4 is `0xB0`, offset 7 is the inventory index of the shell, and offset 10 is a 16-bit count.
+2. The count rises by one before each send. It has 15 bits and is never 0.
+3. `/lsmes level ls`, `ps` and `all` send c2s `0x0E2`. Offset 4 is `0x20`. Offset 5 holds the level times 4: 0, 1 or 2. Offset 10 is the count, not raised.
+4. Any other word after `level` sends nothing.
+5. `/lsmes clear` stores an empty text. `/lsmes set <text>` and `/lsmes <text>` store the text.
+
+LSB changes the level for the owner of the shell and answers with s2c `0x0CC` in the result form. Kuluu prints nothing for that form.
+
+## Typed numbers
+
+`/random` and the make commands read their first word as a number: decimal, hexadecimal after `0x` or `$`, and binary after `%`.
+No word is 0. A word that is no number is -1 for `/random` and 0 for the make commands.
+`/random` puts the 32-bit value at offset 4. The make commands put the low byte at offset 4 and the slot number, 1 or 2, at offset 5.
+
+## Party request removal
+
+`/partyrequestcmd remove <name>` sends c2s `0x11C`, 12 bytes: the character id at 4, the entity index at 8 and kind 1 at 10.
+The index is 0 for a player outside the zone. The client prints no line.
+For an alter ego it prints error line `0xC4` and sends nothing. Kuluu does not have that line here.
+Kuluu knows names in the zone only. It sends nothing for another name, as for `add`.
+
+## Read at
+
+- Queue `0x100FC510`; submit `0x100FC620`.
+- Distribution rows `0x10207940`; Lottery `0x10206920`; Quartermaster pick `0x10206980`, callback `0x10206960`; sender `0x100E9560`.
+- `/pcmd` and `/acmd` `0x1007D3E0`; `/lsmes` `0x100805F0`; `/partyrequestcmd` `0x1007D9C0`.
+- `/random` `0x100799D0`; number parser `0x10079A00`; make commands `0x1007D110` and `0x1007D1D0`.
+- Help Desk: `0x0D4` `0x101133A0`, called when the page is built (`0x10219050`); `0x0D5` `0x101153D0`; `0x0F0` `0x100FC900`, called from `0x1021AE00`.
+- `0x116` `0x100996A0`, called from `0x1014D830`; `0x117` `0x100871A0`, called from `0x10233CB0`.
+- `0x01C` `0x100FCB10`; `0x017` `0x100FC980`; `0x059` `0x1009F4C0`; `0x063` `0x10088270`, called from `0x1008E740`.
+
+## Unknowns
+
+- These ids go out from Kuluu, but their kinds were not all compared: `0x028` from the linkshell menu, `0x04E` kinds 1 and `0x0F`, `0x053`, `0x05D`, `0x05E`, the triggers of `0x061`, `0x078` kind 5, `0x0A0`, `0x0A1`, `0x0C4`, `0x0E7`, `0x0E8`, `0x0EA`, `0x0F2`, `0x0F4` to `0x0F6`, `0x100`, `0x102`, `0x119`, and the kind `0x18` of `0x0B5` and `0x27` of `0x0B7`.
+- The caller that sends `0x112` with kind 1 was not found.
+- Whether `/lsmes set` takes one word or the rest of the line was not decided. The command reads one argument, but how the line is split was not read.
+- What the reference prints for the result form of s2c `0x0CC` was not read.
+- Which party table line follows a quartermaster change, and the line Distribution prints in such a party, were not read.
+- The count of `0x0E4` lives as long as the client in the reference. In Kuluu it restarts with each map session.

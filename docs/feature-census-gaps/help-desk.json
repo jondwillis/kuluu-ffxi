@@ -130,6 +130,23 @@
     "help-desk: Adventuring Primer page view: the pad left stick pans the page and the character stays",
     "help-desk: Adventuring Primer page view: the pad right stick zooms the page and the camera stays"
    ]
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk support tree: requests to the server (open, GM call, GM answer, rescue)",
+   "feature_id": "help-desk.help-desk-support-tree-requests-to-the-s-7e056f",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.9",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Shared server, outbound tap in both clients. The rescue moves the character; record and restore its place.",
+   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "0x0D3 field values per type"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

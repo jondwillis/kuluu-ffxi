@@ -8,6 +8,10 @@ pub const NO_PARTY: u8 = 3;
 /// `GROUP_TBL.PartyNo : 2` (vendor/server/src/map/packets/s2c/0x0c8_group_tbl.h GROUP_TBL).
 pub const PARTY_NO_MASK: u8 = 0x03;
 
+/// The quartermaster bit of a member's flags, in GROUP_TBL and in GROUP_LIST
+/// (`PartyRFlg` in the two headers).
+const QUARTERMASTER_FLAG: u32 = 1 << 4;
+
 /// One entry in the GROUP_TBL packet (12 bytes each, up to 20 entries).
 /// vendor/server/src/map/packets/s2c/0x0c8_group_tbl.h.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -34,6 +38,8 @@ pub enum GroupKind {
 pub struct GroupTbl {
     pub kind: GroupKind,
     pub members: Vec<GroupTblEntry>,
+    /// The members that collect their party's treasure.
+    pub quartermasters: Vec<u32>,
 }
 
 impl GroupTbl {
@@ -63,6 +69,7 @@ impl GroupTbl {
         const MAX_ENTRIES: usize = 20;
 
         let mut members = Vec::new();
+        let mut quartermasters = Vec::new();
         let entry_data = &body[ENTRY_START..];
         let entry_count = (entry_data.len() / ENTRY_SIZE).min(MAX_ENTRIES);
 
@@ -81,6 +88,9 @@ impl GroupTbl {
             let party_no = flags & PARTY_NO_MASK;
             let is_party_leader = (flags >> 2) & 1 == 1;
             let is_alliance_leader = (flags >> 3) & 1 == 1;
+            if u32::from(flags) & QUARTERMASTER_FLAG != 0 {
+                quartermasters.push(unique_no);
+            }
             let zone_no = u16::from_le_bytes(e[8..10].try_into().unwrap());
             members.push(GroupTblEntry {
                 unique_no,
@@ -102,7 +112,11 @@ impl GroupTbl {
             v => GroupKind::Unknown(v),
         };
 
-        Ok(Self { kind, members })
+        Ok(Self {
+            kind,
+            members,
+            quartermasters,
+        })
     }
 }
 
@@ -142,6 +156,9 @@ pub struct PartyListExtra {
 
     /// `GAttr.LevelSyncFlg`: the member is the Level Sync designee.
     pub is_level_sync: bool,
+
+    /// The member collects the party's treasure.
+    pub is_quartermaster: bool,
 
     pub name: Option<String>,
 }
@@ -253,6 +270,7 @@ impl PartyAttrs {
             is_alliance_leader,
             party_no,
             is_level_sync,
+            is_quartermaster: gattr & QUARTERMASTER_FLAG != 0,
             name,
         };
         Ok((attrs, extra))
@@ -854,6 +872,22 @@ mod group_tbl_tests {
         assert_eq!(mate.party_no, 2);
         assert!(!mate.is_party_leader);
         assert_eq!(mate.zone_no, 0);
+    }
+
+    #[test]
+    fn group_tbl_and_group_list_read_the_quartermaster_bit() {
+        let mut body = vec![0u8; 4 + 2 * 12];
+        body[4..16].copy_from_slice(&entry(5, 1, 0b0_0100, 1));
+        body[16..28].copy_from_slice(&entry(6, 2, 0b1_0000, 1));
+        let tbl = GroupTbl::decode(&body).unwrap();
+        assert_eq!(tbl.quartermasters, [6]);
+        assert!(!tbl.members[1].is_party_leader);
+
+        let mut list = vec![0u8; 60];
+        list[16] = 0b1_0000;
+        let (_, extra) = PartyAttrs::decode_group_list(&list).unwrap();
+        assert!(extra.is_quartermaster);
+        assert!(!extra.is_party_leader && !extra.is_level_sync);
     }
 
     #[test]

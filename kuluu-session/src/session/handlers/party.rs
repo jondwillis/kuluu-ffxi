@@ -67,6 +67,7 @@ pub(super) fn handle(
         sysmes_resolver: sysmes,
         party_poll,
         party_names,
+        party_loot,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -128,6 +129,10 @@ pub(super) fn handle(
                     return true;
                 }
                 party_names.table(tbl.members.iter().map(|m| m.unique_no));
+                party_loot.table(
+                    tbl.members.iter().map(|m| (m.unique_no, m.party_no)),
+                    &tbl.quartermasters,
+                );
                 chat_receipts.party_mut().replace(
                     tbl.members.iter().map(|m| (m.unique_no, m.party_no)),
                     self_char_id,
@@ -241,6 +246,12 @@ pub(super) fn handle(
                     attrs.unique_no == self_char_id,
                     extra.name.is_some(),
                 );
+                party_loot.list(
+                    attrs.unique_no,
+                    extra.party_no,
+                    extra.name.as_deref(),
+                    extra.is_quartermaster,
+                );
                 chat_receipts.party_mut().set_party(
                     attrs.unique_no,
                     extra.party_no,
@@ -264,6 +275,12 @@ pub(super) fn handle(
                     return true;
                 }
                 party_names.add(attrs.unique_no, extra.name.is_some());
+                party_loot.list(
+                    attrs.unique_no,
+                    extra.party_no,
+                    extra.name.as_deref(),
+                    extra.is_quartermaster,
+                );
                 let _ = event_tx.send(AgentEvent::PartyMemberAdded {
                     member: group_list2_member(&attrs, &extra),
                 });

@@ -688,14 +688,14 @@ const ALLIANCE_PARTY_LEADER_ROWS: &[PartyRow; LEADER_ROWS.len()] = &{
 /// The leader's treasure method list. It replaces the Party rows.
 pub const DISTRIBUTION_ROWS: &[PartyRow] = &[
     PartyRow {
-        intent: PartyIntent::DistributionMethod,
+        intent: PartyIntent::DistributionLottery,
         ..row(
             "Lottery",
             "Temporarily pool all treasure and have members cast lots over ownership of each item.",
         )
     },
     PartyRow {
-        intent: PartyIntent::DistributionMethod,
+        intent: PartyIntent::DistributionQuartermaster,
         ..row(
             "Quartermaster",
             "Select a representative to collect all treasure and to decide on ownership of each item.",

@@ -5469,8 +5469,11 @@ pub enum AgentCommand {
     RequestMapMarkers,
 
     /// c2s 0x0A2: roll the `/random` dice. The server answers every player in
-    /// range with message 88.
-    RollDice,
+    /// range with message 88. `number` is the number after the command.
+    RollDice {
+        #[serde(default)]
+        number: u32,
+    },
 
     /// c2s 0x01E: offer to join a party. The text already holds the target
     /// suffix the reference adds.
@@ -5788,6 +5791,26 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// Give a member of the own party the treasure (c2s 0x077). The name goes
+    /// to the server as typed.
+    PartyQuartermaster {
+        name: String,
+    },
+
+    /// End the quartermaster setting of the own party (c2s 0x077, once for
+    /// each member that has it). A party without one sends nothing.
+    PartyLottery,
+
+    /// [`Self::PartyQuartermaster`] for the alliance.
+    AllianceQuartermaster {
+        name: String,
+    },
+
+    /// Withdraw the request to join the party of `name` (c2s 0x11C).
+    PartyRequestRemove {
+        name: String,
+    },
+
     /// `/nominate` and `/propose`: open a poll with the argument text, or
     /// close the active one when the text is empty (c2s 0x0A0). The server
     /// decides which; the client does not parse the text.
@@ -6045,8 +6068,11 @@ pub enum AgentCommand {
     },
 
     /// Create a linkpearl from the shell equipped as No.1, or as No.2 when `second` (c2s 0x0C3).
+    /// `number` is the number after the command.
     LinkshellCreatePearl {
         second: bool,
+        #[serde(default)]
+        number: u8,
     },
 
     /// Ask for the message of the shell at inventory `index`, equipped as No.1
@@ -6069,6 +6095,14 @@ pub enum AgentCommand {
     LinkshellSetMessage {
         index: u8,
         text: String,
+    },
+
+    /// Store who may write the message of the shell at inventory `index`,
+    /// equipped as No.1 (c2s 0x0E2), or ask for it with no `level` (c2s 0x0E4).
+    LinkshellMessageLevel {
+        index: u8,
+        #[serde(default)]
+        level: Option<LinkshellPostLevel>,
     },
 
     /// Give the named member of the No.1 linkshell a new item kind (c2s 0x077).
@@ -6230,6 +6264,15 @@ pub enum AgentCommand {
 pub enum LinkshellMemberRank {
     Pearlsack = 2,
     Linkpearl = 3,
+}
+
+/// The lowest item kind whose holders may write the linkshell message. The
+/// discriminant is the level c2s 0x0E2 carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LinkshellPostLevel {
+    Linkshell = 0,
+    Pearlsack = 1,
+    Linkpearl = 2,
 }
 
 impl AgentCommand {

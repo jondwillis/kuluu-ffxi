@@ -17,6 +17,8 @@ pub mod c2s {
     pub const LINKSHELL_SLOT_REQUEST: u16 = 0x0E1;
     /// Stores the shell message; the server answers with s2c 0x0CC.
     pub const LINKSHELL_SET_MESSAGE: u16 = 0x0E2;
+    /// Asks who may write the shell message.
+    pub const LINKSHELL_MESSAGE_LEVEL_REQUEST: u16 = 0x0E4;
 
     // GP_CLI_COMMAND_CLISTATUS, vendor/server/src/map/packets/c2s/0x061_clistatus.h.
     // Requests the local player's status block; the server answers with

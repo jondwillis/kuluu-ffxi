@@ -6485,7 +6485,7 @@ fn std_message_reads_its_string_parameters() {
 
 #[test]
 fn dice_request_is_the_header_and_one_zero_word() {
-    let packet = build_subpacket_dice(0x2e);
+    let packet = build_subpacket_dice(0x2e, 0);
     assert_eq!(packet, [0xa2, 0x04, 0x2e, 0x00, 0, 0, 0, 0]);
 }
 

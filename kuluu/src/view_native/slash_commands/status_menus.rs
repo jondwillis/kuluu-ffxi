@@ -11,9 +11,14 @@ pub(crate) const STATUS_MENU_COMMANDS: &[Command] = &[
     Command {
         names: &["random"],
         set: CommandSet::Retail,
-        usage: "",
+        usage: "[number]",
         summary: "roll a die; players in range see the result",
-        handler: |_| SlashOutcome::Command(AgentCommand::RollDice),
+        handler: |c| {
+            let number = c.rest.split_whitespace().next();
+            SlashOutcome::Command(AgentCommand::RollDice {
+                number: number.map_or(0, |word| typed_number(word).unwrap_or(u32::MAX)),
+            })
+        },
     },
     Command {
         names: &["sit"],

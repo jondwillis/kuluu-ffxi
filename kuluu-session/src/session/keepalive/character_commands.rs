@@ -1,6 +1,13 @@
 //! Agent commands for settings, social lists, status, equipment, inventory and the delivery box.
 
 use super::*;
+use crate::session::linkshell_level::{
+    build_subpacket_linkshell_message_level, next_linkshell_level_ask,
+};
+use crate::session::party_loot::{
+    build_subpacket_alliance_quartermaster, build_subpacket_group_lottery,
+    build_subpacket_group_quartermaster,
+};
 
 /// The System level in the config word: a 2-bit value at bits 11 and 12.
 const CHAT_SYSTEM_LEVEL_SHIFT: u32 = 11;
@@ -196,7 +203,11 @@ impl Keepalive<'_> {
                     }
                 }
             }
-            AgentCommand::PartyRequest { name } => {
+            AgentCommand::PartyRequest { name } | AgentCommand::PartyRequestRemove { name } => {
+                let build = match command {
+                    AgentCommand::PartyRequestRemove { .. } => build_subpacket_party_request_remove,
+                    _ => build_subpacket_party_request,
+                };
                 let target =
                     party_invite_target(name, &self.ctx.name_cache, Some(self.self_char_id));
                 match target {
@@ -207,7 +218,7 @@ impl Keepalive<'_> {
                             .iter()
                             .find_map(|(index, known)| (*known == id).then_some(*index))
                             .unwrap_or(0);
-                        Some(build_subpacket_party_request(self.sub_seq, id, index))
+                        Some(build(self.sub_seq, id, index))
                     }
                     None => {
                         tracing::info!(%name, "party request: name not known; nothing sent");
@@ -224,6 +235,12 @@ impl Keepalive<'_> {
             }
             AgentCommand::PartyLeader { name } => {
                 Some(build_subpacket_group_leader(self.sub_seq, name))
+            }
+            AgentCommand::PartyQuartermaster { name } => {
+                Some(build_subpacket_group_quartermaster(self.sub_seq, name))
+            }
+            AgentCommand::AllianceQuartermaster { name } => {
+                Some(build_subpacket_alliance_quartermaster(self.sub_seq, name))
             }
             AgentCommand::AllianceLeader { name } => {
                 Some(build_subpacket_alliance_leader(self.sub_seq, name))
@@ -308,6 +325,9 @@ impl Keepalive<'_> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyQuartermaster { .. }
+            | AgentCommand::AllianceQuartermaster { .. }
+            | AgentCommand::PartyRequestRemove { .. }
             | AgentCommand::PartyLevelSync { .. }
             | AgentCommand::AllianceLeader { .. }
             | AgentCommand::AllianceKick { .. }
@@ -345,6 +365,15 @@ impl Keepalive<'_> {
                         let _ = self.event_tx.send(AgentEvent::PartyMemberListRequested);
                     }
                 }
+            }
+            AgentCommand::PartyLottery => {
+                for name in self.ctx.party_loot.quartermasters(self.self_char_id) {
+                    let payload = build_subpacket_group_lottery(self.sub_seq, &name);
+                    self.send_or_report(&payload, "party lottery").await;
+                }
+            }
+            AgentCommand::LinkshellMessageLevel { index, level } => {
+                self.send_linkshell_level(index, level).await;
             }
             command @ (AgentCommand::LinkshellName { .. }
             | AgentCommand::LinkshellEquip { .. }
@@ -578,25 +607,30 @@ impl Keepalive<'_> {
             }
             AgentCommand::LinkRequestCancel { target_id } => {
                 let payload = build_subpacket_link_request_cancel(self.sub_seq, target_id);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, target_id, "link request cancel send failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("link request cancel send: {e}"),
-                    });
-                }
+                self.send_or_report(&payload, "link request cancel send")
+                    .await;
             }
             _ => unreachable!("on_command routes no other command here"),
         }
         Ok(Flow::Next)
+    }
+
+    async fn send_linkshell_level(
+        &mut self,
+        index: u8,
+        level: Option<crate::state::LinkshellPostLevel>,
+    ) {
+        if level.is_none() {
+            self.ctx.linkshell_level_asks = next_linkshell_level_ask(self.ctx.linkshell_level_asks);
+        }
+        let payload = build_subpacket_linkshell_message_level(
+            self.sub_seq,
+            index,
+            level,
+            self.ctx.linkshell_level_asks,
+        );
+        self.send_or_report(&payload, "linkshell message level")
+            .await;
     }
 
     /// Sends one subpacket built with the current sequence number. A failure

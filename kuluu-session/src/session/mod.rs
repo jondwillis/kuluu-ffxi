@@ -46,6 +46,8 @@ mod combat_popups;
 mod guild_shop;
 mod key_items;
 pub(crate) mod level_up_hold;
+mod linkshell_level;
+mod party_loot;
 mod party_names;
 mod party_poll;
 pub(crate) mod rest_send_gate;
@@ -937,6 +939,8 @@ async fn run_map_session(
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
         party_names: Default::default(),
+        party_loot: Default::default(),
+        linkshell_level_asks: 0,
         chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(
