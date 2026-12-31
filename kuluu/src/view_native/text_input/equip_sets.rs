@@ -9,9 +9,11 @@ use ffxi_dat::item_dat::ItemTable;
 use ffxi_dat::{menu_text::MENU_LABEL_FILE_ID, MenuTextTable};
 use kuluu_session::state::{EquipSetEntry, StyleLockMode};
 
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::equip_set::{
-    apply_plan, default_name, piece_row_index, piece_rows, EditList, EquipSet, EquipSetAsk,
-    EquipmentSets, NAME_MAX, STORAGE_CHOICES,
+    apply_plan, default_name, grid_rows, piece_row_index, piece_rows, waiting_slots, EditList,
+    EquipSet, EquipSetAsk, EquipmentSets, PieceChoice, PieceFirst, SetPiece, NAME_MAX,
+    STORAGE_CHOICES,
 };
 use kuluu_render::hud::equipment_screen::EquipmentItemOrder;
 use kuluu_render::hud::macro_menu::equip_set_option::{
@@ -72,6 +74,8 @@ enum Handled {
     Passed,
     /// Claimed, and Style Lock was chosen on this filled set.
     LockStyle(u8),
+    /// Claimed, and the piece choice was refused.
+    Refused,
 }
 
 /// The sets and the session an option changes.
@@ -85,6 +89,8 @@ struct SetSession<'w> {
     style_lock: Option<ResMut<'w, StyleLockState>>,
     item_order: Option<Res<'w, EquipmentItemOrder>>,
     real_time: Option<Res<'w, Time<Real>>>,
+    sounds: Option<Res<'w, SystemSfxTable>>,
+    sfx: Option<MessageWriter<'w, SfxEvent>>,
 }
 
 /// How a set is worn: the equip command sink, the item names for the
@@ -146,6 +152,8 @@ fn equip_set_input_system(
         mut style_lock,
         item_order,
         real_time,
+        sounds,
+        sfx,
     } = session;
     let no_order = EquipmentItemOrder::default();
     let order = item_order.as_deref().unwrap_or(&no_order);
@@ -175,7 +183,7 @@ fn equip_set_input_system(
         items: items.as_deref(),
         now: real_time.as_deref().map(Time::elapsed),
     };
-    let mut locked = Vec::new();
+    let mut outcomes = Vec::new();
     for key in keys {
         if !stack.current().is_some_and(|l| owns_equip_sets(l.kind)) {
             break;
@@ -192,18 +200,26 @@ fn equip_set_input_system(
         if handled != Handled::Passed {
             claims.claim(&key);
         }
-        if let Handled::LockStyle(set) = handled {
-            locked.push(set);
-        }
+        outcomes.push(handled);
     }
     for slot in clicked {
         let Some(level) = stack.current_mut().filter(|l| owns_equip_sets(l.kind)) else {
             continue;
         };
         level.cursor = slot;
-        locked.extend(confirm(stack, &mut sets, &mut scene_state, &send, order));
+        outcomes.push(confirm(stack, &mut sets, &mut scene_state, &send, order));
     }
-    for set in locked {
+    // The error cue answers the confirm, so the menu plays no other sound for it.
+    if outcomes.contains(&Handled::Refused) {
+        let error = sounds.as_deref().and_then(|table| table.ui_menu_error);
+        if let (Some(mut sfx), Some(se_id)) = (sfx, error) {
+            sfx.write(SfxEvent::new(se_id));
+        }
+    }
+    for handled in outcomes {
+        let Handled::LockStyle(set) = handled else {
+            continue;
+        };
         let Some(chosen) = sets.get(set) else {
             continue;
         };
@@ -228,8 +244,8 @@ fn equip_set_input_system(
 
 /// The set list's Style Lock on a filled set: the `/lockstyleset` request
 /// with its menu flag, then the client's own line, ahead of the server's
-/// status line. Whether the reference holds this row to the typed commands'
-/// repeat wait is unobserved, so it is not held to it.
+/// status line. The reference holds this row to the typed commands' repeat
+/// wait (docs/charts/packet-request-bytes.md, Send interval). This does not.
 fn lock_style(
     chosen: &EquipSet,
     set: u8,
@@ -292,11 +308,26 @@ fn equip_set_key(
     let confirm_key = bindings.matches_logical(Action::NavConfirm, key);
     let (dx, dy) = nav_step(key, bindings);
     match kind {
-        MenuKind::EquipSets { .. } | MenuKind::EquipSetOptions { .. } if confirm_key => {
-            match confirm(stack, sets, scene_state, send, order) {
-                Some(set) => Handled::LockStyle(set),
-                None => Handled::Claimed,
+        MenuKind::EquipSetEdit { .. }
+            if bindings.matches_logical(Action::SelectActiveWindow, key) =>
+        {
+            switch_order(sets);
+            Handled::Claimed
+        }
+        // Cancel gives up the waiting piece before it closes the window.
+        MenuKind::EquipSetEdit { .. }
+            if bindings.matches_logical(Action::NavCancel, key) && piece_waits(sets) =>
+        {
+            if let Some(chosen) = &mut sets.editor.piece_first {
+                chosen.waiting = None;
             }
+            Handled::Claimed
+        }
+        MenuKind::EquipSetEdit { set }
+            if (dx != 0 || dy != 0) && sets.editor.piece_first.is_some() =>
+        {
+            step_piece_first(stack, sets, &scene_state.snapshot, order, set, (dx, dy));
+            Handled::Claimed
         }
         MenuKind::EquipSetConfirm { .. } if dx != 0 || dy != 0 => {
             if let Some(level) = stack.current_mut() {
@@ -335,16 +366,141 @@ fn equip_set_key(
             }
             Handled::Claimed
         }
-        MenuKind::EquipSetConfirm { .. }
+        MenuKind::EquipSets { .. }
+        | MenuKind::EquipSetOptions { .. }
+        | MenuKind::EquipSetConfirm { .. }
         | MenuKind::EquipSetEdit { .. }
         | MenuKind::EquipSetPiece { .. }
         | MenuKind::EquipSetStorage { .. }
             if confirm_key =>
         {
-            confirm(stack, sets, scene_state, send, order);
-            Handled::Claimed
+            confirm(stack, sets, scene_state, send, order)
         }
         _ => Handled::Passed,
+    }
+}
+
+/// Whether a piece chosen first waits for its slot.
+fn piece_waits(sets: &EquipmentSets) -> bool {
+    let order = sets.editor.piece_first;
+    order.is_some_and(|order| order.waiting.is_some())
+}
+
+/// The window key in the Edit window. It does nothing while a chosen piece waits for its slot.
+fn switch_order(sets: &mut EquipmentSets) {
+    if piece_waits(sets) {
+        return;
+    }
+    sets.editor.piece_first = match sets.editor.piece_first {
+        Some(_) => None,
+        None => Some(PieceFirst::default()),
+    };
+    sets.piece_view = Default::default();
+}
+
+/// A direction key in the piece-first order: it moves the list's row, or the grid cursor among
+/// the slots that the waiting piece can take. There Up and Down do nothing.
+fn step_piece_first(
+    stack: &mut MenuStack,
+    sets: &mut EquipmentSets,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    order: &EquipmentItemOrder,
+    set: u8,
+    (dx, dy): (i32, i32),
+) {
+    let Some(PieceFirst { cursor, waiting }) = sets.editor.piece_first else {
+        return;
+    };
+    let Some(piece) = waiting else {
+        let total = grid_rows(snapshot, sets.editor, order).len() + 1;
+        let cursor = if dx == 0 {
+            step_within(cursor, dy, total)
+        } else {
+            sets.piece_view.page_keeping_row(cursor, total, dx > 0)
+        };
+        sets.piece_view.follow(cursor, total);
+        sets.editor.piece_first = Some(PieceFirst { cursor, waiting });
+        return;
+    };
+    let slots = sets.get(set).and_then(|value| waiting_slots(value, piece));
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let slot = u8::try_from(level.cursor).unwrap_or(0);
+    level.cursor = usize::from(match slots {
+        None => kuluu_render::hud::equipment_screen::grid_move(slot, dx, dy),
+        Some(slots) if dx != 0 && !slots.is_empty() => {
+            let at = slots.iter().position(|&s| s == slot).unwrap_or(0);
+            slots[(at + slots.len()).saturating_add_signed(dx as isize) % slots.len()]
+        }
+        Some(_) => slot,
+    });
+}
+
+/// Enter in the piece-first order: on a list row the piece waits and the grid cursor goes to a
+/// slot that takes it; on the grid the piece goes to the slot and the list takes the keys again.
+fn confirm_piece_first(
+    stack: &mut MenuStack,
+    sets: &mut EquipmentSets,
+    scene_state: &SceneState,
+    send: &Wear,
+    order: &EquipmentItemOrder,
+    (set, slot): (u8, u8),
+    chosen: PieceFirst,
+) -> Handled {
+    if let Some(piece) = chosen.waiting {
+        sets.editor.piece_first = Some(PieceFirst {
+            waiting: None,
+            ..chosen
+        });
+        return choose(sets, send, set, slot, piece);
+    }
+    let Some(index) = piece_row_index(chosen.cursor) else {
+        open_storage(stack, sets, set, slot);
+        return Handled::Claimed;
+    };
+    let rows = grid_rows(&scene_state.snapshot, sets.editor, order);
+    let Some(piece) = rows.get(index).map(|row| row.piece) else {
+        return Handled::Claimed;
+    };
+    sets.editor.piece_first = Some(PieceFirst {
+        waiting: Some(piece),
+        ..chosen
+    });
+    let slots = sets.get(set).and_then(|value| waiting_slots(value, piece));
+    if let (Some(level), Some(&first)) = (
+        stack.current_mut(),
+        slots.as_deref().and_then(<[u8]>::first),
+    ) {
+        level.cursor = usize::from(first);
+    }
+    Handled::Claimed
+}
+
+/// Puts `piece` in a slot, and asks the server about an item.
+fn choose(sets: &mut EquipmentSets, send: &Wear, set: u8, slot: u8, piece: SetPiece) -> Handled {
+    match sets.choose_piece(set, usize::from(slot), piece, send.now) {
+        PieceChoice::Stored => Handled::Claimed,
+        PieceChoice::Refused => Handled::Refused,
+        PieceChoice::Check(check) => {
+            (send.send)(AgentCommand::CheckEquipSetPiece {
+                equip_slot: check.slot,
+                piece: check.piece,
+                pieces: check.pieces,
+            });
+            Handled::Claimed
+        }
+    }
+}
+
+/// Opens the container list on the container that the piece list shows.
+fn open_storage(stack: &mut MenuStack, sets: &EquipmentSets, set: u8, slot: u8) {
+    stack.push(MenuKind::EquipSetStorage { set, slot });
+    let listed = STORAGE_CHOICES
+        .iter()
+        .position(|&container| container == sets.editor.container);
+    if let Some(level) = stack.current_mut() {
+        level.cursor = listed.unwrap_or(0);
     }
 }
 
@@ -413,13 +569,15 @@ fn confirm(
     scene_state: &mut SceneState,
     send: &Wear,
     order: &EquipmentItemOrder,
-) -> Option<u8> {
-    let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
+) -> Handled {
+    let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
+        return Handled::Claimed;
+    };
     match kind {
         MenuKind::EquipSets { page } => {
             let set = list_index(page, cursor);
             if sets.naming.as_ref().is_some_and(|(s, _)| *s == set) {
-                return None;
+                return Handled::Claimed;
             }
             sets.naming = None;
             stack.push(MenuKind::EquipSetOptions { set });
@@ -435,38 +593,28 @@ fn confirm(
         }
         MenuKind::EquipSetEdit { set } => {
             let slot = u8::try_from(cursor).unwrap_or(0);
+            if let Some(chosen) = sets.editor.piece_first {
+                let at = (set, slot);
+                return confirm_piece_first(stack, sets, scene_state, send, order, at, chosen);
+            }
             // Each slot list opens on Inventory.
             sets.piece_view = Default::default();
             sets.editor = EditList {
                 container: 0,
                 sorted: true,
+                piece_first: None,
             };
             stack.push(MenuKind::EquipSetPiece { set, slot });
         }
         MenuKind::EquipSetPiece { set, slot } => match piece_row_index(cursor) {
-            None => {
-                stack.push(MenuKind::EquipSetStorage { set, slot });
-                let listed = STORAGE_CHOICES
-                    .iter()
-                    .position(|&container| container == sets.editor.container);
-                if let Some(level) = stack.current_mut() {
-                    level.cursor = listed.unwrap_or(0);
-                }
-            }
+            None => open_storage(stack, sets, set, slot),
             Some(index) => {
                 let container = sets.editor.container;
                 let rows = piece_rows(&scene_state.snapshot, slot, container, order);
-                if let Some(row) = rows.get(index) {
-                    let check = sets.choose_piece(set, usize::from(slot), row.piece, send.now);
-                    if let Some(check) = check {
-                        (send.send)(AgentCommand::CheckEquipSetPiece {
-                            equip_slot: check.slot,
-                            piece: check.piece,
-                            pieces: check.pieces,
-                        });
-                    }
-                }
                 stack.pop();
+                if let Some(row) = rows.get(index) {
+                    return choose(sets, send, set, slot, row.piece);
+                }
             }
         },
         MenuKind::EquipSetStorage { .. } => {
@@ -478,7 +626,7 @@ fn confirm(
         }
         _ => {}
     }
-    None
+    Handled::Claimed
 }
 
 fn option(
@@ -488,7 +636,7 @@ fn option(
     send: &Wear,
     set: u8,
     row: usize,
-) -> Option<u8> {
+) -> Handled {
     let ask = |stack: &mut MenuStack, ask: EquipSetAsk| {
         stack.pop();
         stack.push(MenuKind::EquipSetConfirm { set, ask });
@@ -527,11 +675,13 @@ fn option(
         // Style Lock: an empty set only returns to the list.
         STYLE_LOCK => {
             stack.pop();
-            return sets.get(set).filter(|s| !s.is_empty()).map(|_| set);
+            if sets.get(set).is_some_and(|s| !s.is_empty()) {
+                return Handled::LockStyle(set);
+            }
         }
         _ => {}
     }
-    None
+    Handled::Claimed
 }
 
 fn answer_yes(sets: &mut EquipmentSets, scene_state: &SceneState, set: u8, ask: EquipSetAsk) {
@@ -631,7 +781,6 @@ fn game_line(log_mode: u8, text: String) -> kuluu_snapshot::ChatLine {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::hud::equip_set::SetPiece;
 
     fn app_at(kind: MenuKind) -> App {
         app_with_commands(kind).0
@@ -1013,6 +1162,106 @@ mod tests {
         assert_eq!(main_piece(&app), SetPiece::Remove, "one answer acts once");
     }
 
+    fn window_key(app: &mut App) {
+        let key = [Key::Character("f".into()), Key::Character("+".into())]
+            .into_iter()
+            .find(|key| {
+                let bindings = app.world().resource::<Bindings>();
+                bindings.matches_logical(Action::SelectActiveWindow, key)
+            })
+            .expect("the window key is bound");
+        tap(app, key);
+    }
+
+    fn piece_first(app: &App) -> Option<PieceFirst> {
+        sets(app).editor.piece_first
+    }
+
+    #[test]
+    fn the_window_key_puts_the_piece_before_the_slot() {
+        let edit = MenuKind::EquipSetEdit { set: 2 };
+        let (mut app, mut rx) = app_with_commands(edit);
+        hold(&mut app, 0, 1, BRONZE_DAGGER);
+        tap(&mut app, Key::ArrowDown);
+        window_key(&mut app);
+        assert_eq!(piece_first(&app), Some(PieceFirst::default()));
+        downs(&mut app, 3);
+        assert_eq!(piece_first(&app).unwrap().cursor, 3);
+        assert_ne!(top(&app).1, 0, "the grid cursor stays");
+        tap(&mut app, Key::Enter);
+        let dagger = SetPiece::Item {
+            item_no: BRONZE_DAGGER,
+            container: 0,
+            index: 1,
+        };
+        assert_eq!(piece_first(&app).unwrap().waiting, Some(dagger));
+        assert_eq!(top(&app), (edit, 0), "the first slot that takes it");
+        assert_eq!(asked(&mut rx), None);
+
+        window_key(&mut app);
+        assert_eq!(piece_first(&app).unwrap().waiting, Some(dagger));
+        tap(&mut app, Key::ArrowDown);
+        assert_eq!(top(&app).1, 0);
+        tap(&mut app, Key::ArrowRight);
+        assert_eq!(top(&app).1, 1);
+        tap(&mut app, Key::ArrowRight);
+        assert_eq!(top(&app).1, 0, "only Main and Sub take a dagger");
+        tap(&mut app, Key::ArrowLeft);
+        tap(&mut app, Key::Enter);
+        assert_eq!(asked(&mut rx), Some((1, dagger)));
+        let after = piece_first(&app).unwrap();
+        assert_eq!((after.cursor, after.waiting), (3, None));
+
+        window_key(&mut app);
+        assert_eq!(piece_first(&app), None);
+        assert_eq!(top(&app).0, edit);
+    }
+
+    #[test]
+    fn cancel_gives_up_the_waiting_piece_before_it_closes_the_window() {
+        let edit = MenuKind::EquipSetEdit { set: 2 };
+        let (mut app, _rx) = app_with_commands(edit);
+        window_key(&mut app);
+        downs(&mut app, 1);
+        tap(&mut app, Key::Enter);
+        assert_eq!(piece_first(&app).unwrap().waiting, Some(SetPiece::Remove));
+        tap(&mut app, Key::Escape);
+        assert_eq!(top(&app).0, edit);
+        assert_eq!(piece_first(&app).unwrap().waiting, None);
+        tap(&mut app, Key::Escape);
+        assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        app.update();
+        assert_eq!(piece_first(&app), None);
+    }
+
+    #[test]
+    fn a_refused_choice_plays_the_error_sound() {
+        let (mut app, mut rx) = app_with_commands(MenuKind::EquipSetEdit { set: 2 });
+        app.insert_resource(SystemSfxTable {
+            ui_menu_error: Some(4),
+            ..Default::default()
+        });
+        app.init_resource::<Time<Real>>();
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .advance_by(std::time::Duration::from_secs(5));
+        let errors = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .filter(|event| event.se_id == 4)
+                .count()
+        };
+        ask_about_a_dagger(&mut app);
+        assert!(asked(&mut rx).is_some());
+        assert_eq!(errors(&mut app), 0);
+        tap(&mut app, Key::Enter);
+        downs(&mut app, 3);
+        tap(&mut app, Key::Enter);
+        assert_eq!(asked(&mut rx), None, "a choice inside the hold-off");
+        assert_eq!(errors(&mut app), 1);
+    }
+
     #[test]
     fn an_answer_after_the_editor_closed_changes_no_set() {
         let (mut app, _rx) = app_with_commands(MenuKind::EquipSetEdit { set: 2 });
@@ -1123,7 +1372,8 @@ mod tests {
             sets(&app).editor,
             kuluu_render::hud::equip_set::EditList {
                 container: MOG_WARDROBE,
-                sorted: true
+                sorted: true,
+                piece_first: None,
             },
             "the grid keeps the last list"
         );

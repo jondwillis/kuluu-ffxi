@@ -610,6 +610,18 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.8",
    "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran. Built uncompiled; checks g460 to g462."
+  },
+  {
+   "family": "party",
+   "scenario": "/vote for a poll whose proposer is on the blacklist: no vote, the command error",
+   "feature_id": "party.vote-for-a-poll-whose-proposer-is-on-the-da2582",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "basis": "Static read of the vote sender (0x100798E0, 0x100E0A50).",
+   "reachability": "Shared server; check g481.",
+   "chart": "docs/charts/packet-request-bytes.md#polls",
+   "chart_game": "30261102_0"
   }
  ]
 }

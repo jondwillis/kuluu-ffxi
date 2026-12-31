@@ -485,6 +485,18 @@
    "chart": "docs/charts/packet-request-bytes.md#logout",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Emote List pick refused inside 1 s: the command error without the echo of the line",
+   "feature_id": "slash-commands.emote-list-pick-refused-inside-1-s-the-c-bee5aa",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "basis": "Static read of the Emote List pick (0x10226500, 0x10080DC0). Kuluu shows the echo too.",
+   "reachability": "Shared server; two picks inside 1 s.",
+   "chart": "docs/charts/packet-request-bytes.md#what-a-refusal-shows",
+   "chart_game": "30261102_0"
   }
  ]
 }

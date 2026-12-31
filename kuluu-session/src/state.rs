@@ -3171,6 +3171,7 @@ impl SessionState {
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
             | AgentEvent::EquipSetChecked { .. }
+            | AgentEvent::RequestRefused { .. }
             | AgentEvent::ChatLine { .. }
             | AgentEvent::LogoutCountdown { .. }
             | AgentEvent::LogoutCountdownCancelled
@@ -3473,6 +3474,11 @@ pub enum AgentEvent {
     /// An s2c 0x116: the checked pieces of the set in the equipment set editor.
     EquipSetChecked {
         pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
+    },
+    /// The session did not send a request, and the player sees that: a request of the same
+    /// packet id left under 1 s ago, or a `/vote` named a blacklisted player.
+    RequestRefused {
+        packet_id: u16,
     },
     /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
     GmTellPrompt {

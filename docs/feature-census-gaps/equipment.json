@@ -138,8 +138,8 @@
    "owner_bead": "kuluu-next-dwfc.6.25",
    "confidence": "exists",
    "basis": "Static read of the set editor (kuluu-next-dwfc.6.12).",
-   "reachability": "Shared server; the switch key is unknown.",
-   "chart": "docs/charts/ui-menus-equipment-set-editor.md#choosing-a-piece",
+   "reachability": "Shared server; the switch key is Select Active Window (F, Numpad +). Checks g483 and g484.",
+   "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
    "chart_game": "30261102_0",
    "chart_kuluu": "missing"
   },
@@ -156,6 +156,30 @@
    "chart": "docs/charts/packet-request-bytes.md#status-query",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Set menu Style Lock inside 9 s of the last lock change: the reference holds it, Kuluu sends it",
+   "feature_id": "equipment.set-menu-style-lock-inside-9-s-of-the-la-ac0141",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "basis": "Static read of the set menu path (0x101A93C0, 0x101A92D0). Not built.",
+   "reachability": "Shared server, one saved set and /lockstyle off before it.",
+   "chart": "docs/charts/packet-request-bytes.md#what-a-refusal-shows",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Style lock taken off by a job change (c2s 0x053), and sent again when the Mog House menu opens",
+   "feature_id": "equipment.style-lock-taken-off-by-a-job-change-c2s-82098a",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "basis": "Static read of the job change senders (0x101D4890, 0x101D68A0) and the retry (0x10146640, 0x10146A80). Kuluu sends no such request.",
+   "reachability": "Mog House, style lock on, then a job change; outbound tap.",
+   "chart": "docs/charts/packet-request-bytes.md#what-a-refusal-shows",
+   "chart_game": "30261102_0"
   }
  ]
 }

@@ -11,8 +11,44 @@ That form refuses an id that it accepted 1000 ms ago or less. The caller then ac
 The second form has no interval. It replaces a request of the same id that still waits.
 The queue does not clear its buffer, so a byte that the sender does not write holds old data. Kuluu writes 0 there.
 
-Kuluu applies the interval to `0x061`, `0x0E8`, `0x0EA`, `0x102` and `0x11D`. For the other ids in the table it sends each request.
-`kuluu-next-dwfc.6.24` owns that difference.
+The accept time is stamped before the packet is built. The second form does not stamp it.
+Kuluu applies the interval to every id in the refusal table below and to `0x061`, `0x0EA`, `0x102` and `0x11D`, except where its row says no.
+The session owns the test (`kuluu-session/src/session/rest_send_gate.rs`). It reports a refusal that the player sees as `ViewerEvent::RequestRefused`.
+
+### What a refusal shows
+
+Read by `implement-2d89-w312` on the same build. No client ran.
+
+| Id | Reference caller on a refusal | Kuluu |
+| --- | --- | --- |
+| `0x028` | `0x101E7470`, `0x101E7720`, `0x101F45C0`: nothing. The drop is lost | Same |
+| `0x052` | `0x10137300` returns false: error sound | Same; the editor keeps this interval itself |
+| `0x053` typed | `0x1007F820`, `0x1007F8B0`: command error, and the lock state stays | Same |
+| `0x053` from a window | Config `0x1019CF90`: nothing, and the option keeps its new value. Set menu `0x101A9760`: nothing | Same |
+| `0x053` at zone entry | `0x101A96A0`: nothing | Sent without the test, and it starts no interval |
+| `0x053` lock off at a job change | `0x101D4890`, `0x101D68A0` set a flag. `0x10146640`, `0x10146A80` send it when the Mog House menu next opens | Kuluu does not send this request |
+| `0x05D` | `0x1007FCC0`: command error. From the Emote List (`0x10226500`) only the second line shows | Command error; the Emote List shows both lines |
+| `0x05E` | Not read | No interval |
+| `0x0A0` | `0x10079420`: nothing | Same |
+| `0x0A1` | `0x100798E0`: command error | Same |
+| `0x0C4` naming window | `0x101E6A60`: error sound, and the window closes | Same |
+| `0x0C4` worn or taken off | `0x101E72A0`, `0x101E7330`: nothing | Same |
+| `0x0E7` | Nothing | Same, except that `on` for `/shutdown` has no interval |
+| `0x0E8` | Nothing | Same |
+| `0x0F4` | `0x101FCDE0`: the list window opens with no line or sound. The client emptied its list before the test | The window opens on the last list |
+| `0x0F5` | `0x101FD140`: error sound. The action menu closes and the list stays | Error sound; the map closes, as for a request that left. Track closes the map, so a second one inside 1 s is hard to reach |
+| `0x0F6` | `0x101F9350`: nothing | Same |
+| `0x100` | `0x101D5FF0`, `0x101D6940`, `0x1024E4F0`: the result is not read | No interval |
+| `0x119` | Nothing | Same |
+
+- A typed line or a macro prints `>> <line>` and then the error (`0x10080DC0`). Other sources print the error alone.
+- `/shutdown on` has no interval in Kuluu, because `/exit` and a closed window send it and then disconnect. A refusal would leave the character in the world.
+- `0x100` has no interval in Kuluu. The reference sends it after the job change animation, and a second choice before that gets the error sound (`0x101D4890`).
+  So the reference cannot reach the refusal. Kuluu sends at the confirm, where the test could lose a real change.
+- Every `0x053` change, but not a status query, first passes a 9000 ms wait (`0x101A92D0`) with its own line. So the queue mostly refuses a query, or a change just after one.
+  The wait holds the set menu's Style Lock too (`0x101A93C0`). Kuluu does not hold that row.
+- A step while resting uses the interval, as `/heal` does. `0x10098140`, the sender without the interval, has no caller and no pointer to it.
+  The recorded trial agrees (`docs/play-clip-sequences-reference-implement-084c-w345-20261225.json`, `heal_within_1_s_of_a_movement_stand`).
 
 ## Table
 
@@ -32,7 +68,7 @@ Codec is `kuluu-session/src/session/codec.rs`.
 | `0x0A1` | `0x100F8E70`, interval | `/vote` | Choice 4, proposer from 5, a zero | codec `build_subpacket_poll_vote` | Different; fixed | [Polls](#polls) |
 | `0x0C4` | `0x100E9720`, interval | A linkshell item is worn or taken off, or a linkshell is made | 28 bytes: colour 4, index 6, container 7, flag 8, name 12 to 26, slot 27 | codec `build_subpacket_linkshell_item` | Same | Static, and the recorded bytes of `kuluu-next-mwmc.3` |
 | `0x0E7` | `0x1007CD60`, interval | `/logout`, `/shutdown` | 8 bytes: mode u16 4, kind u16 6 | codec `build_subpacket_reqlogout` | Same bytes; triggers different, fixed | [Logout](#logout) |
-| `0x0E8` | `0x1007C220` with the interval, `0x10098140` without | `/heal`, and a step while resting | 8 bytes: mode u32 4 | codec `build_subpacket_camp` | Same for `/heal`; the step waits for the interval in Kuluu only | Static |
+| `0x0E8` | `0x1007C220`, interval | `/heal`, and a step while resting | 8 bytes: mode u32 4 | codec `build_subpacket_camp` | Same | Static |
 | `0x0EA` | `0x1007C2F0`, interval | `/sit` | 8 bytes: mode u32 4 | codec `build_subpacket_sit` | Same | Static |
 | `0x0F2` | `0x100FC7D0`, no interval | The sub-area changes (1), or an event reports one (2) | 8 bytes: state u16 4, sub-area u16 6 | codec `build_subpacket_submapchange` | Same bytes; triggers unknown | Static; [world-render-sub-area-interior.md](world-render-sub-area-interior.md) |
 | `0x0F4` | `0x100F94A0`, interval | Wide Scan opens its list | 8 bytes: u32 1 at 4 | codec `build_subpacket_tracking_list` | Same, except [one case](#wide-scan) | Static |
@@ -90,7 +126,8 @@ Other senders with 0 are in the Mog House job window and three dialogs that show
 
 - A name has at most 15 characters and starts with a letter. It replaces the proposer of the last poll. It is sent in name case.
 - With a name and no number the choice is 0. A number outside 1 to 8 is the command error.
-- A proposer on the blacklist gets no vote. Kuluu does not test that (`kuluu-next-dwfc.6.24`).
+- A proposer on the blacklist gets no vote. The line answers with the command error, and the interval has started (`0x100E0A50`).
+  The test uses the final name, typed or remembered. The reference also refuses before it has the blacklist; Kuluu then sends.
 
 ## Logout
 
@@ -102,15 +139,23 @@ Other senders with 0 are in the Mog House job window and three dialogs that show
 
 ## Wide Scan
 
-The list sender has a second branch. When a client field holds 1, it sends `0x0F6` in place of `0x0F4`.
-What sets that field was not read. Kuluu always sends `0x0F4`.
+The list sender has a second branch. When a client field holds 1, it sends `0x0F6` in place of `0x0F4` and does not empty its list.
+s2c `0x0F6` writes that field (handler `0x100F9720`, set by `0x100F9430`) with its state: 1 starts a list and 2 ends one.
+So the branch is taken when Wide Scan opens again before the server has ended the last list.
+
+The senders of `0x0F6` are that branch and Yes in the stop question. Cancel on the list sends nothing. Kuluu sent `0x0F6` there.
 
 ## Chat text
 
 The reference copies at most 150 bytes of a chat line. Kuluu copies 127 (`CHAT_TEXT_MAX_BYTES`).
-The typed line is shorter than both limits. Only auto-translate text can reach them. `kuluu-next-dwfc.6.24` owns the check.
+The typed line is shorter than both limits. Only auto-translate text can reach them.
+Kuluu keeps 127. The LSB chat packet has 128 text bytes, and that server drops a packet above 136 bytes ("Bad packet size" in `packet_system.cpp`).
+A line of 150 bytes would be lost there. What the retail service accepts is not known.
 
 ## Check scripts
 
 `g452_status_queries.py`, `g453_emote_params.py`, `g454_poll_audience.py` and `g455_logout_words.py` compare the fixed requests in both clients.
 They need `KULUU_TRACE_OUT_IDS=0x050,0x052,0x05D,0x061,0x0A0,0x0A1,0x0E7`.
+
+`g480_repeat_wave.py` counts `0x05D` for two `/wave` lines inside 1 s and 2 s apart. `g481_repeat_typed.py` does the same for the other typed requests.
+`g482_widescan_repeat.py` reads the Wide Scan requests. Their launch lines are in their docstrings.

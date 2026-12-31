@@ -255,11 +255,41 @@ impl Keepalive<'_> {
                 Some(build_subpacket_poll_propose(self.sub_seq, *audience, text))
             }
             AgentCommand::PartyPollVote { choice, proposer } => {
-                let typed = proposer.as_deref().map(party_search_name);
-                let name = typed.as_deref().unwrap_or(self.ctx.party_poll.proposer());
-                Some(build_subpacket_poll_vote(self.sub_seq, *choice, name))
+                let name = self.poll_proposer(proposer.as_deref());
+                Some(build_subpacket_poll_vote(self.sub_seq, *choice, &name))
             }
             _ => Some(build_subpacket_group_breakup(self.sub_seq)),
+        }
+    }
+
+    /// The player a `/vote` names: the typed one, or the last proposer.
+    fn poll_proposer(&self, typed: Option<&str>) -> String {
+        match typed {
+            Some(name) => party_search_name(name),
+            None => self.ctx.party_poll.proposer().to_owned(),
+        }
+    }
+
+    /// Whether a poll command may leave; every other party command may. A `/vote` for a
+    /// blacklisted player starts the interval and is refused, as in the reference.
+    fn admit_poll_command(&mut self, command: &AgentCommand) -> bool {
+        use ffxi_proto::map::c2s;
+        match command {
+            AgentCommand::PartyPollPropose { .. } => self.admit_request(c2s::POLL_PROPOSE),
+            AgentCommand::PartyPollVote { proposer, .. } => {
+                if !self.admit_request(c2s::POLL_VOTE) {
+                    return false;
+                }
+                let blacklisted = self
+                    .ctx
+                    .blacklisted
+                    .contains(&self.poll_proposer(proposer.as_deref()));
+                if blacklisted {
+                    self.show_refusal(c2s::POLL_VOTE);
+                }
+                !blacklisted
+            }
+            _ => true,
         }
     }
 
@@ -333,6 +363,9 @@ impl Keepalive<'_> {
             | AgentCommand::PartyMemberList
             | AgentCommand::PartyPollPropose { .. }
             | AgentCommand::PartyPollVote { .. }) => {
+                if !self.admit_poll_command(&command) {
+                    return Ok(Flow::Next);
+                }
                 let payload = self.party_payload(&command);
                 if let Some(payload) = payload {
                     self.sub_seq = self.sub_seq.wrapping_add(1);
@@ -381,20 +414,7 @@ impl Keepalive<'_> {
             | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }) => {
-                for payload in linkshell_requests(&command, self.sub_seq) {
-                    self.sub_seq = self.sub_seq.wrapping_add(1);
-                    if let Err(error) = self
-                        .map
-                        .send_encrypted(
-                            &payload,
-                            datagram_header_id(self.sub_seq),
-                            self.server_last_seq,
-                        )
-                        .await
-                    {
-                        tracing::warn!(%error, "linkshell request send failed");
-                    }
-                }
+                self.send_linkshell_requests(&command).await;
             }
             AgentCommand::LinkshellRoster { shell_id, request } => {
                 // The search server answers on its own connection; the
@@ -735,9 +755,42 @@ impl Keepalive<'_> {
             .await;
     }
 
+    /// Sends a linkshell command. A refused c2s 0x0C4 shows only for the naming window; the
+    /// reference loses a wear or take-off request without a sign.
+    async fn send_linkshell_requests(&mut self, command: &AgentCommand) {
+        use ffxi_proto::map::c2s::LINKSHELL_ITEM;
+        let payloads = linkshell_requests(command, self.sub_seq);
+        let names = matches!(command, AgentCommand::LinkshellName { .. });
+        let gated = names
+            || matches!(
+                command,
+                AgentCommand::LinkshellEquip { .. } | AgentCommand::LinkshellUnequip { .. }
+            );
+        if gated && !payloads.is_empty() && !self.admit_request(LINKSHELL_ITEM) {
+            if names {
+                self.show_refusal(LINKSHELL_ITEM);
+            }
+            return;
+        }
+        for payload in payloads {
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if let Err(error) = self
+                .map
+                .send_encrypted(
+                    &payload,
+                    datagram_header_id(self.sub_seq),
+                    self.server_last_seq,
+                )
+                .await
+            {
+                tracing::warn!(%error, "linkshell request send failed");
+            }
+        }
+    }
+
     /// Sends one subpacket built with the current sequence number. A failure
     /// is logged and shown to the player, with `what` as its name.
-    async fn send_or_report(&mut self, payload: &[u8], what: &str) {
+    pub(super) async fn send_or_report(&mut self, payload: &[u8], what: &str) {
         self.sub_seq = self.sub_seq.wrapping_add(1);
         if let Err(e) = self
             .map
@@ -1033,6 +1086,9 @@ impl Keepalive<'_> {
     pub(super) async fn equipment_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             AgentCommand::StyleLockSet { items, from_menu } => {
+                if !self.admit_request(ffxi_proto::map::c2s::LOCK_STYLE) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_style_lock(
                     self.sub_seq,
                     ffxi_proto::map::style_lock::SET,
@@ -1043,6 +1099,9 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "style lock set").await;
             }
             AgentCommand::StyleLock { mode } => {
+                if !self.admit_request(ffxi_proto::map::c2s::LOCK_STYLE) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_style_lock(self.sub_seq, mode.as_u8(), false, &[]);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
@@ -1378,6 +1437,9 @@ impl Keepalive<'_> {
                 index,
                 quantity,
             } => {
+                if !self.admit_request(ffxi_proto::map::c2s::ITEM_DUMP) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_item_dump(self.sub_seq, quantity, container, index);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self

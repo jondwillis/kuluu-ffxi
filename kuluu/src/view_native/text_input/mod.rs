@@ -377,6 +377,7 @@ pub struct SlashWriters<'w, 's> {
     /// The view `/targetnpc` tests actors against, as F8 does.
     pub operator_camera:
         Query<'w, 's, (&'static Camera, &'static Transform), With<kuluu_render::OperatorCamera>>,
+    typed_requests: Option<ResMut<'w, crate::view_native::refused_requests::TypedRequests>>,
     /// What the last frame drew, for the confirm key on a door or an NPC.
     pub drawn_targets: kuluu_render::drawn_targets::DrawnTargets<'w, 's>,
 }
@@ -1208,6 +1209,18 @@ fn provided_row(
 }
 
 impl SlashWriters<'_, '_> {
+    /// Keeps a typed line whose request can be refused, for the command error that answers it.
+    fn note_typed_request(&mut self, outcome: &SlashOutcome, line: &str) {
+        if let (Some(typed), Some(time)) = (
+            self.typed_requests.as_deref_mut(),
+            self.real_time.as_deref(),
+        ) {
+            let lock = self.style_lock_state.as_deref();
+            let lock_before = lock.and_then(|state| state.on());
+            typed.note(outcome, line, lock_before, time.elapsed());
+        }
+    }
+
     /// Tells the menu cues that a confirm key reached a menu, on the cursor row of the drawn
     /// list or, when no list draws one, of the provided page. The log over a menu
     /// has its own keys.
@@ -2117,6 +2130,7 @@ fn apply_chat_action_in(
                     }
                     _ => None,
                 };
+                slash_writers.note_typed_request(&outcome, trimmed);
                 let receipt = apply_slash_outcome(
                     outcome,
                     target,

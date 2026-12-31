@@ -1577,6 +1577,25 @@ impl<'a> Keepalive<'a> {
         self.last_move_emission = Some(std::time::Instant::now());
     }
 
+    /// Whether a request of `packet_id` may leave now (see [`rest_send_gate`]). A refusal that
+    /// the player sees goes to the viewer.
+    fn admit_request(&mut self, packet_id: u16) -> bool {
+        let admitted = self
+            .rest_send_gate
+            .admit(packet_id, std::time::Instant::now());
+        if !admitted {
+            tracing::debug!("request {packet_id:#05x} dropped inside the send interval");
+            if rest_send_gate::refusal_is_shown(packet_id) {
+                self.show_refusal(packet_id);
+            }
+        }
+        admitted
+    }
+
+    fn show_refusal(&self, packet_id: u16) {
+        let _ = self.event_tx.send(AgentEvent::RequestRefused { packet_id });
+    }
+
     /// Steps the rubber band, ends healing on movement, and adds the position
     /// update and key-item mark-seen requests. Returns the mark-seen updates,
     /// which commit only once the datagram has been sent.

@@ -4494,6 +4494,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::DialogDismissed { .. } => (),
         AgentEvent::GmTellPrompt { .. } => (),
         AgentEvent::EquipSetChecked { .. } => (),
+        AgentEvent::RequestRefused { .. } => (),
         AgentEvent::CutsceneStarted { .. } => (),
         AgentEvent::CutsceneCue { .. } => (),
         AgentEvent::CutsceneEnded { .. } => (),

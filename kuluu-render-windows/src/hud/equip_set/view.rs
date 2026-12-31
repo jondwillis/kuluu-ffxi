@@ -11,8 +11,8 @@ use bevy::ecs::system::{EntityCommands, SystemParam};
 use bevy::prelude::*;
 
 use super::{
-    confirm_on_top, grid_rows, piece_row_index, piece_rows, EquipmentSets, PieceRow, SetPiece,
-    STORAGE_CHOICES, STORAGE_ROW,
+    confirm_on_top, grid_rows, piece_row_index, piece_rows, EditList, EquipmentSets, PieceRow,
+    SetPiece, STORAGE_CHOICES, STORAGE_ROW,
 };
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::{EquipmentItemOrder, EQUIP_GRID};
@@ -421,8 +421,9 @@ fn present_options(
     menu_list::present(&mut node, &mut list, want);
 }
 
-/// The set and selected slot while the grid or its piece list is open.
-fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
+/// The set, the selected slot and whether the grid takes the keys, while the grid or its piece
+/// list is open.
+fn grid_place(mode: &InputMode, listed: EditList) -> Option<(u8, EquipmentIndex, bool)> {
     let InputMode::Menu(stack) = mode else {
         return None;
     };
@@ -431,7 +432,7 @@ fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
         MenuKind::EquipSetEdit { set } => Some((
             set,
             EquipmentIndex::from_index(top.cursor as u8).unwrap_or(EquipmentIndex::Main),
-            true,
+            listed.list_cursor().is_none(),
         )),
         MenuKind::EquipSetPiece { set, slot } | MenuKind::EquipSetStorage { set, slot } => Some((
             set,
@@ -446,10 +447,11 @@ fn grid_place(mode: &InputMode) -> Option<(u8, EquipmentIndex, bool)> {
 /// cell. The framed pointer stands on it while the grid takes input.
 fn present_grid(
     mode: Res<InputMode>,
+    sets: Res<EquipmentSets>,
     mut windows: Query<&mut Node, Or<(With<GridWindow>, With<PieceDetail>)>>,
     mut cells: Query<(&SetCell, &mut MenuCellFocus, &mut MenuCellCursor)>,
 ) {
-    let place = grid_place(&mode);
+    let place = grid_place(&mode, sets.editor);
     let display = if place.is_some() {
         Display::Flex
     } else {
@@ -497,7 +499,7 @@ fn present_grid_pieces(
     mut icons: IconQuery,
     mut marks: MarkQuery,
 ) {
-    let Some(value) = grid_place(&mode).and_then(|(set, ..)| sets.get(set)) else {
+    let Some(value) = grid_place(&mode, sets.editor).and_then(|(set, ..)| sets.get(set)) else {
         return;
     };
     let piece = |slot: EquipmentIndex| value.pieces[slot as usize];
@@ -594,25 +596,36 @@ fn present_piece_list(
     let want = match &*mode {
         InputMode::Menu(stack) => stack.current().and_then(|top| {
             let (rows, cursor) = match top.kind {
-                MenuKind::EquipSetEdit { .. } => (grid_rows(&scene.snapshot, listed, &order), None),
+                MenuKind::EquipSetEdit { .. } => (
+                    grid_rows(&scene.snapshot, listed, &order),
+                    listed.piece_first.map(|order| order.cursor),
+                ),
                 MenuKind::EquipSetPiece { slot, .. } => (
                     piece_rows(&scene.snapshot, slot, listed.container, &order),
                     Some(top.cursor),
                 ),
+                MenuKind::EquipSetStorage { .. } if listed.piece_first.is_some() => {
+                    (grid_rows(&scene.snapshot, listed, &order), None)
+                }
                 MenuKind::EquipSetStorage { slot, .. } => (
                     piece_rows(&scene.snapshot, slot, listed.container, &order),
                     None,
                 ),
                 _ => return None,
             };
-            Some(piece_list(
+            let mut page = piece_list(
                 &scene.snapshot,
                 listed.container,
                 rows,
                 cursor,
                 sets.piece_view,
                 &mut icon,
-            ))
+            );
+            // The list keeps its page and row while the chosen piece waits for a slot.
+            page.list.focused &= listed
+                .piece_first
+                .is_none_or(|order| order.waiting.is_none());
+            Some(page)
         }),
         _ => None,
     };
@@ -763,7 +776,7 @@ fn piece_count(snapshot: &kuluu_snapshot::SceneSnapshot, piece: SetPiece) -> Opt
 /// The item under the piece list's cursor. The grid's cursor names none.
 fn piece_under_cursor(
     mode: &InputMode,
-    container: u8,
+    listed: EditList,
     snapshot: &kuluu_snapshot::SceneSnapshot,
     order: &EquipmentItemOrder,
 ) -> Option<(u16, (u8, u8))> {
@@ -771,14 +784,18 @@ fn piece_under_cursor(
         return None;
     };
     let top = stack.current()?;
-    let MenuKind::EquipSetPiece { slot, .. } = top.kind else {
-        return None;
+    let (rows, cursor) = match top.kind {
+        MenuKind::EquipSetPiece { slot, .. } => (
+            piece_rows(snapshot, slot, listed.container, order),
+            top.cursor,
+        ),
+        MenuKind::EquipSetEdit { .. } => (
+            grid_rows(snapshot, listed, order),
+            listed.piece_first?.cursor,
+        ),
+        _ => return None,
     };
-    let index = piece_row_index(top.cursor)?;
-    match piece_rows(snapshot, slot, container, order)
-        .get(index)?
-        .piece
-    {
+    match rows.get(piece_row_index(cursor)?)?.piece {
         SetPiece::Item {
             item_no,
             container,
@@ -813,7 +830,7 @@ fn present_piece_detail(
     mut badges: Query<&mut DetailBadges, With<DetailBadgeRow>>,
 ) {
     let snapshot = &scene.snapshot;
-    let focus = piece_under_cursor(&mode, sets.editor.container, snapshot, &order);
+    let focus = piece_under_cursor(&mode, sets.editor, snapshot, &order);
     let item_no = focus.map(|(item_no, _)| item_no);
     let slot = focus.map(|(_, slot)| slot);
     let (name, rows) = match item_no {
@@ -910,6 +927,7 @@ fn publish_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::hud::equip_set::PieceFirst;
     use crate::hud::menu::{MainMenuPane, MainMenuRow};
     use crate::hud::typography::MenuLabelFace;
     use kuluu_render_ui::input_mode::MenuStack;
@@ -1297,17 +1315,27 @@ mod tests {
         let page = piece_list(&snapshot, 0, rows, Some(2), view, &mut icon);
         assert_eq!(page.counts, [None, None, None, Some("98".to_string())]);
 
-        let at = |kind, cursor| {
+        let at_in = |kind, cursor, listed| {
             let mut stack = MenuStack::root();
             stack.push(kind);
             stack.current_mut().unwrap().cursor = cursor;
-            piece_under_cursor(&InputMode::Menu(stack), 0, &snapshot, &order)
+            piece_under_cursor(&InputMode::Menu(stack), listed, &snapshot, &order)
         };
+        let at = |kind, cursor| at_in(kind, cursor, EditList::default());
         let list = MenuKind::EquipSetPiece { set: 0, slot: ammo };
         assert_eq!(at(list, 3), Some((17326, (0, 1))));
         assert_eq!(at(list, 0), None, "Storage Options names no item");
         assert_eq!(at(list, 1), None, "Remove piece. names no item");
-        assert_eq!(at(MenuKind::EquipSetEdit { set: 0 }, ammo as usize), None);
+        let edit = MenuKind::EquipSetEdit { set: 0 };
+        assert_eq!(at(edit, ammo as usize), None);
+        let piece_first = EditList {
+            piece_first: Some(PieceFirst {
+                cursor: 3,
+                waiting: None,
+            }),
+            ..Default::default()
+        };
+        assert_eq!(at_in(edit, 0, piece_first), Some((17326, (0, 1))));
     }
 
     #[test]
