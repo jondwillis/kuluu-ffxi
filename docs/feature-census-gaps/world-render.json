@@ -6105,7 +6105,7 @@
    "family": "world-render",
    "scenario": "Bee (model 272) idle wing flap rate at frame resolution",
    "feature_id": "world-render.bee-model-272-idle-wing-flap-rate-at-fra-38475c",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1.",
@@ -6117,13 +6117,16 @@
     "How the first 16-tick cross-fade changes the wings",
     "The exact game FPS at a divisor: 34 ms per update at divisor 2 gives 14.7 loops per second"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Bee (model 272): idle wing flap rate from per-frame clip traces"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Bee (model 272) death clip to corpse clip length at frame resolution",
    "feature_id": "world-render.bee-model-272-death-clip-to-corpse-clip-a1a3a4",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2.",
@@ -6135,13 +6138,16 @@
     "The exact pace of an update: 34 ms at divisor 2 gives 1.80 s",
     "How much of the last death frames is seen as movement"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Bee (model 272): time from the death clip to the corpse clip"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Monster attack motion after its target dies during the fight",
    "feature_id": "world-render.monster-attack-motion-after-its-target-d-4ce200",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272).",
@@ -6154,13 +6160,16 @@
     "Whether the common child routines of dada (atpr, crtl, dam0) turn an actor",
     "Effect of the missing bton routine"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Bee (model 272): motion after its target dies during the fight"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Two monsters overlapping on one spot while both attack",
    "feature_id": "world-render.two-monsters-overlapping-on-one-spot-whi-1c6104",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272).",
@@ -6171,7 +6180,10 @@
     "Which body is drawn in front where two intersect, and the order of transparent parts",
     "Whether the server moves one of them apart"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Two bees (model 272) on one spot both attack the same target"
+   ]
   },
   {
    "family": "world-render",
