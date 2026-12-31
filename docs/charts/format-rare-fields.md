@@ -13,3 +13,12 @@ The count word of a piece holds flags in its high bits.
 - Bit 28 is stored, and no draw path reads it. 129 installed pieces set it.
 - Kuluu: unused. It ignores both bits.
 - Where: parser store `+0x22` (bit 30) and `+0x26` (bit 28); test in `f_10185370` at `0x1018566c`; caller `f_1017c3b0`.
+
+## Order of the weekday and moon phase colours
+
+- The weekday entry and the moon phase entry each multiply the stored element colour by the byte over 128, alpha included.
+- Both factors act on the same stored colour, so their order changes the result by rounding only.
+- The time and distance fade then multiplies the alpha, and that factor is at most 1.
+- Kuluu: agrees. The rule was measured in `docs/celestial-modulate-observations-implement-084c-w30-20261224.json`.
+  The rows `Moon disc tint at Selbina` for the weekdays are matched.
+- Where: update commands `0x4E` at `0x1004DDB6` and `0x4F` at `0x1004DBEB`, both in `f_1004a980`.
