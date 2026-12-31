@@ -66,25 +66,53 @@ impl TitleText {
     }
 }
 
-/// What a guild sale receipt reports besides the items sold.
+/// What a guild's trade receipt reports besides the items that changed hands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum GuildNotice {
+    /// Nothing was bought: no room, or no stock.
+    NothingBought,
+    /// The guild's stock of the item is full, so nothing was sold.
+    StockFull,
+    /// The purchase stopped before the whole order was filled.
+    OrderCutShort,
     /// The stock filled before the whole offer was taken.
     StockFilled,
-    /// Nothing was sold.
+    /// The next purchase comes too soon.
+    WaitLonger,
+    /// The trade did not take place.
     Refused,
+    /// The player already holds the one copy allowed.
+    HoldsOne,
 }
 
 impl GuildNotice {
     fn table_entry(self) -> usize {
         match self {
+            Self::NothingBought => 128,
+            Self::StockFull => 129,
+            Self::OrderCutShort => 130,
             Self::StockFilled => 131,
+            Self::WaitLonger => 153,
             Self::Refused => 154,
+            Self::HoldsOne => 162,
         }
     }
 
     fn fallback_text(self) -> &'static str {
         match self {
+            Self::NothingBought => {
+                "You cannot make that purchase.\nEither your inventory is full or the guild is out of stock."
+            }
+            Self::StockFull => {
+                "The guild would not buy that from you.\nIts stock of that item is full."
+            }
+            Self::OrderCutShort => {
+                "Your order could not be filled completely.\nEither your inventory became full or the guild ran out of stock."
+            }
+            Self::WaitLonger => "Please wait longer before making another purchase.",
+            Self::HoldsOne => {
+                "Transaction cancelled. You can only hold one item of that type."
+            }
             Self::StockFilled => {
                 "The guild could not purchase the full amount.\nIts stock of that item became full."
             }
@@ -346,7 +374,7 @@ impl SysMesResolver {
         )
     }
 
-    /// The lines a guild sale that did not take the whole offer prints, from
+    /// The lines a guild trade that did not take the whole count prints, from
     /// the install's client strings, one chat line per text line. The
     /// reference drew them in the refusal colour
     /// (docs/npc-exchange-paired-observations-20261201.json, case guild-sale).

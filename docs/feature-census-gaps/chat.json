@@ -1259,6 +1259,23 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "chat",
+   "scenario": "Command refusals that name the open screen: chat log view, player trade, delivery box, moogle away",
+   "feature_id": "chat.command-refusals-that-name-the-open-scre-88c949",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.15",
+   "confidence": "exists",
+   "basis": "Static read of game 30261102_0 (implement-2d89-w302): the ids have no text and no id in Kuluu source; not confirmed by a run.",
+   "reachability": "Put both clients in the named screen or state, give the same input and compare the new chat lines.",
+   "chart": "docs/charts/chat-client-side-lines.md#refusals-by-the-open-screen",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "writer of the chat log view state"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

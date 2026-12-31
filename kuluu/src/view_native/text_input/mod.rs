@@ -1308,16 +1308,35 @@ fn gear_window_open(mode: &InputMode) -> bool {
 
 /// With the Equipment window, the Items window or the Status screen open the
 /// reference answers `/equip` and `/equipset`, typed or from a macro line, with
-/// the close-window line and changes nothing
+/// the close-window line and changes nothing. The client asks this of each command
+/// whose class needs no window, so `/map` and `/check` get the same answer
 /// (docs/equip-gate-scope-race-check-and-moghouse-spell-paired-observations-implement-0e8f-w90-20261225.json,
 /// docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json).
 fn refuse_gear_command_with_window_open(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
+    class: Option<ffxi_dat::main_dll::CommandClass>,
     window_open: bool,
 ) {
     use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
-    if window_open && matches!(word, Some("equip" | "equipset")) {
+    let needs_no_window = class.is_some_and(|class| class.needs_no_window())
+        || matches!(word, Some("equip" | "equipset"));
+    // A command that the player's state refused keeps that line.
+    let already_refused = class.is_some()
+        && matches!(
+            outcome,
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Errors,
+                index: error_message::WHILE_UNCONSCIOUS
+                    | error_message::WHILE_MOUNTED
+                    | error_message::WHILE_FISHING
+                    | error_message::WHILE_CHARMED
+                    | error_message::NOT_AT_THIS_TIME
+                    | error_message::WHILE_CHANGING_LAYOUT,
+                ..
+            })
+        );
+    if window_open && needs_no_window && !already_refused {
         *outcome = SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
             error_message::CLOSE_OPEN_WINDOW,
@@ -1705,6 +1724,7 @@ fn self_state_facts<'a>(
         on_chair: ffxi_proto::decode::animation::chair_index(snapshot.self_server_status).is_some(),
         own_status: snapshot.self_server_status,
         charmed: snapshot.self_charmed,
+        unconscious: kuluu_render::hud::death_prompt::is_dead(scene_state),
         costume: snapshot
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
@@ -1920,6 +1940,8 @@ fn apply_chat_action_in(
                 refuse_gear_command_with_window_open(
                     &mut outcome,
                     word.as_deref(),
+                    word.as_deref()
+                        .and_then(|word| slash_writers.command_surface.class_for(word)),
                     gear_window_open(mode),
                 );
                 refuse_blacklist_with_window_open(&mut outcome, mode);
@@ -6600,6 +6622,44 @@ mod unconscious_tests {
         ] {
             assert!(!refused(word, chat(kind)), "{word}");
         }
+    }
+}
+
+#[cfg(test)]
+mod open_window_class_tests {
+    use super::*;
+    use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+
+    fn answer(outcome: SlashOutcome, flags: u16, window_open: bool) -> Option<u16> {
+        let mut outcome = outcome;
+        refuse_gear_command_with_window_open(
+            &mut outcome,
+            Some("map"),
+            ffxi_dat::main_dll::CommandClass::from_flags(flags),
+            window_open,
+        );
+        match outcome {
+            SlashOutcome::Feedback(CommandFeedback::GameMessage { index, .. }) => Some(index),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_command_that_needs_no_window_is_refused_over_one() {
+        const MAP: u16 = 0x0051;
+        const NAMES: u16 = 0x0061;
+        let close = Some(error_message::CLOSE_OPEN_WINDOW);
+        assert_eq!(answer(SlashOutcome::OpenMap, MAP, true), close);
+        assert_eq!(answer(SlashOutcome::OpenMap, MAP, false), None);
+        assert_eq!(answer(SlashOutcome::OpenMap, NAMES, true), None);
+        let charmed = SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::WHILE_CHARMED,
+        ));
+        assert_eq!(
+            answer(charmed, MAP, true),
+            Some(error_message::WHILE_CHARMED)
+        );
     }
 }
 

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::Resource;
 
-use ffxi_dat::main_dll::CommandTable;
+use ffxi_dat::main_dll::{CommandClass, CommandTable};
 use kuluu_render::hud::action_names::ActionNames;
 
 /// Retail reserves every line beginning with this, so nothing a player could
@@ -526,6 +526,12 @@ impl CommandSurface {
         self.table.id_for(word)
     }
 
+    /// The states in which the client runs the command `word` names. `None` for a
+    /// word outside the table, and for a table whose rows carry no class.
+    pub fn class_for(&self, word: &str) -> Option<CommandClass> {
+        self.table.class_for(word)
+    }
+
     /// The long form of the command `word` names. Falls back to `word` itself,
     /// which is what lets an unreadable table still resolve `/attack`.
     pub fn canonical<'a>(&'a self, word: &'a str) -> &'a str {
@@ -659,6 +665,14 @@ pub mod error_message {
     /// reference printed it for `/equip sub` with a weapon on WAR 99
     /// (docs/solo-combat-paired-observations-20261128.json, m04).
     pub const SUB_WEAPON_NEEDS_DUAL_WIELD: u16 = 139;
+    /// "You cannot request to join that player's party."
+    pub const CANNOT_REQUEST_THAT_PARTY: u16 = 196;
+    /// "You are unable to request to join the party of someone you have blacklisted."
+    pub const CANNOT_REQUEST_FROM_BLACKLISTED: u16 = 197;
+    /// "You must have a main weapon equipped before equipping a sub-weapon."
+    pub const SUB_WEAPON_NEEDS_MAIN: u16 = 152;
+    /// "You can only equip a sub-weapon when your main weapon is a one-handed weapon."
+    pub const SUB_WEAPON_NEEDS_ONE_HANDED_MAIN: u16 = 153;
     /// "You were unable to change your equipped items."
     pub const EQUIPMENT_UNCHANGED: u16 = 142;
     /// "You cannot perform that action while sitting."
