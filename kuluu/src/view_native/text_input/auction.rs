@@ -840,7 +840,7 @@ pub(super) fn auction_confirm(
             };
             let stack_size = u32::from(ffxi_vocab::item_flags::stack_size(row.item_no));
             if auction::is_partial_stack(row.quantity, stack_size) {
-                scene_state.push_local_toast(partial_stack_line());
+                scene_state.push_local_toast(partial_stack_line(stack_size));
             }
             let unit = auction::sale_unit(row.quantity, stack_size);
             open_sell_price(screen, scene_state, cmd_tx, sell, unit == SaleUnit::Stack);
@@ -998,12 +998,12 @@ pub(super) fn auction_confirm(
 /// Enter the Price Set screen for a sale: prefetch the item's sale history for
 /// the table and open the capped digit spinner.
 /// The reference prints this in the pink refusal colour as Price Set opens.
-fn partial_stack_line() -> kuluu_snapshot::ChatLine {
+fn partial_stack_line(stack_size: u32) -> kuluu_snapshot::ChatLine {
     kuluu_snapshot::ChatLine {
         channel: kuluu_snapshot::ChatChannel::GameMessage {
             log_mode: Some(auction::PARTIAL_STACK_LOG_MODE),
         },
-        text: auction::CHAT_PARTIAL_STACK.to_string(),
+        text: auction::partial_stack_text(stack_size),
         ..Default::default()
     }
 }

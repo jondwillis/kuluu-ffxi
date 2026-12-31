@@ -314,6 +314,8 @@ pub enum PartyIntent {
     MemberList,
     /// Open the list of characters asking to join.
     ViewRequest,
+    /// Accept or decline the pending party or alliance invitation.
+    AnswerInvitation { accept: bool },
     /// Raise or lower the seek-party flag (solo Seek Party row).
     SeekParty,
     /// Raise or lower the autogroup flag (solo Autogroup row).
@@ -568,6 +570,14 @@ impl MacroBookAsk {
         match self {
             Self::Paste => "This macro book will be overwritten. Do you still wish to paste?",
             Self::Delete => "Do you really wish to delete this macro book?",
+        }
+    }
+
+    /// The question for a whole macro set: entries 237 and 238 of the notice table.
+    pub fn set_question(self) -> &'static str {
+        match self {
+            Self::Paste => "This macro set will be overwritten. Do you still wish to paste?",
+            Self::Delete => "Do you really wish to delete this macro set?",
         }
     }
 }

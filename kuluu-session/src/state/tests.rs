@@ -5970,6 +5970,18 @@ fn party_invitation_is_set_answered_and_cleared_by_a_formed_party() {
 }
 
 #[test]
+fn an_alliance_invitation_is_marked_until_a_party_invitation_replaces_it() {
+    let mut s = SessionState::default();
+    for alliance in [true, false] {
+        assert!(s.apply_event(&AgentEvent::PartyInvitation {
+            from: Some("Launchtwo".into()),
+            alliance,
+        }));
+        assert_eq!(s.party_invite_alliance, alliance);
+    }
+}
+
+#[test]
 fn party_commands_use_snake_case_wire_names() {
     let invite: AgentCommand =
         serde_json::from_str(r#"{"cmd":"party_invite","name":"Readability"}"#).unwrap();

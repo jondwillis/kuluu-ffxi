@@ -761,6 +761,8 @@ pub mod notice_message {
     /// "Spelling of name is incorrect." The reference printed it before the
     /// command error of '/pcmd kick' and '/pcmd leader' with no name.
     pub const NAME_SPELLING: u16 = 101;
+    /// "(※ Note: The list of people found has been truncated.)"
+    pub const SEARCH_LIST_TRUNCATED: u16 = 191;
 }
 
 /// The chat mode of both command error lines

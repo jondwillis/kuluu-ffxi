@@ -7,7 +7,8 @@
 //! the editor reopens on it with the last slot. Escape returns to the book
 //! list. The help names the cursor macro ("Edit Macros" when empty) and the
 //! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
-//! right; the edit window has "+ : Line Edit".
+//! right; the edit window has "+ : Line Edit". While Ctrl or Alt stays down, the
+//! grid's Options act on the whole set, and its Paste and Delete ask first.
 use crate::hud::chat_panel::segment_chat_line;
 use bevy::prelude::*;
 
@@ -42,6 +43,8 @@ pub const BUTTON_EDIT_HELP: &[&str] = &[
     "Paste macro button content from temporary memory.",
     "Delete macro button content.",
 ];
+/// Help text per option of the button box while it acts on the whole set.
+pub const SET_EDIT_HELP: &[&str] = &["Copy macro set.", "Paste macro set.", "Delete macro set."];
 pub const LINE_EDIT_HELP: &[&str] = &[
     "Copy current command line into temporary memory.",
     "Paste command line from temporary memory.",
@@ -96,6 +99,8 @@ pub struct MacroClipboard {
 pub struct MacroOptionsFocus {
     pub button: Option<usize>,
     pub button_last: usize,
+    /// The button box acts on the whole set, not on the cursor button.
+    pub whole_set: bool,
     pub line: Option<usize>,
     pub line_last: usize,
 }
@@ -284,7 +289,7 @@ impl Plugin for MacroEditorPlugin {
             )
             .add_systems(
                 Update,
-                (present_book_options, publish_book_question).before(menu_list::MenuListSet),
+                (present_book_options, publish_question).before(menu_list::MenuListSet),
             )
             .add_systems(
                 Update,
@@ -324,6 +329,18 @@ pub fn book_confirm_on_top(mode: &InputMode) -> Option<(u8, MacroBookAsk, usize)
     let level = stack.current()?;
     match level.kind {
         MenuKind::MacroBookConfirm { book, ask } => Some((book, ask, level.cursor.min(1))),
+        _ => None,
+    }
+}
+
+/// The whole-set question on top: (ask, cursor).
+pub fn set_confirm_on_top(mode: &InputMode) -> Option<(MacroBookAsk, usize)> {
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let level = stack.current()?;
+    match level.kind {
+        MenuKind::MacroSetConfirm { ask, .. } => Some((ask, level.cursor.min(1))),
         _ => None,
     }
 }
@@ -390,18 +407,21 @@ fn present_book_options(
     menu_list::present(&mut node, &mut list, want);
 }
 
-fn is_own_book_question(text: &str) -> bool {
+fn is_own_question(text: &str) -> bool {
     [MacroBookAsk::Paste, MacroBookAsk::Delete]
         .iter()
-        .any(|ask| ask.question() == text)
+        .any(|ask| ask.question() == text || ask.set_question() == text)
 }
 
-/// Shows the book question in the shared Yes/No window while its level is on
-/// top, and clears it when the level leaves.
-fn publish_book_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
-    match book_confirm_on_top(&mode) {
-        Some((_, ask, cursor)) => {
-            let want = (ask.question().to_owned(), cursor);
+/// Shows the book or set question in the shared Yes/No window while its level
+/// is on top, and clears it when the level leaves.
+fn publish_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) {
+    let asked = book_confirm_on_top(&mode)
+        .map(|(_, ask, cursor)| (ask.question(), cursor))
+        .or_else(|| set_confirm_on_top(&mode).map(|(ask, cursor)| (ask.set_question(), cursor)));
+    match asked {
+        Some((question, cursor)) => {
+            let want = (question.to_owned(), cursor);
             if prompt.0.as_ref() != Some(&want) {
                 prompt.0 = Some(want);
             }
@@ -410,7 +430,7 @@ fn publish_book_question(mode: Res<InputMode>, mut prompt: ResMut<YesNoPrompt>) 
             if prompt
                 .0
                 .as_ref()
-                .is_some_and(|(text, _)| is_own_book_question(text))
+                .is_some_and(|(text, _)| is_own_question(text))
             {
                 prompt.0 = None;
             }
@@ -429,6 +449,30 @@ pub fn editor_on_top(mode: &InputMode) -> Option<(u8, u8, usize)> {
     }
 }
 
+/// The grid to draw: the one on top, or the one under its set question.
+fn grid_shown(mode: &InputMode) -> Option<(u8, u8, usize)> {
+    if set_confirm_on_top(mode).is_none() {
+        return editor_on_top(mode);
+    }
+    let InputMode::Menu(stack) = mode else {
+        return None;
+    };
+    let under = stack.levels.get(stack.levels.len().checked_sub(2)?)?;
+    match under.kind {
+        MenuKind::MacroEditor { book, set } => Some((book, set, under.cursor)),
+        _ => None,
+    }
+}
+
+/// The help-bar title over the grid: the name of the cursor macro.
+fn grid_title(library: &MacroLibrary, cursor: usize) -> String {
+    library
+        .active_macro(cursor)
+        .map(|m| ffxi_proto::text::display(&m.name))
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| EDITOR_EMPTY_TITLE.to_string())
+}
+
 fn sync_macro_editor(
     mut mode: ResMut<InputMode>,
     mut library: ResMut<MacroLibrary>,
@@ -440,6 +484,20 @@ fn sync_macro_editor(
     let Some((book, set, cursor)) = editor_on_top(mode.bypass_change_detection()) else {
         if focus.button.is_some() {
             focus.button = None;
+        }
+        if let Some((ask, _)) = set_confirm_on_top(&mode) {
+            let row = match ask {
+                MacroBookAsk::Paste => OPTION_PASTE,
+                MacroBookAsk::Delete => OPTION_DELETE,
+            };
+            let next = Some((
+                grid_title(&library, memory.slot),
+                SET_EDIT_HELP[row].to_string(),
+            ));
+            if help.0 != next {
+                help.0 = next;
+            }
+            return;
         }
         // The grid stays open under its edit window, which moves its cursor.
         if edit_window_on_top(&mode).is_none() {
@@ -473,15 +531,16 @@ fn sync_macro_editor(
         library.set = set;
     }
     memory.slot = cursor;
-    let title = library
-        .active_macro(cursor)
-        .map(|m| ffxi_proto::text::display(&m.name))
-        .filter(|n| !n.is_empty())
-        .unwrap_or_else(|| EDITOR_EMPTY_TITLE.to_string());
+    let title = grid_title(&library, cursor);
+    let row_help = if focus.whole_set {
+        SET_EDIT_HELP
+    } else {
+        BUTTON_EDIT_HELP
+    };
     // A focused option replaces the set caption with its help (frame 07).
     let text = focus
         .button
-        .and_then(|row| BUTTON_EDIT_HELP.get(row))
+        .and_then(|row| row_help.get(row))
         .map(|t| t.to_string())
         .unwrap_or_else(|| library.set_caption());
     let next = Some((title, text));
@@ -1002,7 +1061,7 @@ fn update_macro_grid(
     focus: Res<MacroOptionsFocus>,
     clipboard: Res<MacroClipboard>,
 ) {
-    let open = editor_on_top(&mode);
+    let open = grid_shown(&mode);
     let display = if open.is_some() {
         Display::Flex
     } else {
@@ -1018,7 +1077,11 @@ fn update_macro_grid(
             BUTTON_EDIT_OPTIONS,
             focus.button,
             focus.button_last,
-            clipboard.button.is_some(),
+            if focus.whole_set {
+                library.set_clipboard.is_some()
+            } else {
+                clipboard.button.is_some()
+            },
         )
     });
     for (mut list, mut node) in &mut options_q {
@@ -1030,9 +1093,10 @@ fn update_macro_grid(
         }
         return;
     };
+    let grid_has_input = focus.button.is_none() && set_confirm_on_top(&mode).is_none();
     for (cell, mut state) in &mut cell_q {
         let lit = cell.0 == cursor;
-        MenuField::set(&mut state, lit, lit && focus.button.is_none());
+        MenuField::set(&mut state, lit, lit && grid_has_input);
     }
     if !mode.is_changed() && !library.is_changed() {
         return;
@@ -1575,6 +1639,70 @@ mod tests {
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();
         assert_eq!(app.world().resource::<YesNoPrompt>().0, None);
+    }
+
+    /// While the Options act on the whole set, their help names the set and
+    /// Paste waits for a copied set, not for a copied button.
+    #[test]
+    fn whole_set_options_change_the_help_and_the_dim_row() {
+        let mut app = app();
+        open(&mut app, 0);
+        app.world_mut().resource_mut::<MacroClipboard>().button = Some(Macro::default());
+        {
+            let mut focus = app.world_mut().resource_mut::<MacroOptionsFocus>();
+            focus.button = Some(OPTION_DELETE);
+            focus.whole_set = true;
+        }
+        app.update();
+        app.update();
+        let help = |app: &App| app.world().resource::<MacroEditorHelp>().0.clone();
+        assert_eq!(help(&app).unwrap().1, "Delete macro set.");
+        let paste_enabled = |app: &mut App| {
+            app.world_mut()
+                .query_filtered::<&MenuList, With<MacroGridOptions>>()
+                .single(app.world())
+                .unwrap()
+                .rows[OPTION_PASTE]
+                .enabled
+        };
+        assert!(!paste_enabled(&mut app));
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .copy_set(0, 0);
+        app.update();
+        assert!(paste_enabled(&mut app));
+    }
+
+    /// The question on a set keeps the grid and its Options drawn under it.
+    #[test]
+    fn a_set_question_stands_over_the_grid() {
+        let mut app = app();
+        open(&mut app, 0);
+        app.update();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::MacroSetConfirm {
+                book: 0,
+                set: 0,
+                ask: MacroBookAsk::Delete,
+            });
+            stack.current_mut().unwrap().cursor = 1;
+        }
+        app.update();
+        assert_eq!(
+            app.world().resource::<YesNoPrompt>().0,
+            Some((MacroBookAsk::Delete.set_question().to_owned(), 1))
+        );
+        assert_eq!(
+            app.world().resource::<MacroEditorHelp>().0,
+            Some(("Edit Macros".to_string(), "Delete macro set.".to_string()))
+        );
+        let grid = app
+            .world_mut()
+            .query_filtered::<&Node, With<MacroGridRoot>>()
+            .single(app.world())
+            .unwrap()
+            .display;
+        assert_eq!(grid, Display::Flex);
     }
 }
 

@@ -117,6 +117,21 @@ const PANE_SWITCH_HINT: HintText = HintText::MenuPage("page");
 const BAZAAR_TITLE: &str = "Bazaar";
 const BAZAAR_HINT: &str = "Purchase merchandise.";
 
+/// The help line over another player's wares. A tax of at least one percent
+/// replaces it with a note of the whole percent (format entry 19); the last
+/// received ware carries the rate (docs/charts/chat-client-side-lines.md,
+/// "Bazaar tax note").
+fn bazaar_hint(bazaar: Option<&kuluu_snapshot::BazaarView>) -> String {
+    const RATE_PER_PERCENT: u16 = 100;
+    let percent = bazaar
+        .and_then(|view| view.items.last())
+        .map_or(0, |ware| ware.tax_rate / RATE_PER_PERCENT);
+    if percent == 0 {
+        return BAZAAR_HINT.to_string();
+    }
+    format!("Purchasing merchandise. (Note: A {percent}% tax is levied in this area.)")
+}
+
 /// Retail frames the active menu title in its own boxed segment, flush left.
 /// The retail framing is unverified here.
 pub const TITLE_BOX_W: f32 = 113.0;
@@ -551,6 +566,10 @@ fn entry_help(
             .get(cursor)
             .map_or("", |row| row.help)
             .to_string(),
+        MenuKind::PartyInvitation => crate::hud::party_menu::INVITATION_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
         MenuKind::PartyAlarmType => crate::hud::party_menu::alarm_help(cursor),
         MenuKind::PartyLanguages => crate::hud::party_menu::LANGUAGE_ROWS
             .get(cursor)
@@ -754,6 +773,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         crate::hud::party_menu::LANGUAGES_TITLE
     } else if kind == MenuKind::PartyAlliance {
         crate::hud::party_menu::ALLIANCE_TITLE
+    } else if kind == MenuKind::PartyInvitation {
+        menu::menu_title(MenuKind::Party(Default::default()))
     } else if matches!(kind, MenuKind::Blacklist | MenuKind::BlacklistOptions) {
         crate::hud::blacklist::help_for(kind).0
     } else if matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)) {
@@ -1080,10 +1101,18 @@ pub fn update_menu_help_bar(
                             hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
+                    None if l.kind == MenuKind::PartyInvitation => BarContent {
+                        title: help_bar_title(l.kind).to_string(),
+                        counter: None,
+                        hint: crate::hud::party_menu::invitation_question(&scene.snapshot)
+                            .unwrap_or_else(|| entry_help(l.kind, l.cursor, &dynamic, None)),
+                    },
                     // The macro editor shows its own hint.
                     None if matches!(
                         l.kind,
-                        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. }
+                        MenuKind::MacroEditor { .. }
+                            | MenuKind::MacroEdit { .. }
+                            | MenuKind::MacroSetConfirm { .. }
                     ) =>
                     {
                         let (title, hint) = sources
@@ -1404,7 +1433,7 @@ pub fn update_menu_help_bar(
             Some(BarContent {
                 title: BAZAAR_TITLE.to_string(),
                 counter: None,
-                hint: BAZAAR_HINT.to_string(),
+                hint: bazaar_hint(scene.snapshot.bazaar.as_ref()),
             }),
             false,
         ),
@@ -2528,6 +2557,29 @@ mod tests {
         assert_eq!(
             entry_help(MenuKind::Items, 0, &dynamic, None),
             "Select an item."
+        );
+    }
+
+    #[test]
+    fn the_bazaar_help_names_a_tax_from_one_percent_up() {
+        let view = |rates: &[u16]| kuluu_snapshot::BazaarView {
+            items: rates
+                .iter()
+                .map(|&tax_rate| kuluu_snapshot::BazaarEntry {
+                    tax_rate,
+                    ..Default::default()
+                })
+                .collect(),
+            ..Default::default()
+        };
+        assert_eq!(bazaar_hint(None), "Purchase merchandise.");
+        let untaxed: [&[u16]; 3] = [&[], &[0], &[99]];
+        for low in untaxed {
+            assert_eq!(bazaar_hint(Some(&view(low))), "Purchase merchandise.");
+        }
+        assert_eq!(
+            bazaar_hint(Some(&view(&[0, 550]))),
+            "Purchasing merchandise. (Note: A 5% tax is levied in this area.)"
         );
     }
 

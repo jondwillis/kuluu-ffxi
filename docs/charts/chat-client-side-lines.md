@@ -18,7 +18,7 @@ Errors print in mode 123 or 122, and notices in mode 121.
 | Errors entries with a call | 109 | 40 | 9 | 31 |
 | Notices entries with a call | 222 | 21 | 0 | 21 |
 | System message calls | 57 | 3 | 0 | 3 |
-| Functions that open a confirm box | 59 | 2 texts | 0 | 2 texts |
+| Functions that open a confirm box | 59 | 2 texts | 2 texts | 0 |
 
 - The counts leave out PlayOnline lines, empty entries and window labels.
 - The work also adds new triggers for seven errors that Kuluu had: 67, 69, 75, 77, 79, 151 and 158.
@@ -207,8 +207,8 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 
 | Id | Box | Kuluu |
 | ---: | --- | --- |
-| Notice 237 | Paste over a macro set | Not built, see below |
-| Notice 238 | Delete a macro set | Not built, see below |
+| Notice 237 | Paste over a macro set | Built, see below |
+| Notice 238 | Delete a macro set | Built, see below |
 | Notice 246 | Remove all Maze Runes | The word is in the source; the box was not compared |
 | 55651: 73, 76, 632 | Cancel the logout, temporary logout or shutdown | Not compared |
 | 55651: 56 | Place merchandise on auction | Not compared |
@@ -218,18 +218,28 @@ The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrive
 Also not compared: 55651: 709 (experience points reset) and 55653: 50 (nourish the plant). Most other boxes with a constant id
 have their text in Kuluu; notice 26 belongs to PlayOnline. Twelve functions take a text built at run time.
 
-Macro sets: the boxes belong to the Options window of the macro grid (`0x101A7750`). Its three rows act on the button under the cursor.
+### Macro sets
+
+The boxes belong to the Options window of the macro grid (`0x101A7750`). Its three rows act on the button under the cursor.
 When input action 0xA8 of group 0x3E is held for more than 30 ticks, the same three rows become copy, paste and delete of the **set**
 (`0x101A7510`). Paste and delete then ask 237 and 238. Row help: system group 14, entries 668 to 670. Copy asks nothing.
-Kuluu has the button rows and a box for a macro book, and no set rows. The key behind action 0xA8 is not read.
 
-Notices without a box:
+- Action 0xA8 has no key of its own in the key table (`0x1036E6E8`), so both keyboard layouts give the same result.
+- Its test (`0x101249B0`) is true while Ctrl, Alt, or one of the two pad palette triggers is down.
+- The count returns to 0 on release, and the rows act on the button again. Enter and the arrows work with Ctrl or Alt down,
+  but Numpad + does not. The player gives the box the cursor first and then holds the key.
+- Paste is dim until a set is copied. The copied set is forgotten when the book list closes (`0x101A7B30`).
+- Both boxes open on No (fourth argument of `0x10212440`).
+
+Kuluu had the button rows only. It now follows this rule, with 1 second for the 30 ticks. The help line under an open question is an inference.
+
+### Notices without a box
 
 | Id | Use | Kuluu |
 | ---: | --- | --- |
 | 130, 132, 133 | Texts that the client sends to the GM (`0x100E3570`), as the calls show: a question in an event, a question that an event cancels, and a cancel | No gap of a printed line. The player sees nothing. Compare the reply of the GM question packet instead |
-| 191 | Below a search list that was cut (`0x1020C240`) | No id. Needs a search with more results than the server returns |
-| 4 | Region Info: an area under no country's control (`0x101E98F0`) | No id |
+| 191 | Below a search list that was cut (`0x1020C240`) | Missing; built. Printed when the rows are fewer than the count. LSB sends 40 rows at most, in frames of 20. Kuluu read the first frame only and now reads all |
+| 4 | Region Info: an area under no country's control (`0x101E98F0`) | Missing; built. It needs owner value 6 in s2c 0x05E (`0x101E96C0`: help kind = owner + 3). LSB never sends 6 |
 | 195 to 209, 213, 214 | Help Desk (`0x10218060`) | `kuluu-next-dwfc.6.17`, worker w304 |
 
 ## Direct prints
@@ -240,12 +250,11 @@ These functions build the text themselves and call the log (`0x10129090`) or the
 
 | Verdict | Functions |
 | --- | ---: |
-| Same | 45 |
-| Different or missing, built here | 5 |
-| Missing, owned by a Bead | 5 |
+| Same | 50 |
+| Different or missing, built here | 7 |
+| Missing, owned by a Bead | 3 |
 | Auction house, not compared here | 2 |
-| Not reachable in play | 9 |
-| Trigger not read | 6 |
+| Not reachable in play | 10 |
 
 The count leaves out the five shared printers and the log's own line wrapper (`0x10137A70`).
 
@@ -278,14 +287,18 @@ The count leaves out the five shared printers and the log's own line wrapper (`0
 | `0x101DE220`, `0x101F4370` | Layout: a furnishing of the other floor | Notice 296 | 121 | Missing: `kuluu-next-dwfc.6.16` |
 | `0x10227550` | A chair that the player does not have | Error 194 | 123 | Missing: `kuluu-next-dwfc.6.16` |
 | `0x101F4690` | Drop of a protected item | Format 48 | Message box | [Different; built](#second-drop-question) |
-| `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Window text | Missing: `kuluu-next-dwfc.6.23` |
-| `0x10207960` | Window of a pending invitation | Formats 0, 1 | Window text | Missing: `kuluu-next-dwfc.6.23` |
-| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Not compared: `kuluu-next-dwfc.6.16` has the auction |
+| `0x101DF690` | Bazaar purchase window with a tax of 1 percent or more | Format 19 | Help line | Missing; built, see [below](#bazaar-tax-note) |
+| `0x10207960` | Window of a pending invitation | Formats 0, 1 | Help line | Missing; built, see [below](#invitation-window) |
+| `0x101D8970`, `0x101DAE20` | Auction: fee before a listing; refused listing | Formats 28, 29; format 27, error 176 | 121, 123 | Formats 28 and 29: same text. Format 27 had a fixed 12; it now has the stack size of the item. Error 176, a charged item that is not full: not compared, `kuluu-next-dwfc.6.16` |
 | `0x100024F0` | A debug switch: model position and icon number | Formats in the program | 121 | Not reachable |
 | `0x101DA5D0`, `0x100A9700`, `0x100CEE00` | No caller found | - | - | Not reachable |
 | `0x10098610` | s2c 0x0B7: list of user names and numbers | Formats in the program | Log | Not reachable: a service list |
 | `0x10200EB0`, `0x10200F30`, `0x102010C0`, `0x102023F0` | Friend messages of PlayOnline: failed send, reading | Formats 45, 111, 112 | 123, 18 | Not reachable without PlayOnline |
-| `0x100767C0`, `0x100A1580`, `0x100A2580`, `0x100C3480`, `0x101DED50`, `0x101ED100` | Not read | - | - | Open: `kuluu-next-dwfc.6.23` |
+| `0x100767C0` | s2c 0x05A with a refused text (`0x100A06E0`, through `0x100767F0`): /aim without a ranged weapon | Notice 102 | 121 | Same |
+| `0x100A1580`, `0x100A2580` | s2c 0x014 (text at 0x0C) and s2c 0x016 (text at 7) | Text of the packet | 191 | Same |
+| `0x100C3480` | Queue tick of the message manager (`0x100C33D0`): prints each battle and system message after its wait | The queued line | Of the message | Same |
+| `0x101DED50` | Reply to a search comment request (`0x1020CA50`) | Header and three comment lines | 204 | Same |
+| `0x101ED100` | Failed delete of a PlayOnline friend message (`0x101ECFA0`, `0x100E82E0`) | Two texts of the caller | 121 | Not reachable: the pinned runtime and LSB have no PlayOnline messages |
 
 ### Requests to join
 
@@ -328,7 +341,7 @@ Form 6 answers as form 3, but status 3 gives error 156 there. No server source u
 Kuluu: ignored form 3 and read no status. It now follows this table. A form 1 or 2 with status 0 needs bit 0x40 of byte 0
 in the reference. Kuluu does not test that bit.
 
-## Second drop question
+### Second drop question
 
 Items > Drop asks `Dispose of item?` in the stacked `sortyn` box. Yes there runs `0x101F4690` with the held item.
 
@@ -355,9 +368,33 @@ The linkshell menu and the delivery box ask their own questions.
 No or Cancel on the first question closes only `sortyn`, so `iuse` stays open with the cursor on Drop.
 The stored frame `artifacts/survey-8409-l/ref/q04-drop-cancel.png` shows it for No.
 
+### Bazaar tax note
+
+The help line over another player's wares is entry 47 of 55651 ("Purchase merchandise."). With a tax it is format 19:
+
+- The rate is the tax word of the last s2c 0x105 record with a price above 0 (`0x100E0370`, read by `0x100E0350`), in hundredths of a percent.
+- The note shows the whole percent, cut down: 550 gives 5. A rate below 100 keeps the plain line.
+
+Kuluu: always showed the plain line. It now follows this rule with the rate of the last listed ware. No zone of the local server
+data sets a tax, so a comparison needs an injected record.
+
+### Invitation window
+
+The Party row of the main menu (`0x10202CF0`) opens window `prtyjoin` while an invitation is pending. Without one it opens the Party rows.
+
+- The frame reads "Accept Invite?" with the rows Yes and No, one above the other (layout and sprites of `ROM/119/51.DAT`). The cursor starts on
+  Yes; a recorded state shows the window over the main menu with row 0 of 2 (`docs/feature-census-layout-witnesses-t17.json`).
+- The help line is format 0 for a party invitation and format 1 for an alliance one, with the inviter's name. The window writes it again
+  after each cursor move (`0x10207960`), so the row helps "Accept invitation." and "Decline invitation." do not stay.
+- Yes sends c2s 0x074 with 1, and No sends 0. Both clear the invitation and close this window (`0x102079E0`). The main menu stays.
+- Escape closes the window and keeps the invitation.
+
+Kuluu: opened the Party rows. It now opens this window. The snapshot has a new field, `party_invite_alliance`. The help-bar title is not read;
+Kuluu keeps "Party" there.
+
 ## Not read
 
-- The unit of the 180 limit of a repeated request to join, and the six printers named above.
+- The unit of the 180 limit of a repeated request to join.
 - The writers of the state word `0x1047E5AC` and of the chat log view state.
 - Whether a chat line can open over each window with the flag that error 69 tests.
 - The order of the trade line and the notice of a partial guild trade. Kuluu keeps the recorded order: notice first.

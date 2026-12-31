@@ -1277,9 +1277,10 @@ impl SessionState {
     /// 30261102_0). The readers put the player first.
     fn apply_party_roster_event(&mut self, event: &AgentEvent) -> bool {
         match event {
-            AgentEvent::PartyInvitation { from, .. } => {
-                let changed = self.party_invite != *from;
-                self.party_invite = from.clone();
+            AgentEvent::PartyInvitation { from, alliance } => {
+                let changed = self.party_invite != *from || self.party_invite_alliance != *alliance;
+                self.party_invite.clone_from(from);
+                self.party_invite_alliance = *alliance;
                 changed
             }
             AgentEvent::PartyTableReset { members } => {

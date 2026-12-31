@@ -715,6 +715,43 @@ pub const ALLIANCE_ROWS: &[PartyRow] = &[
     },
 ];
 
+/// The rows that answer a pending invitation (reference window `prtyjoin`).
+pub const INVITATION_ROWS: &[PartyRow] = &[
+    PartyRow {
+        intent: PartyIntent::AnswerInvitation { accept: true },
+        ..row("Yes", "Accept invitation.")
+    },
+    PartyRow {
+        intent: PartyIntent::AnswerInvitation { accept: false },
+        ..row("No", "Decline invitation.")
+    },
+];
+
+pub static INVITATION_LABELS: [&str; INVITATION_ROWS.len()] = labels(INVITATION_ROWS);
+
+/// The frame title of the invitation rows.
+pub const INVITATION_TITLE: &str = "Accept Invite?";
+
+/// The help line over the invitation rows: it names the inviter on both rows
+/// (format entries 0 and 1). `None` leaves the help of the row.
+pub fn invitation_question(snapshot: &SceneSnapshot) -> Option<String> {
+    let inviter = snapshot.party_invite.as_deref()?;
+    Some(if snapshot.party_invite_alliance {
+        format!("Form an alliance with {inviter}'s party?")
+    } else {
+        format!("Accept {inviter}'s invitation?")
+    })
+}
+
+/// The menu that the Party row opens.
+pub fn party_row_menu(snapshot: &SceneSnapshot) -> MenuKind {
+    if snapshot.party_invite.is_some() {
+        MenuKind::PartyInvitation
+    } else {
+        MenuKind::Party(PartyRole::of(snapshot))
+    }
+}
+
 /// The help bar title of the Alliance rows. The list frame keeps "Party".
 pub const ALLIANCE_TITLE: &str = "Alliance";
 
@@ -770,6 +807,26 @@ mod tests {
             party,
             ..Default::default()
         })
+    }
+
+    /// A pending invitation takes the place of the Party rows, and the help line
+    /// names the inviter in the words of its kind.
+    #[test]
+    fn a_pending_invitation_opens_its_question_in_place_of_the_party_rows() {
+        let mut snapshot = SceneSnapshot::default();
+        assert!(matches!(party_row_menu(&snapshot), MenuKind::Party(_)));
+        assert_eq!(invitation_question(&snapshot), None);
+        snapshot.party_invite = Some("Launchtwo".into());
+        assert_eq!(party_row_menu(&snapshot), MenuKind::PartyInvitation);
+        assert_eq!(
+            invitation_question(&snapshot).as_deref(),
+            Some("Accept Launchtwo's invitation?")
+        );
+        snapshot.party_invite_alliance = true;
+        assert_eq!(
+            invitation_question(&snapshot).as_deref(),
+            Some("Form an alliance with Launchtwo's party?")
+        );
     }
 
     #[test]

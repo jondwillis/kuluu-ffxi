@@ -94,6 +94,8 @@ pub struct MacroLibrary {
     pub dirty: Vec<u16>,
     /// The book copied from Book Options Copy, pasted by Paste.
     pub book_clipboard: Option<MacroBookCopy>,
+    /// The set copied from the grid's Options while they act on the whole set.
+    pub set_clipboard: Option<Vec<Macro>>,
     /// The book whose row takes typed text, and its text so far.
     pub naming: Option<(u8, String)>,
     /// Whether the book names changed since the host last saved them.
@@ -290,6 +292,34 @@ impl MacroLibrary {
             }
         }
         self.set_book_name(book, copy.name);
+    }
+
+    pub fn copy_set(&mut self, book: u8, set: u8) {
+        self.set_clipboard = Some(
+            self.sets
+                .get(&Self::set_index(book, set))
+                .cloned()
+                .unwrap_or_else(|| vec![Macro::default(); MACROS_PER_SET]),
+        );
+    }
+
+    /// Replace the twenty macros of a set with the copied set.
+    pub fn paste_set(&mut self, book: u8, set: u8) {
+        if let Some(copy) = self.set_clipboard.clone() {
+            self.replace_set(book, set, copy);
+        }
+    }
+
+    pub fn delete_set(&mut self, book: u8, set: u8) {
+        self.replace_set(book, set, vec![Macro::default(); MACROS_PER_SET]);
+    }
+
+    fn replace_set(&mut self, book: u8, set: u8, macros: Vec<Macro>) {
+        let index = Self::set_index(book, set);
+        self.sets.insert(index, macros);
+        if !self.dirty.contains(&index) {
+            self.dirty.push(index);
+        }
     }
 
     /// Clear a book's ten sets and return its name to "BookNN".

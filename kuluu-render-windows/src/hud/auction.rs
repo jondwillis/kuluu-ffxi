@@ -348,6 +348,11 @@ pub const SELL_FAILED_LOG_MODE: u8 = 121;
 pub const CHAT_PARTIAL_STACK: &str =
     "You can only place a single item or a set of 12 such items on auction.";
 
+/// The notice for a partial stack of an item that stacks to `stack_size`.
+pub fn partial_stack_text(stack_size: u32) -> String {
+    format!("You can only place a single item or a set of {stack_size} such items on auction.")
+}
+
 pub fn chat_bid_failed(item: &str, price: u32) -> String {
     format!("You were unable to buy the {item} for {price} gil.")
 }

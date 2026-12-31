@@ -673,6 +673,9 @@ pub struct SessionState {
     /// Cleared when the player answers, joins, or changes zone.
     #[serde(default)]
     pub party_invite: Option<String>,
+    /// The pending invitation asks to form an alliance.
+    #[serde(default)]
+    pub party_invite_alliance: bool,
 
     /// Player-to-player trade (s2c 0x021-0x025); cleared on zone change.
     #[serde(default)]

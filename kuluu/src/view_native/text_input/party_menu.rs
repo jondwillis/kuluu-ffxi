@@ -239,6 +239,11 @@ fn apply_party_request(
                 stack.pop();
             }
         }
+        PartyIntent::AnswerInvitation { accept } => {
+            if send(AgentCommand::PartyRespond { accept }) {
+                stack.pop();
+            }
+        }
         PartyIntent::AllianceLeave => {
             send(AgentCommand::AllianceLeave);
         }
@@ -820,6 +825,27 @@ mod tests {
             Ok(AgentCommand::PartyBreakup)
         ));
         assert_eq!(top(&leader.app), MenuKind::Root);
+    }
+
+    #[test]
+    fn each_invitation_row_answers_once_and_closes_the_question() {
+        for accept in [true, false] {
+            let mut trial = trial(false, PartyIntent::Unobserved);
+            let world = trial.app.world_mut();
+            let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
+                panic!("menu closed");
+            };
+            stack.pop();
+            stack.push(MenuKind::PartyInvitation);
+            stack.party_request = Some(PartyIntent::AnswerInvitation { accept });
+            trial.app.update();
+            assert!(matches!(
+                trial.rx.try_recv(),
+                Ok(AgentCommand::PartyRespond { accept: sent }) if sent == accept
+            ));
+            assert!(trial.rx.try_recv().is_err());
+            assert_eq!(top(&trial.app), MenuKind::Root);
+        }
     }
 
     fn set_target_and_request(trial: &mut Trial, intent: PartyIntent, submenu: bool) {

@@ -1058,6 +1058,9 @@ pub enum MenuKind {
 
     /// The Form and Dissolve rows, opened from the leader's Alliance row.
     PartyAlliance,
+    /// The Yes and No rows that the Party row opens while an invitation is
+    /// pending, in place of the Party rows.
+    PartyInvitation,
     /// The party invitation alert sound list.
     PartyAlarmType,
     /// The party search language list.
@@ -1094,6 +1097,14 @@ pub enum MenuKind {
     /// 0 Yes, 1 No (survey-8409-c r77, r87).
     MacroBookConfirm {
         book: u8,
+        ask: crate::menu_nav::MacroBookAsk,
+    },
+
+    /// Yes/No question on the whole macro set of the grid under it, before Paste
+    /// or Delete; the cursor is 0 Yes, 1 No.
+    MacroSetConfirm {
+        book: u8,
+        set: u8,
         ask: crate::menu_nav::MacroBookAsk,
     },
 
