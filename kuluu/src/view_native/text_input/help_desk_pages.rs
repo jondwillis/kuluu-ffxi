@@ -119,6 +119,19 @@ pub(super) fn support_page(node: u32) -> MenuPageId {
     MenuPageId(SUPPORT_NODE_PAGE_BASE + u64::from(node))
 }
 
+/// Whether `page` is a page of the support window: a text with links, which scrolls by points
+/// (docs/charts/input-window-pointer.md#help-desk-page).
+pub(super) fn is_support_page(page: MenuPageId) -> bool {
+    page == SUPPORT_LIST || page.0 >= SUPPORT_NODE_PAGE_BASE
+}
+
+/// Up and Down go around the links of a support page.
+fn wrap_links(page: &mut Page) {
+    if is_support_page(page.id) {
+        page.content.vertical = MenuVerticalPolicy::Wrap;
+    }
+}
+
 /// The data the pages draw from, read again when the install changes.
 #[derive(Resource, Default)]
 pub struct HelpDeskData {
@@ -786,7 +799,8 @@ fn publish_pages(
             pages.push(page);
         }
     }
-    for page in pages {
+    for mut page in pages {
+        wrap_links(&mut page);
         drawings.set(page.id, page.drawing);
         providers
             .publish_presented(MenuRoute::HelpDesk, OWNER, page.id, page.content)
@@ -866,6 +880,20 @@ mod tests {
             assert!(!page.content.presentation.retain_root_backdrop);
             assert!(page.content.rows.iter().all(|row| row.help.is_empty()));
         }
+    }
+
+    #[test]
+    fn only_a_support_page_goes_around_its_links() {
+        let tree = SupportTree::parse(TREE.as_bytes()).unwrap();
+        for mut page in support_pages(&tree, "Go back.", "Return.") {
+            wrap_links(&mut page);
+            assert_eq!(page.content.vertical, MenuVerticalPolicy::Wrap);
+        }
+        for mut page in primer_pages(&primer()) {
+            wrap_links(&mut page);
+            assert_eq!(page.content.vertical, MenuVerticalPolicy::Clamp);
+        }
+        assert!(!is_support_page(CONFIG_PAGE));
     }
 
     #[test]

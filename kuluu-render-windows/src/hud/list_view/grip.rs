@@ -29,6 +29,10 @@ const HOLD_RESTART_TICKS: f32 = 14.0;
 const BAR_END: f32 = 4.0;
 /// Trackpad travel that counts as one wheel notch.
 const WHEEL_PIXELS_PER_NOTCH: f32 = 32.0;
+/// A page that scrolls by points moves this far for a row step and for a page step
+/// (docs/charts/input-window-pointer.md#help-desk-page).
+const POINTS_PER_ROW_STEP: f32 = 15.0;
+const POINTS_PER_PAGE_STEP: f32 = 150.0;
 /// A list's frame is at least this many bars wide.
 const FRAME_BARS: f32 = 6.0;
 
@@ -66,6 +70,21 @@ pub(crate) enum ScrollStep {
 }
 
 impl ScrollStep {
+    /// The points the step moves a page that scrolls by points; positive is toward its end.
+    fn points(self) -> f32 {
+        match self {
+            Self::Rows(rows) => rows as f32 * POINTS_PER_ROW_STEP,
+            Self::Page { forward: true } => POINTS_PER_PAGE_STEP,
+            Self::Page { forward: false } => -POINTS_PER_PAGE_STEP,
+        }
+    }
+
+    /// The offset of a page of `content` in a view of `view` after the step, all in the unit of
+    /// which one point is `per_point`. The page stops at its ends.
+    pub(crate) fn scrolled(self, offset: f32, view: f32, content: f32, per_point: f32) -> f32 {
+        (offset + self.points() * per_point).clamp(0.0, (content - view).max(0.0))
+    }
+
     /// The first row and cursor after the step. A page step at the end of the list puts the
     /// cursor on the first or last drawn row.
     fn applied(self, start: usize, cursor: usize, total: usize, page: usize) -> (usize, usize) {
@@ -198,6 +217,43 @@ impl ScrollGripDrag {
     /// Asks for the sound of a cursor move that [`Self::bar_step`] made.
     pub(crate) fn report_move(&mut self) {
         self.scrolled = true;
+    }
+
+    /// The offset the pointer asks of the page of grip `id`, which scrolls by points, when it
+    /// differs from `offset`. The lengths are as for [`ScrollStep::scrolled`], and the grip sets
+    /// any place. The move asks for its sound. Call it only while the page has the keys.
+    pub(crate) fn offset_for(
+        &mut self,
+        id: impl Into<GripId>,
+        offset: f32,
+        view: f32,
+        content: f32,
+        per_point: f32,
+    ) -> Option<f32> {
+        let id = id.into();
+        let for_page = |target| match target {
+            StepTarget::ListWithKeys => true,
+            StepTarget::Bar(bar) => bar == id,
+        };
+        let next = if let Some((_, step)) = self.step.take_if(|(target, _)| for_page(*target)) {
+            step.scrolled(offset, view, content, per_point)
+        } else {
+            let hold = self.held.as_mut().filter(|hold| hold.id == id)?;
+            let origin = *hold.origin.get_or_insert(offset.max(0.0).round() as usize) as f32;
+            (origin + hold.travel * content).clamp(0.0, (content - view).max(0.0))
+        };
+        // A change under half a unit draws the same page.
+        let moved = (next - offset).abs() >= 0.5;
+        if moved {
+            self.report_page_moved();
+        }
+        moved.then_some(next)
+    }
+
+    /// Asks for the sound of a page that scrolled under an unmoved cursor.
+    pub(crate) fn report_page_moved(&mut self) {
+        self.scrolled = true;
+        self.own_cursor = true;
     }
 
     /// The first row and cursor that the held grip `id` asks, when they differ from `start` and
@@ -562,6 +618,42 @@ fn report_scrolled_rows(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_scrolls_by_15_points_a_notch_and_150_a_page_step() {
+        let thumb = Entity::PLACEHOLDER;
+        let wheel = |offset| {
+            stepping(StepTarget::ListWithKeys, ScrollStep::Rows(1))
+                .offset_for(thumb, offset, 200.0, 600.0, 1.0)
+        };
+        assert_eq!(wheel(0.0), Some(15.0));
+        assert_eq!(wheel(390.0), Some(400.0));
+        assert_eq!(wheel(400.0), None);
+        let page = ScrollStep::Page { forward: true };
+        assert_eq!(page.scrolled(0.0, 200.0, 600.0, 1.0), 150.0);
+        assert_eq!(page.scrolled(0.0, 400.0, 1200.0, 2.0), 300.0);
+        let back = ScrollStep::Page { forward: false };
+        assert_eq!(back.scrolled(100.0, 200.0, 600.0, 1.0), 0.0);
+        assert_eq!(back.scrolled(0.0, 200.0, 150.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn the_grip_of_a_page_sets_any_offset() {
+        let thumb = Entity::PLACEHOLDER;
+        let mut drag = ScrollGripDrag {
+            held: Some(GripHold {
+                id: thumb.into(),
+                press_y: 0.0,
+                track_height: 100.0,
+                travel: 0.1,
+                origin: None,
+            }),
+            ..default()
+        };
+        assert_eq!(drag.offset_for(thumb, 40.0, 200.0, 600.0, 1.0), Some(100.0));
+        assert_eq!(drag.offset_for(thumb, 100.0, 200.0, 600.0, 1.0), None);
+        assert!(drag.scrolled && drag.own_cursor);
+    }
 
     fn stepping(target: StepTarget, step: ScrollStep) -> ScrollGripDrag {
         ScrollGripDrag {

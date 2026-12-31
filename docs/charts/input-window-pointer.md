@@ -139,12 +139,14 @@ Question: what is the largest custom window (`0x1021b850`), and what does the po
 Rule: it is the page of the Help Desk, a text with links and answers. `0x10218BD0` makes it, and its leaf `0x1021AE00` sends the rescue request.
 
 - The page scrolls by pixels: 15 for a wheel notch, 150 for a page step on the bar, and any place for the grip.
-- Left and Right scroll it by 150 too, in opposite directions.
+- Right scrolls it down by 150 too, and Left up. The handler reads Right as message 3 and Left as message 4.
 - Up and Down go to the link before or after, and around at the ends.
 - Sound 1 plays for a scroll only when the page moved. A move of the link always plays it.
 - While an answer is awaited, only Cancel works.
 
-Kuluu: the wrapped Help Desk page follows the cursor row and has a bar without the pointer. It has no pixel scroll by key, wheel or bar.
+Kuluu: the support pages scroll by points with the wheel, the bar, the middle scroll, Left and Right. Up and Down go around the links.
+The page follows the cursor only when the cursor moves, and a page that opens on its first row opens at its top.
+Uncompiled and without a trial. Check: `g600_helpdesk_scroll.py`. It does not drive the bar.
 
 ## Count windows
 
@@ -178,6 +180,7 @@ In a gil control, Left and Right move the digit cursor as the keys do. The refer
 - 0x1013b9b0 and 0x1013bac0 are the count window, and 0x10141f90 and 0x10141fc0 the gil window.
 - 0x10198a40 is the sound page of Config, for the sliders. 0x101a5f20 and 0x101a65e0 are the macro grid, and 0x101a6c60 the line editor.
 - 0x10139070 is the full log, 0x10242e30 the character selection and 0x102196c0 the scroll of the Help Desk page.
+- 0x101acdf0 turns the direction keys into messages 1 to 4, and the table `0x1036e6e8` names the keys.
 - 0x100016c0 and 0x10001d90 read the wheel, 120 units for a notch.
 
 ## Unknowns
@@ -185,6 +188,5 @@ In a gil control, Left and Right move the digit cursor as the keys do. The refer
 - A held press asks for sound 1 twice in one frame for a new row. Whether that is louder than one was not heard.
 - Which of the more, fewer, all and one controls has which drawn picture.
 - Whether a pointer over another control moves the focus while a slider is grabbed.
-- Which of Left and Right scrolls the Help Desk page down.
 - The generic window rule ignores the middle release. The windows with their own handler were not each checked for it.
 - That a held mouse button repeats on the clock of a held key follows from the shared state table. It was not timed.

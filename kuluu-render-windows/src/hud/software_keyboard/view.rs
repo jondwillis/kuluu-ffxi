@@ -98,21 +98,23 @@ pub(super) fn sync_window(
             let Ok(stack) = chat_bars.single() else {
                 return;
             };
-            (stack.parent(), Val::Auto, pt(MODE_TAB_TOP_PX))
+            (Some(stack.parent()), Val::Auto, pt(MODE_TAB_TOP_PX))
         }
         KeyboardOwner::MacroLine => {
             let Ok(editor) = editors.single() else {
                 return;
             };
-            (editor, Val::Percent(100.0), Val::Auto)
+            (Some(editor), Val::Percent(100.0), Val::Auto)
         }
+        // The reference's place over these fields is unread: the keyboard takes the chat line's.
+        KeyboardOwner::Field => (None, Val::Auto, pt(MODE_TAB_TOP_PX)),
     };
     spawn_window(&mut commands, parent, top, bottom, owner, layout);
 }
 
 fn spawn_window(
     commands: &mut Commands,
-    parent: Entity,
+    parent: Option<Entity>,
     top: Val,
     bottom: Val,
     owner: KeyboardOwner,
@@ -124,33 +126,34 @@ fn spawn_window(
     frame.top = top;
     frame.bottom = bottom;
     frame.padding = frame_padding(layout);
-    commands
-        .spawn((
-            KeyboardWindow { owner },
-            WindowIdentity::numbered("software-keyboard", owner as u64),
-            frame,
-            fill,
-            border,
-            ChildOf(parent),
-            GlobalZIndex(style::WINDOW_Z),
-        ))
-        .with_children(|window| {
-            let title = chrome::spawn_title_row(window, |row| style::spawn_title(row, (), TITLE));
-            window.commands().entity(title).insert(KeyboardTitleRow);
-            window
-                .spawn(Node {
-                    display: Display::Grid,
-                    width: pt(units(&layout.columns)),
-                    grid_template_columns: column_tracks(&layout.columns),
-                    grid_template_rows: row_tracks(layout.rows.len()),
-                    ..default()
-                })
-                .with_children(|grid| {
-                    for (index, key) in layout.keys.iter().enumerate() {
-                        spawn_key(grid, index, key);
-                    }
-                });
-        });
+    let mut window = commands.spawn((
+        KeyboardWindow { owner },
+        WindowIdentity::numbered("software-keyboard", owner as u64),
+        frame,
+        fill,
+        border,
+        GlobalZIndex(style::WINDOW_Z),
+    ));
+    if let Some(parent) = parent {
+        window.insert(ChildOf(parent));
+    }
+    window.with_children(|window| {
+        let title = chrome::spawn_title_row(window, |row| style::spawn_title(row, (), TITLE));
+        window.commands().entity(title).insert(KeyboardTitleRow);
+        window
+            .spawn(Node {
+                display: Display::Grid,
+                width: pt(units(&layout.columns)),
+                grid_template_columns: column_tracks(&layout.columns),
+                grid_template_rows: row_tracks(layout.rows.len()),
+                ..default()
+            })
+            .with_children(|grid| {
+                for (index, key) in layout.keys.iter().enumerate() {
+                    spawn_key(grid, index, key);
+                }
+            });
+    });
 }
 
 fn frame_padding(layout: &KeyboardLayout) -> UiRect {
