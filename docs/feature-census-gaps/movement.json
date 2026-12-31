@@ -649,7 +649,7 @@
    "owner_bead": "kuluu-next-rvly.60",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
@@ -661,7 +661,10 @@
     "Whether the flag changes before the next movement update when a lift moves a player who stands still",
     "What the map window shows on a ride zone, and what a missing map key item changes there"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "movement: Map refused in a Metalworks lift shaft with the deck at the bottom, in motion and at the top: /map and Commands > Map"
+   ]
   },
   {
    "family": "movement",

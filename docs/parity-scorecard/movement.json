@@ -1469,6 +1469,15 @@
    "bead": "kuluu-next-fk50.226",
    "evidence": "artifacts/implement-2d89/s81/gait2/result.txt; artifacts/implement-2d89/s81/gait2/kuluu_25_kuluu.json; artifacts/implement-2d89/s81/gait2/ref_25_ref.json",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Map refused in a Metalworks lift shaft with the deck at the bottom, in motion and at the top: /map and Commands > Map",
+   "status": "matched",
+   "reason": "Both clients print 'You cannot view maps while riding on elevators.' on each of two /map and two Commands > Map attempts and open no map; the Commands menu stays open. Beside the shaft /map opens the map in both. The script's DIFFERENT verdict counts Kuluu's Commands menu as a map; the pictures decide. Refusal on ships is a static read only.",
+   "bead": "kuluu-next-rvly.60",
+   "evidence": "artifacts/implement-2d89/s81/liftmap/sheet.png; artifacts/implement-2d89/s81/liftmap/result.txt",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }
