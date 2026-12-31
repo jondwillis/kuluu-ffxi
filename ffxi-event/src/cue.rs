@@ -383,8 +383,12 @@ pub enum ActorFieldChange {
     ResetNameColour,
     /// Subs 3 and 4: the motion tag.
     MotionTag(FourCc),
-    /// Subs 7 and 8: the word at record offset +0x20C.
+    /// Subs 7 and 8: the word at record offset +0x20C, the area whose light the actor takes
+    /// in place of the area of its floor. Zero gives the floor area back.
     Word20c(u32),
+    /// Opcode 0xAB subs 0x19 to 0x1C: while held, the actor keeps the light area that it has,
+    /// on any floor.
+    LightAreaHeld(bool),
     /// Opcode 0xD8 subs 1 to 4: the model rotation axes x, y and z, each in 4096ths of a
     /// turn; `None` leaves the axis as it is.
     Rotation([Option<i32>; 3]),
@@ -599,6 +603,9 @@ pub enum EventCue {
     /// 0xCC case 0x20: show the examine page of key item `id` in the Key Items window, or close
     /// it with `None`. The event end closes it too (docs/charts/npc-event-opcodes-stepped-over.md).
     KeyItemView { id: Option<u16> },
+    /// 0xB4 case 2: the target window shows this name and a gauge of this percent. Case 3
+    /// closes it (`None`).
+    TargetGauge { gauge: Option<([u8; 16], u8)> },
     /// 0xAB subs 9 and 10: while held, the Weather Effects factor reads full
     /// whatever Config says.
     WeatherFactorHold { hold: bool },

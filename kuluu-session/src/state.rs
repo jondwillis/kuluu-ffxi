@@ -2105,6 +2105,10 @@ pub enum CutsceneCue {
     KeyItemView {
         id: Option<u16>,
     },
+    /// 0xB4 cases 2 and 3: show a name and a gauge in the target window, or close it.
+    TargetGauge {
+        gauge: Option<kuluu_snapshot::EventTargetGauge>,
+    },
     /// 0xAB case 0x11: the event end rebuilds every actor model but the own player's.
     ActorModelsReleased,
 }

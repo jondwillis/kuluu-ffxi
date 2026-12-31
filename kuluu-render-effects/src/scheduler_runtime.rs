@@ -4353,6 +4353,7 @@ fn apply_actor_event_field(
             }
             ActorFieldChange::MotionTag(tag) => fields.motion_tag = Some(tag),
             ActorFieldChange::Word20c(word) => fields.word_20c = word,
+            ActorFieldChange::LightAreaHeld(held) => fields.light_area_held = held,
             ActorFieldChange::Follow(_) | ActorFieldChange::Unfollow => fields.leader = leader,
             ActorFieldChange::Rotation(axes) => {
                 for (held, axis) in fields.rotation.iter_mut().zip(axes) {
@@ -4393,6 +4394,16 @@ pub fn event_model_rotation(operands: [i32; 3]) -> Quat {
 /// The turn the reference's 0xD8 handler scales by, which is short of 2 pi.
 #[allow(clippy::approx_constant)]
 pub const EVENT_ROTATION_TURN_RADIANS: f32 = 6.283;
+
+/// Gives each actor the light area of its floor again, as the reference event end does.
+#[cfg(not(target_arch = "wasm32"))]
+fn clear_event_light_areas(world: &mut World) {
+    let mut actors = world.query::<&mut EventActorFields>();
+    for mut fields in actors.iter_mut(world) {
+        fields.light_area_held = false;
+        fields.word_20c = 0;
+    }
+}
 
 /// Clears the leader link of an actor whose leader despawned.
 #[cfg(not(target_arch = "wasm32"))]
@@ -4569,6 +4580,9 @@ pub fn apply_cutscene_actor_cues(
     };
     let mut self_target = SelfLookTarget::new(self_placement.as_deref(), snapshot);
     for ev in events.recent.iter().rev().take(new_count).rev() {
+        if matches!(ev, kuluu_snapshot::ViewerEvent::CutsceneEnded) {
+            commands.queue(clear_event_light_areas);
+        }
         event_turn::observe(event_turns.as_deref_mut(), ev);
         let Some(cue) = self_target.observe(ev, self_id) else {
             continue;
@@ -13710,6 +13724,7 @@ mod tests {
         for (id, change) in [
             (FOLLOWER, ActorFieldChange::NameColour(0)),
             (FOLLOWER, ActorFieldChange::Word20c(7)),
+            (FOLLOWER, ActorFieldChange::LightAreaHeld(true)),
             (FOLLOWER, ActorFieldChange::Follow(actor(LEADER))),
             (LEADER, ActorFieldChange::Follow(actor(0x0100_0003))),
             (0x0100_0004, ActorFieldChange::NameColour(1)),
@@ -13730,11 +13745,20 @@ mod tests {
                 name_colour: 0,
                 motion_tag: None,
                 word_20c: 7,
+                light_area_held: true,
                 leader: Some(LEADER),
                 rotation: [0; 3],
             })
         );
         assert!(app.world().get::<EventActorFields>(leader).is_none());
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        let after = app.world().get::<EventActorFields>(follower).unwrap();
+        assert_eq!((after.word_20c, after.light_area_held), (0, false));
+        assert_eq!(after.leader, Some(LEADER));
 
         app.world_mut()
             .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()

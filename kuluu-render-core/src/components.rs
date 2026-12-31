@@ -160,12 +160,15 @@ pub struct CutsceneHidden;
 pub struct EventModelHidden;
 
 /// The per-actor fields event opcodes 0xAE subs 1 to 8 and 0xD8 write. An actor without it holds the
-/// default; the fields go with the actor entity. Nothing draws from them yet.
+/// default; the fields go with the actor entity.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventActorFields {
     pub name_colour: u16,
     pub motion_tag: Option<kuluu_snapshot::FourCc>,
+    /// The area whose light the actor takes, or 0 for the area of its floor. Event end clears it.
     pub word_20c: u32,
+    /// The actor keeps the light area that it has, on any floor. Event end clears it.
+    pub light_area_held: bool,
     /// Server id of the actor whose motion frames this one follows.
     pub leader: Option<u32>,
     /// The model rotation opcode 0xD8 wrote, about x, y and z, in 4096ths of a turn.
@@ -178,6 +181,7 @@ impl Default for EventActorFields {
             name_colour: kuluu_snapshot::DEFAULT_EVENT_NAME_COLOUR,
             motion_tag: None,
             word_20c: 0,
+            light_area_held: false,
             leader: None,
             rotation: [0; 3],
         }

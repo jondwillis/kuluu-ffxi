@@ -3260,7 +3260,8 @@ pub enum ActorFieldChange {
     NameColour(u16),
     ResetNameColour,
     MotionTag(FourCc),
-    /// The word at record offset +0x20C.
+    /// The word at record offset +0x20C: the area whose light the actor takes, or 0 for the
+    /// area of its floor.
     Word20c(u32),
     /// The actor follows the motion frames of `leader`.
     Follow(CutsceneActor),
@@ -3268,6 +3269,23 @@ pub enum ActorFieldChange {
     /// Opcode 0xD8: model rotation axes x, y and z in 4096ths of a turn; `None` keeps an axis.
     Rotation([Option<i32>; 3]),
     ResetRotation,
+    /// Opcode 0xAB cases 0x19 to 0x1C: while held, the actor keeps the light area that it has.
+    LightAreaHeld(bool),
+}
+
+/// The name and the gauge that a running event shows in the target window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventTargetGauge {
+    /// Shown up to the first NUL.
+    pub name: [u8; 16],
+    pub percent: u8,
+}
+
+impl EventTargetGauge {
+    pub fn text(&self) -> String {
+        let end = self.name.iter().position(|&b| b == 0).unwrap_or(16);
+        String::from_utf8_lossy(&self.name[..end]).into_owned()
+    }
 }
 
 /// The share that a 0x59 rate percent names. The reference keeps its usual rate at 0
@@ -5460,6 +5478,9 @@ pub enum CutsceneCue {
     /// Opcode 0xCC case 0x20: show the examine page of key item `id`, or close it with `None`.
     /// [`ViewerEvent::CutsceneEnded`] closes it too.
     KeyItemView { id: Option<u16> },
+    /// Opcode 0xB4 case 2: the target window shows a name and a gauge that the script gives.
+    /// Case 3 (`None`) and [`ViewerEvent::CutsceneEnded`] close it.
+    TargetGauge { gauge: Option<EventTargetGauge> },
     /// Opcode 0xAB case 0x11: every actor but the own player fades in again from
     /// [`ViewerEvent::CutsceneEnded`].
     ActorModelsReleased,

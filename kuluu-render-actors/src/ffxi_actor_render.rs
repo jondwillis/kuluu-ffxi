@@ -11492,9 +11492,10 @@ pub fn update_ffxi_render_actor_lighting(
             Without<kuluu_render_gfx::sun_moon::IsSun>,
         ),
     >,
-    (mut q_actors, parts): (
-        Query<(&mut FfxiRenderActor, &GlobalTransform)>,
+    (mut q_actors, parts, event_fields): (
+        Query<(&mut FfxiRenderActor, &GlobalTransform, Option<&ChildOf>)>,
         Query<(&FfxiInstanceSlot, &ViewVisibility)>,
+        Query<&kuluu_render_core::components::EventActorFields>,
     ),
     time: Res<Time>,
     (collision, mut ground_memo): (
@@ -11627,14 +11628,16 @@ pub fn update_ffxi_render_actor_lighting(
         .filter(|(_, visibility)| visibility.get())
         .map(|(slot, _)| slot.0)
         .collect();
-    for (mut actor, transform) in &mut q_actors {
+    for (mut actor, transform, wire) in &mut q_actors {
         let mut lighting = lighting.clone();
         lighting.fog_range = zone_fog;
         let found = ground_memo.lighting_at(&collision, transform.translation());
+        let ground = actor.last_ground.resolve(collision.source_file_id(), found);
+        let event = wire.and_then(|wire| event_fields.get(wire.parent()).ok());
         if let Some(record) = actor
             .last_ground
-            .resolve(collision.source_file_id(), found)
-            .and_then(|ground| weather.sample_for_area(ground.area, minutes))
+            .light_area(ground, event)
+            .and_then(|area| weather.sample_for_area(area, minutes))
         {
             lighting.fog_range = entity_fog(&record);
             let (ambient, direction, color) =

@@ -13,6 +13,8 @@ pub struct CutsceneMode {
     pub hud_event: Option<bool>,
     /// The key item whose examine page the running event shows.
     pub key_item_view: Option<u16>,
+    /// The name and gauge that the running event shows in the target window.
+    pub target_gauge: Option<kuluu_snapshot::EventTargetGauge>,
     /// The running event holds the Weather Effects factor at full.
     pub weather_factor_held: bool,
     /// The player's movement lock, mirrored from the snapshot.

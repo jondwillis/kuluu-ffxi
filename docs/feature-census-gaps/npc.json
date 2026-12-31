@@ -2355,6 +2355,71 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB4 cases 2 and 3 show a name and a gauge in the target window",
+   "feature_id": "npc.event-opcode-0xb4-cases-2-and-3-show-a-n-2353a8",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 230 then !cs 823, the chocobo care menu (block 0x10E6112)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x9D case 0x0C registers an operand table with a bound",
+   "feature_id": "npc.event-opcode-0x9d-case-0x0c-registers-an-7a6abc",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 230 then !cs 3610, the reward lists of the Deeds of Heroism exchange (block 0x10E62D1)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcodes 0xAB cases 0x19 to 0x1C and 0xAE cases 7 and 8 hold or name the light area of an actor",
+   "feature_id": "npc.event-opcodes-0xab-cases-0x19-to-0x1c-an-459455",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 72 then !cs 124 (block 0x1048101)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xAB case 0x12 runs the fishing sequence of the own player in an event",
+   "feature_id": "npc.event-opcode-0xab-case-0x12-runs-the-fis-85ba6c",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 48 then !cs 5 (block 0x1030206)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB7 case 2 gives a script the server ids of party members",
+   "feature_id": "npc.event-opcode-0xb7-case-2-gives-a-script-0431bb",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "Overlay 1003 event 10, with a party",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
   }
  ]
 }

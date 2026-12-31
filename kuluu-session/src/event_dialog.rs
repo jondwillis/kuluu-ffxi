@@ -3039,6 +3039,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         EventCue::KeyItemView { id } => CutsceneCue::KeyItemView { id },
+        EventCue::TargetGauge { gauge } => CutsceneCue::TargetGauge {
+            gauge: gauge.map(|(name, percent)| kuluu_snapshot::EventTargetGauge { name, percent }),
+        },
         EventCue::ActorModelsReleased => CutsceneCue::ActorModelsReleased,
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
@@ -6522,6 +6525,7 @@ fn snapshot_actor_field(
         Vm::ResetNameColour => Snap::ResetNameColour,
         Vm::MotionTag(tag) => Snap::MotionTag(tag),
         Vm::Word20c(word) => Snap::Word20c(word),
+        Vm::LightAreaHeld(held) => Snap::LightAreaHeld(held),
         Vm::Follow(leader) => Snap::Follow(wire_actor(leader)),
         Vm::Unfollow => Snap::Unfollow,
         Vm::Rotation(axes) => Snap::Rotation(axes),
