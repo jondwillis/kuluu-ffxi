@@ -89,6 +89,7 @@
   "env_flags": "core",
   "equip_slot": "core",
   "event_head_look": "actors",
+  "event_full_alpha": "actors",
   "event_other_pcs": "actors",
   "event_walk": "actors",
   "event_target": "world",

@@ -37,6 +37,7 @@ use bevy::shader::ShaderRef;
 use ffxi_dat::mzb::TerrainType;
 use kuluu_render_actors::actor_arrival::{body_draws_nothing, WholeActorFade};
 use kuluu_render_actors::actor_draw_budget::BudgetCulled;
+use kuluu_render_actors::event_full_alpha::EventFullAlpha;
 use kuluu_render_actors::ffxi_actor_render::{
     CutsceneOpacity, FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
 };
@@ -885,6 +886,7 @@ fn update_character_shadows(
             Option<&CutsceneOpacity>,
             Option<&WholeActorFade>,
             Option<&NearCameraFade>,
+            Has<EventFullAlpha>,
         ),
         Or<(DrawnActor, With<RosterShadow>)>,
     >,
@@ -988,6 +990,7 @@ fn update_character_shadows(
         event_opacity,
         whole_fade,
         near_camera,
+        full_alpha,
     ) in &mut actors
     {
         let model = root.map_or(entity, |root| root.0);
@@ -1072,7 +1075,8 @@ fn update_character_shadows(
         // (docs/ground-shadow-readings-reference-implement-084c-w392-20261225.json). An attached
         // actor is tested by its own draw. Under Normal the player holds the mount's silhouette,
         // so a player who draws nothing takes it too.
-        if body_draws_nothing(whole_fade, colour, event_opacity)
+        let event_opacity = event_opacity.filter(|_| !full_alpha);
+        if body_draws_nothing(whole_fade, colour.filter(|_| !full_alpha), event_opacity)
             || near_camera.is_some_and(|near| near.0 <= 0.0)
             || floor_casts_no_shadow(zone, terrain)
         {
@@ -1847,7 +1851,13 @@ mod tests {
                 ));
             },
         ];
-        let translucent: [Apply; 5] = [
+        let drawn: [Apply; 7] = [
+            |actor| {
+                actor.insert((CutsceneOpacity(0.0), EventFullAlpha));
+            },
+            |actor| {
+                actor.insert((routine(0), EventFullAlpha));
+            },
             |actor| {
                 actor.insert(NearCameraFade(0.1));
             },
@@ -1877,7 +1887,7 @@ mod tests {
                 "{setting}"
             );
 
-            for (states, casts) in [(&hidden[..], false), (&translucent[..], true)] {
+            for (states, casts) in [(&hidden[..], false), (&drawn[..], true)] {
                 for (case, apply) in states.iter().enumerate() {
                     for actor in [player, mob] {
                         apply(&mut world.entity_mut(actor));
@@ -1896,6 +1906,7 @@ mod tests {
                             RoutineActorColour,
                             WholeActorFade,
                             NearCameraFade,
+                            EventFullAlpha,
                         )>();
                     }
                 }

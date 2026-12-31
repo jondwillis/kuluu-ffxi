@@ -6355,6 +6355,7 @@ fn snapshot_actor_flag(
         Vm::ExtraB => Snap::ExtraB,
         Vm::Op2f => Snap::Op2f,
         Vm::Op61 => Snap::Op61,
+        Vm::IdleSteps => Snap::IdleSteps,
         Vm::Op7c => Snap::Op7c,
         Vm::ModelRebuild => Snap::ModelRebuild,
         Vm::Op86 => Snap::Op86,

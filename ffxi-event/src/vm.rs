@@ -1016,6 +1016,10 @@ const AUTO_CONFIRM: u8 = 0x05;
 /// (static reading of the 30261102_0 handler).
 const WEATHER_FACTOR_HOLD: u8 = 0x09;
 const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
+/// 0xAB subs that clear and set the event actor's idle-step flag
+/// ([`EventActorFlag::IdleSteps`]).
+const IDLE_STEPS_CLEAR: u8 = 0x07;
+const IDLE_STEPS_SET: u8 = 0x08;
 /// Message parameters 8..39 live in their own work range. Event bytecode
 /// fills them before a query whose rows need more than the eight packet
 /// parameters (docs/event-map-query-observations.md).
@@ -5735,6 +5739,13 @@ impl EventVm {
                         }
                         (OP_RENDERFLAG, WEATHER_FACTOR_RELEASE) => {
                             self.cues.push(EventCue::WeatherFactorHold { hold: false })
+                        }
+                        (OP_RENDERFLAG, sub @ (IDLE_STEPS_CLEAR | IDLE_STEPS_SET)) => {
+                            self.cues.push(EventCue::ActorFlag {
+                                target: ActorLookup::EVENT_ENTITY,
+                                flag: EventActorFlag::IdleSteps,
+                                set: sub == IDLE_STEPS_SET,
+                            })
                         }
                         (OP_WINDOW, AUTO_CONFIRM) => {
                             match self.event_data.get(self.exec_pointer + 2) {
@@ -12807,6 +12818,21 @@ mod tests {
             assert_eq!(
                 cues_of(OP_RENDERFLAG, &[sub], vec![]),
                 [EventCue::WeatherFactorHold { hold }]
+            );
+        }
+    }
+
+    /// 0xAB subs 8 and 7 set and clear the idle-step flag of the event actor.
+    #[test]
+    fn render_flag_subs_set_and_clear_the_idle_step_flag() {
+        for (sub, set) in [(IDLE_STEPS_SET, true), (IDLE_STEPS_CLEAR, false)] {
+            assert_eq!(
+                cues_of(OP_RENDERFLAG, &[sub], vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup::EVENT_ENTITY,
+                    flag: EventActorFlag::IdleSteps,
+                    set,
+                }]
             );
         }
     }

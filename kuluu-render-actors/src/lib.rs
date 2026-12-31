@@ -37,6 +37,7 @@ pub mod dat_vos2;
 pub mod defeat_latch;
 pub mod despawn_sequence;
 pub mod drawn_targets;
+pub mod event_full_alpha;
 #[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
 pub mod event_other_pcs;

@@ -419,9 +419,13 @@ pub enum EventActorFlag {
     /// 0x2F: a render bit whose effect is not observed.
     Op2f,
     /// 0x61: writes +0x128 bit 0x1 from the sub byte. Reference actor init
-    /// sets that bit and event end sets it again. Its visible effect is not
-    /// established.
+    /// sets that bit and event end sets it again. A clear stops the actor's
+    /// footstep routine: its step sounds, footmarks, ground effects and water
+    /// rings.
     Op61,
+    /// 0xAB case 8 sets and case 7 clears +0x128 bit 0x2: while it is set, the
+    /// actor's feet also step while it plays its idle motion.
+    IdleSteps,
     /// 0x7C: writes +0x128 bit 0x20000 from the sub byte. Reference actor init
     /// sets that bit and event end sets it again. While it is set, a per-frame
     /// countdown on the actor runs a model routine; a clear stops the
@@ -433,7 +437,8 @@ pub enum EventActorFlag {
     ModelRebuild,
     /// 0x86: a render bit whose effect is not observed.
     Op86,
-    /// 0xA4: a bit that forces an entity multiplier to 1.0 in the reference.
+    /// 0xA4: the actor draws at its full colour alpha. A 0x6C fade, a routine colour alpha and
+    /// the near-camera fade do not thin it while the bit is set.
     OpA4,
     /// 0xA5: a bit that takes the ground shadow of the actor while it is set.
     OpA5,
