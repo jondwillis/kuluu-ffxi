@@ -562,6 +562,7 @@ pub(super) fn ability_actions(
             continue;
         }
         if page == AbilityCategory::Mount.page() {
+            let now = kuluu_snapshot::recast_now_unix();
             if let (Some(cmd), Ok(mount_id)) = (cmd.as_deref(), u8::try_from(request.action.0)) {
                 request_mount(&mut state.mount, &mut scene, &cmd.0, mount_id);
             }

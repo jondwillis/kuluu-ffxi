@@ -37,6 +37,18 @@ pub(super) fn by_state(snapshot: &SceneSnapshot) -> Option<u16> {
     }
 }
 
+/// A mount row while the wait after the last mount runs. `now` is on the
+/// clock of the recast expiries.
+pub(super) fn by_mount_wait(snapshot: &SceneSnapshot, now: u32) -> Option<u16> {
+    snapshot
+        .ability_recasts
+        .iter()
+        .any(|&(group, expiry)| {
+            group == ffxi_proto::decode::AbilRecast::MOUNT_RECAST_GROUP && expiry > now
+        })
+        .then_some(error_message::WAIT_BEFORE_MOUNTING)
+}
+
 /// A spell row, before its MP test. `job_refuses` is the job and level rule.
 pub(super) fn by_spell(snapshot: &SceneSnapshot, id: u16, job_refuses: bool) -> Option<u16> {
     by_state(snapshot).or_else(|| {
@@ -116,6 +128,21 @@ mod tests {
             Some(error_message::WRONG_JOB_OR_LEVEL)
         );
         assert_eq!(by_spell(&with(0), 1, false), None);
+    }
+
+    #[test]
+    fn a_mount_waits_while_its_recast_runs() {
+        let group = ffxi_proto::decode::AbilRecast::MOUNT_RECAST_GROUP;
+        let snapshot = SceneSnapshot {
+            ability_recasts: vec![(group, 100)],
+            ..Default::default()
+        };
+        assert_eq!(
+            by_mount_wait(&snapshot, 40),
+            Some(error_message::WAIT_BEFORE_MOUNTING)
+        );
+        assert_eq!(by_mount_wait(&snapshot, 100), None);
+        assert_eq!(by_mount_wait(&SceneSnapshot::default(), 40), None);
     }
 
     #[test]

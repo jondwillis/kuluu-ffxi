@@ -639,6 +639,8 @@ pub mod error_message {
     pub const WHILE_CHECKING_DELIVERY: u16 = 85;
     /// "No trade targets in range."
     pub const NO_TRADE_TARGETS: u16 = 127;
+    /// The wait before the next mount.
+    pub const WAIT_BEFORE_MOUNTING: u16 = 76;
     /// "Cannot attack target." The answer to `/attack` with a target argument;
     /// the bare word takes [`super::basic_message::CANNOT_ATTACK_TARGET`].
     pub const CANNOT_ATTACK: u16 = 149;

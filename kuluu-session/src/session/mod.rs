@@ -3327,6 +3327,16 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
         }
         out.push((timer_id, now_unix.saturating_add(timer as u32)));
     }
+    let mount = data
+        .get(AbilRecast::MOUNT_RECAST_OFFSET..AbilRecast::MOUNT_RECAST_OFFSET + 4)
+        .and_then(|word| word.try_into().ok())
+        .map_or(0, u32::from_le_bytes);
+    if mount != 0 {
+        out.push((
+            AbilRecast::MOUNT_RECAST_GROUP,
+            now_unix.saturating_add(mount),
+        ));
+    }
     out
 }
 
