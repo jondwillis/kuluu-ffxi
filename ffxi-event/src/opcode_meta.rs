@@ -1593,10 +1593,9 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
             0x1B | 0x1C => Some(6),
             _ => None,
         },
-        // 0x007A.md: event-VM reset / ExtData sharing. Case 2 advances in retail
-        // only when the target actor resolves AND owns an event pointer; this VM
-        // resolves no actors, so advancing 6 is a deliberate divergence — the
-        // faithful alternative is a spin the host cannot break.
+        // 0x7A resets a script, borrows an actor or defers a request. Case 2 takes its width
+        // only when it borrows the actor (`vm/scene/borrowed_actor.rs`). A VM with no scene has
+        // no actor to borrow, so it steps over the case.
         OP_REQRESET => match sub {
             0 | 2 | 5 => Some(6),
             1 => Some(7),

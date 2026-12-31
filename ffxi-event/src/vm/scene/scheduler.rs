@@ -57,6 +57,8 @@ impl Default for TaskRecord {
 
 pub(super) struct ActorQueue {
     pub state: SharedActorState,
+    /// The actor that this script acts as (0x7A case 2). It outlasts the request that set it.
+    pub acting: Option<u32>,
     pub dispatch: ActorDispatch,
     pub selected: usize,
     pub records: [TaskRecord; REQUEST_STACK_LIMIT],
@@ -69,6 +71,7 @@ impl ActorQueue {
     fn new(actor: u32, state: SharedActorState) -> Self {
         Self {
             state,
+            acting: None,
             // Reserved owners sort last until the host supplies their table position.
             dispatch: ActorDispatch {
                 table_position: ActorLookup(actor).target_index().unwrap_or(u16::MAX),

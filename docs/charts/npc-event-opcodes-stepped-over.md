@@ -35,7 +35,7 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0xB6 cases 8, 9, 3, 5, 7 | 22, 10, 8, 1, 1 | Main, sub, head, hands and feet word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
 | 0xB6 case 0x11 | 76 | Gives a ship or lift actor another model | 0x100b1150, 0x100c4380 | Stepped over | kuluu-next-dwfc.3.40 |
-| 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Stepped over | kuluu-next-dwfc.3.37 |
+| 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Fixed, uncompiled | kuluu-next-dwfc.3.37 |
 | 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Row kept, no card | kuluu-next-dwfc.3.38 |
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
 | 0xCC case 0x20 | 15 | Opens (nonzero) or closes (zero) a window that is not identified | 0x100b9d90 | Stepped over | kuluu-next-dwfc.3.34 |
@@ -88,12 +88,21 @@ No trial has checked this reading. Kuluu draws footmarks for players only, so an
 
 - Case 2 names a target. The event entity and the work values of the script become those of the target.
 - The target must be loaded and must have event data. Until then the script yields and runs the case again.
+  The case has no limit on the number of tries.
 - Case 3 gives the script its own identity back. The state lasts from one request to the next.
-- The request slots and the program counter stay with the script's own actor.
+- Both cases yield, also when they advance.
+- Every opcode handler reads the borrowed identity (+0x02, +0x08) and work values (+0x260).
+  A search of 0x100ae000 to 0x100bd000 found only case 3 as a reader of the own identity (+0x00, +0x04, +0x25C).
+  A request to the event entity thus goes to the borrowed actor.
+- The request slots, the program counter and the return stack of 0x1A stay with the script's own actor.
+- The script object sets the identity at its creation (0x100bd1a0) and restores it at its removal (0x100bd5f0), so the event end drops a borrow.
 - In most uses a helper actor takes over the player at the event start. Its later requests then walk and turn the player.
 - 10 events send such requests: zone 50 events 3110, 3111, 3131, 3220, 5071, 889 and 890, zone 51 events 16 and 19, and zone 241 event 838.
 - In zone 241 event 838 the script takes over five dolls in turn and gives each one a look (0xB6 case 0x0B).
-- Example: zone 51 `!cs 16`. The player walks about 2.3 yalms at the first fade-in (offset 604). In Kuluu the helper walks and the player stands still.
+- Example: zone 51 `!cs 16`. The player walks about 2.3 yalms at the first fade-in (offset 604). Without the borrow the helper walks and the player stands still.
+- Zone 50 events 889 and 890 also borrow the player to read the player's race (0x7F07) and branch on it.
+- Events 3111, 3220, 5071, 889 and 890 read no event parameter. Events 3110, 3131, 16 and 19 read one or two, and 0 is a valid value.
+  Zone 241 event 838 needs its parameters.
 
 ### The item rows of 0xD4 cases 4 and 5
 
