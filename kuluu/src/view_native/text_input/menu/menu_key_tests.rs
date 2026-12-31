@@ -652,6 +652,63 @@ fn marker_world() -> World {
     world
 }
 
+#[test]
+fn the_window_key_reaches_done_in_the_pool_that_passes_on_the_undecided_items() {
+    use kuluu_render::hud::item_detail::ItemMenuFocus;
+    use kuluu_snapshot::{TreasureEntry, TreasurePoolSlot};
+    let mut harness = Harness::new();
+    harness.scene_state.snapshot.treasure_pool = [
+        TreasureEntry::None,
+        TreasureEntry::Lotted,
+        TreasureEntry::Passed,
+        TreasureEntry::None,
+    ]
+    .into_iter()
+    .zip(0u8..)
+    .map(|(own_entry, slot)| TreasurePoolSlot {
+        slot,
+        item_id: 4096,
+        own_entry,
+        ..Default::default()
+    })
+    .collect();
+    let mut world = marker_world();
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::TreasurePool);
+    let mut press = |harness: &mut Harness, stack: &mut MenuStack, key: Key, code| {
+        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
+        harness.item_menu_focus
+    };
+    let window = || Key::Character("f".into());
+
+    let focus = press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    assert_eq!(focus, ItemMenuFocus::PoolDone);
+    let focus = press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    assert_eq!(focus, ItemMenuFocus::List);
+    press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    let focus = press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+    assert_eq!(focus, ItemMenuFocus::List);
+    assert_eq!(
+        stack.current().map(|level| level.kind),
+        Some(MenuKind::TreasurePool),
+        "Escape in the box keeps the pool open"
+    );
+    assert!(harness._cmd_rx.try_recv().is_err());
+
+    press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    let focus = press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+    assert_eq!(focus, ItemMenuFocus::List);
+    let passed: Vec<AgentCommand> =
+        std::iter::from_fn(|| harness._cmd_rx.try_recv().ok()).collect();
+    assert_eq!(
+        passed,
+        [
+            AgentCommand::TreasurePass { slot: 0 },
+            AgentCommand::TreasurePass { slot: 3 }
+        ]
+    );
+}
+
 /// Manual move picks with Enter, drops at the
 /// cursor row with Enter, stays in move mode and sends nothing.
 #[test]

@@ -1665,6 +1665,8 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
         ItemScreenMode::Usable => None,
         ItemScreenMode::Treasure => Some(MenuList {
             rows: vec![options_button(TREASURE_DONE)],
+            cursor: (focus == ItemMenuFocus::PoolDone).then_some(0),
+            focused: focus == ItemMenuFocus::PoolDone,
             ..default()
         }),
     }
@@ -2012,7 +2014,7 @@ pub(crate) fn item_row_mouse_hover_system(
     };
     let list_idx = start + row.0;
     if list_idx < total {
-        if focus.sort_focused() {
+        if focus.beside_list() {
             focus.exit_sort();
         }
         if level.cursor != list_idx {
@@ -2353,7 +2355,10 @@ mod tests {
         assert_eq!(done.rows.len(), 1);
         assert_eq!(done.rows[0].label, "Done");
         assert!(done.rows[0].pill, "Done is drawn as a button");
-        assert_eq!(done.cursor, None);
+        assert_eq!((done.cursor, done.focused), (None, false));
+        let done = options_menu_list(ItemScreenMode::Treasure, ItemMenuFocus::PoolDone)
+            .expect("pool options");
+        assert_eq!((done.cursor, done.focused), (Some(0), true));
     }
 
     #[test]

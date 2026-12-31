@@ -863,6 +863,7 @@ pub(super) fn trade_pointer_system(
     }
     if let Some((_, cell, _)) = pointed.and_then(|entity| cells.get(entity).ok()) {
         trade.focus = cell.focus;
+        trade.in_partner = false;
     }
     if released.contains(&TradeFocus::Cancel) {
         trade.focus = TradeFocus::Cancel;
@@ -959,6 +960,25 @@ pub(super) fn handle_trade_key(
         } else if bindings.matches_logical(Action::NavCancel, key) {
             // Escape leaves the list; the slot keeps its item (17f frame 74).
             trade::close_picker(trade_state);
+        }
+        return None;
+    }
+
+    if trade_state.player && bindings.matches_logical(Action::SelectActiveWindow, key) {
+        trade::switch_offer(trade_state);
+        return None;
+    }
+    if trade_state.in_partner {
+        if bindings.matches_logical(Action::NavUp, key) {
+            trade::partner_up(trade_state);
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            trade::partner_down(trade_state);
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            trade::partner_left(trade_state);
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            trade::partner_right(trade_state);
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            trade::cancel_focus(trade_state);
         }
         return None;
     }

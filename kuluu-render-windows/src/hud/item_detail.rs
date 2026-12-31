@@ -677,9 +677,16 @@ pub enum ItemMenuFocus {
     Move {
         picked: Option<u8>,
     },
+    /// Done in the Option box of the Treasure Pool, which draws in the place of the sort box.
+    PoolDone,
 }
 
 impl ItemMenuFocus {
+    /// Whether a box beside the list has the keys.
+    pub fn beside_list(&self) -> bool {
+        self.sort_focused() || *self == Self::PoolDone
+    }
+
     /// Whether the Options box (or its Auto prompt) owns the keys.
     pub fn sort_focused(&self) -> bool {
         matches!(self, Self::Sort(_) | Self::SortConfirm { .. })
@@ -817,7 +824,7 @@ pub fn sort_pane_key(
             }
             SortPaneKey::Other => None,
         },
-        ItemMenuFocus::List | ItemMenuFocus::Move { .. } => None,
+        ItemMenuFocus::List | ItemMenuFocus::Move { .. } | ItemMenuFocus::PoolDone => None,
     }
 }
 

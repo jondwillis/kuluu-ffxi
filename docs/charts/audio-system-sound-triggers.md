@@ -64,11 +64,11 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Window | Confirm on a normal entry | Dim or empty entry | Refused action | Before | Now |
 | --- | --- | --- | --- | --- | --- |
 | Items and usable items | 2 | 4; an empty list is silent | 4 alone | Silent when the list stayed | Same, and a dim row opens nothing |
-| Treasure Pool | 2 | 4 | 4 for a slot already passed | 2 from the new level | Open rows the same. A passed slot is not dim in Kuluu |
+| Treasure Pool | 2 | 4 | 4 for a slot already passed | 2 from the new level | Open rows the same. A passed slot is not dim in Kuluu. The Option box is in [its rule](ui-menus-window-key-panes.md#treasure-pool) |
 | Equipment grid | 2 | 2; an empty slot also opens its list | 2 and then 4 for a locked slot, or when a held item does not fit | 2 from the new level | The same |
 | Equipment item list | 2 | 4 | 4 alone | Refusals silent | Same from a slot and from a list opened first. The window key plays 13 ([Equipment window](ui-menus-equipment-window.md#the-two-orders)) |
 | Trade pane, NPC | 2 | No dim entry | OK on an empty offer: 2 and then 4 | 14 at the opening, 3 at any close, else silent | Same. Escape 3 moves to Cancel |
-| Trade pane, player | 2 | No dim entry | None | As above | Same, but a locked pane does not move from OK to Cancel |
+| Trade pane, player | 2 | No dim entry | None | As above | Same, but a locked pane does not move from OK to Cancel. The partner's cells are in [their rule](ui-menus-window-key-panes.md#trade-with-a-player) |
 | Trade item list | 2 | 4; an empty list is silent | 4 | Silent | Same |
 | Count and gil controls | 2 | - | - | Silent | Same. A changed value is silent in both |
 | Delivery, Send grid with a recipient | 2 | - | Gil with no free slot: 4 | Silent | Same. Cancel sounds, but its action is not built |
@@ -132,9 +132,10 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 - Count control: a changed count is silent, Enter plays 2 and Escape 3.
 - The refusals of OK, in order: a forbidden state, a crystal or a material that is gone or locked (no line), more than eight units
   (Notice 15), no material (Errors 99), a full bag (Errors 140), healing (Errors 81), and a repeat that comes too soon (Errors 100).
-- Kuluu refuses locally for no material and while a request waits for its answer. The second one prints no line yet.
+- Errors 100 has two causes: a request that still waits for its answer, and a repeat inside the delay after the last one (0x100e4120, 0x100e4140).
+- Kuluu refuses locally for no material and while a request waits for its answer. The second one prints Errors 100.
 - Not read: where the keys go after Escape in the count control. Kuluu gives them to the slot.
-- The History window has its own handlers (0x101e4280 and 0x101e4870), which were read only in part. Kuluu reports no cue of its own there.
+- The History window has its own handlers. Its sounds are in [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md#synthesis-history-options).
 
 ### Monster species and instincts
 

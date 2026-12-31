@@ -76,10 +76,7 @@ impl FocusSources<'_> {
                 _ => None,
             },
             item_bag: self.item_bag.as_deref().map(|bag| bag.0),
-            item_options: self
-                .item
-                .as_deref()
-                .is_some_and(ItemMenuFocus::sort_focused),
+            item_options: self.item.as_deref().is_some_and(ItemMenuFocus::beside_list),
             storage_options: self
                 .storage
                 .as_deref()

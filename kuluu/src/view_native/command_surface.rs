@@ -650,6 +650,9 @@ pub mod error_message {
     pub const WHILE_SENDING_DELIVERY: u16 = 84;
     /// "You cannot use that command while checking your delivery box."
     pub const WHILE_CHECKING_DELIVERY: u16 = 85;
+    /// "You must wait longer before repeating that action." A synthesis request still waits for its
+    /// answer.
+    pub const REPEATED_TOO_SOON: u16 = 100;
     /// "No trade targets in range."
     pub const NO_TRADE_TARGETS: u16 = 127;
     /// The wait before the next mount.

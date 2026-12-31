@@ -25,10 +25,10 @@ Sound 13 plays at each switch, unless the row says otherwise.
 | Mannequin Equip | The grid to the item list, and back | `0x10135650`, `0x10132240` | Built, [the rule](mog-house-mannequin-equip.md#the-two-orders) |
 | Automaton equipment | The slots to the attachments, and back. The slots play 4 while one side waits | `0x10209490`, `0x1020A610` | Built, [see below](#automaton-equipment) |
 | Monster instincts | The slots to the instinct list, and back. The way back drops what waits | `0x101450D0`, `0x101445B0` | Built, [see below](#monster-instincts) |
-| Treasure Pool | The list to a second pane, when that pane is open. In the box of one item, back to the list, as Cancel does | `0x1013FC80`, `0x101406E0` | Missing |
-| Trade with an NPC or a player | From one pane back to the offer | `0x1013A650`, `0x10152BB0` | Missing |
+| Treasure Pool | The list to its Option box, and back. The Cast Lot / Pass box ignores it | `0x1013FC80`, `0x101406E0` | Built, [see below](#treasure-pool) |
+| Trade with a player | The own offer to the partner's offer, and back. The trade with an NPC has one pane and ignores it | `0x10152BB0`, `0x1013A650` | Built, [see below](#trade-with-a-player) |
 | Mount list | The list to the sort box, and back. An empty list ignores it | `0x10227FB0`, `0x10225300` | Built, [see below](#mount-list) |
-| Synthesis History | The list to its Options box, and back | `0x101E4280`, `0x101E4870` | Missing. Kuluu draws the box. [Rule](#synthesis-history-options) |
+| Synthesis History | The list to its Options box, and back | `0x101E4280`, `0x101E4870` | Built, [see below](#synthesis-history-options) |
 | Search, the list that narrows down | Turns a second state of the list on and off, except in three of its modes | `0x10210510` | Missing |
 | Character selection | The characters to a two-row box, and back. An empty place plays 4 | `0x10243670`, `0x102464D0` | Missing |
 
@@ -41,8 +41,8 @@ is a handler of this list or the log focus key (`0x101593F0`).
 
 Unknowns:
 
-- The windows were named from the menu names near each handler, not from a trial. This is least certain for the
-  second pane of the Treasure Pool (`lnowin`), Search (`scsibori`) and the box of the character selection (`chswin`).
+- The windows were named from the menu names near each handler, not from a trial. This is least certain for
+  Search (`scsibori`) and the box of the character selection (`chswin`).
 - A handler that passes the message to another function can be missing here when it plays no 13.
 - "Missing" was read from the Kuluu sources. No client confirmed it.
 - Delivery in Kuluu goes between Receive and Send with this key. No such case was found in the reference.
@@ -170,19 +170,84 @@ Unknowns:
 
 ## Synthesis History options
 
-Question: what do the key and the two rows of the Options box do?
+Question: what do the History list, its Options box and its two buttons do with each key, and what does the list keep?
 
-Rule:
+Rule for the list and the box:
 
-- The key in the History list goes to the Options box, with 13, also when the list is empty.
-- The key and Cancel in the box go back to the list, with 13.
+- Enter on a recipe plays 2 and puts the cursor on OK.
+- The key in the list goes to the Options box, with 13, also when the list is empty. The key in the box goes back, with 13.
+- Cancel in the box also goes back. It plays 3 from the generic window rule, and 13 from the box.
 - Favorite marks the recipe under the list cursor and Unfavorite clears the mark. Each plays 2 and goes back to the list.
-- The list holds 10 recipes. Each row has an icon that shows the mark. A recipe made again keeps its mark.
+- With no recipe under the list cursor both rows are dim. A dim row plays 4 and the box keeps the keys.
+- The box keeps its cursor row while the window is open.
+- The help lines are entries 817 and 818 of the menu help, with the name of the product.
 
-Read from: list `0x101E4280`, box `0x101E4870`, mark `0x101E47D0` and `0x101E4820`, rows `0x101E4560`, repeat `0x101E31A0`.
+Rule for OK and Cancel:
+
+- A move between the two plays 1. The Cancel key puts the cursor on Cancel with 3, and plays 3 again there.
+- Enter on Cancel plays 2 and goes back to the list.
+- Enter on a dim OK plays 4. Enter on a bright OK plays 2 and sends the request. When the request is refused, 4 follows.
+- OK has the same tests as the Synthesis window, so it prints the same lines.
+
+Rule for what the list keeps:
+
+- A result of 0, 1 or 12 adds a recipe. The list holds 10 recipes, the newest on top. Each row has an icon that shows the mark.
+- A new recipe in a full list drops the lowest recipe that has no mark. When all ten have a mark, the new recipe is not added.
+- A recipe made again, with the same crystal and materials, goes to the top and keeps its mark.
+- That recipe also keeps the product with the lowest grade. The new product replaces the old one when the old one is a Mangled Mess,
+  when the old grade is negative and the new one is not, or when the new grade is not above the old one.
+  A result with a negative grade never replaces a real product.
+- The list is saved in `cmb0.dat` of the character and read at login.
+
+Read from: list `0x101E4280`, box `0x101E4870`, mark `0x101E47D0` and `0x101E4820`, help `0x101E46D0`, rows `0x101E4560`,
+buttons `0x101E2B00`, record `0x101E3110` with `0x101E3260`, `0x101E31A0`, `0x101E3340` and `0x101E3310`, saved file `0x101E3040`.
 
 Unknowns:
 
-- Not built. Kuluu has no mark, no limit of 10 and no saved list.
-- A search for the first recipe without a mark (`0x101E32F0`) suggests that a full list drops an unmarked recipe. Its caller was not read.
-- Whether the generic window rule adds 3 to the Cancel.
+- Kuluu has no saved list. It forgets the recipes when the client ends.
+- Whether Up and Down wrap in the box. Kuluu stops at the ends.
+- The icon of the mark was not seen. Kuluu draws a star at the end of the row.
+
+## Trade with a player
+
+Question: what do the keys do in the partner's offer, and how does the cursor get there and back?
+
+Rule:
+
+- The key in the own offer gives the keys to the partner's offer, with 13. The key there gives them back, with 13. Neither cursor moves.
+  The key also works after OK, while the own offer is locked.
+- Down on the lower row of the own item cells goes to the upper row of the partner's cells, in the same column, with 13.
+- Up on the upper row of the partner's cells goes to the lower row of the own cells, in the same column, with 13.
+- A move between two cells of the partner plays 1. A cell with an item shows the card of that item.
+- Enter in the partner's offer plays 2 and does nothing.
+- Cancel in the partner's offer plays 3. It gives the keys back and puts the cursor of the own offer on Cancel.
+
+Read from: own offer `0x10152BB0`, partner's offer `0x1013A650`, the card of a partner's item `0x1013A540`. `0x1013AE40` is the trade with
+an NPC. It has no case for the key.
+
+Unknowns:
+
+- The partner's gil field and the left and right edges were not read. In Kuluu the cursor stays on the eight item cells.
+- Kuluu keeps the cursor on OK while the own offer is locked, so Down does not reach the partner's cells then. The key does.
+- No paired frame shows the cursor in the partner's offer.
+
+## Treasure Pool
+
+Question: what is the second pane of the pool, and what do its keys do?
+
+Rule:
+
+- The second pane is the Option box "Spoils Options". It has one row, Done, and it is open while the list has no other box over it.
+- The key in the list goes to the Option box, with 13. The key in the box goes back, with 13.
+- Cancel in the box also goes back. It plays 3 from the generic window rule, and 13 from the box.
+- Enter on Done plays 2. It passes on each item of the pool for which the player has neither cast a lot nor passed, and goes back to the list.
+- The help line of Done is entry 922 of the menu help.
+- The Cast Lot / Pass box of one item ignores the key. The Option box is hidden while it is open.
+
+Read from: list `0x1013FC80`, Option box `0x101406E0` (`lnowin`), item box `0x10140860` (`lootope`). A recorded reference frame shows the
+Option box with its Done row (docs/feature-census-treasure.json).
+
+Unknowns:
+
+- Whether the server answers each pass with its own line was not compared.
+- A click on Done was not read. In Kuluu it does nothing.

@@ -640,6 +640,11 @@ pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
 pub const RECYCLE_BIN_TITLE: &str = "Recycling Bin";
 pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
 
+/// The menu help entry of Done in the Treasure Pool, and its text without the install's table.
+const POOL_DONE_HELP_ID: u16 = 922;
+const POOL_DONE_HELP: &str =
+    "Relinquish rights on all spoils for which the player has yet to cast lots.";
+
 /// Help-bar hint while an Items window use waits for its target.
 const ITEM_TARGET_HINT: &str = "Select target to use item on.";
 
@@ -1099,6 +1104,19 @@ pub fn update_menu_help_bar(
                             title: help_bar_title(l.kind).to_string(),
                             counter: None,
                             hint: SORT_CONFIRM_HINT.to_string(),
+                        }
+                    }
+                    None if l.kind == MenuKind::TreasurePool
+                        && *item_focus == ItemMenuFocus::PoolDone =>
+                    {
+                        BarContent {
+                            title: help_bar_title(l.kind).to_string(),
+                            counter: None,
+                            hint: table_line(
+                                POOL_DONE_HELP_ID,
+                                POOL_DONE_HELP,
+                                sources.status_text.as_deref(),
+                            ),
                         }
                     }
                     None if l.kind == MenuKind::PartyInvitation => BarContent {

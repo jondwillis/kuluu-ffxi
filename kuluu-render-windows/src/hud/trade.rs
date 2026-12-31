@@ -102,15 +102,20 @@ pub struct TradeState {
     /// server-driven slots. `false` is the NPC hand-over pane.
     pub player: bool,
 
+    /// The partner's offer has the keys. Its cursor starts on the first cell and keeps its cell.
+    pub in_partner: bool,
+    pub partner_cell: usize,
+
     /// This player pressed OK since the last slot change; the name shows orange
     /// and the cursor stays on OK.
     pub self_locked: bool,
 }
 
 impl TradeState {
-    /// The pane cursor shows unless the item list or the amount picker has it.
+    /// The pane cursor shows unless the item list, the amount picker or the partner's offer
+    /// has it.
     pub fn cursor_shown(&self) -> bool {
-        self.picker.is_none() && self.selector.is_none()
+        self.picker.is_none() && self.selector.is_none() && !self.in_partner
     }
 
     /// Whether `focus` draws its focused art. It stays while the item list
@@ -135,6 +140,8 @@ impl TradeState {
             remembered_row: None,
             remembered_list: None,
             player: false,
+            in_partner: false,
+            partner_cell: 0,
             self_locked: false,
         }
     }
@@ -257,6 +264,7 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
                     close_trade_on_lifecycle_loss,
                     load_trade_art,
                     update_trade_window,
+                    update_partner_cells,
                     update_trade_pane_input,
                     update_trade_scrollbar,
                 )
@@ -277,7 +285,15 @@ pub fn focus_up(state: &mut TradeState) {
     };
 }
 
+/// Down on the lower row of a player's offer reaches the partner's cell under it.
 pub fn focus_down(state: &mut TradeState) {
+    if let (true, TradeFocus::Slot(i)) = (state.player, state.focus) {
+        if i + TRADE_COLS >= TRADE_SLOTS {
+            state.in_partner = true;
+            state.partner_cell = i % TRADE_COLS;
+            return;
+        }
+    }
     state.focus = match state.focus {
         TradeFocus::Gil => TradeFocus::Ok,
         TradeFocus::Slot(i) if i + TRADE_COLS < TRADE_SLOTS => TradeFocus::Slot(i + TRADE_COLS),
@@ -303,6 +319,40 @@ pub fn focus_right(state: &mut TradeState) {
         TradeFocus::Slot(_) => TradeFocus::Cancel,
         other => other,
     };
+}
+
+/// The window key in a player trade: the keys go to the other offer, and no cursor moves.
+pub fn switch_offer(state: &mut TradeState) {
+    state.in_partner = state.player && !state.in_partner;
+}
+
+/// Up on the upper row of the partner's cells reaches the own cell over it, unless OK holds the
+/// own cursor.
+pub fn partner_up(state: &mut TradeState) {
+    if state.partner_cell >= TRADE_COLS {
+        state.partner_cell -= TRADE_COLS;
+    } else if !state.self_locked {
+        state.in_partner = false;
+        state.focus = TradeFocus::Slot(TRADE_SLOTS - TRADE_COLS + state.partner_cell);
+    }
+}
+
+pub fn partner_down(state: &mut TradeState) {
+    if state.partner_cell + TRADE_COLS < TRADE_SLOTS {
+        state.partner_cell += TRADE_COLS;
+    }
+}
+
+pub fn partner_left(state: &mut TradeState) {
+    if state.partner_cell % TRADE_COLS > 0 {
+        state.partner_cell -= 1;
+    }
+}
+
+pub fn partner_right(state: &mut TradeState) {
+    if state.partner_cell % TRADE_COLS < TRADE_COLS - 1 {
+        state.partner_cell += 1;
+    }
 }
 
 /// One main-inventory row of the trade item list.
@@ -440,8 +490,10 @@ pub fn quantity_cancel(state: &mut TradeState) {
     close_picker(state);
 }
 
-/// Escape never closes the reference pane; it only parks the cursor on Cancel.
+/// Escape never closes the reference pane; it only parks the cursor on Cancel, from the
+/// partner's offer too.
 pub fn cancel_focus(state: &mut TradeState) {
+    state.in_partner = false;
     state.focus = TradeFocus::Cancel;
 }
 
@@ -651,8 +703,8 @@ pub(crate) struct TradeCellIcon(usize);
 #[derive(Component)]
 pub(crate) struct TradeArtLoaded;
 
-/// The partner grid takes the own grid's cell art; its first cell always
-/// carries the focus tint, with no pointer, wherever the own cursor is.
+/// The partner grid takes the own grid's cell art. Its cursor starts on the first cell, which
+/// carries the focus tint also while the own offer has the keys.
 const PARTNER_TINTED_SLOT: usize = 0;
 
 /// Menu DAT shape lists and groups the trade pane loads itself, read from
@@ -724,6 +776,10 @@ pub(crate) struct TradePartnerBox;
 /// Partner cell `i` (item slot `i + 1`) and its icon.
 #[derive(Component, Clone, Copy)]
 pub(crate) struct TradePartnerIcon(usize);
+
+/// A cell of the partner's offer.
+#[derive(Component)]
+struct TradePartnerCell(usize);
 
 /// The list cursor's bar behind row `i`.
 #[derive(Component, Clone, Copy)]
@@ -935,8 +991,7 @@ fn spawn_name(p: &mut ChildSpawnerCommands, role: TradeRole) {
     ));
 }
 
-/// The partner section: name and gil, then the partner's 2x4 cells, which
-/// never take the cursor. It has the own grid's arrangement without the gil
+/// The partner section: name and gil, then the partner's 2x4 cells. It has the own grid's arrangement without the gil
 /// field art and the buttons.
 fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
     exchange_panes::spawn_gil_row(
@@ -984,7 +1039,7 @@ fn spawn_partner_box(b: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
                         ));
                     },
                 )
-                .insert(MenuCellFocus(i == PARTNER_TINTED_SLOT));
+                .insert((TradePartnerCell(i), MenuCellFocus(i == PARTNER_TINTED_SLOT)));
             }
         },
         |_| {},
@@ -1311,7 +1366,25 @@ fn update_trade_pane_input(
 ) {
     let list_has_input = trade.picker.is_some();
     for (mut chrome, is_list) in &mut panes {
-        crate::hud::chrome::set_menu_input(&mut chrome, is_list == list_has_input);
+        let has_input = is_list == list_has_input && (is_list || !trade.in_partner);
+        crate::hud::chrome::set_menu_input(&mut chrome, has_input);
+    }
+}
+
+/// The focused art stays on the cell of the partner's cursor. The pointer is there while the
+/// partner's offer has the keys.
+fn update_partner_cells(
+    trade: Res<TradeState>,
+    mut cells: Query<(&TradePartnerCell, &mut MenuCellFocus, &mut MenuCellCursor)>,
+) {
+    for (cell, mut focus, mut cursor) in &mut cells {
+        let on_cell = cell.0 == trade.partner_cell;
+        focus.set_if_neq(MenuCellFocus(on_cell));
+        cursor.set_if_neq(if on_cell && trade.open && trade.in_partner {
+            MenuCellCursor::Framed
+        } else {
+            MenuCellCursor::Hidden
+        });
     }
 }
 
@@ -1433,8 +1506,12 @@ pub(crate) fn update_trade_window(
                 .map(|s| s.name),
         )
     };
-    let shown = detail_item(&trade, &rows);
-    let shown_slot = detail_slot(&trade, &rows);
+    let (shown, shown_slot) = if trade.in_partner {
+        let item = theirs[trade.partner_cell + 1];
+        ((item.count > 0).then_some(item.item_no), None)
+    } else {
+        (detail_item(&trade, &rows), detail_slot(&trade, &rows))
+    };
     let (detail_name, mut detail_rows, footer_row) = match shown {
         Some(_) => {
             let (name, card, _) = crate::hud::item_ui::focus_card(
@@ -2837,6 +2914,37 @@ mod tests {
         s.picker = None;
         begin_gil_entry(&mut s, 10);
         assert_eq!(help_hint(&s), "Specify the price.");
+    }
+
+    #[test]
+    fn the_cursor_crosses_between_the_two_offers_of_a_player_trade() {
+        let mut s = TradeState::open_player(1, PlayerTradeOrigin::World);
+        s.focus = TradeFocus::Slot(6);
+        focus_down(&mut s);
+        assert_eq!((s.in_partner, s.partner_cell), (true, 2));
+        assert!(!s.cursor_shown());
+        partner_right(&mut s);
+        partner_right(&mut s);
+        partner_down(&mut s);
+        partner_down(&mut s);
+        assert_eq!(s.partner_cell, 7);
+        partner_up(&mut s);
+        partner_up(&mut s);
+        assert_eq!((s.in_partner, s.focus), (false, TradeFocus::Slot(7)));
+
+        s.focus = TradeFocus::Ok;
+        s.self_locked = true;
+        switch_offer(&mut s);
+        partner_up(&mut s);
+        assert!(s.in_partner, "OK holds the own cursor");
+        cancel_focus(&mut s);
+        assert_eq!((s.in_partner, s.focus), (false, TradeFocus::Cancel));
+
+        let mut npc = TradeState::open(1);
+        npc.focus = TradeFocus::Slot(6);
+        focus_down(&mut npc);
+        switch_offer(&mut npc);
+        assert!(!npc.in_partner, "a trade with an NPC has one offer");
     }
 
     /// The detail box shows the highlighted list row, else the focused slot's item.
