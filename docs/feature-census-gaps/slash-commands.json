@@ -575,12 +575,24 @@
    "family": "slash-commands",
    "scenario": "/bank, /bank2, /storage and /locker before the own house record arrives",
    "feature_id": "slash-commands.bank-bank2-storage-and-locker-before-the-851ad7",
-   "state": "open",
+   "state": "charted",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.6.45",
-   "chart": "docs/charts/slash-commands-mog-house-words.md#order-of-the-tests",
+   "chart": "docs/charts/slash-commands-mog-house-words.md#the-record-test-elsewhere",
    "chart_game": "30261102_0",
-   "basis": "Static read: 0x101DC3E0 runs the house record test 0x100F97C0 before it opens the container. The Kuluu owner (text_input/view_house.rs) has no such test.",
+   "basis": "Built, not compiled. Static read (0x101DC3E0, 0x100F97C0, 0x101CD670, 0x1014FD80): command error before the record; a locker without a lease and /bank2 without the second floor are answered first. No trial.",
+   "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "The Mog House exit list before the own house record arrives",
+   "feature_id": "slash-commands.the-mog-house-exit-list-before-the-own-h-c2a16a",
+   "state": "open",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.6.45",
+   "chart": "docs/charts/slash-commands-mog-house-words.md#the-record-test-elsewhere",
+   "chart_game": "30261102_0",
+   "basis": "Static read: the exit list (0x101D7610, 0x101D77F0, 0x101D7880) takes the house as not the player's own until the record. Kuluu builds its list from the guest byte alone.",
    "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
   }
  ]

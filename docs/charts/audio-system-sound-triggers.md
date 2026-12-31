@@ -193,7 +193,7 @@ These rules were read from the client. No trial covers them.
   All the tests, in order, are in [slash-commands-mog-house-words.md](slash-commands-mog-house-words.md). Kuluu plays this 4.
 - The menu row that plays 4 with error line 188 is the storage row of the second Commands page. In another character's Mog House
   it prints 188 and plays 4 and then 2 in one key. While the house data has not arrived it plays 4 and then 2 with no line.
-  Kuluu plays 4 and then 2 in another character's house. It does not know that the data is late, so it opens the list then.
+  Kuluu plays 4 and then 2 in both cases ([slash-commands-mog-house-words.md](slash-commands-mog-house-words.md)).
 - An event with no message window: 0x10096640 plays 3 when the event takes the cancel key. It is silent while the event refuses it.
 - The Layout view with no menu: 0x101d6360 plays 1 for each arrow, 2 for a confirm and 3 for a cancel.
 

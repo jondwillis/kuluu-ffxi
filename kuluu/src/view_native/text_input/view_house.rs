@@ -842,8 +842,14 @@ fn prepare_selector(
         return;
     };
     // Direct container commands have no parent. They use their own access rules.
-    if scene.snapshot.self_in_another_mog_house() && stack.pop() {
-        feedback.write(CommandFeedbackEmitted(another_mog_house_refusal()));
+    // Before the own house record the row refuses with the same sounds and no
+    // line. The Moogle's list does not come through this row.
+    let visitor = scene.snapshot.self_in_another_mog_house();
+    let pending = runtime.moogle.is_none() && scene.snapshot.self_house_record_pending();
+    if (visitor || pending) && stack.pop() {
+        if visitor {
+            feedback.write(CommandFeedbackEmitted(another_mog_house_refusal()));
+        }
         // The row plays the error sound and then its own confirm
         // (docs/charts/audio-system-sound-triggers.md, "Refusals").
         cues.report([MenuCue::Refuse, MenuCue::Confirm]);
@@ -923,7 +929,9 @@ fn open_container(
             continue;
         };
         // The reference shows no refusal here.
-        if held_after_job_choice(&scene.snapshot, *container) {
+        if held_after_job_choice(&scene.snapshot, *container)
+            || awaits_house_record(&scene.snapshot, container.id)
+        {
             continue;
         }
         if let Some(mut view) = storage_view(&scene.snapshot, *container, &sort.order) {
@@ -1037,23 +1045,34 @@ fn apply_moogle_return(
     bump(screen);
 }
 
+fn locker_leased(snapshot: &SceneSnapshot) -> bool {
+    snapshot
+        .storage_access
+        .as_ref()
+        .is_some_and(|facts| facts.locker_access)
+}
+
+/// Whether the house record test keeps `container` closed: the Mog Safe, Mog
+/// Safe 2, Storage and a leased Mog Locker before the own house record arrives.
+/// A locker without a lease is answered before the test
+/// (docs/charts/slash-commands-mog-house-words.md, The record test elsewhere).
+fn awaits_house_record(snapshot: &SceneSnapshot, container: u8) -> bool {
+    use ffxi_proto::map::container::{LOC_MOGLOCKER, LOC_MOGSAFE, LOC_MOGSAFE2, LOC_STORAGE};
+    snapshot.self_house_record_pending()
+        && (matches!(container, LOC_MOGSAFE | LOC_MOGSAFE2 | LOC_STORAGE)
+            || (container == LOC_MOGLOCKER && locker_leased(snapshot)))
+}
+
 /// The line the reference prints as the Mog Locker opens inside a Mog House
 /// without a lease; the window still opens read-only. Outdoors it prints
 /// nothing (docs/storage-opening-feedback-observations.json).
 fn locker_notice(snapshot: &SceneSnapshot, container: u8) -> Option<CommandFeedback> {
-    let leased = snapshot
-        .storage_access
-        .as_ref()
-        .is_some_and(|facts| facts.locker_access);
     (container == ffxi_proto::map::container::LOC_MOGLOCKER
         && snapshot.self_in_mog_house()
-        && !leased)
-        .then(|| {
-            CommandFeedback::game_message(
-                MessageResource::Errors,
-                error_message::NO_MOG_LOCKER_ACCESS,
-            )
-        })
+        && !locker_leased(snapshot))
+    .then(|| {
+        CommandFeedback::game_message(MessageResource::Errors, error_message::NO_MOG_LOCKER_ACCESS)
+    })
 }
 
 /// The Moogle's line as a container command opens its window in the own Mog
@@ -1096,8 +1115,11 @@ fn command_refusal(
 ) -> Option<CommandFeedback> {
     use ffxi_proto::map::container::{LOC_MOGSAFE, LOC_MOGSAFE2, LOC_MOGSATCHEL, LOC_STORAGE};
     let selectable = selectable(snapshot, container);
-    // The line of a missing Mog Safe 2 comes before the hold.
-    if held_after_job_choice(snapshot, container) && (selectable || container.id != LOC_MOGSAFE2) {
+    // The line of a missing Mog Safe 2 comes before the hold and the house
+    // record test.
+    if (held_after_job_choice(snapshot, container) || awaits_house_record(snapshot, container.id))
+        && (selectable || container.id != LOC_MOGSAFE2)
+    {
         return Some(CommandFeedback::CommandError {
             echo: line.to_owned(),
         });
@@ -2086,6 +2108,60 @@ mod tests {
             );
             std::fs::remove_dir_all(path).unwrap();
         }
+    }
+
+    #[test]
+    fn storage_commands_before_the_house_record_give_the_command_error() {
+        for (container, line, zone, leased, refused) in [
+            (1, "/bank", 230, true, true),
+            (2, "/storage", 241, true, true),
+            (4, "/locker", 236, true, true),
+            (4, "/locker", 236, false, false),
+            (9, "/bank2", 232, true, true),
+            (5, "/satchel", 230, true, false),
+            (1, "/bank", 233, true, false),
+            (1, "/bank", 237, true, false),
+        ] {
+            let mut data = snapshot(true, true);
+            data.zone_id = Some(zone);
+            if let Some(facts) = data.storage_access.as_mut() {
+                facts.locker_access = leased;
+            }
+            let (mut app, path) = command_app(data);
+            let error = CommandFeedback::CommandError { echo: line.into() };
+            assert_eq!(
+                issue(&mut app, container, line).contains(&error),
+                refused,
+                "{line} in zone {zone}, leased {leased}"
+            );
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn the_view_house_row_refuses_without_a_line_before_the_house_record() {
+        let mut data = snapshot(true, true);
+        data.zone_id = Some(230);
+        let (mut app, path) = command_app(data);
+        app.add_systems(Update, prepare_selector.after(MenuNavigationSet::Providers))
+            .add_message::<MenuCue>();
+        app.insert_resource(mode());
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("expected the View House parent");
+        };
+        assert_eq!(stack.levels.len(), 1);
+        assert!(app
+            .world()
+            .resource::<Messages<CommandFeedbackEmitted>>()
+            .is_empty());
+        let cues: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<MenuCue>>()
+            .drain()
+            .collect();
+        assert_eq!(cues, [MenuCue::Refuse, MenuCue::Confirm]);
+        std::fs::remove_dir_all(path).unwrap();
     }
 
     fn press(app: &mut App, logical_key: Key, key_code: KeyCode) {

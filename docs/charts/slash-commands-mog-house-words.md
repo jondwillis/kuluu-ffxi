@@ -31,9 +31,7 @@ The first test that fails gives the answer. A dash means that the word does not 
 The record test reads a mark that the handler of the own s2c `0x067` type 2 record sets. The mark is cleared at each
 zone connection. The test names zones 230 to 241 but passes zones 233 (Chateau d'Oraguille) and 237 (Metalworks), so
 these are the zones that wait for the record: 230, 231, 232, 234, 235, 236, 238, 239, 240 and 241.
-Other commands use the same test, among them `/mailbox`, `/deliverybox` and `/sendpost`. Before the record, each of
-the three gives the command error alone, ahead of the test for another character's house (`0x1007E490`, `0x1007E560`).
-The storage words read the test too (`0x101DC3E0`).
+Other words and menu rows use the same test. [The record test elsewhere](#the-record-test-elsewhere) lists them.
 
 A cell with only an Errors entry prints that line alone. It has no command error and no sound.
 The handlers do not read an argument, so a word with one acts as the word alone.
@@ -41,6 +39,32 @@ The echo of a command error shows the line as it was typed.
 
 The zone test compares the player's zone with a list of the zones that have a Mog House.
 It fails only while the zone data has not arrived, so Errors 72 has no case in play.
+
+### The record test elsewhere
+
+The test is read only inside a Mog House. These are all the places that read it, directly or through the own-house test
+(`0x101CD670`: the record test passes, and the house is not another character's).
+
+| Where | Before the record | In another character's house |
+| --- | --- | --- |
+| `/mailbox`, `/deliverybox` (`0x1007E490`) | Command error | Errors 188, then command error |
+| `/sendpost` (`0x1007E560`) | Command error | Errors 188, then command error |
+| `/layout`, `/remodel`, `/garden` | Command error | Errors 188, then command error |
+| `/bank`, `/storage` (`0x101DC3E0`) | Command error | Errors 188 |
+| `/locker` with a lease | Command error | Errors 188 |
+| `/locker` without a lease | Its lease line. The test is not reached | Same |
+| `/bank2` with the second floor | Command error | Errors 188 |
+| `/bank2` without the second floor | Errors line 35. The test is not reached | Same |
+| Mog Safe, Mog Safe 2, Storage and Mog Locker rows of the main menu's container list (`0x10150210`) | No window, no sound, no line | Errors 188 |
+| The same rows of the Moogle's Storage list (`0x10147270`) | Sound 4, no window | Errors 188 |
+| The storage row of the second Commands page (`0x1014FD80`) | Sounds 4 and 2, no line, no list | Errors 188, then sounds 4 and 2 |
+| The `Map` row of the main menu, which is the Mog House row in a house (`0x10141670`) | Dim, with menu help 42 | Same |
+| The Mog Menu itself (`0x10146580`) | It closes | Same |
+| The exit list of the Mog House (`0x101D7610`, `0x101D77F0`, `0x101D7880`) | It takes the house as not the player's own | Same |
+| `/satchel` and the later container words and rows (`0x101DC540`) | No refusal: the test only selects the window's mode | No refusal |
+
+The main menu's container list is opened by the storage row of the second page, which refuses first. So its own
+refusal has no case in play. The Mog Garden passes the test of the `Map` row (`0x10097D50`).
 
 ### The open house
 
@@ -78,6 +102,10 @@ It fails only while the zone data has not arrived, so Errors 72 has no case in p
 - Built, not compiled: the place, the other house, the synthesis, the costume, the job choice hold, the home nation, the second floor, the open house and the list of `/remodel`.
 - Built, not compiled: `/mailbox` and `/deliverybox` before the record (`mailbox_answer`), and `/sendpost` before the
   record, which gives the command error. Kuluu has no other `/sendpost`.
+- Built, not compiled: `/bank`, `/bank2`, `/storage`, `/locker` and the same rows of the container lists
+  (`awaits_house_record` in `view_house.rs`), the storage row of the second page and the dim Mog House row.
+  The Moogle's list plays no sound 4, and the Mog Menu does not close by itself. Neither has a case in play.
+- Not built: the exit list before the record.
 - Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.

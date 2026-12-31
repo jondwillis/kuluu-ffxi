@@ -2995,6 +2995,21 @@ fn auction_events_fold_open_browse_history_and_busy() {
 }
 
 #[test]
+fn an_own_bid_stays_unanswered_until_its_result_arrives() {
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::AuctionOpStarted {
+        op: AuctionBusy::PlacingBid,
+    }));
+    s.apply_event(&AgentEvent::AuctionOpStarted {
+        op: AuctionBusy::Downloading,
+    });
+    s.apply_event(&AgentEvent::AuctionSearchFailed);
+    assert!(s.auction.bid_unanswered, "a search does not answer the bid");
+    assert!(s.apply_event(&AgentEvent::AuctionBidAnswered));
+    assert!(!s.auction.bid_unanswered);
+}
+
+#[test]
 fn auction_sell_quote_sales_slots_and_zone_reset() {
     let mut s = SessionState::default();
     s.apply_event(&AgentEvent::AuctionMenuOpened);
@@ -4690,6 +4705,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::AuctionSellQuote { .. } => (),
         AgentEvent::AuctionSellRequested => (),
         AgentEvent::AuctionSellResult { .. } => (),
+        AgentEvent::AuctionBidAnswered => (),
         AgentEvent::AuctionBidResult { .. } => (),
         AgentEvent::AuctionSalesStatusReset { .. } => (),
         AgentEvent::AuctionSalesSlot { .. } => (),

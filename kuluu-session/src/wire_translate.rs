@@ -389,6 +389,7 @@ fn auction_to_wire(a: &crate::state::AuctionState) -> wire::AuctionUi {
             crate::state::AuctionBusy::Downloading => wire::AuctionBusy::Downloading,
             crate::state::AuctionBusy::PlacingBid => wire::AuctionBusy::PlacingBid,
         }),
+        bid_unanswered: a.bid_unanswered,
     }
 }
 
