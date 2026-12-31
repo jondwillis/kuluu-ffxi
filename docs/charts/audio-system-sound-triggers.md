@@ -23,7 +23,7 @@ The client loads each system sound by a four-digit name. `0002` is the file `se0
 | 9 | The first target, and a confirm on a target | Same (`docs/world-target-sounds-paired-implement-084c-w18-20261223.json`) |
 | 10 | The target changed to another one | Same |
 | 11 | The Commands window opened from the field | Same |
-| 13 | The focus went to another pane, or the active-window key stepped the log focus | Same for the item lists, the Equipment window, storage, macro editor, Emote List, magic and ability lists, Trust Ascension and the log. Other windows with a second pane do not take the key in Kuluu |
+| 13 | The focus went to another pane, or the active-window key stepped the log focus | Same for the item lists, the Equipment window, storage, macro editor, Emote List, magic and ability lists, Trust Ascension, the blue magic set editor, the filter box of an event list and the log. The windows that lack the key are in [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md) |
 | 14 | The main menu opened. Also the key that switches between first person and the chase camera | Same |
 | 15 | A confirm turned an event message page that waits for a key. Also a rune rotation in the Maze Tabula | Same. The rune rotation was heard in `docs/instance-content-residual-observations-survey-a0a0-w49-20261204.json` |
 | 16 | The screenshot key, in the game with the windows hidden | Same |
@@ -82,7 +82,7 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Storage | 2 | 4 | 4 for a full bag | Pane keys 13 | Same. Left or Right to the other pane plays 13 |
 | Change Jobs chooser and job grid | 2 | 4 | The present main or support job: 2 and then 4 | The chooser 2, also on a dim row; the grid silent | Same. A move plays 1 and Escape 3 |
 | Automaton and Trust lists | 2 | - | 4 | Refusals only, for some | Not changed |
-| Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. The window key between the lists is not built |
+| Blue magic set editor | 2 | 4 | 4 for a spell that cannot be set | Silent | Same. The window key plays 13, or 4 while a spell waits for its slot |
 | Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same |
 | Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
 | Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. A cancel plays 3 and 13 |
@@ -119,7 +119,8 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 
 - Enter on Remove All always opens the question, with sound 2. The number of set spells plays no part.
 - Yes sends the c2s 0x102 with the present set, also when that set is empty.
-- The window key in the slot list gives the keys to the spell list, with 13, and gives them back. While a slot waits for its spell it plays 4.
+- The window key goes between the slot list and the spell list, with 13. While a spell waits for its slot it plays 4.
+  While a slot waits for its spell it is silent. The rule is in [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md#blue-magic-set-spells).
 
 ### Monster species and instincts
 
@@ -182,8 +183,8 @@ These rules were read from the client. No trial covers them.
 - The handler of the own bazaar price control was not found.
 - The order in which the 3 and the 13 of a cancelled macro Options box are heard.
 - Whether a key can turn a page that also turns by itself. Kuluu keeps such a page silent.
-- The event list's filter box: its key handler was not found, so its sounds are unknown. Kuluu plays none for it.
-  A search of the menu names in the image for a filter found only the two filter pages of Config (`cfilter`, `fxfilter`).
+- The event list's filter box: the sounds of a move, a confirm and a cancel inside it. Its window key is in
+  [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md#filter-box-of-an-event-list).
 - Whether an empty slot of the Receive window has another sound than 2. No dim state was found there.
 - The order in which 2 and 4 are heard when one key starts both.
 - The option and the count behind sound 39. The PlayOnline meaning is inferred from the two readers.

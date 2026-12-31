@@ -540,7 +540,7 @@
    "feature_id": "slash-commands.layout-remodel-and-garden-synthesis-line-27e47c",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.33",
+   "owner_bead": "kuluu-next-dwfc.6.37",
    "chart": "docs/charts/slash-commands-mog-house-words.md",
    "chart_game": "30261102_0",
    "basis": "Static read of the three handlers. Kuluu has none of these tests, and it does nothing for a word with an argument, which the reference ignores. Not built.",

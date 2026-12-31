@@ -41,6 +41,14 @@ struct PaneFocus {
     emote_options: bool,
     catalogue_sort: bool,
     equip_set_pieces: bool,
+    event_list_filter: bool,
+}
+
+impl PaneFocus {
+    /// The way back from the filter box of an event list is the one switch without a sound.
+    fn sounds_after(self, before: Self) -> bool {
+        self != before && !(before.event_list_filter && !self.event_list_filter)
+    }
 }
 
 /// The focus that each window keeps. A window whose plugin is not installed has none.
@@ -102,6 +110,10 @@ impl FocusSources<'_> {
                 .equip_sets
                 .as_deref()
                 .is_some_and(|sets| sets.editor.piece_first.is_some()),
+            event_list_filter: matches!(
+                &*self.mode,
+                InputMode::Dialog(cursor) if cursor.list.in_filter
+            ),
         }
     }
 }
@@ -147,6 +159,9 @@ fn sound_pane_switches(
         return;
     }
     watch.pressed_on = None;
+    if !focus.sounds_after(before) {
+        return;
+    }
     let se_id = table.as_deref().and_then(|table| table.ui_window_switch);
     if let (Some(mut sfx), Some(se_id)) = (sfx, se_id) {
         sfx.write(SfxEvent::new(se_id));
@@ -178,6 +193,18 @@ mod tests {
             .add_plugins(PaneSwitchSoundPlugin);
         app.update();
         app
+    }
+
+    #[test]
+    fn the_event_list_filter_sounds_on_the_way_in_only() {
+        let list = PaneFocus::default();
+        let filter = PaneFocus {
+            event_list_filter: true,
+            ..list
+        };
+        assert!(filter.sounds_after(list));
+        assert!(!list.sounds_after(filter));
+        assert!(!list.sounds_after(list));
     }
 
     fn press(app: &mut App, key: Key) {

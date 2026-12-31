@@ -205,6 +205,38 @@ impl Data {
     }
 }
 
+impl Data {
+    /// Whether the spell-first order takes `id` before a slot is chosen. A set spell is always
+    /// taken; another needs its level and room in the points that are left.
+    pub fn holdable(&self, id: u16) -> bool {
+        if self.slot_of(id).is_some() {
+            return true;
+        }
+        self.learned.iter().any(|choice| {
+            choice.id == id
+                && !choice.above_level
+                && choice.cost.is_some_and(|cost| {
+                    u16::from(cost) <= self.max_points.saturating_sub(self.used())
+                })
+        })
+    }
+
+    /// The request that puts the held spell `id` in `slot`. The slot that holds it already is
+    /// emptied. No limit is tested here; the server answers.
+    pub fn place(&self, slot: usize, id: u16) -> Option<Edit> {
+        let index = relative_index(id)?;
+        let held = *self.selected[..self.slots.min(SLOT_MAX)].get(slot)?;
+        let slot = u8::try_from(slot).ok()?;
+        Some(if held == index {
+            Edit::Remove { slot }
+        } else if self.slot_of(id).is_some() {
+            Edit::Duplicate { slot, index }
+        } else {
+            Edit::Assign { slot, index }
+        })
+    }
+}
+
 /// Help-bar text for the focused part of the editor.
 pub fn help(choices_open: bool, row: Option<Row>) -> &'static str {
     if !choices_open {
@@ -252,9 +284,44 @@ pub struct Cursor {
     /// Rows the panes show, which they also page by, when the window has less
     /// room than [`VISIBLE_ROWS`].
     pub shown_rows: Option<usize>,
+    /// The window key gave the keys to the spell list: the spell is picked first and its slot
+    /// after it.
+    pub spell_first: bool,
+    /// The spell that waits for its slot in the spell-first order.
+    pub held: Option<u16>,
 }
 
 impl Cursor {
+    /// The window key: it gives the keys to the other list and moves neither cursor. False when
+    /// a slot or a spell waits for its partner.
+    pub fn switch_list(&mut self) -> bool {
+        match self.focus {
+            Focus::Slots if self.held.is_none() => {
+                self.focus = Focus::Choices;
+                self.spell_first = true;
+                true
+            }
+            Focus::Choices if self.spell_first => {
+                self.close_choices();
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Makes `id` wait for its slot; the slot list takes the keys.
+    pub fn hold(&mut self, id: u16) {
+        self.held = Some(id);
+        self.focus = Focus::Slots;
+    }
+
+    /// Ends the wait of the held spell; the spell list takes the keys back.
+    pub fn drop_held(&mut self) -> Option<u16> {
+        let held = self.held.take()?;
+        self.focus = Focus::Choices;
+        Some(held)
+    }
+
     /// Rows the slot and choice panes show.
     pub fn rows_shown(&self) -> usize {
         self.shown_rows.unwrap_or(VISIBLE_ROWS)
@@ -315,6 +382,7 @@ impl Cursor {
         self.focus = Focus::Slots;
         self.prompt = None;
         self.families = None;
+        self.spell_first = false;
     }
 
     /// Opens the Type window on the family it last highlighted.
@@ -694,6 +762,31 @@ mod tests {
     }
 
     #[test]
+    fn a_held_spell_needs_room_unless_it_is_set() {
+        let data = data(4, 4, &[(0, 1)]);
+        let id = |index| SPELL_ID_BASE + index;
+        assert!(data.holdable(id(1)), "a set spell");
+        assert!(data.holdable(id(2)), "one point is left");
+        let mut above = data.clone();
+        above.learned[1].above_level = true;
+        assert!(!above.holdable(id(2)));
+        let mut full = data.clone();
+        full.max_points = 3;
+        assert!(!full.holdable(id(2)));
+
+        assert_eq!(data.place(0, id(1)), Some(Edit::Remove { slot: 0 }));
+        assert_eq!(
+            data.place(1, id(1)),
+            Some(Edit::Duplicate { slot: 1, index: 1 })
+        );
+        assert_eq!(
+            full.place(1, id(2)),
+            Some(Edit::Assign { slot: 1, index: 2 })
+        );
+        assert_eq!(data.place(4, id(2)), None);
+    }
+
+    #[test]
     fn closed_cursor_keeps_only_the_slot_and_the_screen_row() {
         let cursor = Cursor {
             focus: Focus::Choices,
@@ -706,6 +799,8 @@ mod tests {
             family_row: 3,
             filter: Some(2),
             shown_rows: Some(6),
+            spell_first: true,
+            held: Some(SPELL_ID_BASE + 1),
         };
         assert_eq!(
             cursor.closed(),

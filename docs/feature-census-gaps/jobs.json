@@ -346,11 +346,11 @@
    "feature_id": "jobs.blue-magic-set-spells-the-window-key-goe-62dd8f",
    "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.36",
+   "owner_bead": "kuluu-next-dwfc.6.37",
    "chart_game": "30261102_0",
-   "chart": "docs/charts/audio-system-sound-triggers.md#blue-magic-set-spells",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#blue-magic-set-spells",
    "chart_kuluu": "missing",
-   "basis": "Static read of both list handlers (0x101E1020, 0x101E1910). Kuluu does not take the key in this editor. Not built.",
+   "basis": "Static read. Built in Kuluu, uncompiled. No trial.",
    "reachability": "Shared server; a Blue Mage, Set Spells, the window key in each list."
   }
  ]
