@@ -2,7 +2,7 @@ use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines, FitDetail
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::picking::events::{PointerClick, PointerPress};
+use bevy::picking::events::{PointerClick, PointerRelease};
 use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -2071,11 +2071,11 @@ pub(crate) fn sort_option_mouse_system(
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &ItemOptionsAction)>,
     targets: Query<&ItemOptionsAction>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
     let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &targets, &parents);
     if !matches!(*mode, InputMode::Menu(_)) {
         return;
     }

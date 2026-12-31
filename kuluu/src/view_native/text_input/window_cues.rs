@@ -411,14 +411,25 @@ pub(super) fn shop_cue(
     match before.focus {
         ShopFocus::Menu => pressed.on_rows(OPEN, before.menu_cursor != after.menu_cursor),
         ShopFocus::List => {
-            let row = rows
-                .get(before.cursor)
-                .map(|row| CursorRowState::of(shop_row_open(before.mode, row, snapshot)));
+            let row = shop_cursor_row(before, rows, snapshot);
             pressed.on_rows(row, before.cursor != after.cursor)
         }
         ShopFocus::Quantity => pressed.on_value(),
         ShopFocus::Confirm => pressed.on_rows(OPEN, before.confirm_yes != after.confirm_yes),
     }
+}
+
+/// The row a confirm finds in the shop window, by key or by pointer. `None` in an empty list.
+pub(super) fn shop_cursor_row(
+    screen: &ShopScreenState,
+    rows: &[ShopRow],
+    snapshot: &SceneSnapshot,
+) -> Option<CursorRowState> {
+    if screen.focus != ShopFocus::List {
+        return OPEN;
+    }
+    rows.get(screen.cursor)
+        .map(|row| CursorRowState::of(shop_row_open(screen.mode, row, snapshot)))
 }
 
 /// Whether the shop list draws the row bright.

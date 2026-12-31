@@ -210,7 +210,7 @@ pub mod zone_flash;
 
 use crate::hud::style::pt;
 use bevy::picking::{
-    events::{PointerClick, PointerPress},
+    events::{PointerClick, PointerPress, PointerRelease},
     pointer::PointerButton,
 };
 use bevy::prelude::*;
@@ -227,6 +227,27 @@ pub(crate) fn primary_pressed_rows<'a, T: Component>(
         .filter_map(|press| {
             std::iter::once(press.entity)
                 .chain(parents.iter_ancestors(press.entity))
+                .find_map(|entity| rows.get(entity).ok().map(|row| (entity, row)))
+        })
+        .filter_map(|(entity, row)| seen.insert(entity).then_some(row))
+        .collect()
+}
+
+/// Rows on which the primary button came up. The reference confirms the row under the pointer at
+/// the release, wherever the press was (docs/charts/input-window-pointer.md#every-window). A
+/// release that ends a press on a scroll bar never gets here.
+pub(crate) fn primary_released_rows<'a, T: Component>(
+    releases: &mut MessageReader<PointerRelease>,
+    rows: &'a Query<&T>,
+    parents: &Query<&ChildOf>,
+) -> Vec<&'a T> {
+    let mut seen = bevy::platform::collections::HashSet::<Entity>::default();
+    releases
+        .read()
+        .filter(|release| release.button == PointerButton::Primary)
+        .filter_map(|release| {
+            std::iter::once(release.entity)
+                .chain(parents.iter_ancestors(release.entity))
                 .find_map(|entity| rows.get(entity).ok().map(|row| (entity, row)))
         })
         .filter_map(|(entity, row)| seen.insert(entity).then_some(row))

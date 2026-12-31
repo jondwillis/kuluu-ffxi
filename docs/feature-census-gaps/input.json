@@ -670,6 +670,127 @@
    ],
    "chart_kuluu": "matches",
    "existing_row": "party: Level Sync question: direction keys"
+  },
+  {
+   "family": "input",
+   "scenario": "Menu rows confirm at the left release and not at the press",
+   "feature_id": "input.menu-rows-confirm-at-the-left-release-an-d21106",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu confirmed at the press outside the Items list; fixed uncompiled by implement-2d89-w333. Check g564_window_pointer.py.",
+   "chart": "docs/charts/input-window-pointer.md#every-window",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Right release cancels Trade, Shop, Auction, Bazaar, Check, Delivery, GM tell and event windows",
+   "feature_id": "input.right-release-cancels-trade-shop-auction-605e0f",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu cancelled menu levels only; fixed uncompiled by implement-2d89-w333. Check g564_window_pointer.py (Shop).",
+   "chart": "docs/charts/input-window-pointer.md#every-window",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Scrolled lists: the wheel moves the rows by one for each notch and the cursor keeps its drawn row",
+   "feature_id": "input.scrolled-lists-the-wheel-moves-the-rows-b423be",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu lists ignored the wheel; fixed uncompiled by implement-2d89-w333 for each list that follows its grip, and for the shop. Check g564_window_pointer.py.",
+   "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Scrolled lists: press on the bar beside the grip pages the list, and a held press repeats",
+   "feature_id": "input.scrolled-lists-press-on-the-bar-beside-t-430268",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu bars took only the grip; fixed uncompiled by implement-2d89-w333. Check g564_window_pointer.py.",
+   "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Scrolled lists: a middle press scrolls the list at a speed set by the pointer distance",
+   "feature_id": "input.scrolled-lists-a-middle-press-scrolls-th-6403c6",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu had no middle scroll; built uncompiled by implement-2d89-w333. Not in a check script.",
+   "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Event message page turns on a left release anywhere, and the wheel steps an event choice list",
+   "feature_id": "input.event-message-page-turns-on-a-left-relea-099024",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu took the pointer only on choice rows; fixed uncompiled by implement-2d89-w333. Unit tests only.",
+   "chart": "docs/charts/input-window-pointer.md#event-windows",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Shop window: sounds of a pointer move and of a click on a row",
+   "feature_id": "input.shop-window-sounds-of-a-pointer-move-and-a9aef6",
+   "state": "charted",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu shop was silent for the pointer; fixed uncompiled by implement-2d89-w333. Check g564_window_pointer.py. Auction pointer sounds were left to the owner of text_input/auction.rs.",
+   "chart": "docs/charts/input-window-pointer.md#every-window",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Left release on no control while a window has the keys plays sound 4",
+   "feature_id": "input.left-release-on-no-control-while-a-windo-4358f8",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: silent on the full log, a message page and the map marker screen. Kuluu is silent everywhere; needs every row to take the pointer first.",
+   "chart": "docs/charts/input-window-pointer.md#every-window",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Pointer inside another pane of a window moves the keys there with sound 13",
+   "feature_id": "input.pointer-inside-another-pane-of-a-window-3f30fe",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Rule: no press needed, any place in the pane counts. Kuluu: Items Options rows switch silently, most panes take no pointer.",
+   "chart": "docs/charts/input-window-pointer.md#windows-with-panes",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Count and gil windows: pointer on the number, more, fewer, all and one, with repeat while held",
+   "feature_id": "input.count-and-gil-windows-pointer-on-the-num-ef185e",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Kuluu count windows take no pointer.",
+   "chart": "docs/charts/input-window-pointer.md#count-windows",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Lists whose scroll bar does not take the pointer: currencies, storage, delivery, synthesis, event query, Config pages, search results, equipment sets, party members, monster lists, quest journal, Trust Ascension",
+   "feature_id": "input.lists-whose-scroll-bar-does-not-take-the-f153b4",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.46",
+   "basis": "Static reading, chart input-window-pointer.md. No paired run. Each needs a ScrollGripDrag::page_for call on its own page state. Event query moves its cursor by one row or three instead.",
+   "chart": "docs/charts/input-window-pointer.md#scrolled-lists",
+   "chart_game": "30261102_0"
   }
  ]
 }

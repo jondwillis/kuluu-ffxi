@@ -31,7 +31,7 @@
 //! An open objective detail takes the list's place, so no row shows under it.
 
 use crate::hud::list_hover::ListHover;
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
@@ -273,7 +273,7 @@ impl Plugin for VanaboutListPresentationPlugin {
             )
             .init_resource::<VanaboutListView>()
             .init_resource::<QuestsListPages>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
@@ -784,7 +784,7 @@ fn spawn_gauge(line: &mut ChildSpawnerCommands, progress: String, fraction: f32,
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     pages: Option<Res<QuestsListPages>>,
@@ -796,7 +796,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref()).is_none() {
         return;
     }

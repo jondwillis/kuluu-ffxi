@@ -9,7 +9,7 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 pub use depleted::CHAT_DEPLETED_ITEM;
@@ -2975,10 +2975,10 @@ pub fn auction_mouse_click_system(
     screen: Res<AuctionScreenState>,
     rows: Query<&AhHotRow>,
     mut out: MessageWriter<AuctionRowActivated>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &rows, &parents);
     if !screen.active {
         return;
     }

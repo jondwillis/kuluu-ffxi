@@ -5,12 +5,12 @@
 //! and describes the current setting in [`UnityInfoView`]. This plugin draws
 //! the window under the help-bar title: a centred heading, the information
 //! rows in the text colour, and an orb before each Unity chat setting that
-//! is lit on the current one. It also turns pointer presses on the setting
+//! is lit on the current one. It also turns pointer releases on the setting
 //! rows into row activation. The reference page is described in
 //! docs/unity-info-observations-20261201.json.
 
 use crate::hud::list_hover::ListHover;
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
@@ -135,7 +135,7 @@ impl Plugin for UnityInfoPresentationPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(UnityInfoPresentationAvailable)
             .init_resource::<UnityInfoView>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
@@ -596,7 +596,7 @@ fn spawn_orb(line: &mut ChildSpawnerCommands, lit: bool) {
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     rows: Query<&Row>,
@@ -607,7 +607,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if open_page(mode.as_deref(), dynamic.as_deref()).is_none() {
         return;
     }

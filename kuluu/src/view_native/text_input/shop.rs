@@ -1,8 +1,9 @@
-use super::window_cues::{shop_cue, WindowCues};
+use super::window_cues::{shop_cue, shop_cursor_row, WindowCues};
 use super::*;
 
 use tokio::sync::mpsc::error::TrySendError;
 
+use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::shop::{
     self, GuildSellView, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated,
     ShopScreenState, INVENTORY_ROW_ITEM, SHOP_NO, VENDOR_RANGE_YALMS,
@@ -244,12 +245,21 @@ pub fn shop_mouse_activate_system(
     mut screen: ResMut<ShopScreenState>,
     mut scene_state: ResMut<SceneState>,
     cmd_tx: Res<CommandTx>,
+    mut cues: WindowCues,
 ) {
     for event in activated.read() {
         if scene_state.snapshot.shop.is_none() || screen.dismissed {
             continue;
         }
         let rows = shop::screen_rows(&screen, &scene_state.snapshot);
+        let row = shop_cursor_row(&screen, &rows, &scene_state.snapshot);
+        let answers = matches!(
+            (event.region, screen.focus),
+            (ShopRegion::Menu, ShopFocus::Menu)
+                | (ShopRegion::List, ShopFocus::List)
+                | (ShopRegion::Confirm, ShopFocus::Confirm)
+        );
+        cues.report(row.filter(|_| answers).map(MenuCue::of_row));
         match (event.region, screen.focus) {
             (ShopRegion::Menu, ShopFocus::Menu) => {
                 enter_list(&mut screen, &mut scene_state, &cmd_tx.0)

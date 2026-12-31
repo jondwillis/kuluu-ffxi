@@ -278,7 +278,7 @@ fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_
             kuluu_render_ui::input_mode::MenuStack::direct(MenuKind::Provided { route, page }),
         ))
         .init_resource::<HoverMap>()
-        .add_message::<PointerPress>()
+        .add_message::<PointerRelease>()
         .add_message::<MenuProviderHovered>()
         .add_message::<MenuRowActivated>()
         .add_message::<CatalogueSortRequested>()
@@ -441,7 +441,7 @@ fn options_press_emits_one_qualified_request_and_inactive_list_press_is_inert() 
             page: MagicCategory::White.page(),
         }),
     ))
-    .add_message::<PointerPress>()
+    .add_message::<PointerRelease>()
     .add_message::<MenuProviderHovered>()
     .add_message::<MenuRowActivated>()
     .add_message::<CatalogueSortRequested>()
@@ -468,7 +468,7 @@ fn options_press_emits_one_qualified_request_and_inactive_list_press_is_inert() 
             selection,
         })
         .id();
-    let press = |entity| PointerPress {
+    let press = |entity| PointerRelease {
         entity,
         pointer: Pointer::new(
             PointerId::Mouse,
@@ -482,13 +482,12 @@ fn options_press_emits_one_qualified_request_and_inactive_list_press_is_inert() 
         ),
         button: PointerButton::Primary,
         hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-        count: 1,
     };
     app.world_mut()
-        .resource_mut::<Messages<PointerPress>>()
+        .resource_mut::<Messages<PointerRelease>>()
         .write(press(active));
     app.world_mut()
-        .resource_mut::<Messages<PointerPress>>()
+        .resource_mut::<Messages<PointerRelease>>()
         .write(press(inactive));
     app.world_mut().run_schedule(Update);
     assert_eq!(

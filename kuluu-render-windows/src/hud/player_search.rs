@@ -31,7 +31,7 @@
 //! and clears them; this module only draws.
 
 use bevy::ecs::system::SystemParam;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use ffxi_dat::search_regions::SearchAreas;
@@ -734,7 +734,7 @@ impl Plugin for PlayerSearchPresentationPlugin {
             app.add_plugins(menu_list::MenuListPlugin);
         }
         app.init_resource::<MuteRemoveGate>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<AreaRowPressed>()
             .init_resource::<AreaListView>()
             .add_systems(Update, (area_list_hover, area_list_press))
@@ -945,11 +945,11 @@ fn area_list_press(
     table: Option<Res<SearchAreaTable>>,
     view: Option<Res<AreaListView>>,
     rows: Query<&AreaListSlot>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     mut pressed: MessageWriter<AreaRowPressed>,
 ) {
-    let slots = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let slots = super::primary_released_rows(&mut releases, &rows, &parents);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
     let view = view.as_deref().copied().unwrap_or_default();
     let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot, view) else {
@@ -2418,7 +2418,7 @@ mod tests {
         stack.search_area = Some(ListFocus { cursor: 1, top: 1 });
         let mut app = App::new();
         app.add_message::<PointerInput>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<AreaRowPressed>()
             .insert_resource(InputMode::Menu(stack))
             .init_resource::<SceneState>()
@@ -2439,7 +2439,7 @@ mod tests {
             panic!("menu");
         };
         assert_eq!(stack.search_area, Some(ListFocus { cursor: 2, top: 1 }));
-        app.world_mut().write_message(PointerPress {
+        app.world_mut().write_message(PointerRelease {
             entity: row,
             pointer: Pointer::new(
                 PointerId::Mouse,
@@ -2453,7 +2453,6 @@ mod tests {
             ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
         });
         app.update();
         let pressed: Vec<AreaRowPressed> = app

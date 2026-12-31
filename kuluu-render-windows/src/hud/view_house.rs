@@ -3,7 +3,7 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use bevy::ecs::schedule::InternedScheduleLabel;
-use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
+use bevy::picking::{events::PointerRelease, hover::Hovered, Pickable};
 use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
@@ -247,7 +247,7 @@ impl Plugin for ViewHousePresentationPlugin {
             .init_resource::<ItemIconCache>()
             .add_message::<ViewHouseRowHovered>()
             .add_message::<ViewHouseRowPressed>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuProviderHovered>()
             .add_message::<MenuRowActivated>()
             .configure_sets(
@@ -1260,7 +1260,7 @@ fn pointer_intents(
     mut pointing: ListHover,
     hovered_containers: Query<(Entity, &ContainerRow, &Hovered)>,
     hovered_storage: Query<(Entity, &StorageRow, &Hovered)>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     mut container_hover: MessageWriter<MenuProviderHovered>,
     mut container_press: MessageWriter<MenuRowActivated>,
@@ -1268,7 +1268,7 @@ fn pointer_intents(
     mut row_press: MessageWriter<ViewHouseRowPressed>,
 ) {
     // Drain every frame so a modal transition cannot replay an earlier press.
-    let pressed: Vec<_> = presses.read().cloned().collect();
+    let pressed: Vec<_> = releases.read().cloned().collect();
     let pointed = pointing.take(
         hovered_containers
             .iter()
@@ -1886,12 +1886,12 @@ mod tests {
         );
     }
 
-    fn press(entity: Entity) -> PointerPress {
+    fn press(entity: Entity) -> PointerRelease {
         use bevy::camera::NormalizedRenderTarget;
         use bevy::picking::backend::HitData;
         use bevy::picking::events::Pointer;
         use bevy::picking::pointer::{Location, PointerButton, PointerId};
-        PointerPress {
+        PointerRelease {
             entity,
             pointer: Pointer::new(
                 PointerId::Mouse,
@@ -1905,7 +1905,6 @@ mod tests {
             ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
         }
     }
 
