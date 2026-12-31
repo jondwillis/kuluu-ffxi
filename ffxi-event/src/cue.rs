@@ -785,6 +785,9 @@ pub enum EventCue {
         case: u8,
         value: u16,
     },
+    /// 0xB6 case 0x11: draw the event actor, a furnishing prop, as the furnishing `model`
+    /// (docs/charts/npc-event-opcodes-stepped-over.md).
+    ActorFurnishing { actor: ActorLookup, model: u16 },
     /// 0xB6 cases 0x0F and 0x17: draw the actor at `percent` / 100 of its model
     /// size, in place of the size its look selects. Case 0x17 scales the local
     /// player and case 0x0F the event actor.
@@ -1045,6 +1048,10 @@ impl EventCue {
                 actor: resolve(actor),
                 case,
                 value,
+            },
+            Self::ActorFurnishing { actor, model } => Self::ActorFurnishing {
+                actor: resolve(actor),
+                model,
             },
             Self::ActorScale { actor, percent } => Self::ActorScale {
                 actor: resolve(actor),

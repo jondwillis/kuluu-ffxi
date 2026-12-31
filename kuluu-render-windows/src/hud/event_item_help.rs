@@ -1,7 +1,8 @@
 //! The item rows of an item-aware event query, from the pinned reference
 //! (docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json).
 //!
-//! The event script gives a query row an item with opcode 0xD4 case 3. The
+//! The event script gives a query row an item with opcode 0xD4 case 3, and an
+//! item with its data, such as augments, with cases 4 and 5. The
 //! reference then draws the item's name in the item colour. While the cursor
 //! rests on that row, a help window stands directly above the query window.
 //! It holds the item's icon, name, description and flag badges. A row
@@ -49,7 +50,7 @@ pub struct EventItemHelpName;
 #[derive(Component)]
 pub struct EventItemHelpBody;
 
-/// The right-aligned last row: `<Item Level:N>` or the page arrow.
+/// The right-aligned last rows: the summary field, then `<Item Level:N>` or the page arrow.
 #[derive(Component)]
 pub struct EventItemHelpFooter;
 
@@ -112,6 +113,11 @@ pub fn item_name_color() -> Color {
 /// The item of choice `choice`, if its row has one.
 pub fn row_item(dialog: &DialogState, choice: usize) -> Option<u16> {
     dialog.item_rows.get(choice).copied().flatten()
+}
+
+/// The item data the event gives choice `choice`, if any.
+fn row_item_data(dialog: &DialogState, choice: usize) -> Option<kuluu_snapshot::EventItemData> {
+    dialog.item_row_data.get(choice).copied().flatten()
 }
 
 /// The item a choice row names through an item tag in its label, if any. Its
@@ -224,7 +230,10 @@ pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Im
                     Text::new(String::new()),
                     detail_text_style(),
                     TextColor(theme::TEXT),
-                    TextLayout::no_wrap(),
+                    TextLayout {
+                        justify: Justify::Right,
+                        linebreak: LineBreak::NoWrap,
+                    },
                     Node {
                         align_self: AlignSelf::FlexEnd,
                         display: Display::None,
@@ -251,7 +260,7 @@ pub(super) fn update_event_item_help(
             .and_then(|dialog| {
                 let cursor = mode.dialog_cursor()?;
                 let choice = (cursor.cursor as usize).min(dialog.choices.len() - 1);
-                row_item(dialog, choice)
+                Some((row_item(dialog, choice)?, row_item_data(dialog, choice)))
             });
     let want = if item.is_some() {
         Display::Flex
@@ -263,7 +272,7 @@ pub(super) fn update_event_item_help(
             node.display = want;
         }
     }
-    let Some(item) = item else {
+    let Some((item, data)) = item else {
         return;
     };
 
@@ -271,7 +280,11 @@ pub(super) fn update_event_item_help(
         match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
             (Some(root), Some(cache)) => {
                 let (name, card, _) = item_ui::focus_event_card(item, root, cache);
-                let page = card.page(0, CARD_ROWS, Vec::new());
+                let instance = data
+                    .map(|data| item_ui::event_item_detail(item, &data.extdata, root, cache))
+                    .unwrap_or_default();
+                let at_augments = data.is_some_and(|data| data.opens_at_augments);
+                let page = card.opening_page(CARD_ROWS, instance, at_augments);
                 let mut rows = page.rows_with_arrow();
                 let charge_row = page
                     .charge
@@ -280,15 +293,27 @@ pub(super) fn update_event_item_help(
                     .right_aligned_with_arrow()
                     .filter(|row| *row < rows.len() && Some(*row) != charge_row);
                 let charge = charge_row.map(|row| rows[row].clone());
-                let footer = footer_row.map(|row| rows[row].clone());
-                let mut split: Vec<usize> =
-                    [charge_row, footer_row].into_iter().flatten().collect();
+                // The summary field stands right-aligned above the item level.
+                let summary_row = page.summary.filter(|row| Some(*row) != footer_row);
+                let right: Vec<&str> = [summary_row, footer_row]
+                    .into_iter()
+                    .flatten()
+                    .map(|row| rows[row].as_str())
+                    .collect();
+                let footer = (!right.is_empty()).then(|| right.join("\n"));
+                let mut split: Vec<usize> = [charge_row, summary_row, footer_row]
+                    .into_iter()
+                    .flatten()
+                    .collect();
                 split.sort_unstable();
                 split.dedup();
                 for row in split.into_iter().rev() {
                     rows.remove(row);
                 }
-                let badge_input = item_ui::badge_input(Some(item), root, cache);
+                let mut badge_input = item_ui::badge_input(Some(item), root, cache);
+                if let Some(data) = data {
+                    badge_input.augment = [data.extdata[0], data.extdata[1]];
+                }
                 (
                     name,
                     (rows, footer),
@@ -635,11 +660,19 @@ mod tests {
 
     #[test]
     fn row_item_reads_the_row_under_the_cursor() {
+        let data = kuluu_snapshot::EventItemData {
+            extdata: [2; 12],
+            opens_at_augments: false,
+        };
         let dialog = DialogState {
             choices: vec!["Nothing.".into(), "Potion: 30 silt.".into()],
             item_rows: vec![None, Some(4112)],
+            item_row_data: vec![None, Some(data)],
             ..default()
         };
+        assert_eq!(row_item_data(&dialog, 0), None);
+        assert_eq!(row_item_data(&dialog, 1), Some(data));
+        assert_eq!(row_item_data(&DialogState::default(), 0), None);
         assert_eq!(row_item(&dialog, 0), None);
         assert_eq!(row_item(&dialog, 1), Some(4112));
         assert_eq!(row_item(&dialog, 2), None);

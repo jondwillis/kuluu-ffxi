@@ -2704,6 +2704,11 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
+    /// 0xB6 case 0x11 rides [`AgentEvent::EventActorFurnishing`].
+    ActorFurnishing {
+        actor: CutsceneActor,
+        model: u16,
+    },
     /// 0xB6 cases 1 to 0x0A ride [`AgentEvent::EventActorLookWord`].
     ActorLookWord {
         actor: CutsceneActor,
@@ -2885,6 +2890,10 @@ fn look_cue(cue: &EventCue, resolve: impl Fn(ActorLookup) -> CutsceneActor) -> O
         } => ResolvedCue::ActorLook {
             actor: resolve(actor),
             look: equipped_look(race, face, equipment),
+        },
+        EventCue::ActorFurnishing { actor, model } => ResolvedCue::ActorFurnishing {
+            actor: resolve(actor),
+            model,
         },
         EventCue::ActorLookWord { actor, case, value } => ResolvedCue::ActorLookWord {
             actor: resolve(actor),
@@ -3139,6 +3148,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::ActorModel { .. }
         | EventCue::ActorLook { .. }
         | EventCue::ActorLookWord { .. }
+        | EventCue::ActorFurnishing { .. }
         | EventCue::ChocoboMount { .. }
         | EventCue::ActorScale { .. } => unreachable!("look cues resolve before this match"),
         EventCue::Timer { .. }
@@ -3450,6 +3460,15 @@ impl CutsceneScope {
             ResolvedCue::ActorModel { .. } => {}
             ResolvedCue::ActorLook { actor, look } => {
                 let _ = event_tx.send(AgentEvent::EventActorLook { actor, look });
+            }
+            ResolvedCue::ActorFurnishing { actor, model } => {
+                // The local player is no prop.
+                if let CutsceneActor::Entity { server_id } = actor {
+                    let _ = event_tx.send(AgentEvent::EventActorFurnishing {
+                        id: server_id,
+                        model,
+                    });
+                }
             }
             ResolvedCue::ActorLookWord { actor, case, value } => {
                 if let Some(word) = ffxi_proto::decode::LookWord::from_lookset_case(case) {
@@ -4230,7 +4249,11 @@ fn frame_to_dialog(
                 })
             })
             .collect(),
-        item_rows,
+        item_row_data: item_row_data(&item_rows),
+        item_rows: item_rows
+            .into_iter()
+            .map(|row| row.map(|row| row.item))
+            .collect(),
         item_card,
         maze_view: maze_view.map(|view| kuluu_snapshot::MazeTabulaView {
             item_no: view.item,
@@ -4270,6 +4293,27 @@ fn key_item_runs(text: &str, names: &[String]) -> Vec<kuluu_snapshot::ChoiceColo
         });
     }
     runs
+}
+
+/// The item data of each row, or empty when no row has any.
+fn item_row_data(
+    rows: &[Option<ffxi_event::ItemRow>],
+) -> Vec<Option<kuluu_snapshot::EventItemData>> {
+    let data: Vec<_> = rows
+        .iter()
+        .map(|row| {
+            row.and_then(|row| row.data)
+                .map(|data| kuluu_snapshot::EventItemData {
+                    extdata: data.extdata,
+                    opens_at_augments: data.opens_at_augments,
+                })
+        })
+        .collect();
+    if data.iter().any(Option::is_some) {
+        data
+    } else {
+        Vec::new()
+    }
 }
 
 /// The item each choice row names through an item tag. A row's first item tag
@@ -9562,6 +9606,68 @@ pub(crate) mod tests {
         [running, apply(&mut state)]
     }
 
+    /// 0xB6 case 0x11 changes the model of a furnishing prop, as zone 245 event 20089 does. The
+    /// model outlasts the event and a repeat of the server's look, until the server names another.
+    #[test]
+    fn a_furnishing_opcode_changes_a_prop_until_the_server_names_another_model() {
+        use crate::test_support::NPC;
+        use ffxi_proto::decode::{LookData, NpcState};
+        let prop = |model| LookData::Transport {
+            size: ffxi_vocab::transport::MODEL_SHIP,
+            model_id: Some(model),
+            animation_start: None,
+            travel_secs: None,
+        };
+        let drawn_after = |animation| {
+            let (mut session, trigger) = script_session(7, vec![0xB6, 0x11, 0, 0x80, 0x26]);
+            Arc::get_mut(session.event_dat.as_mut().unwrap())
+                .unwrap()
+                .blocks[0]
+                .references = vec![3706];
+            assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+            let mut state = crate::state::SessionState::default();
+            let upsert = |state: &mut crate::state::SessionState, model| {
+                let mut entity = crate::state::tests::make_test_entity(
+                    NPC,
+                    Some("kotatsu3"),
+                    crate::state::EntityKind::Npc,
+                );
+                entity.look = Some(prop(model));
+                entity.npc_state = Some(NpcState {
+                    animation,
+                    ..Default::default()
+                });
+                state.apply_event(&AgentEvent::EntityUpserted {
+                    entity,
+                    pos_present: true,
+                });
+                state.entities[state.entity_index[&NPC]].look
+            };
+            upsert(&mut state, 370);
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            for cue in take_scene_cues(&mut session) {
+                scope.push(cue, &tx);
+            }
+            scope.end(EventSessionExit::ScriptEnded, &tx);
+            for event in drain(&mut rx) {
+                state.apply_event(&event);
+            }
+            let after_event = state.entities[state.entity_index[&NPC]].look;
+            [after_event, upsert(&mut state, 370), upsert(&mut state, 92)]
+        };
+        assert_eq!(
+            drawn_after(ffxi_dat::vehicle::STATIC_MODEL_ANIMATION),
+            [Some(prop(3706)), Some(prop(3706)), Some(prop(92))]
+        );
+        assert_eq!(
+            drawn_after(0),
+            [Some(prop(370)), Some(prop(370)), Some(prop(92))],
+            "a ship on a route is no prop"
+        );
+    }
+
     /// 0xB6 case 0x0A changes the ranged word and no other, a second word keeps the first, and the
     /// event end drops both.
     #[test]
@@ -11063,7 +11169,16 @@ pub(crate) mod tests {
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
-            item_rows: vec![None, Some(4112)],
+            item_rows: vec![
+                None,
+                Some(ffxi_event::ItemRow {
+                    item: 4112,
+                    data: Some(ffxi_event::ItemRowData {
+                        extdata: [2; 12],
+                        opens_at_augments: true,
+                    }),
+                }),
+            ],
             item_card: None,
             maze_view: None,
             query_serial: 1,
@@ -11080,6 +11195,11 @@ pub(crate) mod tests {
             true,
         );
         assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
+        let data = kuluu_snapshot::EventItemData {
+            extdata: [2; 12],
+            opens_at_augments: true,
+        };
+        assert_eq!(dialog.item_row_data, vec![None, Some(data)]);
     }
 
     /// A Magian trial row prints its item through a tag whose id rides the

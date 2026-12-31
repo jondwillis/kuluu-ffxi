@@ -1111,9 +1111,10 @@ pub struct SessionState {
     #[serde(default)]
     pub event_mounts: BTreeMap<u32, Option<kuluu_snapshot::Mount>>,
 
-    /// The server looks that 0xB6 case 0 overwrote in [`Self::entities`], by
+    /// The server looks that 0xB6 cases 0 and 0x11 overwrote in [`Self::entities`], by
     /// server id. The overwrite outlasts the event, so an entry holds until the
-    /// server sends the entity a look again, removes it, or the zone changes.
+    /// server sends the entity a look again, removes it, or the zone changes. A
+    /// furnishing prop keeps the overwrite when the server repeats its look.
     #[serde(default)]
     pub overwritten_server_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
@@ -1765,6 +1766,10 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// The item data the event gives each item of `item_rows`; `None` for a row without any.
+    /// Empty when no row has data.
+    #[serde(default)]
+    pub item_row_data: Vec<Option<kuluu_snapshot::EventItemData>>,
     /// The item the event's item-information card shows (opcode 0x93 and 0xCC
     /// cases 0, 1 and 3), or `None` when the card is closed.
     #[serde(default)]
@@ -3341,6 +3346,7 @@ impl SessionState {
             | AgentEvent::TalkSent { .. }
             | AgentEvent::ControlReleased
             | AgentEvent::CutsceneCue { .. }
+            | AgentEvent::EventActorFurnishing { .. }
             | AgentEvent::EventActorLook { .. }
             | AgentEvent::EventActorLookWord { .. }
             | AgentEvent::EventActorMount { .. }
@@ -3825,6 +3831,13 @@ pub enum AgentEvent {
     EventActorModel {
         id: u32,
         modelid: u16,
+    },
+
+    /// An event script set the furnishing model of a prop (0xB6 case 0x11). The model stays
+    /// until the server names a different one or removes the entity.
+    EventActorFurnishing {
+        id: u32,
+        model: u16,
     },
 
     /// An event script gave an actor a whole PC look (0xB6 cases 0x0B and

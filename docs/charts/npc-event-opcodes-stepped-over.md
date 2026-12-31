@@ -34,9 +34,9 @@ Sorted by events. Kuluu state is from source at commit cf7d64107.
 | 0xB6 case 0x0E | 47 | The chocobo look of case 0x0D, with a legs word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 cases 8, 9, 3, 5, 7 | 22, 10, 8, 1, 1 | Main, sub, head, hands and feet word | 0x100b1150 | Fixed, uncompiled | kuluu-next-dwfc.3.32 |
 | 0xB6 case 0x0C | 2 | Sets look kind 7, clears the model word and writes a tenth word at +0x10E | 0x100b1150 | Stepped over | kuluu-next-dwfc.3.32 |
-| 0xB6 case 0x11 | 76 | Gives a ship or lift actor another model | 0x100b1150, 0x100c4380 | Stepped over | kuluu-next-dwfc.3.40 |
+| 0xB6 case 0x11 | 76 | Gives a furnishing prop another model | 0x100b1150, 0x100c4380 | Fixed, uncompiled | kuluu-next-dwfc.3.40 |
 | 0x7A case 2, case 3 | 50, 5 | One actor's script acts as another actor, then as itself again | 0x100b3a50 | Fixed, uncompiled | kuluu-next-dwfc.3.37 |
-| 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Row kept, no card | kuluu-next-dwfc.3.38 |
+| 0xD4 case 4, case 5 | 13, 13 | Gives a menu row an item with item data; the item card shows it | 0x100b2280, 0x1013faa0 | Fixed, uncompiled | kuluu-next-dwfc.3.38 |
 | 0x60 case 2 | 29 | Starts a zone routine by its key, through the call that 0x2D uses | 0x100b73f0 | Fixed, uncompiled | kuluu-next-dwfc.3.35 |
 | 0xCC case 0x20 | 15 | Opens (nonzero) or closes (zero) a window that is not identified | 0x100b9d90 | Stepped over | kuluu-next-dwfc.3.34 |
 | 0x9D case 8 | 10 | Compares a work string with 16 inline bytes and branches | 0x100ba190 | Fixed, uncompiled | kuluu-next-dwfc.3.36 |
@@ -108,7 +108,9 @@ No trial has checked this reading. Kuluu draws footmarks for players only, so an
 
 - Operands: row slot, item id, then three 32-bit words of item data. Case 3 has the item id only.
 - With the cursor on the row, the item card opens with this data. A first half-word of 0xFFFF means no data.
-- Case 5 gives the card the value 2, and case 4 gives 0. The effect of the value was not read.
+- Case 5 gives the card the value 2, and case 4 gives 0. The value selects the first page that shows.
+  With 2, the card opens once at its page of augment lines, if it has one (0x1013ded0, 0x1013de90). With 0 it opens at page 1.
+- The page key turns the reference card in both cases. Kuluu shows the page arrow in this window but does not turn the page.
 - Example: zone 230 `!cs 3530` with parameter 3 = 4. Parameter 1 is the item and parameters 4 to 6 are the data (offset 17803).
 
 ### The interior wait of 0x75 case 1
@@ -128,8 +130,15 @@ Each of these cases asks for the same model update as case 0. The operand is a m
 - An actor drawn with an NPC model shows only the model word, so an equipment word changes nothing there.
 - The ranged model stays hidden until a ranged or instrument routine shows it. Case 0x0A is thus a weak visual witness.
 - Case 0x0E takes, from +2: a variant, the colour, then body, head, feet, hands and legs. Case 0x0D is the same without legs.
-- Case 0x11 acts only when the actor has the model class at 0x10331684. The class starts the routine `fune`.
-  The case releases the drawn model, resolves its operand to a model file and builds the model again.
+- Case 0x11 acts only when the actor has the model class at 0x10331684. Its type name is `XiFurnitureActor`.
+  An actor of kind 5 (look size 4 on the wire) gets this class at 0x1008f740. Lifts (kind 4) and doors (kind 3) do not.
+  Animation 55 selects the furnishing files, and any other animation selects a ship file from base 31004.
+- The operand is a furnishing model number, through the same file map (0x101ce3d0) as the server's word with animation 55.
+  The case releases the drawn model and builds the new one in place. It does not change the server's word at +0xF8.
+- No event-end write was found. A look packet (0x1009b550) asks for a rebuild only when its word differs from +0xF8.
+  The event's model thus stays until the server names another word or the actor goes.
+- All 76 uses are furnishing props: zone 245 event 20089 (64, with the shared resets to 0) and the Mog Garden pots of zone 280 (12).
+  In zone 280 event 1000 parameter 0 gives a pot its state (bits 0 and 1) and its model (bits 2 to 17).
 - Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
@@ -210,7 +219,6 @@ Every other mode jumps. The compare stops at the first zero byte.
 
 - 0xAB case 0x11: whether actors are missing for some frames after the event end. A frame capture of the reference at the event end can show it.
 - 0x75 case 1: the interior load time in Kuluu.
-- 0xD4 case 5: the effect of the value 2 on the item card.
 - 0xB6 cases 0x14 (18 events) and 0x15 (20) write bit 4 of +0x128. Its readers are named above; what the player sees is not established.
   Case 0x10 (8) yields until the player actor is ready. Which model kind 7 of case 0x0C draws is not established.
 - 0xAB cases 5 and 6 (9 and 9) write bit 3 of +0x120, which stops the status motion change at 0x1008c6c0.

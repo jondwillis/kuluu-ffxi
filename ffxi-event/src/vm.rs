@@ -118,8 +118,29 @@ pub struct EventChoice {
     /// The item of each option that has one, by original option index. Only
     /// an item-aware query (0xD4 case 2) carries them: the host shows the
     /// item under the cursor in a help window above the menu.
-    pub item_rows: Vec<(u8, u16)>,
+    pub item_rows: Vec<(u8, ItemRow)>,
 }
+
+/// The item a 0xD4 row instruction gives a query row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemRow {
+    pub item: u16,
+    /// The item data of cases 4 and 5, which the help window decodes as it does a held item's.
+    pub data: Option<ItemRowData>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ItemRowData {
+    /// The leading extdata bytes of the item.
+    pub extdata: [u8; ITEM_ROW_WORDS * 4],
+    /// Case 5: the help window opens at its augment page.
+    pub opens_at_augments: bool,
+}
+
+/// The 32-bit operands that hold the item data of 0xD4 cases 4 and 5.
+const ITEM_ROW_WORDS: usize = 3;
+/// The first half-word of item data that stands for none.
+const NO_ITEM_DATA: [u8; 2] = [0xFF; 2];
 
 /// Which reply a 0x71 text-input window collects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -186,10 +207,8 @@ pub struct MapMarkerRef {
 enum QuerySlot {
     /// Case 1: a map marker for the map query's preview.
     Marker(MapMarkerRef),
-    /// Case 3: an item for the item-aware query's help window.
-    Item(u16),
-    /// Cases 4 and 5: a descriptor whose window is not modeled.
-    Other,
+    /// Cases 3 to 5: an item for the item-aware query's help window.
+    Item(ItemRow),
 }
 
 /// The item word that hides the item-aware query's help window.
@@ -820,6 +839,7 @@ const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
 /// The race word of a yellow chocobo. 0xB6 cases 0x0D and 0x0E add the colour to it.
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
+const LOOKSET_FURNISHING: u8 = 0x11;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
@@ -2806,6 +2826,19 @@ impl EventVm {
         }
     }
 
+    /// The item data of 0xD4 cases 4 and 5
+    /// (docs/charts/npc-event-opcodes-stepped-over.md, "The item rows of 0xD4 cases 4 and 5").
+    fn item_row_data(&self, opens_at_augments: bool) -> Option<ItemRowData> {
+        let mut extdata = [0u8; ITEM_ROW_WORDS * 4];
+        for (word, bytes) in extdata.chunks_exact_mut(4).enumerate() {
+            bytes.copy_from_slice(&self.getworkofs(6 + 2 * word, 0).to_le_bytes());
+        }
+        (extdata[..2] != NO_ITEM_DATA).then_some(ItemRowData {
+            extdata,
+            opens_at_augments,
+        })
+    }
+
     /// Arm the 0x24-style choice the 0xD4 cases 0/2 open. The embedded 0x24
     /// helper is entered one byte past the opcode start, so its message and
     /// default-cursor selectors sit at +2 and +4 here, not +1 and +3 as on a
@@ -2826,7 +2859,7 @@ impl EventVm {
             .iter()
             .filter(|_| !map_preview)
             .filter_map(|&(slot, row)| match row {
-                QuerySlot::Item(item) if item != NO_ITEM => Some((slot, item)),
+                QuerySlot::Item(row) if row.item != NO_ITEM => Some((slot, row)),
                 _ => None,
             })
             .collect();
@@ -4997,11 +5030,13 @@ impl EventVm {
                         }
                         3 => {
                             let item = self.getworkofs(4, 0) as u16;
-                            self.write_query_slot(QuerySlot::Item(item));
+                            self.write_query_slot(QuerySlot::Item(ItemRow { item, data: None }));
                             self.exec_pointer += 6;
                         }
                         4 | 5 => {
-                            self.write_query_slot(QuerySlot::Other);
+                            let item = self.getworkofs(4, 0) as u16;
+                            let data = self.item_row_data(sub == 5);
+                            self.write_query_slot(QuerySlot::Item(ItemRow { item, data }));
                             self.exec_pointer += 12;
                         }
                         _ => return StepResult::Unimplemented(op),
@@ -5441,6 +5476,13 @@ impl EventVm {
                                 model: self.getworkofs(2, 0) as u16,
                             });
                             self.request_look_model();
+                        }
+                        // The model changes in place, with no model update request.
+                        (OP_LOOKSET, LOOKSET_FURNISHING) => {
+                            self.cues.push(EventCue::ActorFurnishing {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                model: self.getworkofs(2, 0) as u16,
+                            });
                         }
                         // One word of the look the event entity has. Each case asks for
                         // the same model update as case 0.
@@ -12711,7 +12753,11 @@ mod tests {
         data.push(OP_END);
         let mut e = vm(data, refs);
         let items = |step| match step {
-            StepResult::AwaitChoice(choice) => choice.item_rows,
+            StepResult::AwaitChoice(choice) => choice
+                .item_rows
+                .iter()
+                .map(|(slot, row)| (*slot, row.item))
+                .collect::<Vec<_>>(),
             other => panic!("not a query: {other:?}"),
         };
         // Slot 40 is past the window's 32 slots; the 0xFFFF word hides the
@@ -12719,6 +12765,47 @@ mod tests {
         assert_eq!(items(e.step()), [(1, 4181), (2, 4202)]);
         e.select_choice(Some(1));
         assert!(items(e.step()).is_empty(), "the answer cleared the rows");
+    }
+
+    /// 0xD4 cases 4 and 5 give a row its item and three words of item data. Only case 5 opens the
+    /// card at its augments, and data that starts with 0xFFFF is none.
+    #[test]
+    fn map_query_cases_four_and_five_give_a_row_item_data() {
+        let imm = |index: u8| [index, 0x80];
+        // References: 0 = message, 1 to 3 = rows, 4 = item, 5 to 7 = data, 8 = no data.
+        let refs = vec![500, 0, 1, 2, 4181, 0x0102_0302, 0x0506_0708, 9, 0xFFFF];
+        let mut data = Vec::new();
+        for (case, slot, first) in [(4, 1, 5), (5, 2, 5), (5, 3, 8)] {
+            data.extend_from_slice(&[OP_MAP_QUERY, case]);
+            for operand in [slot, 4, first, 6, 7] {
+                data.extend_from_slice(&imm(operand));
+            }
+        }
+        assert_eq!(data.len(), 3 * 12, "each case is twelve bytes wide");
+        data.extend_from_slice(&[OP_MAP_QUERY, 0x02]);
+        for operand in [0, 1, 1] {
+            data.extend_from_slice(&imm(operand));
+        }
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        let StepResult::AwaitChoice(choice) = e.step() else {
+            panic!("not a query");
+        };
+        let row = |opens_at_augments| ItemRow {
+            item: 4181,
+            data: Some(ItemRowData {
+                extdata: [2, 3, 2, 1, 8, 7, 6, 5, 9, 0, 0, 0],
+                opens_at_augments,
+            }),
+        };
+        let bare = ItemRow {
+            item: 4181,
+            data: None,
+        };
+        assert_eq!(
+            choice.item_rows,
+            [(0, row(false)), (1, row(true)), (2, bare)]
+        );
     }
 
     /// Each row case replaces the slot's descriptor. Only the item-aware
@@ -14748,6 +14835,23 @@ mod tests {
                 race: 33,
                 face: 0,
                 equipment: [6, 5, 8, 0, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// 0xB6 case 0x11 names a furnishing model. The Mog Garden plant pots of zone 280 event 1000
+    /// take it from a local work value.
+    #[test]
+    fn lookset_case_seventeen_sets_the_furnishing_of_the_event_entity() {
+        let data = vec![OP_LOOKSET, LOOKSET_FURNISHING, 0, 0x80, OP_END];
+        let mut e = vm(data, vec![0x5A]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorFurnishing {
+                actor: ActorLookup::EVENT_ENTITY,
+                model: 0x5A,
             }]
         );
     }
