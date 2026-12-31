@@ -16,8 +16,10 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Mutex, PoisonError};
 
 use bevy::camera::RenderTarget;
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud_hide::HudHidden;
 use kuluu_render::SceneState;
 
@@ -79,6 +81,7 @@ fn admit_player_screenshot(
     hidden: Res<HudHidden>,
     scene: Option<Res<SceneState>>,
     mut captures: MessageWriter<ScreenshotRequest>,
+    mut sounds: AlbumSounds,
 ) {
     for PlayerScreenshotRequest in requests.read() {
         if !hidden.any() {
@@ -89,6 +92,23 @@ fn admit_player_screenshot(
             .and_then(|scene| scene.snapshot.char_name.clone())
             .unwrap_or_default();
         captures.write(ScreenshotRequest::player_album(character));
+        sounds.play(|table| table.screenshot);
+    }
+}
+
+/// The cues of the key and of a refused save. Silent without the sound owner.
+#[derive(SystemParam)]
+struct AlbumSounds<'w> {
+    table: Option<Res<'w, SystemSfxTable>>,
+    sfx: Option<MessageWriter<'w, SfxEvent>>,
+}
+
+impl AlbumSounds<'_> {
+    fn play(&mut self, pick: fn(&SystemSfxTable) -> Option<u32>) {
+        let se_id = self.table.as_deref().and_then(pick);
+        if let (Some(sfx), Some(se_id)) = (self.sfx.as_mut(), se_id) {
+            sfx.write(SfxEvent::new(se_id));
+        }
     }
 }
 
@@ -177,8 +197,12 @@ fn collect_album_results(
 fn present_result(
     mut results: MessageReader<PlayerScreenshotResult>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
+    mut sounds: AlbumSounds,
 ) {
     for result in results.read() {
+        if matches!(result, PlayerScreenshotResult::Failed) {
+            sounds.play(|table| table.ui_menu_error);
+        }
         feedback.write(CommandFeedbackEmitted(result_feedback(*result)));
     }
 }
@@ -380,6 +404,47 @@ mod tests {
             .resource_mut::<Messages<ScreenshotRequest>>()
             .drain()
             .collect()
+    }
+
+    #[test]
+    fn the_key_sounds_only_while_the_windows_are_hidden() {
+        for (hidden, expected) in [(true, vec![16]), (false, vec![])] {
+            let mut app = admission_app(hidden);
+            app.add_message::<SfxEvent>()
+                .insert_resource(SystemSfxTable::reference_baseline());
+            admitted(&mut app);
+            let heard: Vec<u32> = app
+                .world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect();
+            assert_eq!(heard, expected);
+        }
+    }
+
+    #[test]
+    fn only_a_failed_save_plays_the_error_cue() {
+        let mut app = App::new();
+        app.add_message::<PlayerScreenshotResult>()
+            .add_message::<CommandFeedbackEmitted>()
+            .add_message::<SfxEvent>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .add_systems(Update, present_result);
+        for (result, expected) in [
+            (PlayerScreenshotResult::Saved { count: 1 }, vec![]),
+            (PlayerScreenshotResult::Failed, vec![4]),
+        ] {
+            app.world_mut().write_message(result);
+            app.update();
+            let heard: Vec<u32> = app
+                .world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect();
+            assert_eq!(heard, expected);
+        }
     }
 
     #[test]
