@@ -81,7 +81,7 @@ fn property_blocks(report: &SupportReport) -> Vec<Vec<u8>> {
 }
 
 /// c2s 0x0D3: the report in as many subpackets as its blocks need. `call`
-/// counts the reports.
+/// counts the reports. Each subpacket takes the next `sync`, as one send each.
 pub(crate) fn build_subpackets_support_report(
     sync: u16,
     call: u8,
@@ -117,7 +117,7 @@ pub(crate) fn build_subpackets_support_report(
             buf[0..4].copy_from_slice(&build_subpacket_header(
                 ffxi_proto::map::c2s::GM_CALL,
                 (length / 4) as u16,
-                sync,
+                sync.wrapping_add(number as u16),
             ));
             buf[4] = report.report_type & 0x0F;
             buf[5] = call;
@@ -271,6 +271,7 @@ mod tests {
         assert_eq!(packets.len(), 2);
         assert!(packets.iter().all(|p| p.len() <= 0x104 && p.len() % 4 == 0));
         assert_eq!([packets[0][6], packets[1][6]], [0, 0x81]);
+        assert_eq!([packets[0][2], packets[1][2]], [0, 1]);
         let text: Vec<u8> = packets.concat();
         let find = |name: &str| {
             text.windows(name.len())
