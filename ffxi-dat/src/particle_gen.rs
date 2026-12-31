@@ -1415,6 +1415,8 @@ pub struct ParticleGeneratorDef {
     // which kuluu-render-gfx/src/distortion_pass.rs applies. The sec3 0x24 ProgressValueUpdater
     // that animates the same value over life is not applied.
     pub haze_offset: Option<f32>,
+    /// The sec2 0x39 track that sec3 0x24 writes over [`Self::haze_offset`] in each update.
+    pub haze_offset_track: Option<TrackRef>,
 
     /// sec2 0x3A: the radii, colours and segment count of a ring mesh (link kind 0x24).
     pub ring: Option<RingSetup>,
@@ -2068,6 +2070,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) draw_distance_band: Option<DrawDistanceBand>,
     pub(crate) weight_distance_band: Option<DrawDistanceBand>,
     pub(crate) haze_offset: Option<f32>,
+    pub(crate) haze_offset_track: Option<TrackRef>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
     pub(crate) actor_lit: bool,
@@ -2370,6 +2373,7 @@ impl ParticleGeneratorDef {
             draw_distance_band: s.draw_distance_band,
             weight_distance_band: s.weight_distance_band,
             haze_offset: s.haze_offset,
+            haze_offset_track: s.haze_offset_track,
             ring: s.ring,
             environment_lit: s.environment_lit,
             actor_lit: s.actor_lit,
@@ -2580,6 +2584,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut rumble_track = None;
     let mut rumble_scale = None;
     let mut haze_offset = None;
+    let mut haze_offset_track =
+        ArmedTracks::<1>::new(SEC2_OPCODE_HAZE_OFFSET_TRACK, SEC3_OPCODE_HAZE_OFFSET_TRACK);
     let mut ring = None;
     let mut environment_lit = false;
     let mut actor_lit = false;
@@ -2875,6 +2881,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // only the second float, as particle.hazeOffset.x.
             SEC2_OPCODE_HAZE_OFFSET if payload + 8 <= body.len() => {
                 haze_offset = Some(f32_le(body, payload + 4));
+            }
+            SEC2_OPCODE_HAZE_OFFSET_TRACK if size_words >= BINDING_MIN_WORDS => {
+                haze_offset_track.bind(opcode, body, payload);
             }
             SEC2_OPCODE_RING_SETUP if payload + RingSetup::PAYLOAD_LEN <= body.len() => {
                 ring = Some(RingSetup::parse(
@@ -3555,6 +3564,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                     day_rotation.arm(opcode);
                 }
                 SEC3_OPCODE_DAY_RATE_X => day_rate_x.arm(opcode),
+                SEC3_OPCODE_HAZE_OFFSET_TRACK => haze_offset_track.arm(opcode),
                 SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
                     weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
                         true;
@@ -3946,6 +3956,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             draw_distance_band,
             weight_distance_band,
             haze_offset,
+            haze_offset_track: haze_offset_track.applied()[0],
             ring,
             environment_lit,
             actor_lit,

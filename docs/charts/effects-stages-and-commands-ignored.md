@@ -49,7 +49,7 @@ An update command and its creation command are one row. The creation command is 
 | 52 | other 26, monster skill 14, weapon skill 10, spell 1, pet skill 1 | generator life `0x0B` | The base position x follows a track. | `0x10049F8A` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 44 | weapon skill 17, other 13, monster or model 8, monster skill 4, pet skill 1, item 1 | generator life `0x06` | The random part of the spawn radius follows a track. | `0x10049C20` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
 | 43 | monster or model 43 | stage `0x6E` | Moves the body along its heading line at 8 to 12 yalms per second. | `0x1005AEE0` | Unknown stage, skipped | kuluu-next-dwfc.4.70 |
-| 42 | weapon skill 21, monster skill 11, spell 4, other 3, zone 1, pet skill 1, item 1 | update `0x24` | The strength of a distortion follows a life track (creation `0x39`). | `0x1004C705` | distortion: parsed, no consumer; other kinds: no arm | kuluu-next-dwfc.4.64 |
+| 42 | weapon skill 21, monster skill 11, spell 4, other 3, zone 1, pet skill 1, item 1 | update `0x24` | The strength of a distortion follows a life track (creation `0x39`). | `0x1004C705` | applied since 2026-12-30; no trial. See [the strength](#strength-of-a-distortion-creation-0x39-update-0x24) | kuluu-next-dwfc.4.64 |
 | 42 | monster or model 42 | stage `0xB8` | Sets the actor flag that opens the weapon branch at `0x100CD9AB`. | `0x1005C49B` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
 | 39 | monster or model 39 | stage `0x9E` | Selects the body point of the marker anchor. | `0x1005C709` | Unknown stage, skipped | kuluu-next-dwfc.4.68 |
 | 34 | weapon skill 16, other 11, monster skill 7 | generator life `0x09` | The y rotation of the spawn ring follows a track. | `0x10049DA5` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
@@ -203,6 +203,19 @@ Read from: handlers `0x1004CC12`, `0x1004CD74`, `0x1004CDE4` and `0x1004CE53`, t
 - Users: `0x66` 34 generators of Newton Movalpolos and zone 13 (wheels, `d_go/effe/whee`, eased), `0x67` the clouds `cld3` and `cld4` of zone 29 and others,
   `0x68` 297 generators, mostly the comet `com1` to `com5` (zone 80), `0x61` the cycle lights `cly1` and `cly2` of file 344.
 - Kuluu applies them in `particle_sim/day_turn.rs`. A new element has its authored angle until its first update.
+
+## Strength of a distortion (creation `0x39`, update `0x24`)
+
+Read from: handler `0x1004C705`, class functions at slot `+0x34`, class choice in creation `0x01` (`0x10050D92`, tables `0x1005271C` and `0x10052754`).
+
+- The sample over the element life replaces the haze offset that creation `0x32` wrote (element `+0x194`). A track that is not found gives 0.
+  So the picture behind the element moves by more or less over the life. The alpha track is a different value.
+- For the billboard kind `0x0B`, the class depends on the setup word. With bit `0x100000` the mesh is a distortion model, and the track sets its offset.
+  Without the bit the class function does nothing. All 48 billboard uses in the sampled files have a mesh resource and the bit was set in each record that was read.
+- Kinds `0x22` (built-in quad, 19 uses), `0x24` (ring, 12) and `0x1D` (weighted mesh, 1) have the same rule.
+- All track values that were read rise from 0 to a peak of 0.18 to 1 and fall again. Creation `0x32` is present in each of them.
+- Kuluu: `particle_sim/distortion_strength.rs`. The quad and the mesh share it. The class of kind `0x24` stores the value at another place (`+0x1B6`);
+  that it is the same offset was not followed to the draw.
 
 ## Hidden share of a glow (update `0x53`)
 

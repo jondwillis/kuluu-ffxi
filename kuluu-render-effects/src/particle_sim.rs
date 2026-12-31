@@ -8,6 +8,7 @@ use child_frame::{
 };
 mod day_turn;
 mod distortion_mesh;
+mod distortion_strength;
 mod draw_runs;
 mod element_draws;
 mod emit_gate;
@@ -886,6 +887,7 @@ struct GeneratorTracks {
     uv: [Option<KeyFrameTrack>; 2],
     rate: rate_tracks::RateCurves,
     day_turn: day_turn::DayTurnCurves,
+    haze_offset: distortion_strength::Curve,
     specular: specular::SpecularCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
@@ -968,6 +970,7 @@ impl GeneratorTracks {
             uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
             rate: rate_tracks::RateCurves::resolve(&def.rate_tracks, resolve_ref),
             day_turn: day_turn::DayTurnCurves::resolve(&def.day_turn_tracks, resolve_ref),
+            haze_offset: distortion_strength::Curve::resolve(def.haze_offset_track, resolve_ref),
             color: std::array::from_fn(|i| {
                 let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
                 resolve_curve(id, def.color_track_curves[i])
@@ -7867,16 +7870,16 @@ fn element_orient(
 }
 
 fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
-    rebuild_mesh_shifted(g, cam, clock, Vec2::ZERO, mesh);
+    rebuild_mesh_shifted(g, cam, clock, |_| Vec2::ZERO, mesh);
 }
 
-/// [`rebuild_mesh`] with every template vertex moved by `shift` in the element's local x and y,
-/// before the element's scale and orientation. Only the distortion-model mesh shifts its mesh.
+/// [`rebuild_mesh`] with the template vertices of each element moved by its `shift` in its local x
+/// and y, before its scale and orientation. Only the distortion-model mesh shifts its mesh.
 fn rebuild_mesh_shifted(
     g: &LiveGenerator,
     cam: CameraView,
     clock: &CelestialClock,
-    shift: Vec2,
+    shift: impl Fn(&Particle) -> Vec2,
     mesh: &mut Mesh,
 ) {
     let verts_per = g.template.positions.len();
@@ -7962,7 +7965,7 @@ fn rebuild_mesh_shifted(
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                let mut oriented = orient_map.element(tp + shift.extend(0.0), element_scale);
+                let mut oriented = orient_map.element(tp + shift(p).extend(0.0), element_scale);
                 if let Some(footprint) = &g.footprint {
                     if let Some(squares) = squares.as_mut() {
                         squares.push(footprint.square(&g.entity_world, oriented).to_array());
@@ -8532,6 +8535,7 @@ mod tests {
     mod day_turn;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    mod distortion_strength;
     mod element_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
@@ -8715,6 +8719,7 @@ mod tests {
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             rate_tracks: Default::default(),
             day_turn_tracks: Default::default(),
+            haze_offset_track: None,
             turn_bank: None,
             occlusion_box: None,
             attach_offsets: Default::default(),

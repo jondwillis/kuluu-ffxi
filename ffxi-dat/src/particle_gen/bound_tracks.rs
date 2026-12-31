@@ -98,6 +98,10 @@ pub(super) const SEC2_OPCODE_DAY_ROTATION_LAST: u8 = 0x8D;
 pub(super) const SEC3_OPCODE_DAY_ROTATION_FIRST: u8 = 0x66;
 pub(super) const SEC3_OPCODE_DAY_ROTATION_LAST: u8 = 0x68;
 
+/// The creation command and the update command of the track that replaces the haze offset.
+pub(super) const SEC2_OPCODE_HAZE_OFFSET_TRACK: u8 = 0x39;
+pub(super) const SEC3_OPCODE_HAZE_OFFSET_TRACK: u8 = 0x24;
+
 /// The creation command and the update command of [`DayTurnTracks::rate_x`].
 pub(super) const SEC2_OPCODE_DAY_RATE_X: u8 = 0x83;
 pub(super) const SEC3_OPCODE_DAY_RATE_X: u8 = 0x61;
@@ -286,6 +290,14 @@ mod tests {
             parse(&creation, &[]).day_turn_tracks,
             DayTurnTracks::default()
         );
+    }
+
+    #[test]
+    fn the_haze_offset_track_needs_its_update_command() {
+        let creation = [binding(0x39, b"dam0", 0)];
+        let track = |updates: &[u8]| parse(&creation, updates).haze_offset_track;
+        assert_eq!(track(&[0x24]).map(|t| t.name), Some(*b"dam0"));
+        assert_eq!(track(&[]), None);
     }
 
     #[test]
