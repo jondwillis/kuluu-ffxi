@@ -53,7 +53,7 @@ With bit 0x10, the next tests are the open chat log view (66), the room layout (
   By this rule 77 needs status 6, and the other fishing statuses give 67.
 
 Kuluu: had one word list for events, one for K.O. and tests in single commands. It now reads the flag word of the install.
-The lists stay for an install without a readable table. The window test covers the Items, Equipment and Status windows only.
+The lists stay for an install without a readable table.
 
 ## Party words with an alter ego
 
@@ -72,7 +72,6 @@ Kuluu: had 158 for `/invite`, `/autogroup` and `/partycmd add`. It now has all s
 | 196 | `/partyrequestcmd add` for oneself or an alter ego | Added |
 | 197 | The same for a name on the Blacklist | Added |
 | 198 | The same while two flags of the own character are set | The Link menu has the text, the command does not. The flags are not named |
-| 149 | `/attack` with a target that cannot be attacked | No id. Kuluu prints the server's line |
 | 156, 157, 188 | `/linkshellmes` without a message or the right | Belongs to the requests of `kuluu-next-dwfc.6.7` |
 | 159 | `/partycmd add` for a player who cannot be invited | No id |
 | System 105 | `/nominate` in a chat mode that has no poll | No id |
@@ -96,17 +95,36 @@ The receipts are s2c 0x082 (buy) and 0x084 (sell). The client picks the line fro
 
 ## Refusals by the open screen
 
-Owner: `kuluu-next-dwfc.6.15`.
+Bead: `kuluu-next-dwfc.6.15`. The tests run in this order, and the first that applies prints:
+
+1. A typed line while a sub-target cursor is up, for a word without flag bit 0x02: 164. The chat words and the emotes have the bit.
+   A macro line over the cursor runs nothing and prints nothing (`0x10080DC0`).
+2. The state gate above.
+3. Bit 0x10 and the cursor on log window 1 or 2, or its full view: 66. The state is the word `+0x68` of the target object.
+4. Bit 0x10 and the room layout: 80.
+5. Bit 0x10 and an open window with flag 0x20000: 69. A window that is closing or hidden does not count (`0x10160290`).
+
+The window table is at `0x10373320`: rows of 0x2C bytes, name first, flag word at `+0x24`. Windows **without** the flag, over which a command runs:
+
+- The main menu `menuwind`, Communication `socialme`, the Commands list `playermo`, `subwindo`, and `myroom`.
+- Magic, abilities, emotes and mounts: `magselec`, `mgcmenu`, `abiselec`, `abimenu`, `magic`, `ability`, `emote`, `mount`.
+- The delivery windows `delivery`, `post1` and `post2`, the event `query`, and the two log windows.
+
+With the flag: `inventor`, `equip`, `statcom`, `inspect`, `trade`, `loot`, the shops, the auction, the macro and equipment set
+windows, Config, Search and its results, the party menus, the map, quests, missions, key items and `faqmain`.
 
 | Id | Trigger | Kuluu |
 | ---: | --- | --- |
-| 66 | A command with bit 0x10 over the chat log view | No id |
-| 69 | A command with bit 0x10 over any other input window | Three windows only |
-| 72 | `/mailbox`, `/sendpost`, `/layout`, `/garden` and the menu row while the Moogle is away | No id |
-| 83 | `/makelinkshell` and `/makelinkshell2` during a trade | No id |
-| 84, 85 | `/logout` and `/shutdown` over the delivery Send and Receive windows | No id |
-| 127 | Trade with nobody in range | No id |
-| 164 | A command over a sub-target cursor in an event | Not compared |
+| 66 | Step 3 | Added |
+| 69 | Step 5 | Added for every window with the flag. The View House pages are left open: `bankmenu`, `roomlist` and `jobchang` have the flag, `myroom` and `storage` have not |
+| 72 | `/mailbox`, `/sendpost`, `/layout`, `/garden` and the menu row in a Mog House of a city outside the client's list of ten | Not built. Every Mog House city of LSB is in the list, so no player reaches it |
+| 83 | `/makelinkshell` and `/makelinkshell2` with the trade window of a player open | Added |
+| 84, 85 | `/logout` and `/shutdown` over the delivery Send (84) and Receive (85) window | Added |
+| 127 | Trade without a target and with nobody to put the cursor on. The menu stays open | Added. Kuluu printed a line of its own |
+| 149 | `/attack` with a target argument that cannot be attacked | Added for NPCs. The bare word keeps the server's line, as the matched rows say |
+| 164 | Step 1 | The text was present for four words. Now every word without the bit has it |
+
+Kuluu opens a typed line over Items, Status, Equipment and the Link menu only. Over the other windows a macro line is the way to these refusals.
 
 ## Refusals of menus and actions
 
@@ -152,6 +170,6 @@ and 195, 200 to 203, 208, 209 and 214 (Help Desk).
 
 ## Not read
 
-- The writers of the state word `0x1047E5AC` and of the chat log view state.
-- Which windows have the flag that error 69 tests.
+- The writers of the state word `0x1047E5AC`.
+- Whether a chat line can open over each window with the flag.
 - The order of the trade line and the notice of a partial guild trade. Kuluu keeps the recorded order: notice first.

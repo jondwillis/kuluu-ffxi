@@ -628,6 +628,22 @@ pub mod basic_message {
 /// builds. The reference printed each for the state its name gives
 /// (docs/command-feedback-observations.json, docs/command-sweep-20261111.json).
 pub mod error_message {
+    /// "You cannot use that command while viewing the chat log." The cursor is
+    /// on a log window or its full view (docs/charts/chat-client-side-lines.md).
+    pub const WHILE_VIEWING_CHAT_LOG: u16 = 66;
+    /// "You cannot use that command while trading."
+    pub const WHILE_TRADING: u16 = 83;
+    /// "You cannot use that command while making delivery arrangements."
+    pub const WHILE_SENDING_DELIVERY: u16 = 84;
+    /// "You cannot use that command while checking your delivery box."
+    pub const WHILE_CHECKING_DELIVERY: u16 = 85;
+    /// "No trade targets in range."
+    pub const NO_TRADE_TARGETS: u16 = 127;
+    /// "Cannot attack target." The answer to `/attack` with a target argument;
+    /// the bare word takes [`super::basic_message::CANNOT_ATTACK_TARGET`].
+    pub const CANNOT_ATTACK: u16 = 149;
+    /// "You cannot perform that action on the selected sub-target."
+    pub const ON_SELECTED_SUB_TARGET: u16 = 164;
     /// "You must close the currently open window to use that command."
     pub const CLOSE_OPEN_WINDOW: u16 = 69;
     /// "You cannot use that command while mounted." The reference printed it

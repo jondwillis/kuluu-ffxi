@@ -595,10 +595,14 @@ pub(super) fn macro_run_system(
             run.lines.clear();
             return;
         }
+    } else if matches!(*mode, InputMode::SubTarget(_)) {
+        // A macro pressed over a sub-target cursor runs no line and prints none.
+        run.lines.clear();
+        return;
     }
     while let Some(line) = run.next_line(Instant::now()) {
-        // The line runs over an open window that some commands refuse.
-        let window_open = gear_window_open(&mode);
+        // The line runs over an open screen that some commands refuse.
+        let window_open = refusal_by_screen(&mode).is_some();
         let mut typed = kuluu_render::input_mode::ChatBuffer::with_prefix(&line);
         typed.under_menu = window_open.then(|| Box::new(mode.clone()));
         let previous = std::mem::replace(mode.bypass_change_detection(), InputMode::Chat(typed));
@@ -629,7 +633,7 @@ pub(super) fn macro_run_system(
         assigner.commit(&target, &picked);
         // A closed line answers Dialog while an event frame is up, on a fresh cursor.
         let closed = matches!(*mode, InputMode::World | InputMode::Dialog(_));
-        if closed || (window_open && gear_window_open(&mode)) {
+        if closed || (window_open && refusal_by_screen(&mode).is_some()) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();

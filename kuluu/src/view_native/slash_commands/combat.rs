@@ -561,6 +561,15 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
     let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
         return SILENT;
     };
+    // An argument gets this check before the client asks the server. The bare word
+    // and `on` do not.
+    let names_target = !c.rest.is_empty() && c.rest != "on";
+    if names_target && crate::view_native::engage::cannot_attack_feedback(ent).is_some() {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CANNOT_ATTACK,
+        ));
+    }
     if crate::view_native::engage::claimed_by_other(ent, c.self_char_id, c.party) {
         return SlashOutcome::Feedback(crate::view_native::engage::claimed_feedback());
     }
