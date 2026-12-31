@@ -2088,12 +2088,21 @@
   },
   {
    "family": "npc",
-   "scenario": "event opcode 0xB6 case 0x11 gives a ship or lift another model",
+   "scenario": "event opcode 0xB6 case 0x11 gives a furnishing prop another model",
    "feature_id": "npc.event-opcode-0xb6-case-0x11-gives-a-ship-1ed4a1",
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.3.40",
    "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial."
+  },
+  {
+   "family": "npc",
+   "scenario": "page key on the item card of an event menu row",
+   "feature_id": "npc.page-key-on-the-item-card-of-an-event-me-a71f7d",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.41",
+   "basis": "Static reading 2026-12-30: the reference turns the card with the page key, Kuluu shows the arrow only. No trial."
   }
  ]
 }

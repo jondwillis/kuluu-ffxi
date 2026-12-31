@@ -1685,6 +1685,9 @@ def local_acquire(args):
     if problem:
         raise LockError(problem)
     if lock_holder() == owner:
+        # The holder is about to use the stack, so its idle time starts again.
+        if stack_present():
+            started_marker().write_text(f'{time.time():.0f}\n')
         # Exit as a held slot, so `local any` moves on to the next slot.
         print(f'{owner} already holds {LOCK_RESOURCE}; extend it with '
               f'lease.py renew {LOCK_RESOURCE} --owner {owner}', file=sys.stderr)
