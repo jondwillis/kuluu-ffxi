@@ -345,14 +345,7 @@ const SOUND_FAR_OFFSET: usize = ID_OFFSET + 12;
 const SOUND_NEAR_OFFSET: usize = ID_OFFSET + 16;
 const SOUND_EMITTER_PAYLOAD_LEN: usize = SOUND_NEAR_OFFSET + 4;
 
-// research/xim EffectRoutineParser.kt parseSection2, 0x5E / 0xBF: after delay/duration the
-// knockback payload is u16, u16, f32 animationDuration, f32, u32. The duration is how long
-// the victim's bf0? knock-down plays before the bf1? stand-up
-// (EffectRoutineInterpolatedEffects.kt KnockBackInstance).
-const KNOCKBACK_ANIMATION_DURATION_OFFSET: usize = ID_OFFSET + 4;
-const KNOCKBACK_DURATION_PAYLOAD_LEN: usize = KNOCKBACK_ANIMATION_DURATION_OFFSET + 4;
-
-// The motion fields of the same payload
+// The fields of a 0x5E / 0xBF payload
 // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
 const KNOCKBACK_MODE_OFFSET: usize = ID_OFFSET;
 const KNOCKBACK_VELOCITY_OFFSET: usize = ID_OFFSET + 4;
@@ -1023,9 +1016,7 @@ pub struct SchedulerStage {
 
     // The stage's animationDuration. `Some` for the two flinch kinds when the stage carries
     // the full 9-dword payload (the f32 at +24; unverified that the dfi?/dfm? flinch clip takes transition
-    // in/out of animationDuration/2 frames each), and for the knockback kind (the f32 at +12, the bf0?
-    // knock-down's length; identified binary handler 0x1005AB63 reads that f32,
-    // docs/reference-citation-formats-scheduler-contracts.json).
+    // in/out of animationDuration/2 frames each).
     pub flinch_duration: Option<f32>,
 
     /// `Some` for the two flinch kinds when the stage carries the full payload.
@@ -2304,9 +2295,6 @@ fn parse_stage_fields(
         {
             Some(f32::from_bits(read_u32(FLINCH_ANIMATION_DURATION_OFFSET)))
         }
-        StageKind::Knockback if stage_bytes >= KNOCKBACK_DURATION_PAYLOAD_LEN => Some(
-            f32::from_bits(read_u32(KNOCKBACK_ANIMATION_DURATION_OFFSET)),
-        ),
         _ => None,
     };
     let flinch_blend = (matches!(kind, StageKind::FlinchOnCaster | StageKind::FlinchOnTarget)
@@ -4522,28 +4510,6 @@ mod tests {
         assert_eq!(s.stages[0].stage.id, NO_STAGE_ID);
         assert_eq!(s.stages[1].stage.kind, StageKind::Knockback);
         assert_eq!(s.stages[1].stage.id, NO_STAGE_ID);
-    }
-
-    // research/xim EffectRoutineParser.kt parseSection2 0x5E: u16, u16, then the f32
-    // animationDuration, so it sits four bytes into the payload.
-    #[test]
-    fn knockback_stage_reads_its_animation_duration() {
-        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
-        body.extend(timed_stage_bytes(
-            KNOCKBACK_OPCODE,
-            KNOCKBACK_STAGE_WORDS,
-            0,
-            0,
-        ));
-        body.extend_from_slice(&0u16.to_le_bytes());
-        body.extend_from_slice(&0u16.to_le_bytes());
-        body.extend_from_slice(&12.5f32.to_le_bytes());
-        body.extend_from_slice(&0f32.to_le_bytes());
-        body.extend_from_slice(&0u32.to_le_bytes());
-
-        let s = Scheduler::parse(*b"kb00", &body).unwrap();
-        assert_eq!(s.stages[0].stage.kind, StageKind::Knockback);
-        assert_eq!(s.stages[0].stage.flinch_duration, Some(12.5));
     }
 
     #[test]

@@ -1747,13 +1747,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.80",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "A mob skill with knockback level 5 or higher.",
+   "reachability": "Any mob skill with knockback. Stock skills 340, 266, 313, 1340, 1635 and 719 have levels 1, 2, 4, 5, 6 and 7.",
    "chart": "docs/charts/effects-stages-and-commands-ignored.md",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Loop count 0 of the knock-down clip"
+    "The name of status 7, at which the clips play",
+    "Whether an authored shove that ends before its timer starts a stand-up"
    ],
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
   }
  ]

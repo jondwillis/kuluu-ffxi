@@ -61,7 +61,7 @@ use kuluu_render_gfx::outline_pass::blur_effect_on;
 use crate::combat_stance;
 pub use crate::combat_stance::{infers_walk_gait, WALK_RUN_BOUNDARY};
 use crate::dat_vos2::skeleton_file_id_for_race;
-use crate::knockback_shove::KnockbackShove;
+use crate::knockback_shove::{self, KnockbackShove};
 use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, LookSplit, SkeletonAuthority};
 use kuluu_render_core::dat_root::main_dll_for_root;
@@ -2651,8 +2651,6 @@ pub struct FfxiRenderActor {
     battle_routine_due: Option<([u8; 4], bool)>,
 
     knockback: Option<KnockbackPlayback>,
-    /// The motion of the running knockback, which outlasts or ends before its clips.
-    shove: Option<KnockbackShove>,
 
     action: Option<ActionPlayback>,
     /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
@@ -3404,96 +3402,86 @@ impl FfxiRenderActor {
         )
     }
 
-    /// Starts a knockback on this actor: `shove` moves it, and the knock-down
-    /// clip plays for `animation_frames` (research/xim
-    /// EffectRoutineInterpolatedEffects.kt KnockBackInstance init). It
-    /// deliberately consults neither the pose-idle nor the scheduler lock a
-    /// flinch checks: a knockback lands over a swing, a cast pose or the draw. `rear` picks
-    /// the `bb0?`/`bb1?` clips of a source behind the actor
+    /// Starts a knockback on this actor: `shove` moves it, and the knock-down clip holds until the
+    /// timer of the shove runs out ([`Self::advance_knockback`]). The status decides whether the
+    /// actor moves and whether the clips play. It deliberately consults neither the pose-idle nor
+    /// the scheduler lock a flinch checks: a knockback lands over a swing, a cast pose or the
+    /// draw. `rear` picks the `bb0?`/`bb1?` clips of a source behind the actor
     /// (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
-    pub fn begin_knockback(&mut self, shove: KnockbackShove, animation_frames: f32, rear: bool) {
-        let kb = KnockbackPlayback {
+    pub fn begin_knockback(&mut self, shove: KnockbackShove, rear: bool) {
+        if !knockback_shove::status_moves(self.wire_animation) {
+            return;
+        }
+        self.knockback = Some(KnockbackPlayback {
+            shove,
             rear,
-            animation_frames: animation_frames.max(0.0),
-            run_time: 0.0,
             stand_up_started: false,
-        };
-        self.shove = Some(shove);
-        self.knockback = Some(kb);
+        });
+        self.play_knockback_clip(if rear {
+            KNOCKBACK_BACK_DOWN
+        } else {
+            KNOCKBACK_DOWN
+        });
+    }
+
+    fn play_knockback_clip(&mut self, clip: KnockbackClip) {
+        if !knockback_shove::status_plays_clips(self.wire_animation) {
+            // No stand-up will replace a held knock-down, and a death waits for it.
+            if self
+                .action
+                .is_some_and(|a| a.clip_id.starts_with("bf0") || a.clip_id.starts_with("bb0"))
+            {
+                self.action = None;
+                self.action_clips.clear();
+            }
+            return;
+        }
         self.begin_natural_motion(
-            DatId::from_str(if rear {
-                KNOCKBACK_BACK_DOWN_CLIP
-            } else {
-                KNOCKBACK_DOWN_CLIP
-            }),
+            DatId::from_str(clip.name),
             CompletionMotion {
                 local_clips: &[],
-                duration_frames: kb.total_frames(),
-                max_loops: 1,
-                transition_in: KNOCKBACK_DOWN_TRANSITION_IN,
-                transition_out: KNOCKBACK_DOWN_TRANSITION_OUT,
+                duration_frames: 0.0,
+                max_loops: clip.max_loops,
+                transition_in: KNOCKBACK_BLEND_IN,
+                transition_out: clip.blend_out,
 
                 clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
+        self.hold_unlimited(clip.max_loops == 0, false);
     }
 
     /// Advances the knockback by `elapsed_frames` routine frames and returns this
-    /// step's shove in FFXI wire space; starts the stand-up clip once the
-    /// knock-down has run. `position` is the actor's live wire position. `None`
-    /// when neither the clips nor the shove are running.
+    /// step's shove in FFXI wire space. The stand-up clip starts in the step in which the timer of
+    /// the shove runs out, while the actor still slides
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Length of a knock-down").
+    /// `position` is the actor's live wire position. `None` when no shove runs.
     pub fn advance_knockback(
         &mut self,
         position: Option<Vec3>,
         elapsed_frames: f32,
     ) -> Option<Vec3> {
-        if !self.knockback_active() {
-            return None;
+        let mut kb = self.knockback?;
+        let moved = kb.shove.step(position, elapsed_frames);
+        let ended = !kb.shove.active();
+        if !kb.stand_up_started && (kb.shove.timer_ran_out() || ended) {
+            kb.stand_up_started = true;
+            self.play_knockback_clip(if kb.rear {
+                KNOCKBACK_BACK_STAND_UP
+            } else {
+                KNOCKBACK_STAND_UP
+            });
         }
-        let mut moved = Vec3::ZERO;
-        if let Some(shove) = self.shove.as_mut() {
-            moved = shove.step(position, elapsed_frames);
-            if !shove.active() {
-                self.shove = None;
-            }
-        }
-        if let Some(mut kb) = self.knockback {
-            kb.run_time += elapsed_frames;
-            if !kb.stand_up_started && kb.run_time > kb.animation_frames {
-                kb.stand_up_started = true;
-                self.begin_natural_motion(
-                    DatId::from_str(if kb.rear {
-                        KNOCKBACK_BACK_STAND_UP_CLIP
-                    } else {
-                        KNOCKBACK_STAND_UP_CLIP
-                    }),
-                    CompletionMotion {
-                        local_clips: &[],
-                        duration_frames: KNOCKBACK_STAND_UP_FRAMES,
-                        max_loops: 1,
-                        transition_in: KNOCKBACK_DOWN_TRANSITION_OUT,
-                        transition_out: KNOCKBACK_DOWN_TRANSITION_IN,
-
-                        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
-                    },
-                );
-            }
-            self.knockback = (kb.run_time < kb.total_frames()).then_some(kb);
-        }
+        self.knockback = (!ended).then_some(kb);
         Some(moved)
-    }
-
-    /// A knockback's clips or shove are still running.
-    pub fn knockback_active(&self) -> bool {
-        self.knockback.is_some() || self.shove.is_some()
     }
 
     /// The shove is still moving, which is what locks movement: the reference
     /// raises its lock counter at shove start and lowers it at shove end
     /// (docs/knockback-event-door-trigger-map-static-research-20261202.md,
     /// dwfc.7.7).
-    pub fn knockback_shoving(&self) -> bool {
-        self.shove.is_some()
+    pub fn knockback_active(&self) -> bool {
+        self.knockback.is_some()
     }
 
     /// Cross-crate test seam: kuluu's movement-gate tests cannot reach the
@@ -4485,35 +4473,47 @@ impl TurnIntoDraw {
     }
 }
 
-// research/xim EffectRoutineInterpolatedEffects.kt KnockBackInstance: the knock-down clip
-// plays for the stage's animationDuration and the stand-up for standUpTime = 8 frames after
-// it. Frames are routine frames (scheduler_runtime::ROUTINE_FPS). The motion is
-// `crate::knockback_shove`, which does not read these.
-const KNOCKBACK_DOWN_CLIP: &str = "bf0?";
-const KNOCKBACK_STAND_UP_CLIP: &str = "bf1?";
-const KNOCKBACK_BACK_DOWN_CLIP: &str = "bb0?";
-const KNOCKBACK_BACK_STAND_UP_CLIP: &str = "bb1?";
-pub const KNOCKBACK_STAND_UP_FRAMES: f32 = 8.0;
-// KnockBackInstance's TransitionParams: 7.5 in / 3.5 out for the knock-down, mirrored for
-// the stand-up, in whole frames; HalfFrames stores twice that.
-const KNOCKBACK_DOWN_TRANSITION_IN: HalfFrames = HalfFrames::from_dat(15);
-const KNOCKBACK_DOWN_TRANSITION_OUT: HalfFrames = HalfFrames::from_dat(7);
-
-/// The clips of one knockback on an actor.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct KnockbackPlayback {
-    /// The knock-down's length, the stage's animationDuration.
-    pub animation_frames: f32,
-    pub run_time: f32,
-    pub stand_up_started: bool,
-    /// The source was behind the actor when the knockback began.
-    rear: bool,
+/// One clip of a knockback (docs/charts/effects-stages-and-commands-ignored.md, "Length of a
+/// knock-down").
+#[derive(Clone, Copy)]
+struct KnockbackClip {
+    name: &'static str,
+    /// 0 holds the clip until another motion replaces it.
+    max_loops: u16,
+    blend_out: HalfFrames,
 }
 
-impl KnockbackPlayback {
-    pub fn total_frames(&self) -> f32 {
-        self.animation_frames + KNOCKBACK_STAND_UP_FRAMES
+/// Every knockback clip blends in over 12 routine frames.
+const KNOCKBACK_BLEND_IN: HalfFrames = HalfFrames::from_dat(12);
+
+const fn knock_down(name: &'static str) -> KnockbackClip {
+    KnockbackClip {
+        name,
+        max_loops: 0,
+        blend_out: HalfFrames::from_dat(12),
     }
+}
+
+const fn stand_up(name: &'static str) -> KnockbackClip {
+    KnockbackClip {
+        name,
+        max_loops: 1,
+        blend_out: HalfFrames::from_dat(24),
+    }
+}
+
+const KNOCKBACK_DOWN: KnockbackClip = knock_down("bf0?");
+const KNOCKBACK_STAND_UP: KnockbackClip = stand_up("bf1?");
+const KNOCKBACK_BACK_DOWN: KnockbackClip = knock_down("bb0?");
+const KNOCKBACK_BACK_STAND_UP: KnockbackClip = stand_up("bb1?");
+
+/// The running knockback of an actor.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct KnockbackPlayback {
+    shove: KnockbackShove,
+    /// The source was behind the actor when the knockback began.
+    rear: bool,
+    stand_up_started: bool,
 }
 
 /// The self actor's knockback as the walker sees it: the shove accumulated
@@ -5310,7 +5310,6 @@ pub fn make_render_actor(
         observed_battle: Default::default(),
         battle_routine_due: None,
         knockback: None,
-        shove: None,
         action: None,
         base_pick: None,
         base_replay: Default::default(),
@@ -6322,7 +6321,6 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.battle_routine_due = None;
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
-    actor.shove = None;
     actor.look_at_tasks.clear();
     actor.event_head_look.reset();
     actor.wire_animation = ffxi_proto::decode::animation::NONE;
@@ -21138,11 +21136,7 @@ mod pose_resolution_tests {
         assert!(!self_pose_follows_reactor(None));
     }
 
-    /// The knock-down clip goes up at once, the stand-up clip starts once the
-    /// knock-down's frames are spent, and the shove ends on its own clock: a
-    /// level 1 shove outlasts 18 frames of clips.
-    #[test]
-    fn knockback_clips_and_shove_run_on_their_own_clocks() {
+    fn knockback_actor() -> FfxiRenderActor {
         let skeleton = Skeleton {
             id: DatId::from_str("test"),
             joints: Vec::new(),
@@ -21150,47 +21144,87 @@ mod pose_resolution_tests {
             bounding_boxes: Vec::new(),
             look_at_limits: Vec::new(),
         };
-        let mut actor = render_actor_for_test(skeleton, Vec::new());
+        render_actor_for_test(skeleton, Vec::new())
+    }
+
+    fn level_shove(level: u8) -> KnockbackShove {
+        KnockbackShove::new(None, level, Vec3::ZERO, Vec3::X).expect("a shoving level")
+    }
+
+    fn clip_name(actor: &FfxiRenderActor) -> Option<String> {
+        actor.action.map(|a| a.clip_id.as_str())
+    }
+
+    #[test]
+    fn the_stand_up_starts_when_the_shove_timer_of_each_level_runs_out() {
+        for (level, timer) in (1u8..).zip([5, 5, 10, 18, 30, 35, 45]) {
+            for (rear, down, up) in [(false, "bf0?", "bf1?"), (true, "bb0?", "bb1?")] {
+                let mut actor = knockback_actor();
+                actor.begin_knockback(level_shove(level), rear);
+                for frame in 1..=timer {
+                    assert_eq!(
+                        clip_name(&actor).as_deref(),
+                        Some(down),
+                        "level {level}, before frame {frame}"
+                    );
+                    let _ = actor.advance_knockback(None, 1.0);
+                }
+                assert_eq!(clip_name(&actor).as_deref(), Some(up), "level {level}");
+                assert!(actor.knockback_active(), "level {level} still slides");
+            }
+        }
+    }
+
+    #[test]
+    fn a_knockback_ends_with_its_shove() {
+        let mut actor = knockback_actor();
         assert!(actor.advance_knockback(None, 1.0).is_none());
-        let shove = || KnockbackShove::new(None, 1, Vec3::ZERO, Vec3::X).expect("a level 1 shove");
-
-        actor.begin_knockback(shove(), 10.0, false);
-        assert!(actor.knockback_active() && actor.knockback_shoving());
-        assert!(
-            actor
-                .action
-                .is_some_and(|a| a.clip_id == DatId::from_str(KNOCKBACK_DOWN_CLIP)),
-            "the knock-down clip must be up at once"
-        );
-
+        actor.begin_knockback(level_shove(1), false);
         let step = actor.advance_knockback(None, 2.0).expect("running");
         assert!((step.x - 2.0 / 12.0).abs() < 1e-6, "{step:?}");
-
-        let _ = actor.advance_knockback(None, 9.0);
-        assert!(
-            actor
-                .action
-                .is_some_and(|a| a.clip_id == DatId::from_str(KNOCKBACK_STAND_UP_CLIP)),
-            "past the knock-down's 10 frames the stand-up clip takes over"
-        );
-
-        let _ = actor.advance_knockback(None, 7.0);
-        assert!(
-            actor.knockback_shoving(),
-            "the clips are over, the shove is not"
-        );
-        for _ in 0..29 {
+        for _ in 0..46 {
             let _ = actor.advance_knockback(None, 1.0);
         }
-        assert!(!actor.knockback_shoving(), "47 ticks in, the shove is over");
-        assert!(!actor.knockback_active());
+        assert!(!actor.knockback_active(), "a level 1 shove lasts 47 ticks");
         assert!(actor.advance_knockback(None, 1.0).is_none());
+    }
 
-        actor.begin_knockback(shove(), 10.0, true);
-        let clip = |actor: &FfxiRenderActor| actor.action.map(|a| a.clip_id);
-        assert_eq!(clip(&actor), Some(DatId::from_str("bb0?")));
-        let _ = actor.advance_knockback(None, 11.0);
-        assert_eq!(clip(&actor), Some(DatId::from_str("bb1?")));
+    #[test]
+    fn one_long_step_still_starts_the_stand_up() {
+        let mut actor = knockback_actor();
+        actor.begin_knockback(level_shove(7), false);
+        let _ = actor.advance_knockback(None, 200.0);
+        assert_eq!(clip_name(&actor).as_deref(), Some("bf1?"));
+        assert!(!actor.knockback_active());
+    }
+
+    #[test]
+    fn an_actor_that_dies_on_the_way_down_drops_the_held_clip() {
+        let mut actor = knockback_actor();
+        actor.begin_knockback(level_shove(3), false);
+        actor.wire_animation = ffxi_proto::decode::animation::DEATH;
+        let _ = actor.advance_knockback(None, 9.0);
+        assert_eq!(clip_name(&actor).as_deref(), Some("bf0?"));
+        let _ = actor.advance_knockback(None, 1.0);
+        assert_eq!(clip_name(&actor), None);
+    }
+
+    #[test]
+    fn the_status_gates_the_shove_and_the_clips() {
+        use ffxi_proto::decode::animation;
+        for (status, moves, clip) in [
+            (animation::ATTACK, true, Some("bf0?")),
+            (animation::SITCHAIR_FIRST, true, Some("bf0?")),
+            (animation::SYNTH, true, None),
+            (animation::MOUNT, false, None),
+            (animation::DEATH, false, None),
+        ] {
+            let mut actor = knockback_actor();
+            actor.wire_animation = status;
+            actor.begin_knockback(level_shove(3), false);
+            assert_eq!(actor.knockback_active(), moves, "status {status}");
+            assert_eq!(clip_name(&actor).as_deref(), clip, "status {status}");
+        }
     }
 
     #[test]

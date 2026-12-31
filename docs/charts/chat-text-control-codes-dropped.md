@@ -106,7 +106,7 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
 - 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 5 job1, 6 hap0, 7 hap1,
   8 new0, 9 new1, 10 tlk0, 11 tlk1, 12 dan0, 13 dae0, 14 dan1, 15 dae1, 16 dan2, 17 dae2, 18 dan3, 19 dae3, 20 daz0.
   The Moogle is an actor of model 0x52, 0x3d5, 0x58a or 0x939 (0x100a0080). Without one the code does nothing.
-  Kuluu prints no line for 47 to 49, 51, 53 and 55 to 57, so their motions wait for the lines.
+  The client never prints 47 to 49, 51, 53 and 55 to 57 by itself: see mog-house-moogle-lines.md.
 
 ## No visible effect, or already the same
 

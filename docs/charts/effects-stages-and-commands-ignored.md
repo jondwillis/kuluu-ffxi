@@ -336,13 +336,18 @@ Read from: `0x1005E890`, `0x1005E9C0`, `0x1005EEF0`, model rotation `0x100C47F0`
 
 ## Length of a knock-down (stage `0x5E`)
 
-Read from: `0x1005AB63`, `0x100AA940`, `0x100AAB70`, `0x100CA8C0`, level table `0x1035CC60`.
+Read from: `0x1005AB63`, `0x100AA940`, `0x100AAB70`, `0x100CA8C0`, level table `0x1035CC60`, status tables `0x1005DF2C`, `0x100CA950` and `0x100AAAE8`.
 
 - The stage starts clip `bf0?` or `bb0?` with a blend of 12 frames in and out.
 - The stand-up clip is the same name with `1` as its third letter. It starts in the update in which the shove timer passes 0, and plays once with a blend of 12 in and 24 out.
 - The timer is 5, 5, 10, 18, 30, 35 and 45 frames for levels 1 to 7, or the last value of an authored record (0 counts as 1).
 - The victim still slides then, because the ease-out comes after the timer.
-- Kuluu takes the length of the knock-down from the speed word, so it stands up after 12 frames at every level (5 or 20 in 7 files).
+- The knock-down clip has no loop limit at the levels, and takes its loop count from the authored timer.
+  All `bf0?` and `bb0?` clips have 2 frames, so they show one pose until the stand-up. The `bf1?` and `bb1?` clips last 36 or 40 frames.
+- Both clips play only at the server statuses 0, 1, 7, 33 (rest), 47 (sit), 48 (ranged) and 63 to 83 (chairs). The status counts when the clip starts.
+- The shove does not start at statuses 2 and 3 (defeated), 5 and 85 (mounted), or 38 to 43, 50 to 53 and 56 to 62 (fishing).
+- Kuluu follows this rule. An authored shove that ends before its timer starts the stand-up at its end.
+  The reference then starts none, as far as the code was read.
 
 ## Hidden share of a glow (update `0x53`)
 
