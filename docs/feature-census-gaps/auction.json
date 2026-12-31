@@ -269,7 +269,7 @@
    "feature_id": "auction.keys-in-the-auction-house-windows-while-145f62",
    "state": "open",
    "priority": "4",
-   "owner_bead": "kuluu-next-dwfc.6.42",
+   "owner_bead": "kuluu-next-dwfc.6.45",
    "basis": "The reference keeps taking keys from the bid send until the line (0x101D9B50 prints error 110 for a second confirm before the answer). Kuluu takes only the cancel key.",
    "reachability": "Shared server; bid, then move at once."
   }
