@@ -7491,8 +7491,7 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
         full_login(),
         record(0x6ad8_1341, 8),
         origin,
-    )
-    .expect("observed origin");
+    );
     assert_eq!(hex(&packet), after_escape);
 
     let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
@@ -7502,32 +7501,45 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
         full_login(),
         record(0x6ad8_1341, 8),
         origin,
-    )
-    .expect("observed origin");
+    );
     assert_eq!(hex(&empty), cleanup);
 }
 
+/// The type each genre and subtype row carries, per
+/// docs/charts/packet-requests-not-sent.md#search-comment-types.
 #[test]
-fn unobserved_menu_origins_have_no_search_comment_packet() {
+fn each_menu_origin_carries_its_comment_type() {
     use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    let kind = |origin| {
+        let lines = Default::default();
+        let packet = codec::build_subpacket_search_comment_for(
+            1,
+            &lines,
+            full_login(),
+            record(0, 1),
+            origin,
+        );
+        u32::from_le_bytes(packet[148..152].try_into().unwrap())
+    };
+    let mut kinds = Vec::new();
     for genre in Genre::ALL {
-        for subtype in Subtype::ALL {
-            if genre == Genre::ExpParty && subtype == Subtype::SeekParty {
-                continue;
-            }
-            assert!(
-                codec::build_subpacket_search_comment_for(
-                    1,
-                    &Default::default(),
-                    full_login(),
-                    record(0, 1),
-                    Origin::Menu { genre, subtype },
-                )
-                .is_none(),
-                "{genre:?} {subtype:?} is unobserved"
-            );
+        let subtypes = genre
+            .only_subtype()
+            .map_or(Subtype::ALL.to_vec(), |only| vec![only]);
+        for subtype in subtypes {
+            let sent = kind(Origin::Menu { genre, subtype });
+            assert_eq!(Genre::from_comment_type(sent), Some(genre));
+            kinds.push(sent);
         }
     }
+    assert_eq!(
+        kinds,
+        [
+            0x11, 0x12, 0x13, 0x21, 0x22, 0x23, 0x31, 0x32, 0x33, 0x41, 0x42, 0x43, 0x51, 0x52,
+            0x53, 0x61, 0x73
+        ]
+    );
+    assert_eq!(kind(Origin::Slash), 0x73);
 }
 
 /// The reference sent `ea 04 <sync> <mode>` with mode 0 for `/sit`, 1 for

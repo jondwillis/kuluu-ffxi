@@ -146,6 +146,7 @@ pub mod bazaar;
 pub mod eminence;
 pub mod help_desk;
 pub mod help_desk_pages;
+pub mod help_desk_support;
 pub mod linkshell;
 pub mod mission_journal;
 pub mod monstrosity_edit;
@@ -1487,6 +1488,20 @@ fn retail_command_word(
     matches!(typed.surface, Surface::Retail).then(|| surface.canonical(&typed.word).to_owned())
 }
 
+/// Asks for the player's abilities when the typed line looks one up with a pet out.
+fn ask_for_abilities(
+    cmd_tx: &Sender<AgentCommand>,
+    word: Option<&str>,
+    line: &str,
+    slash_writers: &SlashWriters,
+    scene_state: &SceneState,
+) {
+    let surface = &slash_writers.command_surface;
+    if catalogue_menu::typed_line_asks(word, line, surface, &scene_state.snapshot) {
+        let _ = cmd_tx.try_send(AgentCommand::RequestAbilityList);
+    }
+}
+
 fn refuse_command_outcomes(
     outcome: &mut SlashOutcome,
     word: Option<&str>,
@@ -1978,6 +1993,7 @@ fn apply_chat_action_in(
                     scene_state,
                     slash_writers.check_target.open,
                 );
+                ask_for_abilities(cmd_tx, word.as_deref(), trimmed, slash_writers, scene_state);
                 refuse_map_without_area(&mut outcome, slash_writers.map_cell.as_deref());
                 refuse_gear_command_with_window_open(
                     &mut outcome,

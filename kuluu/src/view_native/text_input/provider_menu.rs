@@ -81,6 +81,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(kuluu_render::hud::help_desk_list::HelpDeskListPlugin)
             .add(kuluu_render::hud::help_desk_page::PrimerPagePresentationPlugin)
             .add(super::help_desk_pages::HelpDeskPagesPlugin)
+            .add(super::help_desk_support::HelpDeskSupportPlugin)
             .add(kuluu_render::hud::linkshell::LinkshellPresentationPlugin)
             .add(super::linkshell::LinkshellMenuPlugin)
             .add(kuluu_render::hud::unity_info::UnityInfoPresentationPlugin)
@@ -1235,6 +1236,44 @@ fn settle_provider_cursor(
                 }
             }
         }
+    }
+}
+
+/// Whether the root page of `route` came to the front since the last call. `open`
+/// holds whether it was there.
+pub(super) fn root_opened(mode: Option<&InputMode>, route: MenuRoute, open: &mut bool) -> bool {
+    let root = MenuKind::Provided {
+        route,
+        page: MenuPageId::ROOT,
+    };
+    let now = matches!(
+        mode,
+        Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == root)
+    );
+    let was_open = std::mem::replace(open, now);
+    now && !was_open
+}
+
+#[cfg(test)]
+mod root_opened_tests {
+    use super::*;
+
+    #[test]
+    fn a_root_page_opens_once_until_it_leaves_the_front() {
+        let at = |page| {
+            InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Unity,
+                page,
+            }))
+        };
+        let (root, child) = (at(MenuPageId::ROOT), at(MenuPageId(2)));
+        let mut open = false;
+        let mut opened = |mode: &InputMode| root_opened(Some(mode), MenuRoute::Unity, &mut open);
+        assert!(opened(&root));
+        assert!(!opened(&root));
+        assert!(!opened(&child));
+        assert!(opened(&root));
+        assert!(!root_opened(Some(&root), MenuRoute::Quests, &mut false));
     }
 }
 

@@ -35,8 +35,11 @@ pub const SUBTYPE_TITLE: &str = "Search";
 pub const EDITOR_HELP_INDEX: u16 = 50;
 /// Help-table entries of the genre rows, in the Options list order.
 pub const GENRE_HELP_INDICES: [u16; 7] = [139, 821, 822, 823, 824, 825, 618];
-/// Help-table entries of the EXP Party subtype rows.
+/// Help-table entries of the subtype rows.
 pub const SUBTYPE_HELP_INDICES: [u16; 3] = [619, 620, 625];
+/// The same for the Item rows and the Linkshell rows.
+const ITEM_HELP_INDICES: [u16; 3] = [621, 622, 625];
+const LINKSHELL_HELP_INDICES: [u16; 3] = [623, 624, 625];
 
 /// The EXP Party help line as the reference shows it.
 const EXP_PARTY_HELP: &str = "Looking for party or party members to raise job levels.";
@@ -95,10 +98,15 @@ impl SearchCommentText {
         )
     }
 
-    pub fn subtype_help(&self, subtype: Subtype) -> &str {
+    pub fn subtype_help(&self, genre: Genre, subtype: Subtype) -> &str {
+        let indices = match genre {
+            Genre::Item => ITEM_HELP_INDICES,
+            Genre::Linkshell => LINKSHELL_HELP_INDICES,
+            _ => SUBTYPE_HELP_INDICES,
+        };
         self.line(
-            SUBTYPE_HELP_INDICES[subtype.index()],
-            fallback_subtype_help(subtype),
+            indices[subtype.index()],
+            fallback_subtype_help(genre, subtype),
         )
     }
 
@@ -114,9 +122,10 @@ fn fallback_genre_help(genre: Genre) -> &'static str {
     }
 }
 
-fn fallback_subtype_help(subtype: Subtype) -> &'static str {
-    match subtype {
-        Subtype::SeekParty => SEEK_PARTY_HELP,
+fn fallback_subtype_help(genre: Genre, subtype: Subtype) -> &'static str {
+    match (genre, subtype) {
+        (Genre::Item | Genre::Linkshell, _) => "",
+        (_, Subtype::SeekParty) => SEEK_PARTY_HELP,
         _ => "",
     }
 }
@@ -132,13 +141,10 @@ pub fn help_line<'a>(nav: &SearchCommentNav, text: Option<&'a SearchCommentText>
             }
         }
         SearchCommentStage::Subtypes => {
-            if nav.genre != Genre::ExpParty {
-                return "";
-            }
             let subtype = nav.selected_subtype();
             match text {
-                Some(text) => text.subtype_help(subtype),
-                None => fallback_subtype_help(subtype),
+                Some(text) => text.subtype_help(nav.genre, subtype),
+                None => fallback_subtype_help(nav.genre, subtype),
             }
         }
         SearchCommentStage::Editor => match text {
@@ -186,17 +192,24 @@ pub(super) struct ListModel {
 }
 
 pub(super) fn list_model(nav: &SearchCommentNav) -> ListModel {
-    match nav.stage {
+    let list_stage = match nav.stage {
+        SearchCommentStage::Editor => nav.list_stage(),
+        stage => stage,
+    };
+    match list_stage {
         SearchCommentStage::Genres => ListModel {
             title: GENRE_TITLE,
-            list: genre_list(nav.genre_cursor),
+            list: MenuList {
+                focused: nav.stage == SearchCommentStage::Genres,
+                ..genre_list(nav.genre_cursor)
+            },
         },
         SearchCommentStage::Subtypes | SearchCommentStage::Editor => ListModel {
             title: SUBTYPE_TITLE,
             list: MenuList {
                 rows: Subtype::ALL
                     .into_iter()
-                    .map(|subtype| MenuListRow::pill(subtype.label()))
+                    .map(|subtype| MenuListRow::pill(subtype.label(nav.genre)))
                     .collect(),
                 cursor: Some(nav.subtype_cursor),
                 focused: nav.stage == SearchCommentStage::Subtypes,
@@ -428,8 +441,12 @@ mod tests {
             ]
         );
         assert_eq!(
-            Subtype::ALL.map(Subtype::label),
+            Subtype::ALL.map(|subtype| subtype.label(Genre::ExpParty)),
             ["Seek Party", "Find Member", "Other"]
+        );
+        assert_eq!(
+            Subtype::ALL.map(|subtype| subtype.label(Genre::Item)),
+            ["Sell", "Buy", "Other"]
         );
     }
 
@@ -480,27 +497,32 @@ mod tests {
     }
 
     #[test]
-    fn only_the_observed_genre_and_subtype_open_the_next_stage() {
+    fn a_subtype_opens_the_editor_on_the_stored_comment() {
         let mut nav = SearchCommentNav::default();
         nav.step(true);
         assert_eq!(nav.selected_genre(), Genre::BattleContent);
-        assert!(!nav.confirm(Default::default()));
-        assert_eq!(nav.stage, SearchCommentStage::Genres);
-
-        nav.genre_cursor = 0;
         assert!(nav.confirm(Default::default()));
         assert_eq!(nav.stage, SearchCommentStage::Subtypes);
         nav.step(true);
         assert_eq!(nav.selected_subtype(), Subtype::FindMember);
-        assert!(!nav.confirm(Default::default()));
-        assert_eq!(nav.stage, SearchCommentStage::Subtypes);
-
-        nav.step(false);
         let stored = [String::new(), "second".to_owned(), "three".to_owned()];
         assert!(nav.confirm(stored.clone()));
         assert_eq!(nav.stage, SearchCommentStage::Editor);
         assert_eq!(nav.draft.lines, stored);
         assert_eq!(nav.draft.caret_line, 0, "reopening starts on line one");
+    }
+
+    #[test]
+    fn a_genre_without_a_list_keeps_the_genre_list_drawn_under_the_editor() {
+        let mut nav = SearchCommentNav {
+            genre_cursor: Genre::Others.index(),
+            ..Default::default()
+        };
+        nav.confirm(Default::default());
+        let model = list_model(&nav);
+        assert_eq!(model.title, "Options");
+        assert!(!model.list.focused);
+        assert_eq!(model.list.cursor, Some(6));
     }
 
     #[test]

@@ -213,6 +213,9 @@ impl WeaponSkillVocabulary {
 /// ([`ffxi_dat::catalogue_icons::OriginalCommandIconTable::kind`]).
 const KIND_PET_COMMAND: u8 = 2;
 const KIND_READY_MOVE: u8 = 18;
+/// The kinds whose name lookup asks for the abilities only while the player holds
+/// none: pet commands, blood pacts and ready moves.
+const PET_LOOKUP_KINDS: [u8; 4] = [KIND_PET_COMMAND, 6, 10, KIND_READY_MOVE];
 /// Job abilities and pet abilities occupy these ranges of the shared
 /// command ordinals; the action request carries the ordinal less
 /// [`ABILITY_ORDINAL_BASE`]. Bit `n` of the server's pet ability list is
@@ -264,6 +267,14 @@ impl PetCommandVocabulary {
             .rev()
             .find(|e| e.name != "." && e.name.eq_ignore_ascii_case(name))
             .map(|e| e.ordinal - ABILITY_ORDINAL_BASE)
+    }
+
+    /// Whether a lookup of this name with a pet out makes the client ask the server
+    /// for the player's abilities. A name that is no ability does not.
+    pub fn name_lookup_asks(&self, name: &str, none_held: bool) -> bool {
+        self.ability_id(name)
+            .and_then(|id| self.kind(id))
+            .is_some_and(|kind| none_held || !PET_LOOKUP_KINDS.contains(&kind))
     }
 
     /// The ability whose recast a named ability reads. A group of charge

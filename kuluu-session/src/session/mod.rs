@@ -20,6 +20,8 @@ use crate::state::{
 };
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
+mod ability_list;
+mod actor_sync;
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
@@ -38,6 +40,7 @@ mod combine;
 mod context;
 mod equipset;
 mod handlers;
+mod help_desk;
 mod inbound_services;
 mod keepalive;
 use context::MapConnectionContext;
@@ -56,6 +59,7 @@ mod spell_recasts;
 mod synthesis;
 mod trailing_request;
 mod treasure;
+mod unity_requests;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
 pub(crate) use codec::*;
@@ -900,6 +904,8 @@ async fn run_map_session(
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         pending_actor_requests: Default::default(),
+        actor_sync: Default::default(),
+        unity_requests: Default::default(),
         cutscene,
         self_act_index,
         name_cache,
@@ -941,6 +947,9 @@ async fn run_map_session(
         party_names: Default::default(),
         party_loot: Default::default(),
         linkshell_level_asks: 0,
+        support_openings: 0,
+        support_calls: 0,
+        gm_answer: Default::default(),
         chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(

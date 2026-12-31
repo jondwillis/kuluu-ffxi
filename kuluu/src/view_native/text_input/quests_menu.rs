@@ -49,9 +49,11 @@ use kuluu_render::hud::vanabout_list::{
     VanaboutListPresentationAvailable, VanaboutListRow, VanaboutListView, VanaboutRowClass,
 };
 use kuluu_render::{InputMode, MenuKind, MenuLevel, SceneState};
+use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{RoeActiveLog, RoeState, Stage};
 
 use super::eminence::EminenceEntry;
+use crate::view_native::input::CommandTx;
 use crate::view_native::{AppPhase, DatRootRes};
 
 pub(super) const OWNER: MenuProviderId = MenuProviderId("native-quests");
@@ -104,7 +106,23 @@ impl Plugin for QuestsMenuPlugin {
                     .in_set(MenuNavigationSet::Providers)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .add_systems(Update, request_totals.run_if(in_state(AppPhase::InGame)))
             .add_systems(OnExit(AppPhase::InGame), reset);
+    }
+}
+
+/// Asks for new Records of Eminence totals each time the Quests root comes to the
+/// front (docs/charts/packet-requests-not-sent.md#unity-and-records). The session
+/// sends nothing while the last answer is outstanding.
+fn request_totals(
+    mode: Option<Res<InputMode>>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut open: Local<bool>,
+) {
+    if super::provider_menu::root_opened(mode.as_deref(), MenuRoute::Quests, &mut open) {
+        if let Some(cmd_tx) = cmd_tx {
+            let _ = cmd_tx.0.try_send(AgentCommand::RequestRoeTotals);
+        }
     }
 }
 

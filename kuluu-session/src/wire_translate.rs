@@ -722,6 +722,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         }),
         AgentEvent::EventMusicRestart => Some(wire::ViewerEvent::EventMusicRestart),
         AgentEvent::ItemNamesLookedUp { ids } => Some(wire::ViewerEvent::ItemNamesLookedUp { ids }),
+        AgentEvent::GmAnswerReceived { text, .. } => Some(wire::ViewerEvent::GmAnswer { text }),
         AgentEvent::EventSoundVolume {
             mask,
             permille,

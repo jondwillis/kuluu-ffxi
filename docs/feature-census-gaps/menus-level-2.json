@@ -282,14 +282,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.11",
    "confidence": "exists",
-   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
-   "reachability": "A level 1 character without a weapon skill; outbound tap in both clients.",
-   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7), corrected by kuluu-next-dwfc.6.11: the list is Pet Command with a pet out, not Weapon Skills. An ability named in a command with a pet out sends it too.",
+   "reachability": "WAR 75 with a pet spawned by !exec; outbound tap in both clients.",
+   "chart": "docs/charts/packet-requests-not-sent.md#ability-list-again",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "the throttle of the request"
+    "one more caller of the ability name lookup, a text path"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "matches"
   }
  ]
 }

@@ -3215,6 +3215,7 @@ impl SessionState {
             | AgentEvent::ObjectiveUtilityReceived { .. }
             | AgentEvent::ChatFilterWordsReceived { .. }
             | AgentEvent::ConfigWordReceived { .. }
+            | AgentEvent::GmAnswerReceived { .. }
             | AgentEvent::PartyLanguagesReceived { .. }
             | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
@@ -4710,6 +4711,12 @@ pub enum AgentEvent {
         word: u32,
     },
 
+    /// A GM's answer to a call, whole (s2c 0x0B6).
+    GmAnswerReceived {
+        id: u32,
+        text: String,
+    },
+
     /// The party search language mask from s2c 0x0B4.
     PartyLanguagesReceived {
         mask: u8,
@@ -5875,6 +5882,31 @@ pub enum AgentCommand {
 
     /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
     RequestAlterEgoPoints,
+    /// Ask for the player's abilities again (c2s 0x01C); the answer is s2c 0x0AC. The
+    /// session drops a request that follows another within one second.
+    RequestAbilityList,
+    /// The Unity menu opened: ask for the rankings that arrived since the last request
+    /// (c2s 0x116).
+    RequestUnityRankings,
+    /// The Quests window opened: ask for the Records of Eminence totals if they arrived since
+    /// the last request (c2s 0x117).
+    RequestRoeTotals,
+    /// Report that the Help Desk's support request window opened (c2s 0x0D4).
+    ReportSupportOpened,
+    /// Report the visited support questions, or call a GM (c2s 0x0D3).
+    /// `report_type` is one of [`ffxi_proto::map::support_report`]; a call also
+    /// prints its queue line.
+    ReportSupport {
+        report_type: u8,
+        data_set: u32,
+        visited: Vec<u32>,
+        page_keys: Vec<String>,
+        input: String,
+    },
+    /// Delete the shown GM answer (c2s 0x0D5).
+    DeleteGmAnswer,
+    /// Ask the server to move a stuck character (c2s 0x0F0).
+    RequestRescue,
     /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
     RequestCelestite,
     /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.

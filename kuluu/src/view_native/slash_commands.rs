@@ -3357,7 +3357,7 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
 /// Split a retail command's arguments, honouring the double quotes that wrap a
 /// name containing spaces.
 /// Unverified: no tracked observation of retail's quoting.
-fn split_command_args(rest: &str) -> Vec<String> {
+pub(crate) fn split_command_args(rest: &str) -> Vec<String> {
     let mut args: Vec<String> = Vec::new();
     let mut current = String::new();
     let mut open = false;

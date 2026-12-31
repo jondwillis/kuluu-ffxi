@@ -6,7 +6,7 @@
 //! (`ffxi_dat::support_desk`) and the notice table's `Go back.`, `Return.`,
 //! Config rows and mentor notices. Without that data the root rows stay
 //! inert, as before. The pages are the observed ones: the six topics, a
-//! topic's entries, the four support requests, the first question and the
+//! topic's entries, the support requests with their questions, and the
 //! Config menu. Enter on an entry with pages opens its illustrated page in the viewer
 //! (`kuluu_render::hud::help_desk_page::PrimerPageView`); the pages are the install's `cg_e` page
 //! images (see `ffxi_dat::primer`). While a page is open the held movement keys or left pad stick pan it,
@@ -45,6 +45,7 @@ use kuluu_session::state::{AgentCommand, ConfigFlag, FlagChange};
 use kuluu_snapshot::PlayerSearchScope;
 
 use super::confirm_box::ConfirmShape;
+use super::help_desk_support::{answer_page, question_pages, HelpDeskSupport};
 use super::player_search::{PlayerSearchSubmit, SearchFilter, SearchOrigin};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 
@@ -65,10 +66,12 @@ const PRIMER_ZOOM_SPEED: f32 = 1.0;
 /// moves at full deflection; nothing between was read.
 const PRIMER_STICK_HELD: f32 = 0.5;
 
-/// Notice table entries `Go back.` and `Return.` (ROM/165/72.DAT, game
-/// 30261102_0).
+/// Notice table entries `Go back.`, `Return.`, `Delete this message.` and
+/// `Execute.` (ROM/165/72.DAT, game 30261102_0).
 const NOTICE_GO_BACK: u16 = 121;
 const NOTICE_RETURN: u16 = 122;
+const NOTICE_DELETE_MESSAGE: u16 = 123;
+const NOTICE_EXECUTE: u16 = 125;
 
 /// Notice table entries of the Config title, its rows, the mentor terms and
 /// the Cancel New Adventurer question (ROM/165/72.DAT, game 30261102_0).
@@ -98,7 +101,7 @@ const CONFIG_DISABLE_ACTION: u64 = 0x202;
 const CONFIG_CANCEL_ACTION: u64 = 0x203;
 
 const TOPIC_PAGE_BASE: u64 = 0x100;
-const SUPPORT_NODE_PAGE_BASE: u64 = 0x1000;
+pub(super) const SUPPORT_NODE_PAGE_BASE: u64 = 0x1000;
 
 /// The page of the topic at `index`, in the topic table's order.
 pub fn topic_page(index: usize) -> MenuPageId {
@@ -112,7 +115,7 @@ pub fn topic_index(page: MenuPageId) -> Option<usize> {
         .then(|| (page.0 - TOPIC_PAGE_BASE) as usize)
 }
 
-fn support_page(node: u32) -> MenuPageId {
+pub(super) fn support_page(node: u32) -> MenuPageId {
     MenuPageId(SUPPORT_NODE_PAGE_BASE + u64::from(node))
 }
 
@@ -121,14 +124,16 @@ fn support_page(node: u32) -> MenuPageId {
 pub struct HelpDeskData {
     pub primer: Option<PrimerTables>,
     pub support: Option<SupportTree>,
-    go_back: Option<String>,
-    return_: Option<String>,
-    config_title: Option<String>,
-    enable_label: Option<String>,
-    disable_label: Option<String>,
-    cancel_label: Option<String>,
-    mentor_notice: Option<String>,
-    cancel_question: Option<String>,
+    pub(super) go_back: Option<String>,
+    pub(super) return_: Option<String>,
+    pub(super) execute: Option<String>,
+    pub(super) delete_message: Option<String>,
+    pub(super) config_title: Option<String>,
+    pub(super) enable_label: Option<String>,
+    pub(super) disable_label: Option<String>,
+    pub(super) cancel_label: Option<String>,
+    pub(super) mentor_notice: Option<String>,
+    pub(super) cancel_question: Option<String>,
 }
 
 impl HelpDeskData {
@@ -160,6 +165,8 @@ impl HelpDeskData {
             support: SupportTree::open(root),
             go_back: text(NOTICE_GO_BACK),
             return_: text(NOTICE_RETURN),
+            execute: text(NOTICE_EXECUTE),
+            delete_message: text(NOTICE_DELETE_MESSAGE),
             config_title: text(NOTICE_CONFIG_TITLE),
             enable_label: text(NOTICE_ENABLE_MENTOR),
             disable_label: text(NOTICE_DISABLE_MENTOR),
@@ -271,7 +278,7 @@ fn reload_data(root: Option<Res<DatRootRes>>, mut data: ResMut<HelpDeskData>) {
         .unwrap_or_default();
 }
 
-fn row(id: usize, label: &str, action: MenuRowAction) -> MenuProviderRow {
+pub(super) fn row(id: usize, label: &str, action: MenuRowAction) -> MenuProviderRow {
     row_with(id, label, String::new(), true, action)
 }
 
@@ -292,7 +299,7 @@ fn row_with(
     }
 }
 
-fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
+pub(super) fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
     MenuPageContent {
         title: "Help Desk".into(),
         rows,
@@ -311,10 +318,10 @@ fn content(rows: Vec<MenuProviderRow>) -> MenuPageContent {
 }
 
 /// One page of the route with its drawing.
-struct Page {
-    id: MenuPageId,
-    content: MenuPageContent,
-    drawing: HelpDeskListPage,
+pub(super) struct Page {
+    pub(super) id: MenuPageId,
+    pub(super) content: MenuPageContent,
+    pub(super) drawing: HelpDeskListPage,
 }
 
 fn primer_pages(primer: &PrimerTables) -> Vec<Page> {
@@ -390,7 +397,9 @@ fn support_pages(tree: &SupportTree, go_back: &str, return_: &str) -> Vec<Page> 
             .enumerate()
             .map(|(index, slot)| {
                 // What Confirm on a row without a child node does is unobserved.
-                let action = match slot.target.filter(|target| tree.node(*target).is_some()) {
+                let action = match slot.target.filter(|&target| {
+                    tree.node(target).is_some() || tree.question(target).is_some()
+                }) {
                     Some(target) => {
                         if seen.insert(target) {
                             queue.push(target);
@@ -614,7 +623,7 @@ fn pan_primer_page(
     }
 }
 
-fn send(cmd_tx: Option<&CommandTx>, command: AgentCommand) -> bool {
+pub(super) fn send(cmd_tx: Option<&CommandTx>, command: AgentCommand) -> bool {
     cmd_tx.is_some_and(|tx| tx.0.try_send(command).is_ok())
 }
 
@@ -724,6 +733,7 @@ fn publish_pages(
     mut config: ResMut<HelpDeskConfig>,
     mut providers: ResMut<MenuProviders>,
     mut drawings: ResMut<HelpDeskListPages>,
+    support: Option<Res<HelpDeskSupport>>,
 ) {
     if providers
         .projection(MenuRoute::HelpDesk, MenuPageId::ROOT)
@@ -765,6 +775,11 @@ fn publish_pages(
         (&data.support, &data.go_back, &data.return_)
     {
         pages.extend(support_pages(tree, go_back, return_));
+    }
+    pages.extend(question_pages(&data, support.as_deref()));
+    if let Some(answer) = answer_page(&data, support.as_deref()) {
+        pages.retain(|page| page.id != answer.id);
+        pages.push(answer);
     }
     if data.has_config() {
         if let Some(page) = config_page(&data, config.word.unwrap_or(0)) {

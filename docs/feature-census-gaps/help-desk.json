@@ -139,12 +139,12 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.9",
    "confidence": "exists",
-   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7), read further by kuluu-next-dwfc.6.9. Kuluu sends 0x0D3, 0x0D4, 0x0D5 and 0x0F0, without a client trial.",
    "reachability": "Shared server, outbound tap in both clients. The rescue moves the character; record and restore its place.",
-   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "chart": "docs/charts/packet-requests-not-sent.md#help-desk",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "0x0D3 field values per type"
+    "the language numbers and version words in the 0x0D3 properties"
    ],
    "chart_kuluu": "differs"
   }
