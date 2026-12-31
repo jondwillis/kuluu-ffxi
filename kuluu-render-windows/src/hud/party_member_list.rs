@@ -229,6 +229,7 @@ fn spawn_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Window,
+            super::item_screen::CoversCompassClock,
             RowBudget::new(MAX_ROWS, ROW_HEIGHT.pt()),
             HudPlace::at(HudRegion::LeftStack),
             node,
@@ -673,6 +674,11 @@ mod tests {
             }),
             WindowView::Unavailable
         );
+    }
+
+    #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<Window, _>(spawn_window);
     }
 
     #[test]
