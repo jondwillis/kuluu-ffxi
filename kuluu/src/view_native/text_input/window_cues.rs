@@ -1,0 +1,580 @@
+//! What each window with its own key handler tells the menu cues.
+//!
+//! The rules are in docs/charts/audio-system-sound-triggers.md, "Windows without the shared rows".
+
+use super::*;
+use bevy::ecs::system::SystemParam;
+use kuluu_render::audio_state::{CursorRowState, MenuCue};
+use kuluu_render::hud::auction::{
+    self, AhScreen, AuctionScreenState, AuctionSellInventory, CatalogOverlay, YesNo,
+};
+use kuluu_render::hud::bazaar_view::BazaarScreenState;
+use kuluu_render::hud::check_view::{self, CheckTarget};
+use kuluu_render::hud::delivery::{self, DeliveryFocus, DeliveryInventory, DeliveryScreenState};
+use kuluu_render::hud::shop::{self, ShopFocus, ShopMode, ShopRow, ShopScreenState};
+use kuluu_render::hud::trade::{TradeFocus, TradeItemRow, TradeState};
+use kuluu_snapshot::{RecipientStatus, SceneSnapshot};
+
+/// The way a window reports its cues. Absent without the system sounds, and then it drops them.
+#[derive(SystemParam)]
+pub(super) struct WindowCues<'w> {
+    cues: Option<ResMut<'w, Messages<MenuCue>>>,
+}
+
+impl WindowCues<'_> {
+    pub(super) fn report(&mut self, cues: impl IntoIterator<Item = MenuCue>) {
+        if let Some(messages) = self.cues.as_deref_mut() {
+            messages.write_batch(cues);
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum WindowKey {
+    Confirm,
+    Cancel,
+    Other,
+}
+
+impl WindowKey {
+    fn of(key: &Key, bindings: &Bindings) -> Self {
+        if bindings.matches_logical(Action::NavConfirm, key) {
+            Self::Confirm
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            Self::Cancel
+        } else {
+            Self::Other
+        }
+    }
+
+    /// The rule of a list or a box. `row` is the row under the cursor, `None` in an empty list.
+    fn on_rows(self, row: Option<CursorRowState>, moved: bool) -> Option<MenuCue> {
+        match self {
+            Self::Confirm => row.map(MenuCue::of_row),
+            Self::Cancel => Some(MenuCue::Cancel),
+            Self::Other => moved.then_some(MenuCue::Move),
+        }
+    }
+
+    /// The rule of a count or a price control: a changed value is silent.
+    fn on_value(self) -> Option<MenuCue> {
+        self.on_rows(Some(CursorRowState::Open), false)
+    }
+}
+
+const OPEN: Option<CursorRowState> = Some(CursorRowState::Open);
+
+/// One key on the Trade pane. `rows` is its item list.
+pub(super) fn trade_cues(
+    key: &Key,
+    bindings: &Bindings,
+    before: &TradeState,
+    after: &TradeState,
+    rows: &[TradeItemRow],
+) -> Vec<MenuCue> {
+    let pressed = WindowKey::of(key, bindings);
+    if before.selector.is_some() || before.quantity.is_some() {
+        return pressed.on_value().into_iter().collect();
+    }
+    if let Some(cursor) = before.picker {
+        let row = rows
+            .get(cursor)
+            .map(|row| CursorRowState::of(row.selectable));
+        return pressed
+            .on_rows(row, before.picker != after.picker)
+            .into_iter()
+            .collect();
+    }
+    let mut cues: Vec<MenuCue> = pressed
+        .on_rows(OPEN, before.focus != after.focus)
+        .into_iter()
+        .collect();
+    // The pane sounds the confirm first, and the refused offer sounds after it.
+    if pressed == WindowKey::Confirm
+        && before.focus == TradeFocus::Ok
+        && !before.player
+        && before.is_empty_offer()
+    {
+        cues.push(MenuCue::Refuse);
+    }
+    cues
+}
+
+/// One key on the Delivery Box. `name_refused` is the answer of OK to a name it cannot send.
+pub(super) fn delivery_cues(
+    key: &Key,
+    bindings: &Bindings,
+    before: &DeliveryScreenState,
+    after: &DeliveryScreenState,
+    parcels: &kuluu_snapshot::DeliveryBoxState,
+    inv: &DeliveryInventory,
+    name_refused: bool,
+) -> Vec<MenuCue> {
+    if before.recipient_buf.is_some() {
+        return if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
+            vec![MenuCue::Confirm]
+        } else if bindings.matches_logical_outside_text(Action::NavCancel, key) {
+            vec![MenuCue::Cancel]
+        } else {
+            Vec::new()
+        };
+    }
+    let pressed = WindowKey::of(key, bindings);
+    if before.selector.is_some() {
+        return pressed.on_value().into_iter().collect();
+    }
+    if let Some(open) = before.parcel_prompt {
+        let moved = after
+            .parcel_prompt
+            .is_some_and(|to| to.choice != open.choice);
+        return pressed.on_rows(OPEN, moved).into_iter().collect();
+    }
+    match pressed {
+        WindowKey::Cancel => vec![MenuCue::Cancel],
+        WindowKey::Confirm => delivery_confirm_cues(before, parcels, inv, name_refused),
+        WindowKey::Other => {
+            let to_grid = before.focus == DeliveryFocus::Recipient
+                && bindings.matches_logical(Action::NavUp, key);
+            let moved = before.focus != after.focus && before.box_no == after.box_no;
+            (moved && !to_grid)
+                .then_some(MenuCue::Move)
+                .into_iter()
+                .collect()
+        }
+    }
+}
+
+fn delivery_confirm_cues(
+    screen: &DeliveryScreenState,
+    parcels: &kuluu_snapshot::DeliveryBoxState,
+    inv: &DeliveryInventory,
+    name_refused: bool,
+) -> Vec<MenuCue> {
+    let recipient_ok = matches!(parcels.recipient_status, RecipientStatus::Ok { .. });
+    let outgoing = parcels.box_no == kuluu_snapshot::DeliveryBoxNo::Outgoing;
+    let checking = screen.recipient_check.is_some();
+    let allowed = |allowed: bool| vec![MenuCue::of_row(CursorRowState::of(allowed))];
+    match screen.focus {
+        DeliveryFocus::Recipient | DeliveryFocus::RecipientOk if checking => Vec::new(),
+        DeliveryFocus::RecipientOk => {
+            let no_name = screen.recipient_draft.is_none() && !recipient_ok;
+            if name_refused || no_name {
+                vec![MenuCue::Confirm, MenuCue::Refuse]
+            } else {
+                vec![MenuCue::Confirm]
+            }
+        }
+        DeliveryFocus::Slot(slot) if outgoing => {
+            let filled = parcels.slots.get(slot).is_some_and(Option::is_some);
+            allowed(filled || recipient_ok)
+        }
+        DeliveryFocus::Gil => allowed(recipient_ok && delivery::first_free_slot(parcels).is_some()),
+        DeliveryFocus::SendOk => allowed(recipient_ok),
+        DeliveryFocus::InvRow(row) => inv.rows.get(row).map_or_else(Vec::new, |row| {
+            allowed(recipient_ok && !row.dim && delivery::first_free_slot(parcels).is_some())
+        }),
+        DeliveryFocus::RejectBtn => allowed(!delivery::return_dimmed(parcels, screen)),
+        DeliveryFocus::Recipient
+        | DeliveryFocus::Slot(_)
+        | DeliveryFocus::GridCancel
+        | DeliveryFocus::CancelSentBtn
+        | DeliveryFocus::Exit
+        | DeliveryFocus::TakeBtn
+        | DeliveryFocus::DropBtn => vec![MenuCue::Confirm],
+    }
+}
+
+/// One key on the shop. `rows` is the list that `before` showed.
+pub(super) fn shop_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &ShopScreenState,
+    after: &ShopScreenState,
+    rows: &[ShopRow],
+    snapshot: &SceneSnapshot,
+) -> Option<MenuCue> {
+    let pressed = WindowKey::of(key, bindings);
+    match before.focus {
+        ShopFocus::Menu => pressed.on_rows(OPEN, before.menu_cursor != after.menu_cursor),
+        ShopFocus::List => {
+            let row = rows
+                .get(before.cursor)
+                .map(|row| CursorRowState::of(shop_row_open(before.mode, row, snapshot)));
+            pressed.on_rows(row, before.cursor != after.cursor)
+        }
+        ShopFocus::Quantity => pressed.on_value(),
+        ShopFocus::Confirm => pressed.on_rows(OPEN, before.confirm_yes != after.confirm_yes),
+    }
+}
+
+/// Whether the shop list draws the row bright.
+fn shop_row_open(mode: ShopMode, row: &ShopRow, snapshot: &SceneSnapshot) -> bool {
+    row.sellable
+        && (mode == ShopMode::Sell
+            || (!shop::rank_locked(row, snapshot) && row.price <= delivery::current_gil(snapshot)))
+}
+
+/// One key on a browsed bazaar.
+pub(super) fn bazaar_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &BazaarScreenState,
+    after: &BazaarScreenState,
+    snapshot: &SceneSnapshot,
+) -> Option<MenuCue> {
+    let pressed = WindowKey::of(key, bindings);
+    if let Some(buy) = before.pending {
+        let moved = after.pending.is_some_and(|to| to.confirm != buy.confirm);
+        return pressed.on_rows(OPEN, moved);
+    }
+    if before.quantity.is_some() {
+        return pressed.on_value();
+    }
+    let gil = delivery::current_gil(snapshot);
+    let row = snapshot
+        .bazaar
+        .as_ref()
+        .and_then(|view| view.items.get(before.cursor))
+        .map(|entry| CursorRowState::of(entry.total_price(1) <= gil));
+    pressed.on_rows(row, before.cursor != after.cursor)
+}
+
+/// One key on the Check window.
+pub(super) fn check_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &CheckTarget,
+    after: &CheckTarget,
+    snapshot: &SceneSnapshot,
+) -> Option<MenuCue> {
+    let target = before.target_id?;
+    let row = CursorRowState::of(!before.on_wares || check_view::has_wares(snapshot, target));
+    let moved = (before.slot, before.on_wares) != (after.slot, after.on_wares);
+    WindowKey::of(key, bindings).on_rows(Some(row), moved)
+}
+
+/// One key on the auction counter. The caller asks only while no request is in flight.
+pub(super) fn auction_cue(
+    key: &Key,
+    bindings: &Bindings,
+    before: &AuctionScreenState,
+    after: &AuctionScreenState,
+    inv: &AuctionSellInventory,
+    snapshot: &SceneSnapshot,
+) -> Option<MenuCue> {
+    let moved = auction_cursor(&before.screen) != auction_cursor(&after.screen);
+    WindowKey::of(key, bindings).on_rows(auction_row(before, inv, snapshot), moved)
+}
+
+/// The cursor of the auction list or box that takes the keys. A price control has none.
+fn auction_cursor(screen: &AhScreen) -> Option<usize> {
+    match screen {
+        AhScreen::Root { cursor }
+        | AhScreen::Category { cursor, .. }
+        | AhScreen::SellList { cursor }
+        | AhScreen::SalesStatus { cursor }
+        | AhScreen::SaleMenu { cursor, .. }
+        | AhScreen::Catalog {
+            cursor,
+            overlay: None,
+        }
+        | AhScreen::Catalog {
+            overlay: Some(CatalogOverlay::ItemMenu { cursor } | CatalogOverlay::Sort { cursor }),
+            ..
+        } => Some(*cursor),
+        AhScreen::BidConfirm { cursor, .. }
+        | AhScreen::SellConfirm { cursor, .. }
+        | AhScreen::FeeConfirm { cursor, .. }
+        | AhScreen::PlaceConfirm { cursor, .. }
+        | AhScreen::StopSaleConfirm { cursor, .. } => Some(usize::from(*cursor == YesNo::No)),
+        AhScreen::History { .. } | AhScreen::BidPrice { .. } | AhScreen::SellPrice { .. } => None,
+    }
+}
+
+/// The auction row under the cursor. `None` where a confirm has no charted sound.
+fn auction_row(
+    state: &AuctionScreenState,
+    inv: &AuctionSellInventory,
+    snapshot: &SceneSnapshot,
+) -> Option<CursorRowState> {
+    let open = match &state.screen {
+        AhScreen::History { .. } => return None,
+        AhScreen::Catalog {
+            cursor,
+            overlay: None,
+        } => {
+            auction::catalog_rows(state, snapshot).get(*cursor)?;
+            true
+        }
+        AhScreen::Catalog {
+            overlay: Some(CatalogOverlay::ItemMenu { cursor }),
+            ..
+        } => *cursor != auction::ITEM_MENU_BID_ROW || auction::bid_available(state, snapshot),
+        AhScreen::SellList { cursor } => inv.rows.get(*cursor)?.sellable,
+        AhScreen::SalesStatus { cursor } => {
+            let sale = auction::sale_in_slot(snapshot, *cursor)?;
+            if !auction::market::sale_menu_opens(sale) {
+                return None;
+            }
+            true
+        }
+        AhScreen::SaleMenu { slot, cursor } => {
+            let sale = auction::sale_in_slot(snapshot, *slot)?;
+            auction::SaleMenuRows::of(sale, snapshot.zone_id).enabled(*cursor)
+        }
+        _ => true,
+    };
+    Some(CursorRowState::of(open))
+}
+
+/// The row of a menu level whose grid or item list is not a drawn `MenuList`. A confirm that
+/// changes the level sounds by itself; this row answers the confirms that keep it.
+pub(super) fn plain_row(
+    stack: &MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    snapshot: &SceneSnapshot,
+    item_races: &dyn Fn(u16) -> Option<u16>,
+) -> Option<CursorRowState> {
+    use kuluu_render::hud::{item_meta, menu};
+    let level = stack.current()?;
+    let action = || menu::entry_action(level.kind, level.cursor, dynamic);
+    match level.kind {
+        MenuKind::Equipment | MenuKind::EquipmentStorage => OPEN,
+        kind if kind.is_equipment_items() && level.cursor == 0 => OPEN,
+        kind if kind.is_equipment_items() => {
+            let item_no = action()?.item_no()?;
+            let sub_slot = kind == MenuKind::EquipSlot(equipment_menu::SUB_SLOT);
+            let equips = ffxi_vocab::equip_info::lookup(item_no).is_none_or(|info| {
+                menu::equipment_job_fits(snapshot, &info)
+                    && !(sub_slot
+                        && crate::view_native::slash_commands::sub_weapon_refusal(
+                            &info,
+                            snapshot.job_traits_known.as_deref(),
+                            &snapshot.equipped_refs,
+                            snapshot.inventory_main(),
+                        )
+                        .is_some())
+            }) && item_races(item_no)
+                .is_none_or(|races| menu::equipment_race_fits(snapshot, races));
+            Some(CursorRowState::of(equips))
+        }
+        MenuKind::Items | MenuKind::UsableItems | MenuKind::TreasurePool => {
+            let unusable = action()?
+                .item_slot()
+                .and_then(|(container, index)| item_meta::find_slot(snapshot, container, index))
+                .is_some_and(|slot| item_meta::item_unusable(slot, item_meta::now_vana_ts()));
+            Some(CursorRowState::of(!unusable))
+        }
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::delivery::InvRow;
+    use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState};
+    use MenuCue::{Cancel, Confirm, Move, Refuse};
+
+    fn trade_row(selectable: bool) -> TradeItemRow {
+        TradeItemRow {
+            inv_slot: 1,
+            item_no: 4112,
+            quantity: 1,
+            selectable,
+        }
+    }
+
+    fn trade_answer(key: Key, before: &TradeState, after: &TradeState) -> Vec<MenuCue> {
+        let rows = [trade_row(true), trade_row(false)];
+        trade_cues(&key, &Bindings::default(), before, after, &rows)
+    }
+
+    #[test]
+    fn the_trade_item_list_sounds_once_for_an_open_and_a_dim_row() {
+        let on = |row| TradeState {
+            open: true,
+            focus: TradeFocus::Slot(0),
+            picker: Some(row),
+            ..Default::default()
+        };
+        assert_eq!(trade_answer(Key::Enter, &on(0), &on(0)), [Confirm]);
+        assert_eq!(trade_answer(Key::Enter, &on(1), &on(1)), [Refuse]);
+        assert_eq!(trade_answer(Key::Enter, &on(2), &on(2)), []);
+        assert_eq!(trade_answer(Key::ArrowDown, &on(0), &on(1)), [Move]);
+        assert_eq!(trade_answer(Key::ArrowDown, &on(1), &on(1)), []);
+        assert_eq!(trade_answer(Key::Escape, &on(0), &on(0)), [Cancel]);
+    }
+
+    /// Only an empty offer to an NPC plays two sounds, as the reference does.
+    #[test]
+    fn trade_ok_on_an_empty_offer_confirms_and_then_refuses() {
+        let ok = |player| TradeState {
+            open: true,
+            focus: TradeFocus::Ok,
+            player,
+            ..Default::default()
+        };
+        let enter = |state: &TradeState| trade_answer(Key::Enter, state, state);
+        assert_eq!(enter(&ok(false)), [Confirm, Refuse]);
+        assert_eq!(enter(&ok(true)), [Confirm]);
+        let filled = TradeState {
+            gil: 1,
+            ..ok(false)
+        };
+        assert_eq!(enter(&filled), [Confirm]);
+        assert_eq!(trade_answer(Key::Escape, &filled, &filled), [Cancel]);
+    }
+
+    fn send_box(recipient_ok: bool) -> DeliveryBoxState {
+        let mut parcels = DeliveryBoxState {
+            box_no: DeliveryBoxNo::Outgoing,
+            ..Default::default()
+        };
+        parcels.slots.resize(8, None);
+        if recipient_ok {
+            parcels.recipient_status = RecipientStatus::Ok {
+                same_account: false,
+            };
+        }
+        parcels
+    }
+
+    fn delivery_answer(
+        key: Key,
+        before: &DeliveryScreenState,
+        after: &DeliveryScreenState,
+        recipient_ok: bool,
+    ) -> Vec<MenuCue> {
+        let row = |dim| InvRow {
+            inv_slot: 1,
+            item_no: 4112,
+            quantity: 1,
+            dim,
+            name: String::new(),
+        };
+        let inv = DeliveryInventory {
+            rows: vec![row(false), row(true)],
+            ..Default::default()
+        };
+        delivery_cues(
+            &key,
+            &Bindings::default(),
+            before,
+            after,
+            &send_box(recipient_ok),
+            &inv,
+            false,
+        )
+    }
+
+    #[test]
+    fn a_delivery_confirm_sounds_once_for_an_open_and_a_refused_row() {
+        let on = |focus| DeliveryScreenState {
+            focus,
+            ..Default::default()
+        };
+        let enter = |focus, ok| delivery_answer(Key::Enter, &on(focus), &on(focus), ok);
+        assert_eq!(enter(DeliveryFocus::Slot(0), true), [Confirm]);
+        assert_eq!(enter(DeliveryFocus::Slot(0), false), [Refuse]);
+        assert_eq!(enter(DeliveryFocus::Gil, true), [Confirm]);
+        assert_eq!(enter(DeliveryFocus::Gil, false), [Refuse]);
+        assert_eq!(enter(DeliveryFocus::SendOk, false), [Refuse]);
+        assert_eq!(enter(DeliveryFocus::InvRow(0), true), [Confirm]);
+        assert_eq!(enter(DeliveryFocus::InvRow(1), true), [Refuse]);
+        assert_eq!(enter(DeliveryFocus::InvRow(2), true), []);
+        assert_eq!(enter(DeliveryFocus::RecipientOk, false), [Confirm, Refuse]);
+    }
+
+    #[test]
+    fn a_delivery_cursor_move_sounds_except_from_the_name_up_to_the_grid() {
+        let on = |focus| DeliveryScreenState {
+            focus,
+            ..Default::default()
+        };
+        let step = |key, from, to| delivery_answer(key, &on(from), &on(to), true);
+        let (name, slot) = (DeliveryFocus::Recipient, DeliveryFocus::Slot);
+        assert_eq!(step(Key::ArrowRight, slot(0), slot(1)), [Move]);
+        assert_eq!(step(Key::ArrowUp, slot(0), slot(0)), []);
+        assert_eq!(step(Key::ArrowUp, name, slot(0)), []);
+        assert_eq!(
+            step(Key::ArrowDown, name, DeliveryFocus::RecipientOk),
+            [Move]
+        );
+        assert_eq!(step(Key::Escape, slot(0), name), [Cancel]);
+    }
+
+    #[test]
+    fn a_shop_list_sounds_for_a_bright_a_dim_and_no_row() {
+        let state = ShopScreenState {
+            mode: ShopMode::Sell,
+            focus: ShopFocus::List,
+            ..Default::default()
+        };
+        let row = |sellable| ShopRow {
+            index: 0,
+            item_no: 4112,
+            price: 0,
+            quantity: 1,
+            sellable,
+            guild_rank: None,
+        };
+        let snapshot = SceneSnapshot::default();
+        let enter = |rows: &[ShopRow]| {
+            shop_cue(
+                &Key::Enter,
+                &Bindings::default(),
+                &state,
+                &state,
+                rows,
+                &snapshot,
+            )
+        };
+        assert_eq!(enter(&[row(true)]), Some(Confirm));
+        assert_eq!(enter(&[row(false)]), Some(Refuse));
+        assert_eq!(enter(&[]), None);
+    }
+
+    #[test]
+    fn an_auction_sell_list_sounds_for_a_bright_and_a_dim_row() {
+        let state = AuctionScreenState {
+            screen: AhScreen::SellList { cursor: 0 },
+            ..Default::default()
+        };
+        let enter = |sellable| {
+            let inv = AuctionSellInventory {
+                rows: vec![auction::SellRow {
+                    inv_slot: 1,
+                    item_no: 4112,
+                    quantity: 1,
+                    sellable,
+                }],
+            };
+            auction_cue(
+                &Key::Enter,
+                &Bindings::default(),
+                &state,
+                &state,
+                &inv,
+                &SceneSnapshot::default(),
+            )
+        };
+        assert_eq!(enter(true), Some(Confirm));
+        assert_eq!(enter(false), Some(Refuse));
+    }
+
+    #[test]
+    fn the_equipment_grid_reports_an_open_row_and_an_empty_item_list_none() {
+        let row = |kind| {
+            plain_row(
+                &MenuStack::direct(kind),
+                &Default::default(),
+                &SceneSnapshot::default(),
+                &|_| None,
+            )
+        };
+        assert_eq!(row(MenuKind::Equipment), OPEN);
+        assert_eq!(row(MenuKind::Items), None);
+        assert_eq!(row(MenuKind::Status), None);
+    }
+}

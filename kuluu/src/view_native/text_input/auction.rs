@@ -1,3 +1,4 @@
+use super::window_cues::{auction_cue, WindowCues};
 use super::*;
 
 use kuluu_render::hud::auction::sort_memory::SortKey;
@@ -91,6 +92,7 @@ fn auction_input_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
+    mut cues: WindowCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -104,14 +106,27 @@ fn auction_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        if let Some(next) = handle_auction_key(
+        let before = screen.clone();
+        let busy = scene_state.snapshot.auction.busy.is_some();
+        let next = handle_auction_key(
             &ev.logical_key,
             &bindings,
             &mut screen,
             &mut scene_state,
             &inv,
             &cmd_tx.0,
-        ) {
+        );
+        if !busy {
+            cues.report(auction_cue(
+                &ev.logical_key,
+                &bindings,
+                &before,
+                &screen,
+                &inv,
+                &scene_state.snapshot,
+            ));
+        }
+        if let Some(next) = next {
             *mode = next;
         }
     }

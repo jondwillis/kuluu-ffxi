@@ -196,6 +196,35 @@ impl CursorRowState {
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MenuCursorRow(pub Option<CursorRowState>);
 
+/// What one key did in a window that reads its own keys. The window plays nothing. The menu cue
+/// observer plays these and then ignores the mode and level changes of the same frame.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MenuCue {
+    Move,
+    Confirm,
+    Refuse,
+    Cancel,
+}
+
+impl MenuCue {
+    /// The answer to a confirm on `row`.
+    pub fn of_row(row: CursorRowState) -> Self {
+        match row {
+            CursorRowState::Open => Self::Confirm,
+            CursorRowState::Dim => Self::Refuse,
+        }
+    }
+
+    pub fn sound(self, table: &SystemSfxTable) -> Option<u32> {
+        match self {
+            Self::Move => table.ui_menu_move,
+            Self::Confirm => table.ui_menu_confirm,
+            Self::Refuse => table.ui_menu_error,
+            Self::Cancel => table.ui_menu_cancel,
+        }
+    }
+}
+
 /// A confirm key pressed in a menu, for the few frames in which its owner can answer.
 ///
 /// The menu input owner calls [`Self::press`] and the menu cue observer calls

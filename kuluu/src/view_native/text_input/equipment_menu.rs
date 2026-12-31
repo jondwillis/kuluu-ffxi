@@ -5,7 +5,7 @@ use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 use kuluu_render::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use kuluu_render::hud::menu::{DynamicMenu, DynamicMenuAction, MenuRowActivated};
 
-const SUB_SLOT: u8 = 1;
+pub(super) const SUB_SLOT: u8 = 1;
 const EQUIP_SLOT_INDEX_MAX: u8 = (kuluu_render::equip_slot::EquipmentIndex::ALL.len() - 1) as u8;
 
 /// Owns confirm on the Equipment grid, the storage picker and the two item

@@ -4,8 +4,8 @@ use super::cs_input_lock_tests::gate_app;
 use super::*;
 use kuluu_render::audio_state::{CursorRowState, MenuConfirmRecent, MenuCursorRow};
 
-/// The confirm key in a menu and in a shop reports the drawn cursor row to the menu cues. Escape
-/// reports none.
+/// The confirm key in a menu reports the drawn cursor row to the menu cues. Escape reports none,
+/// and a shop reports its own cues.
 #[test]
 fn a_menu_confirm_reports_the_drawn_cursor_row() {
     let dim = Some(CursorRowState::Dim);
@@ -31,6 +31,6 @@ fn a_menu_confirm_reports_the_drawn_cursor_row() {
     };
     let status = || InputMode::Menu(MenuStack::direct(MenuKind::Status));
     assert_eq!(reported(status(), Key::Enter), dim);
-    assert_eq!(reported(InputMode::Shop, Key::Enter), dim);
+    assert_eq!(reported(InputMode::Shop, Key::Enter), None);
     assert_eq!(reported(status(), Key::Escape), None);
 }

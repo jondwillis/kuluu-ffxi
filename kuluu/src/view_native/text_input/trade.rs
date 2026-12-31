@@ -3,6 +3,7 @@
 //! kuluu-render's `TradePanelPlugin` draws the pane and closes it on zone
 //! change, target loss, or range loss.
 
+use super::window_cues::{trade_cues, WindowCues};
 use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
@@ -428,6 +429,7 @@ pub(super) fn trade_key_system(
     mut scene_state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
     mut flow: ResMut<PlayerTradeFlow>,
+    mut cues: WindowCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     for ev in events.keyboard.read().chain(pad_synth.iter()) {
@@ -442,14 +444,26 @@ pub(super) fn trade_key_system(
         let self_pos = scene_state.snapshot.self_pos.pos;
         let mut picked = assigner.draft(&target);
         let next = match &mut *mode {
-            InputMode::Trade if trade.open => handle_trade_key(
-                &ev.logical_key,
-                &bindings,
-                &mut trade,
-                &mut scene_state,
-                &entities,
-                &cmd_tx.0,
-            ),
+            InputMode::Trade if trade.open => {
+                let before = trade.clone();
+                let next = handle_trade_key(
+                    &ev.logical_key,
+                    &bindings,
+                    &mut trade,
+                    &mut scene_state,
+                    &entities,
+                    &cmd_tx.0,
+                );
+                let rows = kuluu_render::hud::trade::trade_item_rows(&scene_state.snapshot);
+                cues.report(trade_cues(
+                    &ev.logical_key,
+                    &bindings,
+                    &before,
+                    &trade,
+                    &rows,
+                ));
+                next
+            }
             InputMode::SubTarget(state)
                 if matches!(
                     state.action,
