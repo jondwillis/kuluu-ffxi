@@ -147,6 +147,17 @@
     "the language numbers and version words in the 0x0D3 properties"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Primer entries: a held trigger, Ctrl or Alt makes Left and Right page the list",
+   "feature_id": "help-desk.primer-entries-a-held-trigger-ctrl-or-al-794bdb",
+   "state": "charted",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right turn the topic. Kuluu turns the topic with the modifier too; its list start is private to help_desk_list.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
   }
  ]
 }

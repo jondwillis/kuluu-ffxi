@@ -199,6 +199,8 @@ pub struct ProviderMenuBridge<'w> {
     primer_page: Option<ResMut<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
     instinct_filter: Option<ResMut<'w, super::monstrosity_filter::InstinctFilter>>,
+    journal_top: Option<ResMut<'w, kuluu_render::hud::quest_journal::QuestJournalTop>>,
+    modifiers: super::held_modifiers::HeldModifiers<'w>,
 }
 
 #[derive(Clone, Copy)]
@@ -559,6 +561,36 @@ fn step_help_desk_topic(stack: &mut MenuStack, count: usize, step: i64) -> bool 
 }
 
 impl ProviderMenuBridge<'_> {
+    /// Pages a quest or mission list while a modifier is held; without one Left and Right turn its
+    /// title (docs/charts/input-window-gamepad.md). Returns whether it took the key.
+    fn page_journal(&mut self, stack: &mut MenuStack, forward: bool) -> bool {
+        use kuluu_render::hud::quest_journal::{step_mission, step_region};
+        if !self.modifiers.sideways().pages() {
+            return false;
+        }
+        let (Some(top), Some(providers)) =
+            (self.journal_top.as_deref_mut(), self.providers.as_deref())
+        else {
+            return false;
+        };
+        let Some(level) = stack.current_mut() else {
+            return false;
+        };
+        let MenuKind::Provided { route, page } = level.kind else {
+            return false;
+        };
+        let titled = match route {
+            MenuRoute::Quests => step_region(page, 0).is_some(),
+            MenuRoute::Missions => step_mission(page, 0).is_some(),
+            _ => false,
+        };
+        let Some(list) = providers.projection(route, page).filter(|_| titled) else {
+            return false;
+        };
+        level.cursor = top.page(page, level.cursor, list.rows.len(), forward);
+        true
+    }
+
     pub(super) fn chat_return_valid(
         &self,
         checkpoint: &kuluu_render::input_mode::CommandsChatReturn,
@@ -925,6 +957,9 @@ impl ProviderMenuBridge<'_> {
             None
         };
         if let Some(step) = topic_step {
+            if self.page_journal(stack, step > 0) {
+                return Some(None);
+            }
             let count = self
                 .help_desk
                 .as_deref()

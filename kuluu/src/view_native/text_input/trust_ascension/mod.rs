@@ -40,6 +40,7 @@ use model::{
 };
 
 use super::alter_ego_points::ALTER_EGO_GROUPS;
+use super::held_modifiers::{HeldModifiers, SidewaysTurn};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
@@ -86,15 +87,12 @@ pub struct OpenAlterEgoPoints;
 #[derive(Message, Debug, Clone, Copy)]
 pub struct TrustEditorKey(EditorInput);
 
-/// Ctrl+Alt turns Left and Right into the previous and next alter ego type.
-fn chorded(input: EditorInput, held: Option<&ButtonInput<KeyCode>>) -> EditorInput {
-    let chord = held.is_some_and(|keys| {
-        keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
-            && keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight])
-    });
+/// Alt, or both pad triggers, turns Left and Right into the previous and next alter ego type
+/// (docs/charts/input-window-gamepad.md).
+fn chorded(input: EditorInput, turn: SidewaysTurn) -> EditorInput {
     match input {
-        EditorInput::Left if chord => EditorInput::PrevType,
-        EditorInput::Right if chord => EditorInput::NextType,
+        EditorInput::Left if turn == SidewaysTurn::Step => EditorInput::PrevType,
+        EditorInput::Right if turn == SidewaysTurn::Step => EditorInput::NextType,
         other => other,
     }
 }
@@ -385,7 +383,7 @@ fn apply_keys(
         MessageWriter<SfxEvent>,
         MessageWriter<CommandFeedbackEmitted>,
     ),
-    held: Option<Res<ButtonInput<KeyCode>>>,
+    held: HeldModifiers,
 ) {
     let Some(InputMode::Menu(stack)) = mode.as_deref_mut() else {
         keys.clear();
@@ -407,7 +405,7 @@ fn apply_keys(
         let Some(open) = editor.0.as_mut() else {
             continue;
         };
-        for effect in open.input(chorded(input, held.as_deref()), &context) {
+        for effect in open.input(chorded(input, held.sideways()), &context) {
             let sound = match effect {
                 EditorEffect::MoveSound => table.and_then(|t| t.ui_menu_move),
                 EditorEffect::ConfirmSound => table.and_then(|t| t.ui_menu_confirm),

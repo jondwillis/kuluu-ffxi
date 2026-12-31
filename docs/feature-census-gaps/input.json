@@ -883,6 +883,50 @@
    "basis": "Static reading by implement-2d89-w337. No paired run. The largest custom window. Read in part: own confirm and cancel; name not settled.",
    "reachability": "Find the window that opens it, then compare hover, click, wheel and right click.",
    "confidence": "unknown"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: Y sends the window key in every window that uses it",
+   "feature_id": "input.gamepad-y-sends-the-window-key-in-every-4fe3be",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Equipment, its item list, equipment set editor, Trust Ascension, automaton, monster instincts, the search area list, trade with a player, events without text entry and the delivery box. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial.",
+   "chart": "docs/charts/input-window-gamepad.md#every-window",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: X turns the page of the item card and of a Records of Eminence detail",
+   "feature_id": "input.gamepad-x-turns-the-page-of-the-item-car-6af308",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. Kuluu turns the card only in Items, Equipment, the event item row and the Records detail; the reference turns it in every window that shows it.",
+   "chart": "docs/charts/input-window-gamepad.md#item-card",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: left stick press keeps lock and heal over the lists that leave the key to the world",
+   "feature_id": "input.gamepad-left-stick-press-keeps-lock-and-3d60c1",
+   "state": "charted",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial.",
+   "chart": "docs/charts/input-window-gamepad.md#every-window",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad in text fields: right shoulder accepts the text, Start and Y act as Tab, A opens the software keyboard",
+   "feature_id": "input.gamepad-in-text-fields-right-shoulder-ac-7a6f61",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. The right shoulder closes the Linkshell name, map marker name, party password, search name and macro set name as Enter does; in the search comment it goes to the next line, up to the third. Kuluu sends nothing for the right shoulder, Start and Y, and its software keyboard opens only for chat and the macro line.",
+   "chart": "docs/charts/input-window-gamepad.md#text-fields",
+   "chart_game": "30261102_0"
   }
  ]
 }

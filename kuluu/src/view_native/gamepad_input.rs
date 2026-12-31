@@ -10,6 +10,7 @@ use bevy::window::PrimaryWindow;
 use bevy::input::gamepad::GamepadButton;
 use kuluu_render::hud::config_page::{ConfigFieldValues, ConfigKey};
 use kuluu_render::hud::death_prompt::is_dead;
+use kuluu_render::hud::delivery::DeliveryScreenState;
 use kuluu_render::hud::macro_bar::{MacroBarState, MacroRow};
 use kuluu_render::hud::macro_editor::MacroEditDraft;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
@@ -165,7 +166,8 @@ pub struct PadPressed {
     macro_dismiss: bool,
     macro_step: Option<NavDir>,
     macro_confirm: bool,
-    macro_held: bool,
+    /// The two palette triggers, Ctrl then Alt.
+    triggers: [bool; 2],
 }
 
 impl PadPressed {
@@ -209,13 +211,26 @@ impl PadPressed {
     pub(super) fn macro_step(&self) -> Option<NavDir> {
         self.macro_step.filter(|dir| match dir {
             NavDir::Left | NavDir::Right => true,
-            NavDir::Up | NavDir::Down => self.macro_held,
+            NavDir::Up | NavDir::Down => self.macro_held(),
         })
     }
 
     /// Whether a palette trigger is down, in any input mode.
     pub(super) fn macro_held(&self) -> bool {
-        self.macro_held
+        self.triggers.contains(&true)
+    }
+
+    /// Whether both palette triggers are down, in any input mode.
+    pub(super) fn both_triggers_held(&self) -> bool {
+        !self.triggers.contains(&false)
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_triggers(triggers: [bool; 2]) -> Self {
+        Self {
+            triggers,
+            ..Self::default()
+        }
     }
 
     /// Confirm went down while a macro palette was latched open.
@@ -572,6 +587,14 @@ const ROOT_PAGE_EFFECT: PadEffect = PadEffect {
     key: Some(Action::OpenMenu),
 };
 
+/// In a window that shows the item description card, the reference's Main Menu button turns the
+/// card's page, as the main menu key does, and it turns the text of a Records of Eminence detail
+/// (docs/charts/input-window-gamepad.md).
+const CARD_PAGE_EFFECT: PadEffect = PadEffect {
+    presses: &[],
+    key: Some(Action::OpenMenu),
+};
+
 fn root_menu_on_top(mode: &InputMode) -> bool {
     let InputMode::Menu(stack) = mode else {
         return false;
@@ -659,11 +682,11 @@ fn line_edit_opens(mode: &InputMode) -> bool {
         .is_some_and(|level| matches!(level.kind, MenuKind::MacroEdit { .. }))
 }
 
-/// The menus with an Options box, box pages included. The reference sends the same command for
-/// the pad button and the window key to whatever window has the focus
+/// The menus with a use for the window key: an Options box, a second pane or a grid. The reference
+/// sends the same command for the pad button and the window key to whatever window has the focus
 /// (docs/window-key-hint-reference-20261228.json). A menu that takes typed text is left out,
 /// because a letter bound to the window key would go into the text.
-fn options_box_window(mode: &InputMode) -> bool {
+fn window_key_window(mode: &InputMode) -> bool {
     let InputMode::Menu(stack) = mode else {
         return false;
     };
@@ -674,15 +697,51 @@ fn options_box_window(mode: &InputMode) -> bool {
                 | MenuKind::BlueSpells
                 | MenuKind::EmoteList
                 | MenuKind::MacroEditor { .. }
+                | MenuKind::Equipment
+                | MenuKind::EquipInventory
+                | MenuKind::EquipSlot(_)
+                | MenuKind::EquipmentChoice
+                | MenuKind::EquipSetEdit { .. }
+                | MenuKind::Automaton
                 | MenuKind::Provided {
                     route: MenuRoute::Magic
                         | MenuRoute::Abilities
                         | MenuRoute::ViewHouse
-                        | MenuRoute::Synthesis,
+                        | MenuRoute::Synthesis
+                        | MenuRoute::Customization
+                        | MenuRoute::TrustAscension,
+                    ..
+                }
+        )
+    }) || (stack.search_area.is_some()
+        && stack.search_criteria.is_none()
+        && stack.search_comment.is_none())
+}
+
+/// Whether the item card's page key does something in the open menu: the lists that show the card,
+/// and the Records of Eminence detail, whose text the same key turns.
+fn card_page_window(mode: &InputMode) -> bool {
+    let InputMode::Menu(stack) = mode else {
+        return false;
+    };
+    stack.current().is_some_and(|level| {
+        matches!(
+            level.kind,
+            MenuKind::Items
+                | MenuKind::Equipment
+                | MenuKind::EquipInventory
+                | MenuKind::EquipSlot(_)
+                | MenuKind::Provided {
+                    route: MenuRoute::Quests,
                     ..
                 }
         )
     })
+}
+
+/// Whether the lock-or-rest button keeps its world meaning over the open menu, as the key does.
+fn lock_reaches_world(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack) if stack.leaves_lock_key_to_world())
 }
 
 fn bound_key(bindings: &Bindings, action: Action) -> Option<KeyCode> {
@@ -723,9 +782,17 @@ pub(super) struct KeyboardSeam<'w> {
     state: Option<Res<'w, SoftwareKeyboardState>>,
     presses: Option<ResMut<'w, Messages<SoftwareKeyboardPress>>>,
     draft: Option<Res<'w, MacroEditDraft>>,
+    delivery: Option<Res<'w, DeliveryScreenState>>,
 }
 
 impl KeyboardSeam<'_> {
+    /// Whether a recipient name takes the keys of the delivery box.
+    fn types_recipient(&self) -> bool {
+        self.delivery
+            .as_ref()
+            .is_some_and(|screen| screen.recipient_buf.is_some())
+    }
+
     fn captures_pad(&self) -> bool {
         self.state.as_ref().is_some_and(|s| s.captures_pad)
     }
@@ -823,7 +890,7 @@ pub(super) fn gamepad_action_system(
     pad_pressed.macro_dismiss = false;
     pad_pressed.macro_step = None;
     pad_pressed.macro_confirm = false;
-    pad_pressed.macro_held = false;
+    pad_pressed.triggers = [false; 2];
     let Ok(window) = windows.single() else {
         return;
     };
@@ -850,7 +917,12 @@ pub(super) fn gamepad_action_system(
     let at_base = mode.at_base() && !trading;
     // The K.O. prompts keep `InputMode::World` too. Their cursor takes the d-pad, Confirm and
     // Cancel; the other functions keep their field roles.
-    let dead = scene.is_some_and(|scene| is_dead(&scene));
+    let dead = scene.as_ref().is_some_and(|scene| is_dead(scene));
+    let dialog_without_text = matches!(*mode, InputMode::Dialog(_))
+        && !scene.is_some_and(|scene| {
+            let dialog = scene.snapshot.dialog.as_ref();
+            dialog.is_some_and(|dialog| dialog.text_entry)
+        });
     let ko_prompt = in_world && dead;
 
     let palette_allowed = palette_scope(&mode) && !trading && !dead;
@@ -865,7 +937,7 @@ pub(super) fn gamepad_action_system(
     });
     let second = palette.time.elapsed().as_secs();
     pad_pressed.macro_toggle = palette.pulls.update(down, palette_allowed, open, second);
-    pad_pressed.macro_held = down.contains(&true);
+    pad_pressed.triggers = down;
 
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {
@@ -901,13 +973,22 @@ pub(super) fn gamepad_action_system(
             }
             continue;
         }
-        let takes_window_key = line_edit_opens(&mode) || options_box_window(&mode);
+        let takes_window_key = trading
+            || line_edit_opens(&mode)
+            || window_key_window(&mode)
+            || dialog_without_text
+            || (matches!(*mode, InputMode::DeliveryBox) && !keyboard.types_recipient());
         let effect = if pad_action == PadAction::ActiveWindow && takes_window_key {
             WINDOW_KEY_EFFECT
         } else if pad_action == PadAction::MainMenu
             && (root_menu_on_top(&mode) || commands_list_alone(&mode))
         {
             ROOT_PAGE_EFFECT
+        } else if pad_action == PadAction::MainMenu
+            && !trading
+            && (card_page_window(&mode) || dialog_without_text)
+        {
+            CARD_PAGE_EFFECT
         } else {
             // A focused window at rest takes the same window key, and so does the engaged
             // Commands list, with the log focused over it or not.
@@ -920,7 +1001,8 @@ pub(super) fn gamepad_action_system(
                 && matches!(
                     pad_action,
                     PadAction::Autorun | PadAction::HealLock | PadAction::OpenChat
-                );
+                )
+                || (pad_action == PadAction::HealLock && lock_reaches_world(&mode));
             let drives_prompt =
                 ko_prompt && matches!(pad_action, PadAction::Confirm | PadAction::Cancel);
             pad_action_effect(
@@ -1238,6 +1320,92 @@ mod tests {
         }
     }
 
+    fn button_of(app: &App, action: PadAction) -> GamepadButton {
+        app.world()
+            .resource::<PadBindings>()
+            .button(action)
+            .expect("the function has a button")
+    }
+
+    #[test]
+    fn the_main_menu_button_turns_the_item_card_where_a_window_shows_it() {
+        let (mut app, pad) = ko_app(100);
+        let menu_key = bound_key(app.world().resource::<Bindings>(), Action::OpenMenu)
+            .expect("the menu opens on a plain key");
+        let button = button_of(&app, PadAction::MainMenu);
+        for (kind, sent) in [
+            (MenuKind::Items, vec![menu_key]),
+            (MenuKind::Equipment, vec![menu_key]),
+            (MenuKind::EquipSlot(3), vec![menu_key]),
+            (MenuKind::Status, vec![]),
+        ] {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(kuluu_render::MenuStack::direct(kind));
+            assert_eq!(tap(&mut app, pad, button), sent, "{kind:?}");
+        }
+    }
+
+    #[test]
+    fn a_dialog_takes_the_window_key_and_the_page_key_unless_it_takes_text() {
+        let (mut app, pad) = ko_app(100);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Dialog(Default::default());
+        for text_entry in [false, true] {
+            app.world_mut().resource_mut::<SceneState>().snapshot.dialog =
+                Some(kuluu_snapshot::DialogState {
+                    text_entry,
+                    ..Default::default()
+                });
+            for (function, action) in [
+                (PadAction::ActiveWindow, Action::SelectActiveWindow),
+                (PadAction::MainMenu, Action::OpenMenu),
+            ] {
+                let key =
+                    bound_key(app.world().resource::<Bindings>(), action).filter(|_| !text_entry);
+                let button = button_of(&app, function);
+                let sent: Vec<KeyCode> = key.into_iter().collect();
+                assert_eq!(
+                    tap(&mut app, pad, button),
+                    sent,
+                    "{function:?} {text_entry}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_recipient_name_keeps_the_window_button_out_of_the_delivery_box() {
+        let (mut app, pad) = ko_app(100);
+        app.init_resource::<DeliveryScreenState>();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::DeliveryBox;
+        let button = button_of(&app, PadAction::ActiveWindow);
+        assert_eq!(tap(&mut app, pad, button).len(), 1);
+        app.world_mut()
+            .resource_mut::<DeliveryScreenState>()
+            .recipient_buf = Some(String::new());
+        assert!(tap(&mut app, pad, button).is_empty());
+    }
+
+    #[test]
+    fn the_lock_button_keeps_its_world_meaning_over_the_lists_that_leave_the_key() {
+        let (mut app, pad) = ko_app(100);
+        let button = button_of(&app, PadAction::HealLock);
+        for (kind, fires) in [
+            (MenuKind::Root, true),
+            (MenuKind::Items, true),
+            (MenuKind::Search, false),
+        ] {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Menu(kuluu_render::MenuStack::direct(kind));
+            tap(&mut app, pad, button);
+            let pressed = app.world().resource::<PadPressed>();
+            assert_eq!(
+                pressed.just_pressed(Action::ToggleLockOn),
+                fires,
+                "{kind:?}"
+            );
+        }
+    }
+
     /// The engaged Commands list is up for a whole fight. It takes Confirm, Cancel and the
     /// d-pad; the target functions stay off, and the other field functions work.
     #[test]
@@ -1317,6 +1485,13 @@ mod tests {
             provided(MenuRoute::Magic),
             provided(MenuRoute::Abilities),
             provided(MenuRoute::ViewHouse),
+            provided(MenuRoute::TrustAscension),
+            provided(MenuRoute::Customization),
+            MenuKind::Equipment,
+            MenuKind::EquipInventory,
+            MenuKind::EquipSlot(0),
+            MenuKind::EquipmentChoice,
+            MenuKind::Automaton,
         ] {
             *app.world_mut().resource_mut::<InputMode>() =
                 InputMode::Menu(kuluu_render::MenuStack::direct(list));

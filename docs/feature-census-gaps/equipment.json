@@ -257,6 +257,17 @@
    "chart_kuluu": "differs",
    "basis": "Static read of Enter on a slot (0x101336B0). Kuluu keeps the page while it fits, which docs/equipment-list.md records as observed with evidence that is no longer present. Not built: only a trial settles the two.",
    "reachability": "Shared server; more than ten Main items, scroll the list, Escape, then Enter on the same slot."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment item list: holding the left trigger or Ctrl compares the picked item with the one under the cursor",
+   "feature_id": "equipment.equipment-item-list-holding-the-left-tri-ba9162",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. On the press edge the card shows the other item, and for ears and rings steps the two slots. Kuluu shows the help line that names the function and has no comparison.",
+   "chart": "docs/charts/input-window-gamepad.md#equipment-comparison",
+   "chart_game": "30261102_0"
   }
  ]
 }

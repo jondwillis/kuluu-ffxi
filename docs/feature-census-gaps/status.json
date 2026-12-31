@@ -796,6 +796,28 @@
    "scorecard_rows": [
     "status: Status icon labels when the effect expiry is behind the client clock"
    ]
+  },
+  {
+   "family": "status",
+   "scenario": "Trust Ascension editor: both triggers or Alt with Left or Right change the type",
+   "feature_id": "status.trust-ascension-editor-both-triggers-or-55c4fb",
+   "state": "charted",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. The older rule needed Ctrl and Alt together.",
+   "chart": "docs/charts/input-window-gamepad.md#both-triggers",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "status",
+   "scenario": "Job point lists: a held trigger, Ctrl or Alt makes Left and Right page the list",
+   "feature_id": "status.job-point-lists-a-held-trigger-ctrl-or-a-1e839f",
+   "state": "charted",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right do not page. Kuluu swaps the side with the modifier too.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
   }
  ]
 }
