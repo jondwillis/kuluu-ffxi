@@ -50,6 +50,32 @@ fn group_list2_member(
     member
 }
 
+/// The change of the View Request list that a party request makes.
+fn party_request_event(request: decode::PartyRequestReceived) -> Option<AgentEvent> {
+    match request.status {
+        decode::PartyRequestReceived::STATUS_REQUESTING => Some(AgentEvent::PartyRequestReceived {
+            id: request.sender_id,
+            index: request.sender_index,
+            name: request.sender,
+        }),
+        decode::PartyRequestReceived::STATUS_STOPPED => Some(AgentEvent::PartyRequestStopped {
+            name: request.sender,
+        }),
+        _ => None,
+    }
+}
+
+/// Sends the treasure setting of the party when it changed.
+fn report_loot_setting(
+    party_loot: &mut crate::session::party_loot::PartyLoot,
+    self_char_id: u32,
+    event_tx: &EventSender,
+) {
+    if let Some(name) = party_loot.take_change(self_char_id) {
+        let _ = event_tx.send(AgentEvent::PartyQuartermasterChanged { name });
+    }
+}
+
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
 pub(super) fn handle(
     sub: &framing::SubPacket<'_>,
@@ -132,7 +158,9 @@ pub(super) fn handle(
                 party_loot.table(
                     tbl.members.iter().map(|m| (m.unique_no, m.party_no)),
                     &tbl.quartermasters,
+                    &tbl.alliance_quartermasters,
                 );
+                report_loot_setting(party_loot, self_char_id, event_tx);
                 chat_receipts.party_mut().replace(
                     tbl.members.iter().map(|m| (m.unique_no, m.party_no)),
                     self_char_id,
@@ -251,7 +279,9 @@ pub(super) fn handle(
                     extra.party_no,
                     extra.name.as_deref(),
                     extra.is_quartermaster,
+                    extra.is_alliance_quartermaster,
                 );
+                report_loot_setting(party_loot, self_char_id, event_tx);
                 chat_receipts.party_mut().set_party(
                     attrs.unique_no,
                     extra.party_no,
@@ -280,7 +310,9 @@ pub(super) fn handle(
                     extra.party_no,
                     extra.name.as_deref(),
                     extra.is_quartermaster,
+                    extra.is_alliance_quartermaster,
                 );
+                report_loot_setting(party_loot, self_char_id, event_tx);
                 let _ = event_tx.send(AgentEvent::PartyMemberAdded {
                     member: group_list2_member(&attrs, &extra),
                 });
@@ -314,14 +346,9 @@ pub(super) fn handle(
             if let Ok(request) = decode::PartyRequestReceived::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
-                let _ = event_tx.send(AgentEvent::ChatLine {
-                    line: super::super::battle_text::party_request_received_line(&request.sender),
-                });
-                let _ = event_tx.send(AgentEvent::PartyRequestReceived {
-                    id: request.sender_id,
-                    index: request.sender_index,
-                    name: request.sender,
-                });
+                if let Some(event) = party_request_event(request) {
+                    let _ = event_tx.send(event);
+                }
             }
         }
         s2c::POLL_START => {
@@ -380,5 +407,24 @@ mod tests {
         body[28..30].copy_from_slice(&230u16.to_le_bytes());
         let (attrs, extra) = decode::PartyAttrs::decode_group_list(&body).unwrap();
         assert_eq!(group_list2_member(&attrs, &extra).zone_no, 230);
+    }
+
+    #[test]
+    fn a_party_request_status_other_than_the_two_known_ones_changes_nothing() {
+        let request = |status: u8| decode::PartyRequestReceived {
+            status,
+            sender_id: 7,
+            sender_index: 0x401,
+            sender: "Two".into(),
+        };
+        assert!(matches!(
+            party_request_event(request(0)),
+            Some(AgentEvent::PartyRequestReceived { id: 7, index: 0x401, name }) if name == "Two"
+        ));
+        assert!(matches!(
+            party_request_event(request(1)),
+            Some(AgentEvent::PartyRequestStopped { name }) if name == "Two"
+        ));
+        assert!(party_request_event(request(2)).is_none());
     }
 }

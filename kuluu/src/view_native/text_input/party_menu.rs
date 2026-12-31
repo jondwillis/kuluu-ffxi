@@ -28,6 +28,34 @@ use crate::view_native::AppPhase;
 
 /// The notice "Current setting: Your treasure is being pooled.".
 const NOTICE_TREASURE_POOLED: u16 = 0;
+/// The notice "All treasure obtained will be automatically pooled.".
+const NOTICE_TREASURE_ALWAYS_POOLED: u16 = 194;
+
+/// The lines Party > Distribution prints
+/// (docs/charts/chat-client-side-lines.md#party-treasure-setting).
+fn treasure_setting_lines(snapshot: &kuluu_snapshot::SceneSnapshot) -> Vec<CommandFeedback> {
+    let on_a_team = snapshot
+        .entities
+        .iter()
+        .find(|entity| Some(entity.id) == snapshot.self_char_id)
+        .is_some_and(|own| own.char_flags.team_word != 0);
+    let setting = match &snapshot.party_quartermaster {
+        Some(name) => CommandFeedback::GameMessage {
+            resource: MessageResource::Formats,
+            index: ffxi_dat::xistring::format_text::TREASURE_QUARTERMASTER as u16,
+            target_name: Some(name.clone()),
+            number: None,
+        },
+        None => CommandFeedback::game_message(MessageResource::Notices, NOTICE_TREASURE_POOLED),
+    };
+    on_a_team
+        .then(|| {
+            CommandFeedback::game_message(MessageResource::Notices, NOTICE_TREASURE_ALWAYS_POOLED)
+        })
+        .into_iter()
+        .chain([setting])
+        .collect()
+}
 
 /// Sends party commands for the Party submenu rows.
 pub struct PartyMenuActionsPlugin;
@@ -171,12 +199,9 @@ fn apply_party_request(
             }
         }
         PartyIntent::Distribution => {
-            // The reference printed this notice in each observed party. A
-            // party with the other method was not observed.
-            feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                MessageResource::Notices,
-                NOTICE_TREASURE_POOLED,
-            )));
+            for line in treasure_setting_lines(&scene.snapshot) {
+                feedback.write(CommandFeedbackEmitted(line));
+            }
             if PartyRole::of(&scene.snapshot).is_leader() {
                 stack.push(MenuKind::PartyDistribution);
             }
@@ -1066,6 +1091,40 @@ mod tests {
             panic!("menu closed");
         };
         assert!(stack.party_member_list.is_none());
+    }
+
+    #[test]
+    fn the_treasure_setting_names_the_quartermaster() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(1),
+            party_quartermaster: Some("Two".into()),
+            ..Default::default()
+        };
+        let named = CommandFeedback::GameMessage {
+            resource: MessageResource::Formats,
+            index: 2,
+            target_name: Some("Two".into()),
+            number: None,
+        };
+        assert_eq!(
+            treasure_setting_lines(&snapshot),
+            std::slice::from_ref(&named)
+        );
+        let mut own: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+            "id": 1, "act_index": 0, "kind": "pc", "name": "One",
+            "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0,
+            "speed": 0, "speed_base": 0, "hp_pct": 100, "bt_target_id": 0,
+        }))
+        .unwrap();
+        own.char_flags.team_word = 1;
+        snapshot.entities.push(own);
+        assert_eq!(
+            treasure_setting_lines(&snapshot),
+            [
+                CommandFeedback::game_message(MessageResource::Notices, 194),
+                named
+            ]
+        );
     }
 
     #[test]
