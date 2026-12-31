@@ -1093,8 +1093,8 @@ pub struct SessionState {
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
 
-    /// Looks a running event gave its actors (opcode 0xB6 cases 0x0B and
-    /// 0x16), by server id. The snapshot draws each in place of the
+    /// Looks a running event gave its actors (opcode 0xB6 cases 1 to 0x0B, 0x0D,
+    /// 0x0E and 0x16), by server id. The snapshot draws each in place of the
     /// server's look until the event ends or the zone changes. The local
     /// player's lasts longer ([`Self::self_preview_held`]).
     #[serde(default)]
@@ -3342,6 +3342,7 @@ impl SessionState {
             | AgentEvent::ControlReleased
             | AgentEvent::CutsceneCue { .. }
             | AgentEvent::EventActorLook { .. }
+            | AgentEvent::EventActorLookWord { .. }
             | AgentEvent::EventActorMount { .. }
             | AgentEvent::EventActorScale { .. }
             | AgentEvent::CutsceneEnded
@@ -3831,6 +3832,14 @@ pub enum AgentEvent {
     EventActorLook {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
+    },
+
+    /// An event script wrote one word of the look an actor has (0xB6 cases 1
+    /// to 0x0A), with the lifetime of [`AgentEvent::EventActorLook`].
+    EventActorLookWord {
+        actor: CutsceneActor,
+        word: ffxi_proto::decode::LookWord,
+        value: u16,
     },
 
     /// An event script put an NPC on a mount or took it off (0x7E), with the

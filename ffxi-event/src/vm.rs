@@ -811,9 +811,13 @@ const CLIENT_WORD_CONSTANT: u8 = 2;
 const CLIENT_WORD_SETTINGS: std::ops::RangeInclusive<u8> = 0..=1;
 const CLIENT_WORD_DEST_OFS: usize = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
+const LOOKSET_WORD_FIRST: u8 = 0x01;
+const LOOKSET_WORD_LAST: u8 = 0x0A;
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
 const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
-/// The race word of a yellow chocobo. 0xB6 case 0x0D adds the colour to it.
+/// Case 0x0D with a legs word after its last operand.
+const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
+/// The race word of a yellow chocobo. 0xB6 cases 0x0D and 0x0E add the colour to it.
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
@@ -5423,12 +5427,21 @@ impl EventVm {
                     };
                     match (op, sub) {
                         // 0xB6 case 0: the work operand at +2 becomes the event
-                        // entity's NPC model id. Cases 1 to 0x0A write other
-                        // Look words and are unobserved.
+                        // entity's NPC model id.
                         (OP_LOOKSET, 0x00) => {
                             self.cues.push(EventCue::ActorModel {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
+                            });
+                            self.request_look_model();
+                        }
+                        // One word of the look the event entity has. Each case asks for
+                        // the same model update as case 0.
+                        (OP_LOOKSET, LOOKSET_WORD_FIRST..=LOOKSET_WORD_LAST) => {
+                            self.cues.push(EventCue::ActorLookWord {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                case: sub,
+                                value: self.getworkofs(2, 0) as u16,
                             });
                             self.request_look_model();
                         }
@@ -5452,18 +5465,25 @@ impl EventVm {
                             });
                         }
                         // A chocobo look from the work operands at +4 to +12: the
-                        // colour, then body, head, feet and hands. Legs, the face
-                        // word and the weapon words are 0. The operand at +2 is no
+                        // colour, then body, head, feet and hands. Case 0x0E takes legs
+                        // from +14, and case 0x0D leaves them 0. The face word and the
+                        // weapon words are 0. The operand at +2 is no
                         // look word
                         // (docs/chocobo-stall-lookset-words-implement-084c-w73-20261224.json).
                         // The two observed looks fix race and body. The order of
                         // head, feet and hands is from a static read of the
                         // reference handler alone; the record names the build.
-                        (OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK) => {
+                        (
+                            OP_LOOKSET,
+                            LOOKSET_ACTOR_CHOCOBO_LOOK | LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS,
+                        ) => {
                             let mut equipment = [0u16; 8];
                             equipment[0] = self.getworkofs(8, 0) as u16;
                             equipment[1] = self.getworkofs(6, 0) as u16;
                             equipment[2] = self.getworkofs(12, 0) as u16;
+                            if sub == LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS {
+                                equipment[3] = self.getworkofs(14, 0) as u16;
+                            }
                             equipment[4] = self.getworkofs(10, 0) as u16;
                             self.cues.push(EventCue::ActorLook {
                                 actor: ActorLookup::EVENT_ENTITY,
@@ -14585,6 +14605,47 @@ mod tests {
                 equipment: [6, 5, 8, 0, 7, 0, 0, 0],
             }]
         );
+    }
+
+    /// 0xB6 case 0x0E is case 0x0D with the legs word in a seventh operand.
+    #[test]
+    fn lookset_case_fourteen_adds_legs_to_the_chocobo_look() {
+        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS];
+        for reference in 0u8..7 {
+            data.extend_from_slice(&[reference, 0x80]);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![9, 1, 5, 6, 7, 8, 4]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 16);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorLook {
+                actor: ActorLookup::EVENT_ENTITY,
+                race: 33,
+                face: 0,
+                equipment: [6, 5, 8, 4, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// 0xB6 cases 1 to 0x0A each write one word of the event entity's look.
+    #[test]
+    fn lookset_word_cases_write_one_look_word_each() {
+        for case in LOOKSET_WORD_FIRST..=LOOKSET_WORD_LAST {
+            let data = vec![OP_LOOKSET, case, 0, 0x80, OP_END];
+            let mut e = vm(data, vec![0x13D]);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.exec_pointer(), 4);
+            assert_eq!(
+                e.take_cues(),
+                vec![EventCue::ActorLookWord {
+                    actor: ActorLookup::EVENT_ENTITY,
+                    case,
+                    value: 0x13D,
+                }]
+            );
+        }
     }
 
     /// 0xB4 case 5 parameter 0 turns auto-confirm on, parameter 1 clears it,

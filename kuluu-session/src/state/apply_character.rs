@@ -1153,6 +1153,34 @@ impl SessionState {
         std::mem::replace(&mut self.sub_area, none) != none
     }
 
+    /// Writes one word of the look `actor` has into its event look. An NPC model draws no
+    /// equipment words, so the write changes nothing there.
+    fn set_event_look_word(
+        &mut self,
+        actor: CutsceneActor,
+        word: ffxi_proto::decode::LookWord,
+        value: u16,
+    ) -> bool {
+        let Some(id) = self.event_actor_id(actor) else {
+            return false;
+        };
+        let current = self.event_looks.get(&id).copied().or_else(|| {
+            let &index = self.entity_index.get(&id)?;
+            self.entities[index].look
+        });
+        let Some(look) = current.and_then(|look| look.with_word(word, value)) else {
+            return false;
+        };
+        if current == Some(look) {
+            return false;
+        }
+        if self.char_id == Some(id) {
+            self.self_preview_held = false;
+        }
+        self.event_looks.insert(id, look);
+        true
+    }
+
     /// Event, cutscene actor and event dialog facts.
     pub(super) fn apply_event_scene_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1301,6 +1329,9 @@ impl SessionState {
                     self.self_preview_held = false;
                 }
                 self.event_looks.insert(id, *look) != Some(*look)
+            }
+            AgentEvent::EventActorLookWord { actor, word, value } => {
+                self.set_event_look_word(*actor, *word, *value)
             }
             AgentEvent::EventActorMount { id, mount } => {
                 // Every event status write reaches this arm. One that dismounts

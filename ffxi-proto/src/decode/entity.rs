@@ -817,7 +817,73 @@ pub enum LookData {
     },
 }
 
+/// One word of a [`LookData::Equipped`] look, in the order that the event opcode 0xB6 writes them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum LookWord {
+    Race,
+    Face,
+    Head,
+    Body,
+    Hands,
+    Legs,
+    Feet,
+    Main,
+    Sub,
+    Ranged,
+}
+
+impl LookWord {
+    /// The word that 0xB6 case `case` writes, for cases 1 to 0x0A.
+    pub fn from_lookset_case(case: u8) -> Option<Self> {
+        Some(match case {
+            0x01 => Self::Race,
+            0x02 => Self::Face,
+            0x03 => Self::Head,
+            0x04 => Self::Body,
+            0x05 => Self::Hands,
+            0x06 => Self::Legs,
+            0x07 => Self::Feet,
+            0x08 => Self::Main,
+            0x09 => Self::Sub,
+            0x0A => Self::Ranged,
+            _ => return None,
+        })
+    }
+}
+
 impl LookData {
+    /// This look with `word` replaced. `None` when the look has no equipment words.
+    pub fn with_word(mut self, word: LookWord, value: u16) -> Option<Self> {
+        let Self::Equipped {
+            face,
+            race,
+            head,
+            body,
+            hands,
+            legs,
+            feet,
+            main,
+            sub,
+            ranged,
+        } = &mut self
+        else {
+            return None;
+        };
+        match word {
+            LookWord::Race => *race = value as u8,
+            LookWord::Face => *face = value as u8,
+            LookWord::Head => *head = value,
+            LookWord::Body => *body = value,
+            LookWord::Hands => *hands = value,
+            LookWord::Legs => *legs = value,
+            LookWord::Feet => *feet = value,
+            LookWord::Main => *main = value,
+            LookWord::Sub => *sub = value,
+            LookWord::Ranged => *ranged = value,
+        }
+        Some(self)
+    }
+
     pub(crate) const LOOK_BODY_OFFSET: usize = 0x2C;
 
     /// `CharNpcTypeFields::field_30`, whose retail struct offsets are relative
