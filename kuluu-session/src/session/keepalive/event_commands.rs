@@ -528,6 +528,15 @@ impl Keepalive<'_> {
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
+            crate::local_menu::Advance::Refused { entry, frame } => {
+                let table = crate::delivery_box::RefusalTable::Errors;
+                if let Some(line) = self.ctx.sysmes_resolver.table_line(table, entry) {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+                }
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
             crate::local_menu::Advance::Exit(kind) => {
                 if kind.fades_out() {
                     // The reference keeps the door menu drawn until the HUD

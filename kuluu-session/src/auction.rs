@@ -8,11 +8,59 @@
 use std::time::{Duration, Instant};
 
 use ffxi_proto::decode::{
-    Auction, AuctionCommand, AuctionParam, AUCTION_RESULT_OPEN, AUCTION_SLOT_COUNT,
-    AUCTION_STACKS_SINGLE, AUCTION_STACKS_STACK,
+    Auction, AuctionCommand, AuctionParam, AUCTION_RESULT_BID_NO_ROOM, AUCTION_RESULT_BID_SILENT,
+    AUCTION_RESULT_OPEN, AUCTION_RESULT_REFUSED, AUCTION_RESULT_SALES_FULL,
+    AUCTION_RESULT_STOP_NO_ROOM, AUCTION_RESULT_TRY_LATER, AUCTION_RESULT_UNAVAILABLE,
+    AUCTION_SLOT_COUNT, AUCTION_STACKS_SINGLE, AUCTION_STACKS_STACK,
 };
 
+use crate::delivery_box::RefusalTable;
 use crate::state::{AgentEvent, AhFeeQuote, AhSaleStatus, AUCTION_SLOTS};
+
+// Entries of the error and notice tables that answer a result.
+const SALES_FULL_ERROR: usize = 109;
+const STOP_NO_ROOM_ERROR: usize = 111;
+const UNAVAILABLE_ERROR: usize = 186;
+const TRY_LATER_NOTICE: usize = 45;
+const REFUSED_NOTICE: usize = 62;
+const BID_NO_ROOM_ERROR: usize = 112;
+
+/// The errors entry that takes the place of the bid line once the hold is over.
+pub fn bid_refusal_entry(result: u8) -> Option<usize> {
+    AUCTION_RESULT_BID_NO_ROOM
+        .contains(&result)
+        .then_some(BID_NO_ROOM_ERROR)
+}
+
+/// Whether the client prints "buy" or "unable to buy" for a Bid result.
+pub fn prints_bid_line(result: u8) -> bool {
+    result != AUCTION_RESULT_BID_SILENT && bid_refusal_entry(result).is_none()
+}
+
+/// The lines that the client prints for a result byte, in print order: first
+/// the line for any command, then the line of this command
+/// (docs/charts/chat-client-side-lines.md#auction-house-result-lines).
+pub fn result_lines(command: AuctionCommand, result: u8) -> [Option<(RefusalTable, usize)>; 2] {
+    use RefusalTable::{Errors, Notices};
+    let any = match result {
+        AUCTION_RESULT_REFUSED => Some((Notices, REFUSED_NOTICE)),
+        AUCTION_RESULT_UNAVAILABLE => Some((Errors, UNAVAILABLE_ERROR)),
+        _ => None,
+    };
+    let own = match (command, result) {
+        (AuctionCommand::Open, AUCTION_RESULT_OPEN) => None,
+        (AuctionCommand::Open | AuctionCommand::Info, AUCTION_RESULT_TRY_LATER) => {
+            Some((Notices, TRY_LATER_NOTICE))
+        }
+        (AuctionCommand::Open, _) => Some((Notices, REFUSED_NOTICE)),
+        (AuctionCommand::AskCommit, AUCTION_RESULT_SALES_FULL) => Some((Errors, SALES_FULL_ERROR)),
+        (AuctionCommand::LotCancel, code) if AUCTION_RESULT_STOP_NO_ROOM.contains(&code) => {
+            Some((Errors, STOP_NO_ROOM_ERROR))
+        }
+        _ => None,
+    };
+    [any, own]
+}
 
 /// auctionutils::CancelSale success push (Result 0 with keepItem=false); every
 /// other s2c success uses Result 1.
@@ -205,6 +253,10 @@ impl AuctionFlow {
         let mut out = AucOutcome::default();
         match a.command {
             AuctionCommand::Open => {
+                // The client opens its menu on this result only.
+                if a.result != AUCTION_RESULT_OPEN {
+                    return out;
+                }
                 // A new AH session starts with no sell in progress.
                 self.intent = None;
                 out.events.push(AgentEvent::AuctionMenuOpened);
@@ -358,6 +410,19 @@ mod tests {
     };
 
     #[test]
+    fn a_bid_with_no_room_takes_an_error_line_in_place_of_the_bid_line() {
+        for result in AUCTION_RESULT_BID_NO_ROOM {
+            assert_eq!(bid_refusal_entry(result), Some(112));
+            assert!(!prints_bid_line(result));
+        }
+        assert!(!prints_bid_line(AUCTION_RESULT_BID_SILENT));
+        for result in [AUCTION_RESULT_OPEN, BID_FAILED] {
+            assert_eq!(bid_refusal_entry(result), None);
+            assert!(prints_bid_line(result));
+        }
+    }
+
+    #[test]
     fn a_bid_result_waits_out_its_hold() {
         let mut flow = AuctionFlow::default();
         let now = Instant::now();
@@ -439,6 +504,35 @@ mod tests {
     const BID_FAILED: u8 = 0xC5;
     /// auctionutils CancelSale inventory-full code.
     const CANCEL_FAILED: u8 = 0xE5;
+
+    #[test]
+    fn a_result_byte_names_the_lines_of_the_client() {
+        use AuctionCommand as C;
+        use RefusalTable::{Errors, Notices};
+        for (command, result, expected) in [
+            (C::Open, AUCTION_RESULT_OPEN, [None, None]),
+            (C::Open, 0xF6, [None, Some((Notices, 45))]),
+            (C::Open, 0, [None, Some((Notices, 62))]),
+            (C::Open, 0xFF, [Some((Notices, 62)), Some((Notices, 62))]),
+            (C::Info, 0xF6, [None, Some((Notices, 45))]),
+            (C::Bid, 0xF5, [Some((Errors, 186)), None]),
+            (C::LotIn, 0xFF, [Some((Notices, 62)), None]),
+            (C::AskCommit, 0xF3, [None, Some((Errors, 109))]),
+            (C::LotCancel, 0xE4, [None, Some((Errors, 111))]),
+            (C::LotCancel, 0xE5, [None, Some((Errors, 111))]),
+            (C::Bid, 0xC5, [None, None]),
+        ] {
+            assert_eq!(result_lines(command, result), expected, "{result:#x}");
+        }
+    }
+
+    #[test]
+    fn a_refused_open_opens_no_menu() {
+        let mut f = AuctionFlow::default();
+        let out = f.on_packet(&push(AuctionCommand::Open, AUCTION_WORK_INDEX_NONE, 0));
+        assert!(out.events.is_empty());
+        assert!(!out.send_work_check);
+    }
 
     #[test]
     fn open_emits_menu_event_and_work_check_handshake() {

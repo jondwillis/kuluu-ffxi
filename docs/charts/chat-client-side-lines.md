@@ -146,31 +146,60 @@ Bead: `kuluu-next-dwfc.6.16`. A row of either list is tested before its target c
 | | | Nobody for the cursor to start on | 93 |
 
 - Tables: spells `0x103879C8`, abilities `0x103871EC`, mounts `0x10387268`. Number 1 of the mount table is 76, the wait before a mount.
-- Kuluu had 68 and 88 for spells, and 82, 92 and 94 for abilities. It now has 75, 81, 160, 68, 87, 89, 90, 191, 93 and 95 (weapon skills).
-- Left: 181 and 183 (the set list and the timer after a change), 189, the TP cost of dances and the MP cost of wards, and 76.
-  Kuluu prints the server's lines there. 77 needs status 6, which LSB does not send.
+- Built: 68, 75, 81, 87, 88, 89, 90, 160 and 191 for spells, with 181 for blue magic. 82, 92, 93, 94, 95 and 189 for
+  abilities, with the TP cost of dances and the MP cost of wards. 76 for a mount row while the mount wait runs. Text comes
+  from the install table by number.
+- A dance costs TP (ability types 11, 12, 13 and 16) unless status 376. Types 6 and 10 cost MP unless status 47. The type
+  table is `0x10387220`. The costs are the u16 MP at +6 and TP at +12 of the command record.
+- 189 prints on the group row: member type 11 under status 411, type 12 under status 410.
+- The mount wait is the u32 at 0xF8 of s2c 0x119 (writer `0x10099430`, refusal `0x10228390`).
+- 183 is not built. The client starts a 60 s timer only when the u32 at body offset 0x18 of s2c 0x044 (blue magic) changes.
+  LSB sends zeros there, so the line cannot print on an LSB server.
+- Left: the ability type 20 TP check (`0x1022627E`). The reference also dims a refused ability row (`0x10226090`); Kuluu does
+  not. Typed `/mount` has no wait check. 77 needs status 6, which LSB does not send.
+
+## Auction House result lines
+
+The s2c 0x04C result byte picks the line. Kuluu prints it when the packet arrives (`result_lines` in `kuluu-session`).
+
+| Command | Result | Line |
+| --- | --- | ---: |
+| Any | 0xFF | Notice 62 |
+| Any | 0xF5 | Error 186 |
+| 2 (open) | 0xF6 | Notice 45 |
+| 2 | Any other than 1 | Notice 62 |
+| 5 (sales status) | 0xF6 | Notice 45 |
+| 4 (fee quote) | 0xF3 | Error 109 |
+| 12 (stop a sale) | 0xE4, 0xE5 | Error 111 |
+| 14 (bid) | 0xE4, 0xE5 | Error 112, after the hold, in place of the bid line |
+| 14 | 2 | No line |
+| 14 | 1, any other | The "buy" or "unable to buy" line |
+
+- A result other than 1 at command 2 opens no menu. Command 2 with 0xFF prints notice 62 twice.
+- The bid handler is `0x101D8FB0` (result table `0x101D906C`, jump table `0x101D905C`).
+- A bid with 0xF5 or 0xFF also prints "unable to buy" in Kuluu. The reference result table gives the same; not compared.
+- Not built: the reference closes the window on 0xFF. Command 10 (place a sale) with result 2 prints nothing in the
+  reference, and Kuluu prints "Failed to place merchandise".
 
 ## Refusals of other menus
 
-No row here is built. The next work is in the last column.
-
-| Id | Trigger | Next |
+| Id | Trigger | State |
 | ---: | --- | --- |
-| 186 | s2c 0x04C, any command, result 0xF5 | `auction_packet` in `kuluu-session`; find which results LSB sends |
-| Notice 62 | s2c 0x04C, any command, result 0xFF, or command 2 with a result other than 1 and 0xF6 | Same |
-| Notice 45 | s2c 0x04C, command 2 or 5, result 0xF6 | Same. The id was not in the list |
-| 109 | s2c 0x04C, command 4, result 0xF3. Also two sale steps from the client's own list | Same. The recorded eighth listing prints notice 55, so LSB does not send it there |
-| 111 | s2c 0x04C, command 12, result 0xE4 or 0xE5 | Same |
-| 112 | A bid result that the client holds until its wait ends | Read the writer of the byte `0x10664605` |
-| 108 | A bid with no free row in the sales list | Kuluu has the sales rows; confirm the row that the bid uses |
-| 110 | A bid while an earlier bid waits for its result | The paused-server row of `auction.json` is the place to check |
-| 128 | A shop purchase that the server does not answer in time | Two sites, `0x101FCFD0` and `0x10211290`; the wait is not read |
-| 152, 153 | The Equipment menu asks the same test as `/equip` (`0x10133BD0`) | Move `main_weapon_refuses_sub` out of `slash_commands/combat.rs` |
-| 184 | A change in the automaton screen while an own pet with the automaton's name is out | Both writers of the automaton screen: `0x10209490`, `0x1020A610` |
-| 187 | Row 2 of a Mog House menu under status 143, 257 or 269 | Name the row in `0x1014ACD0` |
-| 190 | The Mog Garden row of the Mog House exit list without its flag | `0x101D7B10`; the flag is set when the list opens |
+| 45, 62, 109, 111, 112, 186 | The Auction House table above | Built |
+| 152, 153 | The Equipment menu asks the same test as `/equip` (`0x10133BD0`) | Built |
+| 184 | A change in the automaton screen while an own pet with the automaton's name is out | Built |
+| 187 | Row 2 (Mode Switch) of the Merit Points menu under status 143, 257 or 269 (`0x1014ACD0`) | Built |
+| 190 | The Mog Garden row of the exit list without its flag, which also dims the row (`0x101D7B10`) | Built. Kuluu always dims the row |
+| 108 | A bid with no free row among eight sale rows (`0x101DAB80`) | Not built: LSB holds at most seven sales, so it cannot print |
+| 110 | A bid confirm while the flag of an earlier bid is set (`0x101D9B50`). The s2c bid result clears it | Not built: Kuluu takes no input while a request is open. Check whether the reference lets a second confirm through |
+| 128 | The shop buy window with no free slot in the inventory (`0x10211290`) | Not built: a matched row of `vendor.json` records no line for this case |
 | 194 | No direct errors print and none of the three tables holds this id | Counted as no gap. `/sitchair` (`0x1007C390`) prints nothing |
-| Notice 15, 128, 296 | Synthesis materials, an item in a trade slot, a furnishing of the other floor | Not read |
+| Notice 15 | A synthesis send with more than eight units in the ten slots (`0x101E1D40`) | Not built: the Kuluu count control stops at eight units. Check the reference control |
+| Notice 296 | Layout, a furnishing with flag 0x40 at byte +0x11 while `0x101D75B0` is false (`0x101DE220`, `0x101F4370`) | Not built: Kuluu lists only the furnishings of its floor |
+
+- The recorded eighth Auction House listing prints notice 55, so LSB does not send 0xF3 there.
+- `0x101FCFD0` prints error 138 on a timer, not 128.
+- Not read: the two client-side sale steps that also print 109, and "an item in a trade slot".
 
 ## Confirm boxes
 

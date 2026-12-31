@@ -108,7 +108,7 @@ impl DeliveryRefusal {
 pub const REFUSAL_LOG_MODE: u8 = 123;
 
 /// The log mode of a notice table line.
-const NOTICE_LOG_MODE: u8 = 121;
+pub const NOTICE_LOG_MODE: u8 = 121;
 
 // Entries of the notice and error tables (docs/charts/session-unanswered-requests.md,
 // "Delivery recipient lookup").

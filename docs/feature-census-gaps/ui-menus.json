@@ -61,12 +61,14 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.16",
    "confidence": "exists",
-   "basis": "Static read of game 30261102_0 (implement-2d89-w302): the ids have no text and no id in Kuluu source; not confirmed by a run.",
+   "basis": "Static read of game 30261102_0 (implement-2d89-w302, w307). Built by w305 and w307, uncompiled and unrun: spell and ability rows 68, 75, 81, 87-95, 160, 181, 189, 191; mount 76; auction 45, 62, 109, 111, 112, 186; equipment 152, 153; automaton 184; merit Mode Switch 187; Mog Garden 190. Not built: 108 (unreachable on LSB), 110, 128 (matched vendor row records no line), 183 (LSB sends zeros), notices 15 and 296. See the chart.",
    "reachability": "Put both clients in the named screen or state, give the same input and compare the new chat lines.",
-   "chart": "docs/charts/chat-client-side-lines.md#refusals-of-menus-and-actions",
+   "chart": "docs/charts/chat-client-side-lines.md#refusals-of-other-menus",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "number of each spell and ability refusal row"
+    "whether the reference takes a second bid confirm while a bid waits",
+    "whether the synthesis count control can pass eight units",
+    "whether Layout lists a furnishing of the other floor"
    ],
    "chart_kuluu": "differs"
   },

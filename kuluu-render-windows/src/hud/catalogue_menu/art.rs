@@ -306,6 +306,11 @@ impl CatalogueArtAccess<'_, '_> {
         self.identity()?;
         self.art.as_deref()?.command_kinds(CommandOrdinal(id.0))
     }
+    /// The record's MP cost and TP cost.
+    pub fn command_costs(&self, id: CatalogueCommandMetadataId) -> Option<(u16, u16)> {
+        self.identity()?;
+        self.art.as_deref()?.command_costs(CommandOrdinal(id.0))
+    }
     pub fn command_selectors(
         &self,
         id: CatalogueCommandMetadataId,

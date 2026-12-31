@@ -12,7 +12,9 @@ use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use ffxi_proto::decode::AugmentBadges;
+use ffxi_proto::decode::{
+    AugmentBadges, AUCTION_RESULT_REFUSED, AUCTION_RESULT_SALES_FULL, AUCTION_RESULT_UNAVAILABLE,
+};
 use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, BudgetFrame, RowBudget, UncutCard};
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 use std::collections::{BTreeMap, HashMap};
@@ -1438,6 +1440,13 @@ pub fn auction_chat_echo_system(
                     },
                 });
             }
+            // The client answers these results with a table line, which the
+            // session prints.
+            ViewerEvent::AuctionSellRefused { result }
+                if matches!(
+                    *result,
+                    AUCTION_RESULT_SALES_FULL | AUCTION_RESULT_UNAVAILABLE | AUCTION_RESULT_REFUSED
+                ) => {}
             // 197 = auctionutils SellingItems reject; the partial-stack line is
             // the observed instance (other 197 causes render the same line —
             // provisional until more codes are captured).

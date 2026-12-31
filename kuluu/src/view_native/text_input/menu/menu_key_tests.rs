@@ -132,6 +132,7 @@ impl Harness {
                     target_id: None,
                     item_boundary: None,
                     item_races: &|_| None,
+                    refusal: None,
                 },
             )
         {

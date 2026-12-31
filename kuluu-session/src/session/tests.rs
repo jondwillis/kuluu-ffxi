@@ -6744,6 +6744,17 @@ fn abil_recast_decodes_running_timers() {
 }
 
 #[test]
+fn abil_recast_keeps_the_mount_wait_under_its_own_group() {
+    use ffxi_proto::decode::AbilRecast;
+    let mut data = vec![0u8; AbilRecast::COMPLETE_SOURCE_SIZE];
+    assert_eq!(super::decode_abil_recast(&data), []);
+    data[AbilRecast::MOUNT_RECAST_OFFSET] = 60;
+    let recasts = super::decode_abil_recast(&data);
+    assert_eq!(recasts.len(), 1);
+    assert_eq!(recasts[0].0, AbilRecast::MOUNT_RECAST_GROUP);
+}
+
+#[test]
 fn abil_recast_charge_adjustment_reaches_the_viewer_snapshot() {
     let mut data = vec![0u8; 8 * 31 + 8];
     data[0..2].copy_from_slice(&116u16.to_le_bytes());

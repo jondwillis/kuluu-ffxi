@@ -1104,6 +1104,10 @@ impl CatalogueArt {
         let table = self.command_icons.as_ref()?.as_ref().ok()?;
         Some((table.kind(ordinal)?, table.member_kind(ordinal)))
     }
+    /// The record's MP cost and TP cost.
+    pub fn command_costs(&self, ordinal: CommandOrdinal) -> Option<(u16, u16)> {
+        self.command_icons.as_ref()?.as_ref().ok()?.costs(ordinal)
+    }
     pub fn command_selectors(
         &self,
         ordinal: CommandOrdinal,

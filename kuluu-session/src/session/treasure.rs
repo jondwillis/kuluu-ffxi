@@ -374,6 +374,33 @@ impl SysMesResolver {
         )
     }
 
+    /// The line of an error or notice table entry that the client prints for a
+    /// server result, or `None` without the install's text.
+    pub(super) fn table_line(
+        &mut self,
+        table: crate::delivery_box::RefusalTable,
+        entry: usize,
+    ) -> Option<ChatLine> {
+        use crate::delivery_box::RefusalTable;
+        use ffxi_dat::menu_text::{MenuTextTable, ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
+        let (file_id, log_mode) = match table {
+            RefusalTable::Errors => (ERROR_MESSAGE_FILE_ID, crate::delivery_box::REFUSAL_LOG_MODE),
+            RefusalTable::Notices => (NOTICE_MESSAGE_FILE_ID, crate::delivery_box::NOTICE_LOG_MODE),
+            RefusalTable::Refusals => return None,
+        };
+        let text = MenuTextTable::open_from_root(self.root.as_deref()?, file_id);
+        let text = text.get(u16::try_from(entry).ok()?)?.trim_end_matches('\n');
+        (!text.is_empty()).then(|| {
+            ChatLine::plain(
+                ChatChannel::GameMessage {
+                    log_mode: Some(log_mode),
+                },
+                "",
+                text.to_string(),
+            )
+        })
+    }
+
     /// The lines a guild trade that did not take the whole count prints, from
     /// the install's client strings, one chat line per text line. The
     /// reference drew them in the refusal colour
