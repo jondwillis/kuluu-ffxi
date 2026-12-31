@@ -41,6 +41,28 @@ pub struct SfxEvent {
 
     /// Set when the generator of this cue follows its attach frame while the sound plays.
     pub follow: Option<SfxFollow>,
+
+    /// Set on the sound of a routine's 0x8A stage.
+    pub scene: Option<SceneSound>,
+}
+
+/// The voice of a routine's 0x8A stage, which a 0x8B stage can end by its slot.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SceneSound {
+    /// Unique for each start, so that a stop does not end a later sound of the same slot.
+    pub handle: u32,
+    /// The sound repeats until something ends it.
+    pub loops: bool,
+}
+
+/// A routine's 0x8B stage.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SceneSoundStop {
+    /// The voice that the slot holds. A slot that never started a sound gives `None`, which ends
+    /// every voice of `se_id`.
+    pub handle: Option<u32>,
+    /// The sound that the stage names.
+    pub se_id: u32,
 }
 
 /// What a playing voice takes its point from again, on each update.
@@ -102,7 +124,13 @@ impl SfxEvent {
             release_frames: 0.0,
             aimed_at: None,
             follow: None,
+            scene: None,
         }
+    }
+
+    /// Whether the voice repeats its loop until something ends it.
+    pub fn loops(&self) -> bool {
+        self.scene.is_some_and(|scene| scene.loops)
     }
 
     pub fn at(se_id: u32, emitter: Vec3) -> Self {

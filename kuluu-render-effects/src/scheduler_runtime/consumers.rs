@@ -9,6 +9,7 @@ use kuluu_render_actors::routine_colour::{self, RoutineColourSystems};
 use kuluu_render_actors::routine_overlay::{self, RoutineOverlaySystems};
 use kuluu_render_gfx::distortion_pass::ActiveDistortion;
 
+use super::scene_sound::{dispatch_scene_sound_stages, SceneSoundSlots};
 use super::{
     collect_knockback_hits, dispatch_actor_camera_stages, dispatch_animation_mode_stages,
     dispatch_damage_callback_stages, dispatch_flinch_stages, dispatch_knockback_stages,
@@ -19,7 +20,7 @@ use super::{
     tick_active_schedulers, tick_actor_rotation_drives, tick_knockbacks, BellSounds,
     PendingKnockbacks,
 };
-use crate::audio::SfxEvent;
+use crate::audio::{SceneSoundStop, SfxEvent};
 use crate::cutscene_camera::{advance_cutscene_camera_task, mark_actor_camera_driver};
 use crate::particle_sim;
 
@@ -197,10 +198,16 @@ impl Plugin for RoutineSoundPlugin {
     fn build(&self, app: &mut App) {
         configure_routine_stage_order(app);
         app.add_message::<SfxEvent>()
+            .add_message::<SceneSoundStop>()
             .init_resource::<BellSounds>()
+            .init_resource::<SceneSoundSlots>()
             .add_systems(
                 Update,
-                (dispatch_sound_dampen_stages, dispatch_sound_stages)
+                (
+                    dispatch_sound_dampen_stages,
+                    dispatch_sound_stages,
+                    dispatch_scene_sound_stages,
+                )
                     .chain()
                     .in_set(RoutineStageSet::Sounds),
             );

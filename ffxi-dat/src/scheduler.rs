@@ -1284,6 +1284,18 @@ pub enum StageKind {
 
     /// A global sound without a world emitter.
     SoundNonPositional,
+    /// 0x8A - [`Self::SoundNonPositional`] whose voice a numbered slot holds, so that
+    /// [`Self::SceneSoundStop`] can end it. A slot at or above [`SCENE_SOUND_SLOTS`] makes the
+    /// stage [`Self::Unknown`]
+    /// (docs/charts/effects-routine-camera-end-and-scene-sounds.md).
+    SceneSound {
+        slot: u8,
+    },
+    /// 0x8B - end the voice that the slot holds, at once. `id` must name a sound, but the slot
+    /// alone picks the voice.
+    SceneSoundStop {
+        slot: u8,
+    },
     /// [`FOOTSTEP_SOUND_OPCODE`] - the body-fall footstep: the actor's feet entry of the zone
     /// footstep table on terrain [`crate::footstep::BODY_FALL_TERRAIN`].
     FootstepSound,
@@ -1707,6 +1719,14 @@ pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
 /// The whole-frame screen colour stage; see [`StageKind::FrameColorDrive`].
 pub const FRAME_COLOR_OPCODE: u8 = 0x51;
 
+/// The stages that start and stop a sound in a slot; see [`StageKind::SceneSound`].
+pub const SCENE_SOUND_OPCODE: u8 = 0x8A;
+pub const SCENE_SOUND_STOP_OPCODE: u8 = 0x8B;
+/// The sound slots of the client. A stage with a slot number outside them does nothing.
+pub const SCENE_SOUND_SLOTS: usize = 8;
+const SCENE_SOUND_SLOT_OFFSET: usize = 0x20;
+const SCENE_SOUND_PAYLOAD_LEN: usize = SCENE_SOUND_SLOT_OFFSET + 4;
+
 /// The stage that ends a camera route; see [`StageKind::CameraRouteEnd`].
 pub const CAMERA_ROUTE_END_OPCODE: u8 = 0xB0;
 
@@ -1871,6 +1891,12 @@ impl StageKind {
             // The local-player gate changes who hears this target-sited sound.
             PLAYER_ONLY_SOUND_OPCODE => Self::SoundOnTarget,
             0x60 => Self::SoundNonPositional,
+            SCENE_SOUND_OPCODE if length_words * 4 >= SCENE_SOUND_PAYLOAD_LEN => {
+                Self::SceneSound { slot: 0 }
+            }
+            SCENE_SOUND_STOP_OPCODE if length_words * 4 >= SCENE_SOUND_PAYLOAD_LEN => {
+                Self::SceneSoundStop { slot: 0 }
+            }
             FOOTSTEP_SOUND_OPCODE => Self::FootstepSound,
             // research/xim EffectRoutineParser.kt parseSection2 — a plain LinkedEffectRoutine, the
             // form every melee routine uses (`ati0` links the weapon's `skaz` whoosh, `atk0`
@@ -1950,6 +1976,24 @@ impl StageKind {
                 suffixed,
                 blend: WeatherBlend::new(f32::from_bits(minutes())),
             },
+            kind => kind,
+        }
+    }
+
+    /// The scene sound kinds take their slot from the dword at +0x20.
+    fn with_scene_slot(self, slot: impl Fn() -> u32) -> Self {
+        let in_range = || {
+            u8::try_from(slot())
+                .ok()
+                .filter(|slot| usize::from(*slot) < SCENE_SOUND_SLOTS)
+        };
+        match self {
+            Self::SceneSound { .. } => {
+                in_range().map_or(Self::Unknown, |slot| Self::SceneSound { slot })
+            }
+            Self::SceneSoundStop { .. } => {
+                in_range().map_or(Self::Unknown, |slot| Self::SceneSoundStop { slot })
+            }
             kind => kind,
         }
     }
@@ -2106,6 +2150,7 @@ fn parse_stage_fields(
     let kind = kind
         .with_operand(|| read_u32(ID_OFFSET))
         .with_weather_blend(|| read_u32(WEATHER_TABLE_BLEND_OFFSET))
+        .with_scene_slot(|| read_u32(SCENE_SOUND_SLOT_OFFSET))
         .with_target_point(&body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
@@ -2892,6 +2937,38 @@ mod tests {
         assert_eq!(snd.len(), 1);
         assert!(snd[0].on_caster);
         assert_eq!(snd[0].frame, 30);
+    }
+
+    #[test]
+    fn a_scene_sound_stage_reads_its_slot_and_refuses_a_ninth() {
+        let kind_of = |op: u8, words: u8, slot: u32| {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend_from_slice(&[op, words, 0, 0, 0, 0, 0, 0]);
+            body.extend_from_slice(b"6040");
+            body.extend_from_slice(&[0; 20]);
+            if words > 8 {
+                body.extend_from_slice(&slot.to_le_bytes());
+            }
+            let s = Scheduler::parse(*b"6040", &body).unwrap();
+            assert_eq!(&s.stages[0].stage.id, b"6040");
+            s.stages[0].stage.kind
+        };
+        for slot in 0..SCENE_SOUND_SLOTS as u8 {
+            let word = u32::from(slot);
+            assert_eq!(
+                kind_of(SCENE_SOUND_OPCODE, 9, word),
+                StageKind::SceneSound { slot }
+            );
+            assert_eq!(
+                kind_of(SCENE_SOUND_STOP_OPCODE, 9, word),
+                StageKind::SceneSoundStop { slot }
+            );
+        }
+        for op in [SCENE_SOUND_OPCODE, SCENE_SOUND_STOP_OPCODE] {
+            assert_eq!(kind_of(op, 9, SCENE_SOUND_SLOTS as u32), StageKind::Unknown);
+            assert_eq!(kind_of(op, 9, u32::MAX), StageKind::Unknown);
+            assert_eq!(kind_of(op, 8, 0), StageKind::Unknown);
+        }
     }
 
     #[test]

@@ -83,6 +83,8 @@ mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 mod routine_light;
 #[cfg(not(target_arch = "wasm32"))]
+mod scene_sound;
+#[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
 #[cfg(not(target_arch = "wasm32"))]
 pub use routine_light::RoutineLightPlugin;
