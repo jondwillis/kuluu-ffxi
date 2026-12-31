@@ -284,9 +284,11 @@ pub enum PartyIntent {
     Disband,
     /// Print the treasure setting. The leader also gets the method list.
     Distribution,
-    /// A row of the method list. It returns to the Party rows; the reference
-    /// sent nothing for either method while treasure was pooled.
-    DistributionMethod,
+    /// End the quartermaster setting and return to the Party rows. A party
+    /// without a quartermaster sends nothing.
+    DistributionLottery,
+    /// Pick the member on the party list who collects the treasure.
+    DistributionQuartermaster,
     /// Pick a member on the party list and pass the leadership to them.
     ChangeLeader,
     /// Pick a member on the party list and remove them from the party.
@@ -343,6 +345,8 @@ pub struct PartyLanguagesEdit {
 pub enum PartyPickAction {
     ChangeLeader,
     RemoveMember,
+    /// Give the picked member the party's treasure.
+    Quartermaster,
     /// Swap two rows of the party list.
     Rearrange,
     /// Focus-target the picked member.
@@ -461,14 +465,16 @@ impl PartyMemberPick {
         }
     }
 
-    /// Puts the Chg. Leader and Rmv. Member cursor on `target` when it is one
+    /// Puts the Chg. Leader, Rmv. Member and Quartermaster cursor on `target` when it is one
     /// of the rows, else it stays on the first row
     /// (docs/charts/party-menu-actions.md#change-leader-and-remove-member).
     /// The start row of Rearrange and Focus was not read.
     pub fn start_on(&mut self, target: Option<u32>) {
         if !matches!(
             self.action,
-            PartyPickAction::ChangeLeader | PartyPickAction::RemoveMember
+            PartyPickAction::ChangeLeader
+                | PartyPickAction::RemoveMember
+                | PartyPickAction::Quartermaster
         ) {
             return;
         }

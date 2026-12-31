@@ -550,6 +550,57 @@
     "party: Party row cursor marker colour beyond the command's range and at its limit"
    ],
    "evidence": "artifacts/survey-b64a-w131/cure-cursor-20-21-22.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Distribution > Quartermaster and /pcmd looter: request, menu and party lines",
+   "feature_id": "party.distribution-quartermaster-and-pcmd-loot-047c7d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Paired party of two on the shared server; checks g397 and g398.",
+   "chart": "docs/charts/packet-requests-not-sent.md#treasure-distribution",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which party line follows a quartermaster change"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "party",
+   "scenario": "Distribution > Lottery in a party with a quartermaster: request and setting line",
+   "feature_id": "party.distribution-lottery-in-a-party-with-a-q-299b9a",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Paired party of two with a quartermaster set first; check g398.",
+   "chart": "docs/charts/packet-requests-not-sent.md#treasure-distribution",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "the line Distribution prints in a quartermaster party"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "party",
+   "scenario": "/partyrequestcmd remove <name>: request and lines",
+   "feature_id": "party.partyrequestcmd-remove-name-request-and-197bb6",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Two characters, the target with a listed party; check g401.",
+   "chart": "docs/charts/packet-requests-not-sent.md#party-request-removal",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "alter ego target line in Kuluu"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

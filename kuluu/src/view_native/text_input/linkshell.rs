@@ -1067,7 +1067,10 @@ fn request(action: ItemAction, row: &HeldRow) -> Option<AgentCommand> {
             second: slot == 1,
         }),
         (ItemAction::CreatePearl, HeldKind::Shell | HeldKind::Sack, Some(slot)) => {
-            Some(AgentCommand::LinkshellCreatePearl { second: slot == 1 })
+            Some(AgentCommand::LinkshellCreatePearl {
+                second: slot == 1,
+                number: 0,
+            })
         }
         (ItemAction::DropYes, _, None) => Some(AgentCommand::DropItem {
             container: 0,
@@ -1872,7 +1875,10 @@ mod tests {
                 ItemAction::CreatePearl,
                 &row(13, HeldKind::Sack, 1, Some(0))
             ),
-            Some(AgentCommand::LinkshellCreatePearl { second: false })
+            Some(AgentCommand::LinkshellCreatePearl {
+                second: false,
+                number: 0,
+            })
         );
     }
 
@@ -1931,7 +1937,10 @@ mod tests {
         );
         assert_eq!(
             request(ItemAction::CreatePearl, &equipped),
-            Some(AgentCommand::LinkshellCreatePearl { second: true })
+            Some(AgentCommand::LinkshellCreatePearl {
+                second: true,
+                number: 0,
+            })
         );
         assert_eq!(
             request(

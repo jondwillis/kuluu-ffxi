@@ -375,7 +375,7 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["partycmd"],
         set: CommandSet::Retail,
-        usage: "add <name> | leave | breakup",
+        usage: "add|kick|leader|looter <name> | leave | breakup",
         summary: "invite a player, leave, or disband the party",
         handler: parse_party_command,
     },
@@ -403,8 +403,8 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["alliancecmd", "acmd"],
         set: CommandSet::Retail,
-        usage: "add <name>",
-        summary: "invite a party leader into an alliance",
+        usage: "add|kick|leader|looter <name> | leave | breakup",
+        summary: "invite a party leader into an alliance, or change the alliance",
         handler: parse_alliance_command,
     },
     Command {
@@ -442,8 +442,8 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["partyrequestcmd", "prcmd"],
         set: CommandSet::Retail,
-        usage: "",
-        summary: "ask a party leader to let you join (add <name>)",
+        usage: "add|remove <name>",
+        summary: "ask a party leader to let you join, or withdraw the request",
         handler: parse_party_request_command,
     },
 ];
@@ -518,9 +518,35 @@ fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
         })
 }
 
+/// A number as the client reads it after a command: decimal, hexadecimal after
+/// `0x` or `$`, and binary after `%`. Any other word is no number, and a value
+/// past 32 bits keeps its low 32
+/// (docs/charts/packet-requests-not-sent.md#typed-numbers).
+pub(crate) fn typed_number(word: &str) -> Option<u32> {
+    let hexadecimal = word.strip_prefix("0x").or_else(|| word.strip_prefix('$'));
+    let (digits, radix) = if let Some(rest) = hexadecimal {
+        (rest, 16)
+    } else if let Some(rest) = word.strip_prefix('%') {
+        (rest, 2)
+    } else {
+        (word, 10)
+    };
+    if digits.is_empty() {
+        return None;
+    }
+    digits.chars().try_fold(0u32, |value, digit| {
+        Some(
+            value
+                .wrapping_mul(radix)
+                .wrapping_add(digit.to_digit(radix)?),
+        )
+    })
+}
+
 /// `/acmd add <name>` sends the alliance invite (c2s 0x06E, kind 5). The
-/// bare form is silent. Other operations are unobserved: they stay
-/// unsupported and send nothing (kuluu-next-1yjl.12).
+/// bare form is silent. `/acmd breakup` sends for the alliance leader and is
+/// silent for anyone else
+/// (docs/charts/packet-requests-not-sent.md#alliance-breakup-command).
 fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
     let mut args = c.rest.split_whitespace();
     match (args.next(), args.next(), args.next()) {
@@ -536,18 +562,51 @@ fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
         (Some(op), None, _) if op.eq_ignore_ascii_case("leave") => {
             SlashOutcome::Command(AgentCommand::AllianceLeave)
         }
+        (Some(op), name, _) if op.eq_ignore_ascii_case("looter") => {
+            named_member_command(c, name, |name| AgentCommand::AllianceQuartermaster { name })
+        }
+        (Some(op), _, _) if op.eq_ignore_ascii_case("breakup") => {
+            let leads = c
+                .party
+                .iter()
+                .any(|member| Some(member.id) == c.self_char_id && member.is_alliance_leader);
+            if leads {
+                SlashOutcome::Command(AgentCommand::AllianceBreakup)
+            } else {
+                SILENT
+            }
+        }
         _ => bare_party_word(c),
     }
 }
 
-/// `/partyrequestcmd add <name>` asks that leader to let you join (c2s 0x11C).
-/// The bare form is silent; other operations stay unsupported and send
-/// nothing (kuluu-next-1yjl.12.2).
+/// Sends for any name. With none it prints the spelling line before the command
+/// error.
+fn named_member_command(
+    c: &SlashCtx,
+    name: Option<&str>,
+    command: fn(String) -> AgentCommand,
+) -> SlashOutcome {
+    match name {
+        Some(name) => SlashOutcome::Command(command(name.into())),
+        None => SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause {
+            cause: crate::view_native::command_surface::notice_message::NAME_SPELLING,
+            echo: c.line.to_owned(),
+        }),
+    }
+}
+
+/// `/partyrequestcmd add <name>` asks that leader to let you join, and `remove
+/// <name>` withdraws the request (c2s 0x11C). The bare form is silent; other
+/// operations stay unsupported and send nothing (kuluu-next-1yjl.12.2).
 fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
     let mut args = c.rest.split_whitespace();
     match (args.next(), args.next(), args.next()) {
         (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
             SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() })
+        }
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("remove") => {
+            SlashOutcome::Command(AgentCommand::PartyRequestRemove { name: name.into() })
         }
         _ => bare_party_word(c),
     }
@@ -2442,6 +2501,7 @@ pub enum SlashOutcome {
     /// The make words. A held shell makes the pearl; otherwise the command is silent.
     LinkshellMake {
         slot: usize,
+        number: u8,
     },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
@@ -2878,24 +2938,20 @@ fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
     let mut args = c.rest.split_whitespace();
     let operation = args.next().unwrap_or_default();
     let name = args.next();
-    // Kick and leader take the first name and ignore later words. The
+    // Kick, leader and looter take the first name and ignore later words. The
     // reference sends them for any name. With no name it prints the spelling
     // line before the command error.
     let named: Option<fn(String) -> AgentCommand> = if operation.eq_ignore_ascii_case("kick") {
         Some(|name| AgentCommand::PartyKick { name })
     } else if operation.eq_ignore_ascii_case("leader") {
         Some(|name| AgentCommand::PartyLeader { name })
+    } else if operation.eq_ignore_ascii_case("looter") {
+        Some(|name| AgentCommand::PartyQuartermaster { name })
     } else {
         None
     };
     if let Some(command) = named {
-        return match name {
-            Some(name) => SlashOutcome::Command(command(name.into())),
-            None => SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause {
-                cause: crate::view_native::command_surface::notice_message::NAME_SPELLING,
-                echo: c.line.to_owned(),
-            }),
-        };
+        return named_member_command(c, name, command);
     }
     if args.next().is_none() {
         if operation.eq_ignore_ascii_case("add") {
@@ -6061,12 +6117,84 @@ pub(crate) mod tests {
             parse_slash_t("/acmd leave", &[], origin(), None, None),
             SlashOutcome::Command(AgentCommand::AllianceLeave)
         ));
-        for input in ["/acmd breakup", "/acmd add", "/acmd add A B"] {
+        for input in ["/acmd add", "/acmd add A B"] {
             assert!(matches!(
                 parse_slash_t(input, &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
             ));
         }
+    }
+
+    #[test]
+    fn looter_sends_the_first_name_and_refuses_a_missing_one() {
+        assert!(matches!(
+            parse_slash_t("/pcmd looter Two Three", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyQuartermaster { name }) if name == "Two"
+        ));
+        assert!(matches!(
+            parse_slash_t("/acmd looter Two", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceQuartermaster { name }) if name == "Two"
+        ));
+        for input in ["/pcmd looter", "/acmd looter"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause { cause: 101, echo })
+                    if echo == input
+            ));
+        }
+    }
+
+    #[test]
+    fn alliance_breakup_sends_for_the_alliance_leader_only() {
+        let breakup = |leads| {
+            let own = kuluu_snapshot::PartyMember {
+                is_alliance_leader: leads,
+                ..leading(1)
+            };
+            parse_slash(
+                "/acmd breakup",
+                &test_surface(),
+                &[],
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[own],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+            )
+        };
+        assert!(matches!(
+            breakup(true),
+            SlashOutcome::Command(AgentCommand::AllianceBreakup)
+        ));
+        assert!(is_silent(&breakup(false)));
+    }
+
+    #[test]
+    fn typed_numbers_take_the_four_forms_and_refuse_other_words() {
+        for (word, value) in [
+            ("0", 0),
+            ("100", 100),
+            ("0x1f", 0x1F),
+            ("$1F", 0x1F),
+            ("%101", 5),
+            ("4294967297", 1),
+        ] {
+            assert_eq!(typed_number(word), Some(value), "{word}");
+        }
+        for word in ["", "0x", "$", "%2", "12a", "-1", "abc"] {
+            assert_eq!(typed_number(word), None, "{word}");
+        }
+    }
+
+    #[test]
+    fn party_request_remove_withdraws_the_request() {
+        assert!(matches!(
+            parse_slash_t("/prcmd remove Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyRequestRemove { name }) if name == "Other"
+        ));
     }
 
     #[test]
@@ -7559,10 +7687,26 @@ pub(crate) mod tests {
 
     #[test]
     fn random_rolls_the_dice() {
-        match parse_slash_t("/random", &empty_entities(), origin(), None, None) {
-            SlashOutcome::Command(AgentCommand::RollDice) => {}
-            other => panic!("expected Command(RollDice), got {other:?}"),
+        for (input, wanted) in [
+            ("/random", 0),
+            ("/random 100", 100),
+            ("/random zzz", u32::MAX),
+        ] {
+            match parse_slash_t(input, &empty_entities(), origin(), None, None) {
+                SlashOutcome::Command(AgentCommand::RollDice { number }) => {
+                    assert_eq!(number, wanted, "{input}");
+                }
+                other => panic!("expected Command(RollDice), got {other:?}"),
+            }
         }
+        assert!(matches!(
+            parse_slash_t("/makelinkshell2 3", &empty_entities(), origin(), None, None),
+            SlashOutcome::LinkshellMake { slot: 1, number: 3 }
+        ));
+        assert!(matches!(
+            parse_slash_t("/makelinkshell x", &empty_entities(), origin(), None, None),
+            SlashOutcome::LinkshellMake { slot: 0, number: 0 }
+        ));
     }
 
     #[test]

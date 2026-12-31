@@ -262,7 +262,9 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
             }
         }
         MenuKind::PartyDistribution => {
-            stack.party_request = Some(PartyIntent::DistributionMethod);
+            if let Some(row) = kuluu_render::hud::party_menu::DISTRIBUTION_ROWS.get(cursor) {
+                stack.party_request = Some(row.intent);
+            }
         }
         MenuKind::PartyLanguages => {
             if let Some(row) = kuluu_render::hud::party_menu::LANGUAGE_ROWS.get(cursor) {

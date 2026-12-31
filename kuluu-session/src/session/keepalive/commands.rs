@@ -647,8 +647,8 @@ impl Keepalive<'_> {
             AgentCommand::Jump | AgentCommand::SitChair { .. } => {
                 self.send_chair_or_jump(&cmd).await;
             }
-            AgentCommand::RollDice => {
-                let payload = build_subpacket_dice(self.sub_seq);
+            AgentCommand::RollDice { number } => {
+                let payload = build_subpacket_dice(self.sub_seq, number);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map

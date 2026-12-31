@@ -181,8 +181,22 @@ fn apply_party_request(
                 stack.push(MenuKind::PartyDistribution);
             }
         }
-        PartyIntent::DistributionMethod => {
+        // The rows and what each sends:
+        // docs/charts/packet-requests-not-sent.md#treasure-distribution.
+        PartyIntent::DistributionLottery => {
+            if send(AgentCommand::PartyLottery) {
+                stack.pop();
+            }
+        }
+        PartyIntent::DistributionQuartermaster => {
             stack.pop();
+            open_pick(
+                stack,
+                PartyPickAction::Quartermaster,
+                &scene,
+                order.as_deref(),
+                target.as_ref().and_then(|target| target.id),
+            );
         }
         // The reference answered a target already in the party with 'You
         // cannot invite that person at this time.'; the server decides, so
@@ -584,6 +598,7 @@ fn apply_party_pick(
             // On the own row it sent nothing and closed the picker.
             PartyPickAction::RemoveMember if own_row => None,
             PartyPickAction::RemoveMember => Some(AgentCommand::PartyKick { name }),
+            PartyPickAction::Quartermaster => Some(AgentCommand::PartyQuartermaster { name }),
             PartyPickAction::Rearrange | PartyPickAction::Focus => None,
         });
     let action = pick.action;
@@ -1067,14 +1082,16 @@ mod tests {
         assert_eq!(notices(&mut leader.app), [pooled]);
         assert_eq!(top(&leader.app), MenuKind::PartyDistribution);
 
-        // A method row returns to the Party rows and sends nothing.
         if let InputMode::Menu(stack) = &mut *leader.app.world_mut().resource_mut::<InputMode>() {
-            stack.party_request = Some(PartyIntent::DistributionMethod);
+            stack.party_request = Some(PartyIntent::DistributionLottery);
         }
         leader.app.update();
         assert_eq!(top(&leader.app), MenuKind::Party(PartyRole::Leader));
         assert!(notices(&mut leader.app).is_empty());
-        assert!(leader.rx.try_recv().is_err());
+        assert!(matches!(
+            leader.rx.try_recv(),
+            Ok(AgentCommand::PartyLottery)
+        ));
     }
     fn stack(app: &mut App) -> Mut<'_, MenuStack> {
         Mut::map_unchanged(
@@ -1175,6 +1192,34 @@ mod tests {
         assert!(trial.rx.try_recv().is_err());
         assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
         assert!(stack(&mut trial.app).party_pick.is_none());
+    }
+
+    /// Each party member can collect, the leader included.
+    #[test]
+    fn quartermaster_sends_the_picked_name_and_keeps_the_party_rows() {
+        for (down, wanted) in [(0, "One"), (1, "Two")] {
+            let mut trial = trial(true, PartyIntent::Distribution);
+            assert_eq!(top(&trial.app), MenuKind::PartyDistribution);
+            stack(&mut trial.app).party_request = Some(PartyIntent::DistributionQuartermaster);
+            trial.app.update();
+            assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+            assert!(trial.rx.try_recv().is_err(), "opening sends nothing");
+            {
+                let mut stack = stack(&mut trial.app);
+                let pick = stack.party_pick.as_mut().expect("picker open");
+                for _ in 0..down {
+                    pick.step(true);
+                }
+                pick.confirmed = true;
+            }
+            trial.app.update();
+            assert!(matches!(
+                trial.rx.try_recv(),
+                Ok(AgentCommand::PartyQuartermaster { name }) if name == wanted
+            ));
+            assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+            assert!(stack(&mut trial.app).party_pick.is_none());
+        }
     }
 
     #[test]

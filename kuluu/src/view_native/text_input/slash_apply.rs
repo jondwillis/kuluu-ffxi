@@ -9,7 +9,7 @@ use crate::view_native::slash_commands::{DiagnosticsOutcome, MovementOutcome, St
 use ffxi_proto::map::style_lock::ITEM_COUNT;
 use kuluu_render::hud::equip_set::{EquipSet, SetPiece};
 use kuluu_render::ParityValue;
-use kuluu_session::state::{StyleLockItem, StyleLockMode};
+use kuluu_session::state::{LinkshellPostLevel, StyleLockItem, StyleLockMode};
 
 /// Writers for the typed outcome messages that feature plugins apply in
 /// `SlashSystems::Apply`.
@@ -250,13 +250,16 @@ pub(super) fn apply_slash_outcome(
             crate::macro_store::switch_macro_set(&dir, Some(root), library, scene_state, book, set);
             return SlashApplyReceipt::default();
         }
-        SlashOutcome::LinkshellMake { slot } => {
+        SlashOutcome::LinkshellMake { slot, number } => {
             let held = slash_writers
                 .chat_availability
                 .as_deref()
                 .is_some_and(|source| source.linkshell(slot) == Some(true));
             if held {
-                SlashOutcome::Command(AgentCommand::LinkshellCreatePearl { second: slot == 1 })
+                SlashOutcome::Command(AgentCommand::LinkshellCreatePearl {
+                    second: slot == 1,
+                    number,
+                })
             } else {
                 SlashOutcome::Feedback(CommandFeedback::Silent)
             }
@@ -826,27 +829,53 @@ fn logout_request(cmd: &AgentCommand) -> Option<kuluu_render::logout_flow::Logou
     Some(kuluu_render::logout_flow::LogoutRequested { shutdown })
 }
 
-/// The request for one message command. The c2s 0x0E2 set form is observed
-/// only for No.1, so `/linkshell2mes set` sends nothing.
+/// The request for one message command
+/// (docs/charts/packet-requests-not-sent.md#linkshell-message-level). No.2 has
+/// only the bare form, so `/linkshell2mes` with a word sends nothing.
 fn linkshell_message_command(index: u8, second: bool, line: &str) -> Option<AgentCommand> {
-    match linkshell_message_text(line) {
-        Some(_) if second => {
-            tracing::warn!("no No.2 linkshell set-message request; nothing sent");
-            None
-        }
-        Some(text) => Some(AgentCommand::LinkshellSetMessage { index, text }),
-        None => Some(AgentCommand::LinkshellMessage { index, second }),
+    let (_, rest) = line
+        .trim()
+        .split_once(char::is_whitespace)
+        .unwrap_or_default();
+    let (word, after) = rest
+        .trim()
+        .split_once(char::is_whitespace)
+        .unwrap_or((rest.trim(), ""));
+    if word.is_empty() {
+        return Some(AgentCommand::LinkshellMessage { index, second });
     }
-}
-
-/// The text after `set` in a `/linkshellmes set <text>` line. None means the bare form.
-fn linkshell_message_text(line: &str) -> Option<String> {
-    let mut words = line.trim().splitn(3, char::is_whitespace);
-    words.next()?;
-    if !words.next()?.eq_ignore_ascii_case("set") {
+    if second {
+        tracing::warn!("no No.2 linkshell set-message request; nothing sent");
         return None;
     }
-    Some(words.next().unwrap_or("").trim().to_owned())
+    if word.eq_ignore_ascii_case("level") {
+        let level = match after.split_whitespace().next() {
+            None => None,
+            Some(word) => Some(linkshell_post_level(word)?),
+        };
+        return Some(AgentCommand::LinkshellMessageLevel { index, level });
+    }
+    let text = if word.eq_ignore_ascii_case("clear") {
+        ""
+    } else if word.eq_ignore_ascii_case("set") {
+        after
+    } else {
+        rest
+    };
+    Some(AgentCommand::LinkshellSetMessage {
+        index,
+        text: text.trim().to_owned(),
+    })
+}
+
+fn linkshell_post_level(word: &str) -> Option<LinkshellPostLevel> {
+    [
+        ("ls", LinkshellPostLevel::Linkshell),
+        ("ps", LinkshellPostLevel::Pearlsack),
+        ("all", LinkshellPostLevel::Linkpearl),
+    ]
+    .into_iter()
+    .find_map(|(known, level)| word.eq_ignore_ascii_case(known).then_some(level))
 }
 
 #[cfg(test)]
@@ -854,14 +883,42 @@ mod reqlogout_ack_tests {
     use super::*;
 
     #[test]
-    fn linkshell_message_text_reads_the_set_form() {
-        assert_eq!(linkshell_message_text("/lsmes"), None);
-        assert_eq!(
-            linkshell_message_text("/lsmes set hi there").as_deref(),
-            Some("hi there")
-        );
-        assert_eq!(linkshell_message_text("/lsmes SET x").as_deref(), Some("x"));
-        assert_eq!(linkshell_message_text("/lsmes other"), None);
+    fn the_message_words_store_a_text() {
+        for (line, wanted) in [
+            ("/lsmes set hi there", "hi there"),
+            ("/lsmes SET x", "x"),
+            ("/lsmes set", ""),
+            ("/lsmes clear", ""),
+            ("/lsmes clear x", ""),
+            ("/lsmes other", "other"),
+            ("/lsmes hi there", "hi there"),
+        ] {
+            match linkshell_message_command(9, false, line) {
+                Some(AgentCommand::LinkshellSetMessage { index: 9, text }) => {
+                    assert_eq!(text, wanted, "{line}");
+                }
+                other => panic!("{line}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn the_level_word_asks_or_stores_and_refuses_an_unknown_level() {
+        let level = |line: &str| match linkshell_message_command(9, false, line) {
+            Some(AgentCommand::LinkshellMessageLevel { index: 9, level }) => Some(level),
+            None => None,
+            other => panic!("{line}: {other:?}"),
+        };
+        assert_eq!(level("/lsmes level"), Some(None));
+        for (word, wanted) in [
+            ("ls", LinkshellPostLevel::Linkshell),
+            ("ps", LinkshellPostLevel::Pearlsack),
+            ("all", LinkshellPostLevel::Linkpearl),
+        ] {
+            assert_eq!(level(&format!("/lsmes level {word}")), Some(Some(wanted)));
+        }
+        assert_eq!(level("/lsmes level any"), None);
+        assert!(linkshell_message_command(12, true, "/ls2mes level").is_none());
     }
 
     #[test]

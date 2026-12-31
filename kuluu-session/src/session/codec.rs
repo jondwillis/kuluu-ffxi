@@ -475,10 +475,12 @@ pub(crate) fn build_subpacket_sitchair(sync: u16, mode: u32, chair: u32) -> Vec<
     buf
 }
 
-/// c2s 0x0A2 dice request: the header and one zero word.
-pub fn build_subpacket_dice(sync: u16) -> Vec<u8> {
+/// c2s 0x0A2 dice request: the header and the number typed after `/random`,
+/// 0 for the bare command.
+pub fn build_subpacket_dice(sync: u16, number: u32) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(ffxi_proto::map::c2s::DICE, 2, sync));
+    buf[4..8].copy_from_slice(&number.to_le_bytes());
     buf
 }
 
@@ -1682,8 +1684,10 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
                 sync, *index, *second, false,
             )]
         }
-        AgentCommand::LinkshellCreatePearl { second } => {
-            vec![build_subpacket_linkshell_create_pearl(sync, *second)]
+        AgentCommand::LinkshellCreatePearl { second, number } => {
+            vec![build_subpacket_linkshell_create_pearl(
+                sync, *second, *number,
+            )]
         }
         AgentCommand::Translate { term, from } => {
             vec![build_subpacket_translate(sync, term, *from)]
@@ -1720,14 +1724,20 @@ pub(crate) fn build_subpacket_translate(
     buf
 }
 
-/// c2s 0x0C3, 8 bytes. Body byte 1 is the slot number of the equipped shell.
-pub(crate) fn build_subpacket_linkshell_create_pearl(sync: u16, second: bool) -> Vec<u8> {
+/// c2s 0x0C3, 8 bytes. Body byte 0 is the number typed after the make command, else 0, and
+/// body byte 1 is the slot number of the equipped shell.
+pub(crate) fn build_subpacket_linkshell_create_pearl(
+    sync: u16,
+    second: bool,
+    number: u8,
+) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::LINKSHELL_CREATE_PEARL,
         2,
         sync,
     ));
+    buf[4] = number;
     buf[5] = linkshell_slot_number(second);
     buf
 }
@@ -1861,6 +1871,17 @@ pub(crate) fn build_subpacket_link_request_cancel(sync: u16, target_id: u32) -> 
         sync,
     ));
     buf[4..8].copy_from_slice(&target_id.to_le_bytes());
+    buf[10] = 1;
+    buf
+}
+
+/// c2s 0x11C for `/partyrequestcmd remove`: the request layout with kind 1.
+pub(crate) fn build_subpacket_party_request_remove(
+    sync: u16,
+    target_id: u32,
+    target_index: u16,
+) -> Vec<u8> {
+    let mut buf = build_subpacket_party_request(sync, target_id, target_index);
     buf[10] = 1;
     buf
 }
@@ -2806,6 +2827,18 @@ mod tests {
         assert!(set[0][27..].iter().all(|b| *b == 0));
     }
 
+    #[test]
+    fn typed_numbers_and_the_request_removal_reach_their_bytes() {
+        assert_eq!(build_subpacket_dice(1, 0x0102_0304)[4..], [4, 3, 2, 1]);
+        assert_eq!(
+            build_subpacket_linkshell_create_pearl(1, true, 7)[4..],
+            [7, 2, 0, 0]
+        );
+        let remove = build_subpacket_party_request_remove(1, 0x0102_0304, 0x0405);
+        assert_eq!(remove[..4], [0x1c, 0x07, 1, 0]);
+        assert_eq!(remove[4..], [4, 3, 2, 1, 5, 4, 1, 0]);
+    }
+
     /// The capture of `/translate Cure` (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
     #[test]
     fn translate_request_matches_the_reference_capture() {
@@ -2849,11 +2882,11 @@ mod tests {
         let first = build_subpacket_linkshell_slot_request(0x02e4, 7, false);
         assert_eq!(&first[..8], hex("e148e40200000007"));
         assert_eq!(
-            build_subpacket_linkshell_create_pearl(0x0210, true),
+            build_subpacket_linkshell_create_pearl(0x0210, true, 0),
             hex("c304100200020000")
         );
         assert_eq!(
-            build_subpacket_linkshell_create_pearl(1, false)[4..],
+            build_subpacket_linkshell_create_pearl(1, false, 0)[4..],
             [0, 1, 0, 0]
         );
         // The equip command sends only 0x0C4. The reference requests the

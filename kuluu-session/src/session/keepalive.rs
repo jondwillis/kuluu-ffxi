@@ -668,7 +668,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::Emote { .. }
             | AgentCommand::RequestEmoteList
             | AgentCommand::RequestMapMarkers
-            | AgentCommand::RollDice
+            | AgentCommand::RollDice { .. }
             | AgentCommand::Jump
             | AgentCommand::SitChair { .. }
             | AgentCommand::Volunteer { .. } => self.action_command(cmd).await,
@@ -734,6 +734,10 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyQuartermaster { .. }
+            | AgentCommand::PartyLottery
+            | AgentCommand::AllianceQuartermaster { .. }
+            | AgentCommand::PartyRequestRemove { .. }
             | AgentCommand::PartyLevelSync { .. }
             | AgentCommand::AllianceLeader { .. }
             | AgentCommand::AllianceKick { .. }
@@ -749,6 +753,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::Translate { .. }
             | AgentCommand::LinkshellMessage { .. }
             | AgentCommand::LinkshellSetMessage { .. }
+            | AgentCommand::LinkshellMessageLevel { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }

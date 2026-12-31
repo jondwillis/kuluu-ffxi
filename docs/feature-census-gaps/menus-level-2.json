@@ -273,6 +273,23 @@
     "menus-level-2: Quick Commands menu sits above a visible chat log line",
     "menus-level-2: A menu list opened under a stationary pointer keeps its first row focused"
    ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Weapon Skills list with no entry: command data request (c2s 0x01C)",
+   "feature_id": "menus-level-2.weapon-skills-list-with-no-entry-command-04661b",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.11",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "A level 1 character without a weapon skill; outbound tap in both clients.",
+   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "the throttle of the request"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

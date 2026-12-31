@@ -1144,6 +1144,23 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.5",
    "basis": "Static read of pin 4cb22de1: event end does not restore a 0xB5 name; Kuluu restores it. docs/packet-audit-static-answers-implement-2d89-w140-20261228.json"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Edit Comment: genres other than Exp. Party and Seek Party (c2s 0x0E0)",
+   "feature_id": "communication.search-edit-comment-genres-other-than-ex-832504",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.13",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Shared server, outbound tap in both clients; one comment for each genre.",
+   "chart": "docs/charts/packet-requests-not-sent.md#the-list",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "the genre byte of each menu row"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

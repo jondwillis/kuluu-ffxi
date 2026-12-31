@@ -410,6 +410,39 @@
     "whether a 0x11E echo to the sender starts a second hop or resend"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/lsmes level, clear and plain text: requests, lines and stored result",
+   "feature_id": "slash-commands.lsmes-level-clear-and-plain-text-request-582fa7",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "A shell owner in each client; check g400.",
+   "chart": "docs/charts/packet-requests-not-sent.md#linkshell-message-level",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether the text is one word or the rest of the line",
+    "what the reference prints for the s2c 0x0CC result form"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/random and /makelinkshell with a number: c2s 0x0A2 and 0x0C3 bytes",
+   "feature_id": "slash-commands.random-and-makelinkshell-with-a-number-c-fc1455",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Outbound tap in both clients; checks g402 and g403.",
+   "chart": "docs/charts/packet-requests-not-sent.md#typed-numbers",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [],
+   "chart_kuluu": "matches"
   }
  ]
 }

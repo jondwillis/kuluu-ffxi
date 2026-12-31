@@ -140,6 +140,10 @@ pub(super) struct MapConnectionContext {
     pub(super) party_poll: super::party_poll::PartyPollState,
     /// Party-table records that still wait for a name.
     pub(super) party_names: super::party_names::PartyNames,
+    /// Who collects the treasure of the own party.
+    pub(super) party_loot: super::party_loot::PartyLoot,
+    /// How many times this session asked for the linkshell message level.
+    pub(super) linkshell_level_asks: u16,
     /// Chain lines that wait for the viewer to report their effect.
     pub(super) chain_lines: super::chain_lines::ChainLines,
 }
@@ -239,6 +243,8 @@ impl MapConnectionContext {
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
             party_names: Default::default(),
+            party_loot: Default::default(),
+            linkshell_level_asks: 0,
             chain_lines: Default::default(),
             event_tx,
         }
