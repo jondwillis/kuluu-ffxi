@@ -27,6 +27,8 @@ pub struct TextureLink {
     /// The first Img of the DAT with this local half. Tier 2 reaches it only when the DAT
     /// loads as part of a zone load.
     pub zone_local_half: Option<Arc<DecodedTexture>>,
+    /// The links of the materials that a D3m lists after its first, in list order.
+    pub later: Vec<TextureLink>,
 }
 
 /// The texture links of one DAT, under the keys its mesh maps use.
@@ -57,6 +59,7 @@ struct LinkRecord {
     name: [u8; 4],
     folder: Option<u32>,
     link: [u8; 16],
+    later: Vec<[u8; 16]>,
 }
 
 #[derive(Default)]
@@ -109,6 +112,10 @@ fn collect<'a>(
                 name: chunk.name,
                 folder: folders.last().map(|&(_, id)| id),
                 link,
+                later: match kind {
+                    ChunkKind::D3m => ffxi_dat::d3m::later_texture_names(chunk.data),
+                    _ => Vec::new(),
+                },
             });
         }
     }
@@ -162,28 +169,33 @@ impl TextureLinks {
                 links.effect_folder.push((local_half(&img.1.name), tex));
             }
         }
-        for record in &found.links {
+        let mut bind = |name: &[u8; 16], folder: Option<u32>| {
             let tier1 = by_name
-                .get(&record.link)
+                .get(name)
                 .and_then(|ids| {
                     ids.iter().copied().find(|&at| {
                         let img = &found.imgs[at];
-                        link_name_matches_img(&record.link, &img.name)
-                            && record
-                                .folder
-                                .is_none_or(|folder| img.folders.contains(&folder))
+                        link_name_matches_img(name, &img.name)
+                            && folder.is_none_or(|folder| img.folders.contains(&folder))
                     })
                 })
                 .and_then(&mut decode);
             let zone_local_half = by_half
-                .get(&local_half(&record.link))
+                .get(&local_half(name))
                 .copied()
                 .and_then(&mut decode);
-            let link = TextureLink {
-                name: record.link,
+            TextureLink {
+                name: *name,
                 tier1,
                 zone_local_half,
-            };
+                later: Vec::new(),
+            }
+        };
+        for record in &found.links {
+            let mut link = bind(&record.link, record.folder);
+            for name in &record.later {
+                link.later.push(bind(name, record.folder));
+            }
             let weighted = record.kind == ChunkKind::WeightedMesh as u8;
             let key = (record.kind, record.dir, record.name);
             if weighted {
@@ -203,7 +215,7 @@ impl TextureLinks {
         collect(zone, NO_LOCAL_DIR, &mut Vec::new(), &mut found);
         let by_half = first_by_half(&found.imgs);
         let mut decoded: HashMap<usize, Option<Arc<DecodedTexture>>> = HashMap::new();
-        for link in self.by_dir.values_mut().chain(self.flat.values_mut()) {
+        let mut widen = |link: &mut TextureLink| {
             link.zone_local_half = by_half.get(&local_half(&link.name)).and_then(|&at| {
                 decoded
                     .entry(at)
@@ -214,6 +226,10 @@ impl TextureLinks {
                     })
                     .clone()
             });
+        };
+        for link in self.by_dir.values_mut().chain(self.flat.values_mut()) {
+            widen(link);
+            link.later.iter_mut().for_each(&mut widen);
         }
     }
 
@@ -238,7 +254,24 @@ impl ActionAssets {
         local_dir: [u8; 4],
         name: [u8; 4],
     ) -> Option<&'a DecodedTexture> {
-        let link = self.texture_links.get(kind, local_dir, name)?;
+        self.mesh_entry_texture(global, kind, local_dir, name, 0)
+    }
+
+    /// [`Self::mesh_texture`] for the material at `entry` in the list of a D3m. Each material
+    /// resolves by itself, so a miss leaves the others bound.
+    pub fn mesh_entry_texture<'a>(
+        &'a self,
+        global: Option<&'a ActionAssets>,
+        kind: ChunkKind,
+        local_dir: [u8; 4],
+        name: [u8; 4],
+        entry: usize,
+    ) -> Option<&'a DecodedTexture> {
+        let first = self.texture_links.get(kind, local_dir, name)?;
+        let link = match entry.checked_sub(1) {
+            Some(later) => first.later.get(later)?,
+            None => first,
+        };
         if let Some(tier1) = &link.tier1 {
             return Some(tier1);
         }
@@ -320,6 +353,44 @@ mod tests {
     const GREEN_TEXEL: u8 = 1;
 
     const AURA: &[u8; 16] = b"eff     aur1    ";
+
+    /// A D3m without triangles that lists `names`.
+    fn mesh(out: &mut Vec<u8>, id: &[u8; 4], names: &[&[u8; 16]]) {
+        let mut body = vec![0u8; ffxi_dat::d3m::material_table_offset(names.len(), 0)];
+        body[0] = ffxi_dat::d3m::D3M_MAGIC as u8;
+        body[4] = names.len() as u8;
+        for name in names {
+            body.extend_from_slice(name.as_slice());
+        }
+        chunk(out, id, ChunkKind::D3m as u8, &body);
+    }
+
+    // The card `c1  ` of ROM/265/33.DAT in small, with a second name that no Img holds.
+    #[test]
+    fn each_material_of_a_mesh_binds_its_own_img() {
+        const FRONT: &[u8; 16] = b"cor_cd01c0      ";
+        const LOST: &[u8; 16] = b"cor_cd01xx      ";
+        const NUMERAL: &[u8; 16] = b"cor_cd01j1      ";
+        let mut b = Vec::new();
+        chunk(&mut b, b"cor_", FOLDER, &[]);
+        img(&mut b, b"cd01", FRONT, RED);
+        img(&mut b, b"cd02", NUMERAL, GREEN);
+        mesh(&mut b, b"c1  ", &[FRONT, LOST, NUMERAL]);
+        end(&mut b);
+        let assets = ActionAssets {
+            texture_links: links(&b),
+            ..Default::default()
+        };
+        let bound = |entry| {
+            assets
+                .mesh_entry_texture(None, ChunkKind::D3m, *b"cor_", *b"c1  ", entry)
+                .map(texel)
+        };
+        assert_eq!(
+            [0, 1, 2, 3].map(bound),
+            [Some(RED_TEXEL), None, Some(GREEN_TEXEL), None]
+        );
+    }
 
     // ROM/259/100.DAT in small: `war0/fir2` names `aur1`, and the Img of that name sits in
     // `war0` before the one in `mnk0`.

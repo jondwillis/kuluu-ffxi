@@ -25,8 +25,10 @@ const D3M_EXTRA_COUNT_OFFSET: usize = 0x05;
 const D3M_TRI_COUNT_OFFSET: usize = 0x06;
 const D3M_COUNT_TABLE_OFFSET: usize = 0x08;
 
-/// The one-material layout every shipped effect mesh but two uses: vertices follow the
-/// single 16-byte material at `material_table_offset(1, 0)`.
+/// Where the vertices of a mesh with one material and no untextured entry start: after the single
+/// 16-byte name at `material_table_offset(1, 0)`. Most shipped effect meshes have this layout.
+/// 990 of the 72254 in game 30261102_0 list more entries (docs/charts/effects-mesh-entry-textures.md),
+/// so take the offset of a mesh from [`vertex_offset`].
 pub const D3M_VERTEX_OFFSET: usize = 0x1E;
 
 // research/XIClient/src/XIClient/source/Resource/Derived/CMoD3m.cpp CMoD3m::Open
@@ -68,6 +70,14 @@ pub struct D3mVertex {
     pub uv: [f32; 2],
 }
 
+/// One draw of a mesh: the run of triangles that share a texture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct D3mEntry {
+    /// The raw name of the material. `None` for the run of the untextured entries.
+    pub texture_name: Option<[u8; 16]>,
+    pub num_triangles: usize,
+}
+
 #[derive(Debug, Clone)]
 pub struct D3m {
     pub name: [u8; 4],
@@ -78,7 +88,12 @@ pub struct D3m {
     /// reference picks the stage table from this count, not from the resolved texture
     /// (docs/missing-texture-stage-tables-implement-084c-w801-20261227.json).
     pub material_count: u8,
+    /// The name of the first material; all zero when the chunk lists none.
     pub texture_name: [u8; 16],
+    /// The runs of `vertices` in draw order: the materials as the chunk lists them, then one run
+    /// for all untextured entries (docs/charts/effects-mesh-entry-textures.md). They add up to
+    /// `num_triangles`. Empty only for a mesh that was not parsed from a chunk.
+    pub entries: Vec<D3mEntry>,
     pub vertices: Vec<D3mVertex>,
 }
 
@@ -102,6 +117,68 @@ pub fn raw_texture_name(body: &[u8]) -> Option<[u8; 16]> {
     }
     let at = material_table_offset(mat_count, body[D3M_EXTRA_COUNT_OFFSET] as usize);
     body.get(at..at + D3M_MATERIAL_LEN)?.try_into().ok()
+}
+
+/// The raw names of the materials after the first, in list order: the other names that a texture
+/// link compares. Empty for a chunk with fewer than two materials, an unknown marker or a short
+/// body.
+pub fn later_texture_names(body: &[u8]) -> Vec<[u8; 16]> {
+    if raw_texture_name(body).is_none() {
+        return Vec::new();
+    }
+    let mat_count = body[D3M_MAT_COUNT_OFFSET] as usize;
+    let marker = u16::from_le_bytes([body[0], body[1]]) & D3M_MARKER_MASK;
+    let names_at = if marker < 5 {
+        D3M_FIXED_NAMES_OFFSET
+    } else {
+        material_table_offset(mat_count, body[D3M_EXTRA_COUNT_OFFSET] as usize)
+    };
+    (1..mat_count)
+        .map_while(|index| material_name(body, names_at, index))
+        .collect()
+}
+
+fn material_name(body: &[u8], names_at: usize, index: usize) -> Option<[u8; 16]> {
+    let at = names_at + index * D3M_MATERIAL_LEN;
+    body.get(at..at + D3M_MATERIAL_LEN)?.try_into().ok()
+}
+
+/// The [`D3m::entries`] of a chunk body whose header and names are in bounds.
+///
+/// The counts of the materials add up to the triangle total in every shipped mesh without an
+/// untextured entry. In a mesh with one, the rest of the total equals its count. For any other
+/// data, a run stops at the total, and the last run takes the triangles that no count covers.
+fn entry_runs(
+    body: &[u8],
+    names_at: usize,
+    mat_count: usize,
+    extra_count: usize,
+    num_triangles: usize,
+) -> Vec<D3mEntry> {
+    let mut rest = num_triangles;
+    let mut entries = Vec::with_capacity(mat_count + 1);
+    for index in 0..mat_count {
+        let at = D3M_COUNT_TABLE_OFFSET + 2 * index;
+        let (Some(name), Some(&[lo, hi])) =
+            (material_name(body, names_at, index), body.get(at..at + 2))
+        else {
+            break;
+        };
+        let count = usize::from(u16::from_le_bytes([lo, hi])).min(rest);
+        rest -= count;
+        entries.push(D3mEntry {
+            texture_name: Some(name),
+            num_triangles: count,
+        });
+    }
+    match entries.last_mut() {
+        Some(last) if extra_count == 0 => last.num_triangles += rest,
+        _ => entries.push(D3mEntry {
+            texture_name: None,
+            num_triangles: rest,
+        }),
+    }
+    entries
 }
 
 impl D3m {
@@ -196,6 +273,13 @@ impl D3m {
             num_triangles,
             material_count: body[D3M_MAT_COUNT_OFFSET],
             texture_name,
+            entries: entry_runs(
+                body,
+                materials_at,
+                mat_count,
+                extra_count,
+                num_triangles as usize,
+            ),
             vertices,
         })
     }
@@ -374,6 +458,68 @@ mod tests {
         assert_eq!(d.texture_name_str(), "");
         assert_eq!(d.vertices[0].pos, [1.0, 2.0, 3.0]);
         assert_eq!(d.vertices[2].pos, [7.0, 8.0, 9.0]);
+    }
+
+    /// The triangle count and the texture name of each entry of a mesh with these `counts`, the
+    /// materials first.
+    fn runs(mats: u8, counts: &[u16], total: u16) -> Vec<(usize, String)> {
+        let extra = counts.len() as u8 - mats;
+        let mut body = build_body_with_counts(total, mats, extra, &[b' '; 16]);
+        for (index, count) in counts.iter().enumerate() {
+            let at = D3M_COUNT_TABLE_OFFSET + 2 * index;
+            body[at..at + 2].copy_from_slice(&count.to_le_bytes());
+        }
+        let names_at = material_table_offset(mats as usize, extra as usize);
+        for index in 0..mats {
+            body[names_at + usize::from(index) * D3M_MATERIAL_LEN] = b'a' + index;
+        }
+        for _ in 0..total * 3 {
+            append_vertex(&mut body, [0.0; 3], [128; 4], [0.0; 2]);
+        }
+        let d = D3m::parse(*b"runs", &body).unwrap();
+        let sum: usize = d.entries.iter().map(|entry| entry.num_triangles).sum();
+        assert_eq!(sum, usize::from(total));
+        let later: Vec<_> = d
+            .entries
+            .iter()
+            .skip(1)
+            .filter_map(|e| e.texture_name)
+            .collect();
+        assert_eq!(later_texture_names(&body), later);
+        let name = |name: [u8; 16]| String::from_utf8_lossy(&name).trim_end().to_string();
+        d.entries
+            .iter()
+            .map(|e| {
+                (
+                    e.num_triangles,
+                    e.texture_name.map(name).unwrap_or_default(),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn each_entry_takes_its_own_run_of_triangles() {
+        let entry = |count: usize, name: &str| (count, name.to_string());
+        assert_eq!(runs(1, &[5], 5), [entry(5, "a")]);
+        assert_eq!(runs(2, &[8, 16], 24), [entry(8, "a"), entry(16, "b")]);
+        // The counts of file 4678's `c1  `.
+        assert_eq!(
+            runs(3, &[16, 16, 8], 40),
+            [entry(16, "a"), entry(16, "b"), entry(8, "c")]
+        );
+        assert_eq!(runs(1, &[10, 2], 12), [entry(10, "a"), entry(2, "")]);
+        assert_eq!(runs(0, &[4], 4), [entry(4, "")]);
+        assert_eq!(runs(0, &[], 4), [entry(4, "")]);
+    }
+
+    #[test]
+    fn entry_runs_add_up_when_the_counts_do_not() {
+        let entry = |count: usize, name: &str| (count, name.to_string());
+        assert_eq!(runs(2, &[8, 16], 10), [entry(8, "a"), entry(2, "b")]);
+        assert_eq!(runs(2, &[2, 3], 10), [entry(2, "a"), entry(8, "b")]);
+        // The reference sizes the untextured run by the rest of the total, not by its count.
+        assert_eq!(runs(1, &[2, 3], 10), [entry(2, "a"), entry(8, "")]);
     }
 
     #[test]

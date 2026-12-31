@@ -56,15 +56,20 @@ pub(super) fn only_adds(def: &ParticleGeneratorDef) -> bool {
     def.blend == ParticleBlend::Additive && def.blend_byte != ADDITIVE_BLEND_BYTE_49
 }
 
-/// Whether the mesh of `g` holds two or more elements of equal size, which can draw apart.
+/// Whether the elements of `g` can draw apart. A mesh with several parts cannot: each part already
+/// is one draw of all elements.
 pub(super) fn separable(g: &LiveGenerator) -> bool {
+    g.template.parts.len() < 2 && orders_elements(g)
+}
+
+/// Whether the mesh of `g` holds two or more elements of equal size that sort by view depth.
+pub(super) fn orders_elements(g: &LiveGenerator) -> bool {
     g.drawn_elements().len() > 1
         && depth_sorted(g)
         && matches!(
             g.def.mesh_kind,
             ParticleMeshKind::StaticMesh | ParticleMeshKind::SpriteSheet
         )
-        && g.template.parts.len() < 2
         && g.footprint.is_none()
         && !is_batched_sheet(&g.def)
         && g.sprite_frames.iter().all(|frame| {

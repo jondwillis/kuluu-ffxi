@@ -17,7 +17,7 @@ use bevy::mesh::{Indices, VertexAttributeValues};
 use bevy::prelude::*;
 use std::ops::Range;
 
-use super::draw_runs::{only_adds, separable, table_order};
+use super::draw_runs::{only_adds, orders_elements, separable, table_order};
 use super::{
     draw_distance_alpha, is_lamp_halo_def, particle_draw, CameraView, CelestialClock, DrawPriority,
     LiveGenerator, ParticleSimulator,
@@ -175,6 +175,19 @@ fn order_whole(g: &LiveGenerator, origins: &[(Vec3, u64)], mesh: &mut Mesh) {
         .copied()
         .collect();
     mesh.insert_indices(Indices::U32(ordered));
+}
+
+/// Puts the elements of a mesh with several parts in the reference order, before the parts are
+/// split. Each part keeps that order.
+pub(super) fn order_parts(
+    g: &LiveGenerator,
+    cam: CameraView,
+    clock: &CelestialClock,
+    mesh: &mut Mesh,
+) {
+    if g.template.parts.len() > 1 && orders_elements(g) {
+        order_whole(g, &drawn_origins(g, cam.pos, clock), mesh);
+    }
 }
 
 /// Records where a rebuilt generator sorts and orders its elements. For a generator with several
