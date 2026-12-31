@@ -870,9 +870,11 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // The player's own resist line, "No effect on <player>." (59), reads
         // white; another's reads cream with its row, below.
         // Event dialogue (152) and narration (190) keep the white of a Say line.
+        // Narration of mode 151 has the same row
+        // (docs/charts/chat-text-control-codes-dropped.md).
         // The Abyssea visitant light rows and zone-in notice (146) read white
         // (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
-        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 146 | 152 | 157 | 190 | 191) => {
+        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 146 | 151 | 152 | 157 | 190 | 191) => {
             Color::WHITE
         }
         Some(10) => Color::srgb_u8(255, 184, 201),
@@ -883,7 +885,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // chat backdrop.
         Some(121 | 127 | 129 | 136 | 138 | 140) => ECHO_TEXT_COLOR,
         Some(131) => REWARD_MESSAGE_COLOR,
-        Some(123) => REFUSAL_MESSAGE_COLOR,
+        // Modes 124 to 126 share the colour entry of the refusal line (123)
+        // (docs/charts/chat-text-control-codes-dropped.md).
+        Some(123..=126) => REFUSAL_MESSAGE_COLOR,
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
         // The fighter's own view: a monster's miss on the player (29) is white, a
@@ -2042,20 +2046,29 @@ fn insert_replaced_icon(segments: &mut Vec<(String, Color)>, line: &ChatLine) {
     segments.insert(at, (INFO_SEGMENT.to_string(), Color::WHITE));
 }
 
-/// The channel whose Font Colors row colours a line. The reference draws a
-/// linkshell message (mode 205) in the Linkshell 1 colour
-/// (docs/chat-moogle-macro-paired-observations-20261222.json); mode 217 is the
-/// same message of the No.2 shell.
+/// The channel whose Font Colors row colours a line. A game message whose mode
+/// a Chat row lists draws as that row's own chat, as the reference draws a
+/// linkshell message, mode 205
+/// (docs/chat-moogle-macro-paired-observations-20261222.json). A mode with a
+/// colour of its own in [`game_message_color`] keeps it.
 fn colour_channel(channel: ChatChannel) -> ChatChannel {
-    match channel {
-        ChatChannel::GameMessage {
-            log_mode: Some(205),
-        } => ChatChannel::Linkshell,
-        ChatChannel::GameMessage {
-            log_mode: Some(217),
-        } => ChatChannel::Linkshell2,
-        other => other,
+    use crate::hud::config_submenu::CHAT_ROWS;
+    let ChatChannel::GameMessage { log_mode } = channel else {
+        return channel;
+    };
+    if game_message_color(log_mode).is_some() {
+        return channel;
     }
+    CHAT_ROWS
+        .iter()
+        .find(|row| row.channels.contains(&channel))
+        .and_then(|row| {
+            row.channels
+                .iter()
+                .find(|c| !matches!(c, ChatChannel::GameMessage { .. }))
+        })
+        .copied()
+        .unwrap_or(channel)
 }
 
 /// The colour a line's own text takes before its spans and phrase markers.
@@ -3244,11 +3257,39 @@ mod tests {
         assert_eq!(game_message_color(Some(146)), Some(Color::WHITE));
     }
 
-    /// 151 is the mode the reference prints narration with. Its logs draw the 190 entry and no
-    /// 151 line, so 151 has no observed colour.
     #[test]
-    fn narration_print_mode_151_has_no_observed_colour() {
-        assert_eq!(game_message_color(Some(151)), None);
+    fn modes_of_zone_text_draw_in_the_colour_of_their_row() {
+        let game = |mode| ChatChannel::GameMessage {
+            log_mode: Some(mode),
+        };
+        let base = |channel, palette: Option<&ChatPalette>| {
+            let line = ChatLine {
+                channel,
+                ..Default::default()
+            };
+            line_base(&line, palette)
+        };
+        let edited = Color::srgb_u8(1, 2, 3);
+        for (mode, channel) in [
+            (13, ChatChannel::Party),
+            (14, ChatChannel::Linkshell),
+            (15, ChatChannel::Emote),
+            (205, ChatChannel::Linkshell),
+            (214, ChatChannel::Linkshell2),
+            (217, ChatChannel::Linkshell2),
+        ] {
+            assert_eq!(base(game(mode), None), base(channel, None), "mode {mode}");
+            let palette = ChatPalette(vec![(channel, edited)]);
+            assert_eq!(
+                base(game(mode), Some(&palette)),
+                base(channel, Some(&palette)),
+                "mode {mode} follows an edit of its row"
+            );
+        }
+        assert_eq!(game_message_color(Some(151)), Some(Color::WHITE));
+        for mode in 124..=126 {
+            assert_eq!(game_message_color(Some(mode)), Some(REFUSAL_MESSAGE_COLOR));
+        }
     }
 
     #[test]

@@ -425,12 +425,21 @@ fn both_windows_shrink_at_the_level_rate_by_default() {
 #[test]
 fn a_line_without_chat_channel_follows_the_row_that_lists_its_mode() {
     for (mode, row) in [
+        (13, ChatChannel::Party),
+        (14, ChatChannel::Linkshell),
+        (15, ChatChannel::Emote),
+        (151, game(152)),
         (205, ChatChannel::Linkshell),
         (208, ChatChannel::Emote),
+        (214, ChatChannel::Linkshell2),
         (217, ChatChannel::Linkshell2),
     ] {
         assert!(LogRoute::initial(LogWindow::Two).shows(game(mode)));
         assert!(!LogRoute::initial(LogWindow::One).shows(game(mode)));
         assert!(!LogRoute::new(|r| !lists(row)(r), true).shows(game(mode)));
+    }
+    for mode in 124..=126 {
+        assert!(LogRoute::initial(LogWindow::One).shows(game(mode)));
+        assert!(!LogRoute::initial(LogWindow::Two).shows(game(mode)));
     }
 }
