@@ -998,7 +998,15 @@ pub fn update_menu_help_bar(
             Some(BarContent {
                 title: "Search".to_string(),
                 counter: None,
-                hint: crate::hud::player_search::area_help(mode).to_string(),
+                hint: crate::hud::player_search::area_help(
+                    mode,
+                    sources
+                        .search_areas
+                        .as_deref()
+                        .and_then(|table| table.0.as_ref()),
+                    scene.snapshot.zone_id,
+                )
+                .to_string(),
             }),
             false,
         ),
@@ -1769,6 +1777,7 @@ pub struct HelpSources<'w> {
     automaton_screen: Option<Res<'w, crate::hud::automaton_equipment::AutomatonScreen>>,
     blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
     search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
+    search_areas: Option<Res<'w, crate::hud::player_search::SearchAreaTable>>,
     search_criteria: Option<Res<'w, crate::hud::search_criteria::SearchCriteriaText>>,
     status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
     friend_list: Option<Res<'w, crate::hud::friend_list::FriendListState>>,

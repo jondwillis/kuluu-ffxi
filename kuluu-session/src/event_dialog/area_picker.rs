@@ -56,7 +56,10 @@ fn offered(table: Vec<PassageZone>, picker: AreaPicker) -> Option<AreaPickList> 
             level: zone.level,
         })
         .collect();
-    Some(AreaPickList { zones })
+    Some(AreaPickList {
+        zones,
+        belligerency: picker.belligerency,
+    })
 }
 
 #[cfg(test)]

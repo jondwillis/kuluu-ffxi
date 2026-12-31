@@ -257,7 +257,9 @@ Question: which second state does the key turn on in the list of Search, Area?
 
 Rule:
 
-- The list (`arealist`) has two states. Both start with the rows Current Area, Current Region and All Areas.
+- The list (`arealist`) has two states. In Search, Area both start with the rows Current Area, Current Region and All Areas.
+- Current Region is listed only when the region of the player has more than one zone. The count takes every zone of the
+  region, visited or not. A player in a zone of no region has no Current Region row either.
 - In the first state each region with a listed zone has one row, with the count of its zones. Enter opens the zones of that region.
 - In the second state the zones of all those regions follow each other, in the order of the regions. No row names a region.
 - The key changes the state, with 13. The cursor goes to the first row and the list to its top.
@@ -267,19 +269,26 @@ Rule:
 - The same list has five uses, and the key works in two of them. One is Search, Area. The other is the zone list of an event.
 - Three uses are always in the second state, and the key is silent there. They are the Belligerency zones of an event,
   the Monstrosity list of Search, and a list of 12 rows.
+- An event opens both its zone lists with opcode `0xCC` case `0x10`. The mode operand at +4 picks the list: zero is the
+  ordinary list, any other value is the Belligerency list.
+- The zone list of an event has no scope rows. It shares the stored state with Search, Area. Cancel on its first page closes it.
+- Both lists of an event keep the zones of the passage table that are large enough for the size operand. 0xFF asks for no size.
+  The Belligerency list also needs a Belligerency cap.
+- The Monstrosity list draws the scope rows, under the Current Region rule, and then its zones.
 
 Read from: handler `0x10210510`, rebuild `0x10210200`, scope rows `0x1020FB80`, region rows `0x1020FEA0`, zone rows `0x10210040`,
 zone filter `0x10107240`, open `0x102103F0`, close `0x10210410`, option table `0x101951C0`. The other uses open from `0x102107E0`,
-`0x10210820` and `0x102109B0`.
+`0x10210820` and `0x102109B0`. Region of a zone `0x1020BC90`, its zone count `0x1020FD60`, the event opcode `0x100B9D90`,
+passage table `0x1020FDA0`.
 
 Kuluu: `AreaListView` and `area_rows` in `kuluu-render-windows/src/hud/player_search.rs`, the key in `search_key` of
 `text_input/player_search.rs`, and the stored state in `sync_config_store` of `config_pages.rs`, for each character.
+The zone list of an event is `event_area_rows`, with `hud/event_area_picker.rs` and `text_input/dialog/area_picker.rs`.
 
 Unknowns:
 
-- Kuluu has no window key in the zone list of an event. Its snapshot does not tell the ordinary list from the Belligerency list.
-- The Belligerency list has no region rows in the reference. Kuluu draws them.
-- The reference draws Current Region only when the region of the player has more than one zone. Kuluu always draws it.
+- The Monstrosity list of Kuluu draws only its scope rows, and always all three.
+- No trial drew a zone list of an event with the window key, or a Search list without Current Region.
 - The list of 12 rows was taken for Unity from its callers. No trial named it.
 - That option `0x45` is kept for each character was taken from the other options of the same table.
 
@@ -298,16 +307,18 @@ Rule:
 - Enter plays 2 and opens the File Slot window (`chswin`) for Load or Save. Cancel there comes back to the box.
   After a finished load or save the characters have the keys.
 - A pointer press on the box while the characters have the keys acts as the key.
+- The File Slot window has the menu sounds: a move of the cursor plays 1, Enter plays 2, and Cancel plays 3.
 - On the characters a move plays 1, Enter plays 2, and Cancel plays 3. Enter on an empty place plays 4, also in the Delete Character list.
 
 Read from: characters `0x10243670` with open `0x10242F20`, pointer `0x10242E30`, box `0x102464D0` with open `0x10246480`,
 play list `0x10244C00`, delete list `0x1023C840`, File Slot `0x10246610`, end of a task `0x1024520B`, window sounds `0x101196F0`.
+Pointer press on the box `0x10242E30`.
 
 Kuluu: `roster_keys_system` in `launcher_ui/lobby/roster/input.rs`, with `OptionsRows` and `start` in `settings_mgmt.rs`.
 The key is Numpad + or the second pad button.
 
 Unknowns:
 
-- A pointer press on Load or Save acts at once in Kuluu. In the reference the first press only gives the keys to the box.
-- The File Slot window plays no menu sounds in Kuluu.
+- Which row of the box the pointer then lights, before the next pointer movement, was not read. Kuluu keeps the row of the box.
+- The sounds of the question box and the notice of the File Slot flow were not read.
 - The lobby of the reference took Numpad + in a trial. Its other keyboard layouts were not tried there.

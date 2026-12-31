@@ -48,8 +48,7 @@ pub(crate) use widescan_dots::update_map_widescan_dots;
 
 use crate::hud::layout::{HudPlace, HudRegion};
 pub use crate::hud::map_change::{
-    area_pick_rows, change_map_rows, ChangeMapCatalog, ChangeMapChoice, ChangeMapPage,
-    ChangeMapRow, ChangeMapStep,
+    change_map_rows, ChangeMapCatalog, ChangeMapChoice, ChangeMapPage, ChangeMapRow, ChangeMapStep,
 };
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, theme};

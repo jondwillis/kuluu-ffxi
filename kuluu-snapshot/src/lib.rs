@@ -4821,6 +4821,16 @@ impl DialogState {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AreaPickList {
     pub zones: Vec<AreaPickZone>,
+    /// The event opened the Belligerency list, which has no region rows.
+    pub belligerency: bool,
+}
+
+impl AreaPickList {
+    /// The level of `zone`'s row, or `None` when the window does not offer it.
+    pub fn level(&self, zone: u16) -> Option<u8> {
+        let row = self.zones.iter().find(|row| row.zone == zone)?;
+        Some(row.level)
+    }
 }
 
 /// One zone of an [`AreaPickList`]: its id and the level its row shows.

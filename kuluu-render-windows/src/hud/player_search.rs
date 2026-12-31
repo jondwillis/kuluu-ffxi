@@ -9,8 +9,9 @@
 //! another zone (docs/slash-command-november-followup-observations.json
 //! `player_search`).
 //!
-//! The area list carries three scope rows and then one row per region the
-//! character has visited a zone of, with that count. Enter on a region row
+//! The area list carries the scope rows and then one row per region the
+//! character has visited a zone of, with that count. Current Region is one of
+//! them only when the player's region holds more than one zone. Enter on a region row
 //! opens its zone list in place of the area list. The five-row list scrolls
 //! with its cursor. The regions and zone names are read from the install
 //! ([`SearchAreaTable`]); the visited zones come from the zone-in packet.
@@ -36,7 +37,9 @@ use bevy::prelude::*;
 use ffxi_dat::search_regions::SearchAreas;
 use kuluu_render_ui::list_cursor::ListViewport;
 use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, RowBudget, UncutCard};
-use kuluu_snapshot::{PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot};
+use kuluu_snapshot::{
+    AreaPickList, PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot,
+};
 
 use super::layout::{HudPlace, HudRegion};
 use super::list_hover::ListHover;
@@ -234,7 +237,7 @@ pub enum SearchArea {
 }
 
 impl SearchArea {
-    /// The scope rows in the reference's order. The region rows follow.
+    /// Every scope row in the reference's order. [`scope_rows`] gives those a list holds.
     pub const ROWS: [Self; 3] = [Self::CurrentArea, Self::CurrentRegion, Self::AllAreas];
 
     pub fn label(self) -> &'static str {
@@ -242,6 +245,14 @@ impl SearchArea {
             Self::CurrentArea => "Current Area",
             Self::CurrentRegion => "Current Region",
             Self::AllAreas => "All Areas",
+        }
+    }
+
+    pub fn help(self) -> &'static str {
+        match self {
+            Self::CurrentArea => AREA_HELP,
+            Self::CurrentRegion => CURRENT_REGION_HELP,
+            Self::AllAreas => ALL_AREAS_HELP,
         }
     }
 
@@ -255,7 +266,7 @@ impl SearchArea {
 }
 
 /// The loaded Search area tables, or `None` without an install. Without
-/// them the area list holds only its scope rows.
+/// them the area list holds only its scope rows, all three.
 #[derive(Resource, Default)]
 pub struct SearchAreaTable(pub Option<SearchAreas>);
 
@@ -282,12 +293,36 @@ pub enum AreaListView {
 }
 
 impl AreaListView {
+    /// The view of an event's zone window. Its Belligerency list has no region rows
+    /// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+    pub fn for_event(self, belligerency: bool) -> Self {
+        if belligerency {
+            Self::Zones
+        } else {
+            self
+        }
+    }
+
     pub fn other(self) -> Self {
         match self {
             Self::Regions => Self::Zones,
             Self::Zones => Self::Regions,
         }
     }
+}
+
+/// The scope rows of the area list for a player in `zone`. Current Region stands only when the
+/// region of `zone` holds more than one zone, visited or not
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list). Without the tables all three stand.
+pub fn scope_rows(table: Option<&SearchAreas>, zone: Option<u16>) -> Vec<SearchArea> {
+    let has_region = table.is_none_or(|table| {
+        zone.and_then(|zone| table.region_of(zone))
+            .is_some_and(|region| table.regions()[region].zones.len() > 1)
+    });
+    SearchArea::ROWS
+        .into_iter()
+        .filter(|area| has_region || *area != SearchArea::CurrentRegion)
+        .collect()
 }
 
 /// The rows of the area list: the scope rows, then every region with a
@@ -297,25 +332,58 @@ pub fn area_rows(
     snapshot: &SceneSnapshot,
     view: AreaListView,
 ) -> Vec<AreaRow> {
-    let mut rows: Vec<AreaRow> = SearchArea::ROWS
-        .iter()
-        .copied()
+    let mut rows: Vec<AreaRow> = scope_rows(table, snapshot.zone_id)
+        .into_iter()
         .map(AreaRow::Scope)
         .collect();
     if let Some(table) = table {
-        let regions = table.listed_regions(|zone| snapshot.zone_visited(zone));
-        for (region, count) in regions {
-            match view {
-                AreaListView::Regions => rows.push(AreaRow::Region { region, count }),
-                AreaListView::Zones => rows.extend(
-                    zone_rows(table, region, snapshot)
-                        .into_iter()
-                        .map(AreaRow::Zone),
-                ),
-            }
-        }
+        rows.extend(region_or_zone_rows(table, view, |zone| {
+            snapshot.zone_visited(zone)
+        }));
     }
     rows
+}
+
+/// Every region with a `listed` zone, or the listed zones of every region, in region order.
+fn region_or_zone_rows(
+    table: &SearchAreas,
+    view: AreaListView,
+    listed: impl Fn(u16) -> bool + Copy,
+) -> Vec<AreaRow> {
+    let regions = table.listed_regions(listed).into_iter();
+    match view {
+        AreaListView::Regions => regions
+            .map(|(region, count)| AreaRow::Region { region, count })
+            .collect(),
+        AreaListView::Zones => regions
+            .flat_map(|(region, _)| table.listed_zones(region, listed))
+            .map(AreaRow::Zone)
+            .collect(),
+    }
+}
+
+/// The rows of an event's zone window: those of the area list without its scope rows, over the
+/// zones the event offers. `opened` is the region whose zones it shows
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+pub fn event_area_rows(
+    table: Option<&SearchAreas>,
+    offered: &AreaPickList,
+    view: AreaListView,
+    opened: Option<usize>,
+    visited: impl Fn(u16) -> bool,
+) -> Vec<AreaRow> {
+    let Some(table) = table else {
+        return Vec::new();
+    };
+    let listed = |zone: u16| visited(zone) && offered.level(zone).is_some();
+    match opened {
+        Some(region) => table
+            .listed_zones(region, listed)
+            .into_iter()
+            .map(AreaRow::Zone)
+            .collect(),
+        None => region_or_zone_rows(table, view.for_event(offered.belligerency), &listed),
+    }
 }
 
 /// The zones of `region`'s zone list: the visited ones, in table order.
@@ -349,19 +417,18 @@ pub fn area_list_open(mode: &InputMode) -> bool {
 /// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
 /// `monstrosity_rows`).
 pub fn scope_help(cursor: usize) -> &'static str {
-    match SearchArea::ROWS.get(cursor) {
-        Some(SearchArea::CurrentRegion) => CURRENT_REGION_HELP,
-        Some(SearchArea::AllAreas) => ALL_AREAS_HELP,
-        Some(SearchArea::CurrentArea) | None => AREA_HELP,
-    }
+    SearchArea::ROWS
+        .get(cursor)
+        .map_or(AREA_HELP, |area| area.help())
 }
 
 /// The help line while the area list is open: the cursor row's, and a zone list's own.
-pub fn area_help(mode: &InputMode) -> &'static str {
+pub fn area_help(mode: &InputMode, table: Option<&SearchAreas>, zone: Option<u16>) -> &'static str {
     search_stack(mode)
         .filter(|stack| stack.search_zones.is_none())
         .and_then(|stack| stack.search_area)
-        .map_or(AREA_HELP, |focus| scope_help(focus.cursor))
+        .and_then(|focus| scope_rows(table, zone).get(focus.cursor).copied())
+        .map_or(AREA_HELP, SearchArea::help)
 }
 
 /// True while a list opened from the Search rows takes the keys beside them. Those rows then
@@ -1750,7 +1817,7 @@ mod tests {
     fn the_area_list_help_follows_its_cursor_row() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Search);
-        let help = |stack: &MenuStack| area_help(&InputMode::Menu(stack.clone()));
+        let help = |stack: &MenuStack| area_help(&InputMode::Menu(stack.clone()), None, None);
         for (cursor, want) in [
             (0, AREA_HELP),
             (1, "Search current region."),
@@ -1817,6 +1884,7 @@ mod tests {
             bits[usize::from(*zone) / 8] |= 1 << (zone % 8);
         }
         SceneSnapshot {
+            zone_id: Some(107),
             zones_visited: bits,
             ..Default::default()
         }
@@ -1939,6 +2007,62 @@ mod tests {
             3,
             "no install, no regions"
         );
+    }
+
+    #[test]
+    fn current_region_is_listed_only_for_a_region_of_more_than_one_zone() {
+        let table = table();
+        let full = SearchArea::ROWS.to_vec();
+        let short = [SearchArea::CurrentArea, SearchArea::AllAreas];
+        assert_eq!(scope_rows(Some(&table), Some(233)), full, "nothing visited");
+        assert_eq!(scope_rows(Some(&table), Some(301)), short, "one zone");
+        assert_eq!(scope_rows(Some(&table), Some(999)), short, "no region");
+        assert_eq!(scope_rows(Some(&table), None), short);
+        assert_eq!(scope_rows(None, Some(301)), full);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        stack.search_area = Some(ListFocus { cursor: 1, top: 0 });
+        let mode = InputMode::Menu(stack);
+        assert_eq!(area_help(&mode, Some(&table), Some(301)), ALL_AREAS_HELP);
+        assert_eq!(
+            area_help(&mode, Some(&table), Some(107)),
+            CURRENT_REGION_HELP
+        );
+    }
+
+    #[test]
+    fn an_event_zone_window_lists_regions_or_zones_and_belligerency_only_zones() {
+        let table = table();
+        let mut offered = AreaPickList {
+            zones: [(230, 3), (232, 5), (233, 8), (107, 1)]
+                .map(|(zone, level)| kuluu_snapshot::AreaPickZone { zone, level })
+                .to_vec(),
+            belligerency: false,
+        };
+        let visited = |zone: u16| zone != 233;
+        let rows = |offered: &AreaPickList, view, opened| {
+            event_area_rows(Some(&table), offered, view, opened, visited)
+        };
+        let regions = [
+            AreaRow::Region {
+                region: 0,
+                count: 2,
+            },
+            AreaRow::Region {
+                region: 11,
+                count: 1,
+            },
+        ];
+        let zones = [AreaRow::Zone(230), AreaRow::Zone(232), AreaRow::Zone(107)];
+        assert_eq!(rows(&offered, AreaListView::Regions, None), regions);
+        assert_eq!(rows(&offered, AreaListView::Zones, None), zones);
+        assert_eq!(
+            rows(&offered, AreaListView::Regions, Some(0)),
+            zones[..2],
+            "one region's zones"
+        );
+        offered.belligerency = true;
+        assert_eq!(rows(&offered, AreaListView::Regions, None), zones);
     }
 
     #[test]

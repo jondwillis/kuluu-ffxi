@@ -6,7 +6,6 @@ use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::dialog::{DialogChoiceActivated, DialogPresentationSet};
 use kuluu_render::hud::event_item_help::{row_item, EventItemHelpPage};
-use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
 use kuluu_render::mog_layout_view::LayoutControl;
 use kuluu_render::zone_doors::MogHouseExitChosen;
@@ -326,7 +325,7 @@ pub(crate) fn dialog_input_system(
     layout_view: Option<Res<kuluu_render::mog_layout_view::MogLayoutView>>,
     mut cues: DialogCues,
     exit_hold: Option<Res<MogHouseExitHold>>,
-    change_map: Option<Res<ChangeMapCatalog>>,
+    mut area_window: area_picker::AreaWindow,
     mut help_page: Option<ResMut<EventItemHelpPage>>,
     options: Option<Res<ClientOptions>>,
 ) {
@@ -416,15 +415,21 @@ pub(crate) fn dialog_input_system(
             }
             continue;
         }
-        if area_picker::area_picker_key(
-            &ev.logical_key,
+        match area_picker::area_picker_key(
+            ev,
+            events.held.as_deref(),
             &bindings,
             cursor,
             &scene_state.snapshot,
-            change_map.as_deref(),
+            &mut area_window,
             &cmd_tx.0,
         ) {
-            continue;
+            area_picker::AreaKey::Ignored => {}
+            area_picker::AreaKey::Used => continue,
+            area_picker::AreaKey::Switched => {
+                cues.play(|t| t.ui_window_switch);
+                continue;
+            }
         }
         let row_before = cursor.cursor;
         let list = sounding_rows(scene_state.snapshot.dialog.as_ref()).cloned();

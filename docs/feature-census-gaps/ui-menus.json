@@ -209,37 +209,64 @@
    "family": "ui-menus",
    "scenario": "Zone list of an event: the window key swaps regions and zones, and the Belligerency list has no region rows",
    "feature_id": "ui-menus.zone-list-of-an-event-the-window-key-swa-eaf065",
-   "state": "open",
+   "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.41",
    "chart_game": "30261102_0",
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
-   "basis": "Static read (0x10210510, 0x102107E0). Kuluu ignores the key there and draws region rows for both lists. The snapshot does not tell the two lists apart.",
-   "reachability": "An event that opens the zone list, for example a Campaign teleport, with a sound log."
+   "basis": "Static read (0x100B9D90, 0x102107E0, 0x10210200, 0x10210510). Both lists open from 0xCC case 0x10; its mode operand is carried as AreaPickList.belligerency. Built under kuluu-next-dwfc.6.41, not yet compiled. No trial.",
+   "reachability": "An event that opens the zone list, for example a Campaign teleport, with a sound log.",
+   "chart_kuluu": "same"
   },
   {
    "family": "ui-menus",
    "scenario": "Search area list: Current Region is listed only when the region has more than one zone",
    "feature_id": "ui-menus.search-area-list-current-region-is-liste-0712b5",
-   "state": "open",
+   "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.41",
    "chart_game": "30261102_0",
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
-   "basis": "Static read (0x1020BC90, 0x1020FD60). Kuluu always lists the row.",
-   "reachability": "Shared server; Search, Area in a zone whose region has one zone."
+   "basis": "Static read (0x1020BC90, 0x1020FD60): the count takes every zone of the region, visited or not. Built under kuluu-next-dwfc.6.41, not yet compiled. No trial.",
+   "reachability": "Shared server; Search, Area in a zone whose region has one zone.",
+   "chart_kuluu": "same"
   },
   {
    "family": "ui-menus",
    "scenario": "Character selection: a pointer press on Load or Save, and the menu sounds of the File Slot window",
    "feature_id": "ui-menus.character-selection-a-pointer-press-on-l-144825",
-   "state": "open",
+   "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.41",
    "chart_game": "30261102_0",
    "chart": "docs/charts/ui-menus-window-key-panes.md#character-selection",
-   "basis": "Static read (0x10242E30, 0x10246610). The first press gives the keys to the box in the reference; Kuluu acts at once. The File Slot window is silent in Kuluu.",
-   "reachability": "Lobby provider with proxy-only characters, with a sound log."
+   "basis": "Static read (0x10242E30, 0x10246610, 0x101196F0). Built under kuluu-next-dwfc.6.41, not yet compiled. No trial.",
+   "reachability": "Lobby provider with proxy-only characters, with a sound log.",
+   "chart_kuluu": "same"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Search, Monstrosity: the list draws the zones under the scope rows, and Current Region only for a region of more than one zone",
+   "feature_id": "ui-menus.search-monstrosity-the-list-draws-the-zo-ad9ab3",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.41",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
+   "chart_game": "30261102_0",
+   "basis": "Static read (0x10210200, 0x10210040, 0x1020FD60); docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json saw a zone row (Uleguerand Range). Kuluu draws the three scope rows only.",
+   "reachability": "Shared server; Search, Monstrosity on a character that visited a zone with a Belligerency cap."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Zone list of an event: move, confirm and cancel sounds",
+   "feature_id": "ui-menus.zone-list-of-an-event-move-confirm-and-c-8da196",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.41",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
+   "chart_game": "30261102_0",
+   "basis": "Static read (0x10210510 plays the confirm sound; the window framework plays move and cancel, 0x101196F0). The Kuluu dialog handler returns before its cue code for this window; no sound log taken.",
+   "reachability": "Feretory Odyssean Passage, with a sound log."
   }
  ]
 }

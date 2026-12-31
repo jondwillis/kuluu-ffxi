@@ -19,9 +19,12 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input::ButtonState;
 use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
+use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
+use bevy::picking::pointer::PointerButton;
 use bevy::prelude::*;
 use bevy::text::LetterSpacing;
+use bevy::ui::Pressed;
 use bevy::ui_widgets::{Activate, Button};
 use kuluu_render::hud::style::{self, space, text_size, Length};
 use kuluu_render::hud::typography::MenuLabelFace;
@@ -171,6 +174,50 @@ fn return_to_options_system(
 #[derive(Component, Debug, Clone, Copy)]
 pub(super) struct ListButton(pub(super) SettingsMode);
 
+/// A pointer press on a Load or Save pill. While the characters have the keys, a press only
+/// acts as the window key
+/// (docs/charts/ui-menus-window-key-panes.md#character-selection).
+#[derive(Resource, Default)]
+pub(super) struct BoxPress {
+    /// The box had the keys when the frame began, before any press in it.
+    had_keys: bool,
+    /// The held press came while it did not, so its click opens nothing.
+    first: bool,
+    /// The roster has still to act on that press.
+    pending: bool,
+}
+
+#[cfg(test)]
+impl BoxPress {
+    /// A press that came while the characters had the keys.
+    pub(super) fn press_first(&mut self) {
+        self.first = true;
+        self.pending = true;
+    }
+}
+
+/// Notes the box's state ahead of the frame's pointer events, and drops the last press once no
+/// pill is held.
+fn note_box_keys(
+    focus: Res<InputFocus>,
+    pills: Query<(Entity, Has<Pressed>), With<ListButton>>,
+    mut press: ResMut<BoxPress>,
+) {
+    press.had_keys = focus.get().is_some_and(|e| pills.contains(e));
+    press.pending = false;
+    if !pills.iter().any(|(_, held)| held) {
+        press.first = false;
+    }
+}
+
+/// Records a primary press on a pill for [`start`] and the roster.
+fn press_pill(ev: On<PointerPress>, mut press: ResMut<BoxPress>) {
+    if ev.button == PointerButton::Primary && !press.had_keys {
+        press.first = true;
+        press.pending = true;
+    }
+}
+
 /// The Load and Save pills as the two rows of the roster's Options box. The
 /// box has the keys while one of them has the focus.
 #[derive(SystemParam)]
@@ -180,6 +227,7 @@ pub(super) struct OptionsRows<'w, 's> {
     visible: Option<ResMut<'w, InputFocusVisible>>,
     /// The row the box was left on. A new roster has new pills, so it starts on Load.
     kept: Local<'s, Option<Entity>>,
+    press: Option<ResMut<'w, BoxPress>>,
 }
 
 impl OptionsRows<'_, '_> {
@@ -194,6 +242,13 @@ impl OptionsRows<'_, '_> {
             *self.kept = held;
         }
         held.is_some()
+    }
+
+    /// Whether a pill was pressed while the characters had the keys, once for each such press.
+    pub(super) fn take_press(&mut self) -> bool {
+        self.press
+            .as_deref_mut()
+            .is_some_and(|press| std::mem::take(&mut press.pending))
     }
 
     pub(super) fn take_keys(&mut self) {
@@ -250,6 +305,11 @@ impl Plugin for SettingsManagementPlugin {
     fn build(&self, app: &mut App) {
         super::composition::provide_step(app, super::composition::LauncherStep::SettingsManagement);
         app.add_message::<LauncherNav>()
+            .init_resource::<BoxPress>()
+            .add_systems(
+                First,
+                note_box_keys.run_if(in_state(LauncherState::CharList)),
+            )
             .add_systems(
                 OnEnter(LauncherState::SettingsSlots),
                 (spawn_picker, hide_roster_options),
@@ -276,7 +336,12 @@ impl Plugin for SettingsManagementPlugin {
             )
             .add_systems(
                 Update,
-                (picker_keys_system, light_focused_answer, picker_help_system)
+                (
+                    picker_keys_system,
+                    light_focused_answer,
+                    picker_help_system,
+                    picker_cue_system,
+                )
                     .chain()
                     .run_if(in_state(LauncherState::SettingsSlots)),
             )
@@ -340,6 +405,7 @@ pub(super) fn spawn_list_button_pills(panel: &mut ChildSpawnerCommands) {
                     false,
                 )
                 .insert((ListButton(mode), Button, TabIndex(0), Hovered::default()))
+                .observe(press_pill)
                 .observe(move |_ev: On<Activate>, mut commands: Commands| {
                     commands.run_system_cached_with(start, mode);
                 });
@@ -474,8 +540,9 @@ fn start(
     mut default_name: ResMut<DefaultCharName>,
     mut next: ResMut<NextState<LauncherState>>,
     mut cues: LobbyCues,
+    press: Option<Res<BoxPress>>,
 ) {
-    if !list_has_the_input(state.get(), prompt.as_deref()) {
+    if !list_has_the_input(state.get(), prompt.as_deref()) || press.is_some_and(|p| p.first) {
         return;
     }
     let pressed_row = mode != SettingsMode::Reset;
@@ -691,7 +758,9 @@ fn pick_row(
     mut notice: ResMut<PendingLobbyNotice>,
     mut next: ResMut<NextState<LauncherState>>,
     dat: Option<Res<DatRootRes>>,
+    mut cues: LobbyCues,
 ) {
+    cues.play(Cue::Confirm);
     task.row = row_kind.index();
     let dat = dat.as_deref();
     let slot = match row_kind {
@@ -748,6 +817,7 @@ fn picker_keys_system(
     mut visible: ResMut<InputFocusVisible>,
     mut next: ResMut<NextState<LauncherState>>,
     state: Res<State<LauncherState>>,
+    mut cues: LobbyCues,
 ) {
     if state.is_changed() {
         events.clear();
@@ -761,6 +831,7 @@ fn picker_keys_system(
             Key::ArrowUp => -1,
             Key::ArrowDown => 1,
             Key::Escape => {
+                cues.play(Cue::Cancel);
                 back.0 = Some(task.mode);
                 next.set(LauncherState::CharList);
                 return;
@@ -776,6 +847,28 @@ fn picker_keys_system(
             focus.set(e, FocusCause::Navigated);
             visible.0 = true;
         }
+    }
+}
+
+/// Sounds each move of the File Slot window's cursor, whatever moved it.
+fn picker_cue_system(
+    focus: Res<InputFocus>,
+    state: Res<State<LauncherState>>,
+    rows: Query<&PickerRow>,
+    mut last: Local<Option<usize>>,
+    mut cues: LobbyCues,
+) {
+    if state.is_changed() {
+        *last = None;
+    }
+    let Some(row) = focus.get().and_then(|e| rows.get(e).ok()) else {
+        return;
+    };
+    if last
+        .replace(row.index())
+        .is_some_and(|was| was != row.index())
+    {
+        cues.play(Cue::Move);
     }
 }
 
@@ -1117,6 +1210,64 @@ mod tests {
             app.update();
             let focused = app.world().resource::<InputFocus>().get();
             assert_eq!(focused, (!prompt_open).then_some(load));
+        }
+    }
+
+    #[test]
+    fn a_press_on_a_pill_opens_nothing_until_the_box_has_the_keys() {
+        for had_keys in [false, true] {
+            let mut app = App::new();
+            app.add_plugins(bevy::state::app::StatesPlugin)
+                .insert_state(LauncherState::CharList)
+                .init_resource::<DefaultCharName>()
+                .init_resource::<InputFocus>()
+                .init_resource::<BoxPress>()
+                .insert_resource(CharListData(vec![CharSlot::default()]))
+                .insert_resource(CharCursor(0))
+                .add_systems(First, note_box_keys);
+            let pill = app
+                .world_mut()
+                .spawn((ListButton(SettingsMode::Save), Pressed))
+                .id();
+            if had_keys {
+                app.world_mut()
+                    .resource_mut::<InputFocus>()
+                    .set(pill, FocusCause::Navigated);
+            }
+            app.update();
+            let mut press = app.world_mut().resource_mut::<BoxPress>();
+            assert_eq!(press.had_keys, had_keys);
+            press.first = !had_keys;
+            app.world_mut()
+                .run_system_cached_with(start, SettingsMode::Save)
+                .unwrap();
+            app.world_mut().flush();
+            assert_eq!(app.world().contains_resource::<SettingsTask>(), had_keys);
+            app.world_mut().entity_mut(pill).remove::<Pressed>();
+            app.update();
+            assert!(!app.world().resource::<BoxPress>().first);
+        }
+    }
+
+    #[test]
+    fn the_file_slot_window_sounds_each_move_of_its_cursor() {
+        use super::super::lobby::cues;
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .insert_state(LauncherState::SettingsSlots)
+            .init_resource::<InputFocus>()
+            .add_systems(Update, picker_cue_system);
+        cues::capture(&mut app);
+        let rows: Vec<Entity> = PickerRow::ALL
+            .into_iter()
+            .map(|row| app.world_mut().spawn(row).id())
+            .collect();
+        for (row, sounds) in [(0, &[][..]), (1, &[1][..]), (1, &[][..]), (0, &[1][..])] {
+            app.world_mut()
+                .resource_mut::<InputFocus>()
+                .set(rows[row], FocusCause::Navigated);
+            app.update();
+            assert_eq!(cues::played(&mut app), sounds, "row {row}");
         }
     }
 

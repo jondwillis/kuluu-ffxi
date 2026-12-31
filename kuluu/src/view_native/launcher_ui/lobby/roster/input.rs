@@ -1,6 +1,7 @@
 //! Roster input: keys and pad move the grid cursor, Enter chooses the slot
 //! and Escape returns to the title menu. The window key goes to the Options
-//! box and back (docs/charts/ui-menus-window-key-panes.md#character-selection).
+//! box and back, and a first pointer press on the box acts as that key
+//! (docs/charts/ui-menus-window-key-panes.md#character-selection).
 
 use bevy::input::keyboard::KeyboardInput;
 use bevy::prelude::*;
@@ -40,7 +41,11 @@ pub(super) fn roster_keys_system(
     if prompt.0 || !entered.is_empty() || from_prompt {
         return;
     }
-    for key in pressed {
+    let pointed = options.take_press().then_some(ListKey::Window);
+    if pointed.is_some() {
+        options.give_keys_back();
+    }
+    for key in pointed.into_iter().chain(pressed) {
         if options.have_keys() {
             match key {
                 ListKey::Window | ListKey::Menu(LobbyKey::Cancel) => {
@@ -135,7 +140,7 @@ mod tests {
     use super::super::view::RosterRoot;
     use super::*;
     use crate::view_native::gamepad_input::NavDir;
-    use crate::view_native::launcher_ui::settings_mgmt::{ListButton, SettingsMode};
+    use crate::view_native::launcher_ui::settings_mgmt::{BoxPress, ListButton, SettingsMode};
     use bevy::input::keyboard::{Key, KeyboardInput};
     use bevy::input::ButtonState;
     use bevy::input_focus::tab_navigation::TabIndex;
@@ -270,6 +275,27 @@ mod tests {
 
     fn focused(app: &App) -> Option<Entity> {
         app.world().resource::<InputFocus>().get()
+    }
+
+    /// The press has focused its pill by the time the roster runs, as pointer focus does.
+    #[test]
+    fn a_first_press_on_the_box_acts_as_the_window_key() {
+        for (slot, on_box, sound) in [(0, true, 13), (1, false, 4)] {
+            let mut app = roster_app();
+            app.init_resource::<BoxPress>();
+            cues::capture(&mut app);
+            goto(&mut app, LauncherState::CharList);
+            app.update();
+            let [load, save] = spawn_options(&mut app);
+            app.world_mut().resource_mut::<RosterCursor>().0 = slot;
+            app.world_mut()
+                .resource_mut::<InputFocus>()
+                .set(save, bevy::input_focus::FocusCause::Navigated);
+            app.world_mut().resource_mut::<BoxPress>().press_first();
+            app.update();
+            assert_eq!(focused(&app), on_box.then_some(load), "slot {slot}");
+            assert_eq!(cues::played(&mut app), [sound], "slot {slot}");
+        }
     }
 
     #[test]

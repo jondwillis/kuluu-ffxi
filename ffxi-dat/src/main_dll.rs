@@ -370,14 +370,12 @@ pub struct PassageZone {
 }
 
 impl PassageZone {
-    /// Whether the zone window lists this zone: Belligerency mode needs a cap,
-    /// and ordinary mode needs a record at least as large as `size`.
+    /// Whether the zone window lists this zone. It needs a record at least as large as `size`,
+    /// of which the window reads the low byte, and 0xFF asks for no size. Belligerency mode needs
+    /// a cap as well (docs/charts/ui-menus-window-key-panes.md#search-area-list).
     pub fn offered(&self, size: i32, belligerency: bool) -> bool {
-        if belligerency {
-            self.belligerency_cap > 0
-        } else {
-            size <= i32::from(self.size)
-        }
+        let size = size as u8;
+        (size == u8::MAX || size <= self.size) && (!belligerency || self.belligerency_cap > 0)
     }
 }
 
@@ -1127,7 +1125,13 @@ mod tests {
             belligerency_cap: 60,
             ..small
         }
+        .offered(1, true));
+        assert!(!PassageZone {
+            belligerency_cap: 60,
+            ..small
+        }
         .offered(2, true));
+        assert!(small.offered(0xFF, false), "no size filter");
     }
 
     #[test]

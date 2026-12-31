@@ -722,8 +722,7 @@ fn step_zones(zones: ZoneListFocus, down: bool, len: usize) -> ZoneListFocus {
 }
 
 /// Enter on an area row. A region row opens its zone list; the scope rows
-/// send. Current Region has no query for a zone no region holds, so it stays
-/// inert there.
+/// send. Current Region has no query without the tables, so it stays inert then.
 fn confirm_area_row(
     stack: &mut MenuStack,
     row: Option<AreaRow>,
@@ -1462,16 +1461,15 @@ mod tests {
     }
 
     #[test]
-    fn current_region_is_inert_when_no_region_holds_the_zone() {
+    fn the_second_row_is_all_areas_when_no_region_holds_the_zone() {
         let (table, mut snapshot) = areas();
         snapshot.zone_id = Some(5);
         let mut stack = search_stack();
         stack.search_area = Some(ListFocus { cursor: 1, top: 0 });
         assert_eq!(
             press(Key::Enter, &mut stack, &table, &snapshot),
-            KeyOutcome::Used
+            KeyOutcome::Submit(PlayerSearchScope::AllAreas, None)
         );
-        assert!(stack.search_area.is_some());
         assert_eq!(own_region(Some(&table), &snapshot), None);
         snapshot.zone_id = Some(107);
         assert_eq!(own_region(Some(&table), &snapshot), Some(vec![107, 106]));

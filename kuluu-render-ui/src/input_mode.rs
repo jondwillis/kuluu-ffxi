@@ -469,12 +469,12 @@ impl SubTargetState {
 
 pub const DIALOG_MAX_CHOICE: u32 = 7;
 
-/// The pages of an event's zone window: the region page, and the area page of
-/// the region opened from it.
+/// The pages of an event's zone window: the first page, of regions or of every zone, and the
+/// zone page of the region opened from it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct AreaPickCursor {
     pub regions: crate::menu_nav::ListFocus,
-    /// The open region's index in the map catalog and its area page.
+    /// The open region's index in the Search area table and its zone page.
     pub open: Option<(usize, crate::menu_nav::ListFocus)>,
 }
 

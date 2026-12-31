@@ -17,7 +17,6 @@
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use kuluu_snapshot::AreaPickList;
 
 use crate::hud::map_screen::{MapScreenState, MapZoom};
 
@@ -100,10 +99,6 @@ impl ChangeMapCatalog {
             .get(usize::from(name_id))
             .filter(|name| !name.is_empty())
             .cloned()
-    }
-
-    fn has_zone_name(&self, zone: u16) -> bool {
-        self.named_zone(zone).is_some()
     }
 
     fn named_zone(&self, zone: u16) -> Option<&String> {
@@ -230,57 +225,6 @@ pub fn change_map_rows(
                 label: catalog.zone_name(zone),
                 detail: format!("[{}]", floor + 1),
                 choice: ChangeMapChoice::Floor(zone, index),
-            })
-            .collect(),
-    }
-}
-
-/// The rows of an event's zone window, a picker over the same regions. The
-/// region page (`region` is `None`) has no Current Area row, and each area row
-/// shows the zone's level. A zone is listed when the event offers it, the
-/// character has `visited` it and the install names it
-/// (docs/leftover-cause-specs-implement-8d80-w19-20261223.json).
-pub fn area_pick_rows(
-    region: Option<usize>,
-    catalog: &ChangeMapCatalog,
-    offered: &AreaPickList,
-    visited: impl Fn(u16) -> bool,
-) -> Vec<ChangeMapRow> {
-    let listed = |region: &CatalogRegion| -> Vec<(u16, u8)> {
-        region
-            .zones
-            .iter()
-            .filter_map(|zone| {
-                let row = offered.zones.iter().find(|row| row.zone == *zone)?;
-                (visited(*zone) && catalog.has_zone_name(*zone)).then_some((*zone, row.level))
-            })
-            .collect()
-    };
-    match region {
-        None => catalog
-            .regions
-            .iter()
-            .enumerate()
-            .filter_map(|(i, region)| {
-                let count = listed(region).len();
-                let label = catalog.region_name(region.name_id)?;
-                (count > 0).then(|| ChangeMapRow {
-                    label,
-                    detail: format!("[{count}]"),
-                    choice: ChangeMapChoice::Region(i),
-                })
-            })
-            .collect(),
-        Some(region) => catalog
-            .regions
-            .get(region)
-            .map(listed)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(zone, level)| ChangeMapRow {
-                label: catalog.zone_name(zone),
-                detail: format!("Lv {level}~"),
-                choice: ChangeMapChoice::Area(zone),
             })
             .collect(),
     }
@@ -462,45 +406,6 @@ mod tests {
             .collect()
     }
 
-    fn offered(zones: &[(u16, u8)]) -> AreaPickList {
-        AreaPickList {
-            zones: zones
-                .iter()
-                .map(|&(zone, level)| kuluu_snapshot::AreaPickZone { zone, level })
-                .collect(),
-        }
-    }
-
-    #[test]
-    fn the_zone_window_lists_offered_visited_named_zones_with_their_level() {
-        let catalog = catalog();
-        let offered = offered(&[(1, 3), (100, 5), (230, 1), (231, 8), (234, 9)]);
-        // 100 and 234 have no name; 1 is not visited.
-        let visited = |zone: u16| zone != 1;
-        let regions = area_pick_rows(None, &catalog, &offered, visited);
-        assert_eq!(
-            labels(&regions),
-            [("San d'Oria", "[2]")],
-            "a region page holds no Current Area row and no empty region"
-        );
-        assert_eq!(regions[0].choice, ChangeMapChoice::Region(0));
-        let areas = area_pick_rows(Some(0), &catalog, &offered, visited);
-        assert_eq!(
-            labels(&areas),
-            [
-                ("Southern San d'Oria", "Lv 1~"),
-                ("Northern San d'Oria", "Lv 8~"),
-            ]
-        );
-        assert_eq!(areas[1].choice, ChangeMapChoice::Area(231));
-    }
-
-    #[test]
-    fn the_zone_window_hides_a_zone_the_event_does_not_offer() {
-        let areas = area_pick_rows(Some(0), &catalog(), &offered(&[(231, 8)]), |_| true);
-        assert_eq!(labels(&areas), [("Northern San d'Oria", "Lv 8~")]);
-    }
-
     #[test]
     fn the_region_page_opens_on_current_area_then_owned_regions_with_counts() {
         let rows = change_map_rows(
@@ -678,7 +583,11 @@ mod tests {
                 let ChangeMapChoice::Area(zone) = row.choice else {
                     panic!("{} lists a non-area row", region.label);
                 };
-                assert!(catalog.has_zone_name(zone), "{} {zone}", region.label);
+                assert!(
+                    catalog.named_zone(zone).is_some(),
+                    "{} {zone}",
+                    region.label
+                );
                 assert!(
                     !matches!(row.detail.as_str(), "" | "()" | "(none)"),
                     "{} {zone}",
