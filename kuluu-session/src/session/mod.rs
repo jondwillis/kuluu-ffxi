@@ -53,6 +53,7 @@ mod job_lock_off;
 mod key_items;
 pub(crate) mod level_up_hold;
 mod linkshell_level;
+mod moogle_hold;
 mod party_loot;
 mod party_names;
 mod party_poll;

@@ -1884,6 +1884,7 @@ fn self_state_facts<'a>(
             .status_icons
             .contains(&crate::view_native::slash_commands::COSTUME_EFFECT_ID),
         own_mog_house: snapshot.self_in_mog_house() && !snapshot.self_in_another_mog_house(),
+        moogle_menu_held: snapshot.moogle_menu_held,
         gardening_omitted: !scene_state.gardening_menu,
         mog_house_layout: snapshot
             .dialog
@@ -3311,7 +3312,8 @@ fn ask_status_after_equip(cmd_tx: &Sender<AgentCommand>) {
 
 /// Sends the choice to the session. Returns true for the Mog Menu's Storage
 /// row: the session closes the menu from the same choice, and the viewer
-/// opens the Moogle's Storage list.
+/// opens the Moogle's Storage list. In the hold after a job choice the session
+/// refuses the row.
 fn confirm_dialog_choice(
     choice: u32,
     scene_state: &mut SceneState,
@@ -3326,7 +3328,7 @@ fn confirm_dialog_choice(
         // its fire while this timestamp is inside its guard window, so the
         // session's round-trip can't double-advance (auto_enter.rs).
         scene_state.last_manual_dialog_advance = Some(std::time::Instant::now());
-        open_storage = mog_menu_storage_row(d, choice);
+        open_storage = mog_menu_storage_row(d, choice) && !scene_state.snapshot.moogle_menu_held;
         // EVENT_END validates against the event id, which the trigger carries in
         // EventPara (event_num is the zone) — see event_trigger in session/mod.rs.
         let _ = cmd_tx.try_send(AgentCommand::EndEventChoice {

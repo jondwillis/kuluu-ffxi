@@ -275,6 +275,7 @@ struct Keepalive<'a> {
     status_query: status_query::StatusQuery,
     job_lock_off: job_lock_off::JobLockOff,
     last_job_choice: job_choice::LastJobChoice,
+    moogle_hold: moogle_hold::MoogleHold,
     search_comment: [String; 3],
     /// The last sent comment and its type.
     search_comment_sent: Option<([String; 3], u32)>,
@@ -591,6 +592,7 @@ impl<'a> Keepalive<'a> {
             status_query: Default::default(),
             job_lock_off: Default::default(),
             last_job_choice: Default::default(),
+            moogle_hold: moogle_hold::MoogleHold::new(std::time::Instant::now()),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -999,6 +1001,7 @@ impl<'a> Keepalive<'a> {
         self.tick_partial_actor_requests(&mut payload);
         self.tick_status_query(&mut payload);
         self.tick_job_lock_off(&mut payload);
+        self.tick_moogle_hold();
         self.tick_held_packets(&mut payload);
         self.tick_delivery(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
@@ -1405,6 +1408,22 @@ impl<'a> Keepalive<'a> {
         }
         payload.extend(self.style_lock_off());
         self.sub_seq = self.sub_seq.wrapping_add(1);
+    }
+
+    /// Refuses the Moogle menu and the storage windows for a time after a job choice.
+    fn hold_moogle_menu(&mut self) {
+        self.moogle_hold.start(std::time::Instant::now());
+        let _ = self
+            .event_tx
+            .send(AgentEvent::MoogleMenuHeld { held: true });
+    }
+
+    fn tick_moogle_hold(&mut self) {
+        if self.moogle_hold.take_end(std::time::Instant::now()) {
+            let _ = self
+                .event_tx
+                .send(AgentEvent::MoogleMenuHeld { held: false });
+        }
     }
 
     /// The request that takes the style lock off, built with the current sequence number. The

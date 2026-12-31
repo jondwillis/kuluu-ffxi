@@ -416,7 +416,12 @@ impl Keepalive<'_> {
         // A job change the server confirmed reached `ctx.mog` after the menu
         // opened; the next job grid shows it.
         self.local_menu.set_job_info(self.ctx.mog.job_info);
-        let advance = self.local_menu.advance(Some(choice));
+        let held = self
+            .moogle_hold
+            .held()
+            .then(|| self.local_menu.held_row(choice))
+            .flatten();
+        let advance = held.unwrap_or_else(|| self.local_menu.advance(Some(choice)));
         self.apply_local_menu(advance).await;
     }
 
@@ -578,6 +583,7 @@ impl Keepalive<'_> {
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
+                self.hold_moogle_menu();
                 if !self.last_job_choice.admit(main_job, sub_job) {
                     self.show_refusal(ffxi_proto::map::c2s::MYROOM_JOB);
                     return;

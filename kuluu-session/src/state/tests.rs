@@ -4455,6 +4455,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::ChocobetList { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
         AgentEvent::ArrivalEntitiesAwaited { .. } => (),
+        AgentEvent::MoogleMenuHeld { .. } => (),
         AgentEvent::ZoneAreaSynced { .. } => (),
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::RoomLogin => (),
@@ -9240,6 +9241,18 @@ fn zone_change_clears_the_map_marker_masks() {
         crate::wire_translate::state_to_snapshot(&s).map_marker_masks,
         None
     );
+}
+
+#[test]
+fn the_hold_after_a_job_choice_reaches_the_snapshot_until_it_ends() {
+    let mut state = SessionState::default();
+    for held in [true, false] {
+        assert!(state.apply_event(&AgentEvent::MoogleMenuHeld { held }));
+        assert_eq!(
+            crate::wire_translate::state_to_snapshot(&state).moogle_menu_held,
+            held
+        );
+    }
 }
 
 #[test]

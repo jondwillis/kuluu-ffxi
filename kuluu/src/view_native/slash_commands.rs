@@ -216,6 +216,8 @@ pub struct SlashFacts<'a> {
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// The player chose a job at a Moogle a moment ago.
+    pub moogle_menu_held: bool,
     /// No Gardening plugin is composed, so `/garden` does nothing.
     pub gardening_omitted: bool,
     /// The room layout is being changed: a Mog House Layout level is up.
@@ -1459,9 +1461,19 @@ pub(crate) const MOG_HOUSE_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "grow plants in your flowerpots",
-        handler: |c| mog_menu_row_command(c, MogMenuRow::Gardening),
+        handler: |c| {
+            refused_after_job_choice(c)
+                .unwrap_or_else(|| mog_menu_row_command(c, MogMenuRow::Gardening))
+        },
     },
 ];
+
+/// The answer of a typed house command while the hold after a job choice runs. The reference
+/// tests the place and the open windows first
+/// (docs/charts/packet-request-bytes.md, Hold after a job choice).
+fn refused_after_job_choice(c: &SlashCtx) -> Option<SlashOutcome> {
+    c.facts.moogle_menu_held.then(|| command_error(c))
+}
 
 /// Both words with an argument are unobserved.
 fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
@@ -8137,6 +8149,17 @@ pub(crate) mod tests {
             let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
             assert!(is_command_error(&got, line), "{line}: {got:?}");
         }
+    }
+
+    #[test]
+    fn garden_is_refused_while_the_hold_after_a_job_choice_runs() {
+        let facts = SlashFacts {
+            own_mog_house: true,
+            moogle_menu_held: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/garden", &empty_entities(), facts);
+        assert!(is_command_error(&got, "/garden"), "{got:?}");
     }
 
     #[test]
