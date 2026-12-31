@@ -46,6 +46,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::settings_menu::SettingsMenuPlugin)
             .add(super::commands_row_memory::CommandsRowMemoryPlugin)
             .add(super::equipment_menu::EquipmentMenuPlugin)
+            .add(super::equipment_compare::EquipmentComparePlugin)
             .add(super::monstrosity_menu::MonstrosityCustomizationPlugin)
             .add(super::monstrosity_edit::MonstrosityEditPlugin)
             .add(
@@ -60,6 +61,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             )
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
+            .add(super::window_card_page::WindowCardPagePlugin)
             .add(super::maze_monger::MazeMongerPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
             .add(super::world_commands::WorldCommandsPlugin)
@@ -200,6 +202,7 @@ pub struct ProviderMenuBridge<'w> {
     config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
     instinct_filter: Option<ResMut<'w, super::monstrosity_filter::InstinctFilter>>,
     journal_top: Option<ResMut<'w, kuluu_render::hud::quest_journal::QuestJournalTop>>,
+    page_turns: Option<ResMut<'w, Messages<kuluu_render::hud::list_page_turn::ListPageTurn>>>,
     modifiers: super::held_modifiers::HeldModifiers<'w>,
 }
 
@@ -591,6 +594,51 @@ impl ProviderMenuBridge<'_> {
         true
     }
 
+    /// Pages the other provider lists that give bare Left and Right another use or none: the
+    /// primer entries, the Records of Eminence lists, a job's Job Points and the Alter Ego Points.
+    /// The two merit lists page without a modifier. Returns whether it took the key.
+    fn page_list(&mut self, stack: &mut MenuStack, forward: bool) -> bool {
+        use super::progression::{MERIT_CATEGORIES, MERIT_HP_MP};
+        let (Some(turns), Some(providers)) =
+            (self.page_turns.as_deref_mut(), self.providers.as_deref())
+        else {
+            return false;
+        };
+        let Some(level) = stack.current_mut() else {
+            return false;
+        };
+        let MenuKind::Provided { route, page } = level.kind else {
+            return false;
+        };
+        let bare =
+            route == MenuRoute::Progression && [MERIT_CATEGORIES, MERIT_HP_MP].contains(&page);
+        if !bare && !self.modifiers.sideways().pages() {
+            return false;
+        }
+        let Some(list) = providers
+            .projection(route, page)
+            .filter(|list| list.vertical != MenuVerticalPolicy::SideBySide)
+        else {
+            return false;
+        };
+        match route {
+            MenuRoute::HelpDesk if super::help_desk_pages::topic_index(page).is_some() => {}
+            MenuRoute::Quests | MenuRoute::Progression => {}
+            // The panel draws every row, so a turn goes to an end.
+            MenuRoute::AlterEgo => {
+                level.cursor = if forward {
+                    list.rows.len().saturating_sub(1)
+                } else {
+                    0
+                };
+                return true;
+            }
+            _ => return false,
+        }
+        turns.write(kuluu_render::hud::list_page_turn::ListPageTurn { forward });
+        true
+    }
+
     pub(super) fn chat_return_valid(
         &self,
         checkpoint: &kuluu_render::input_mode::CommandsChatReturn,
@@ -957,7 +1005,7 @@ impl ProviderMenuBridge<'_> {
             None
         };
         if let Some(step) = topic_step {
-            if self.page_journal(stack, step > 0) {
+            if self.page_journal(stack, step > 0) || self.page_list(stack, step > 0) {
                 return Some(None);
             }
             let count = self

@@ -89,6 +89,7 @@ pub use kuluu_render_ui::ui_layout as layout;
 pub mod link_menu;
 pub mod linkshell;
 pub mod list_hover;
+pub mod list_page_turn;
 pub mod list_view;
 pub mod log_view;
 pub mod own_bazaar;

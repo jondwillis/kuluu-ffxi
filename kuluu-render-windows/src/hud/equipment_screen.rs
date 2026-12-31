@@ -1,9 +1,11 @@
 mod captions;
 mod cell_plates;
+mod compare;
 mod memory;
 mod ordering;
 mod reticle;
 mod wardrobe_badges;
+pub use compare::EquipmentCompare;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
 use crate::hud::style::{self, pt};
@@ -229,6 +231,7 @@ impl Plugin for EquipmentUiPlugin {
         ordering::install(app);
         wardrobe_badges::install(app);
         captions::install(app);
+        compare::install(app);
         reticle::install(app);
         super::list_view::add_scroll_grip(app);
         if !app.is_plugin_added::<super::menu_cell_art::MenuCellArtPlugin>() {
@@ -585,6 +588,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         (node, background, border)
                     })
                     .with_children(|detail| {
+                        compare::spawn(detail, placeholder.clone());
                         detail
                             .spawn(Node {
                                 flex_direction: FlexDirection::Row,

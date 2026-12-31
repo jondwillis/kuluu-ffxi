@@ -14,7 +14,7 @@ use kuluu_render::hud::macro_bar::{
 use kuluu_render::hud::macro_editor::{
     edit_field_step, edit_window_on_top, editor_on_top, option_step, set_confirm_on_top, GridKey,
     MacroBookAsk, MacroClipboard, MacroEditDraft, MacroEditorMemory, MacroOptionsFocus, FIELD_LAST,
-    FIELD_LINE1, FIELD_NAME, FIELD_PREV, LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
+    FIELD_LINE1, FIELD_NAME, FIELD_NEXT, FIELD_PREV, LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
 };
 
 /// The macro input owners: execution of the Ctrl/Alt bar
@@ -678,6 +678,17 @@ pub(super) fn macro_run_system(
     }
 }
 
+/// The edit window button of a trigger pull: Prev for the left trigger and Next for the right one
+/// (docs/charts/input-window-gamepad.md, "Macro windows").
+fn pulled_button(was: [bool; 2], down: [bool; 2]) -> Option<usize> {
+    let pulled = |i: usize| down[i] && !was[i];
+    if pulled(0) {
+        Some(FIELD_PREV)
+    } else {
+        pulled(1).then_some(FIELD_NEXT)
+    }
+}
+
 /// Edit window keys (kuluu-next-zdd.8.3, frames 21-56). Arrows move between
 /// Prev, Next, the name and six lines. Enter edits a field from its text;
 /// Enter again commits it and edits the next one. Escape leaves edit mode,
@@ -695,7 +706,25 @@ fn macro_edit_input_system(
     mut text_actions: MessageReader<TextEntryAction>,
     mut picker: Option<ResMut<PhrasePicker>>,
     mut cues: LevelCues,
+    pad: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
+    mut triggers: Local<[bool; 2]>,
 ) {
+    let down = pad.map_or([false; 2], |pad| pad.triggers_held());
+    let pulled = pulled_button(std::mem::replace(&mut *triggers, down), down);
+    if let (Some(button), Some((book, set, slot, _))) = (
+        pulled.filter(|_| focus.line.is_none()),
+        edit_window_on_top(&mode),
+    ) {
+        if draft.target == Some((book, set, slot)) {
+            draft.editing = None;
+            if let Some(picker) = picker.as_deref_mut() {
+                picker.close();
+            }
+            step_edit_slot(&mut mode, &mut library, &draft, button);
+            let stayed = edit_window_on_top(&mode).is_some_and(|window| window.2 == slot);
+            cues.report(stayed.then_some(MenuCue::Refuse));
+        }
+    }
     for action in text_actions.read() {
         let Some((_, _, _, field)) = edit_window_on_top(&mode) else {
             continue;
@@ -2475,6 +2504,14 @@ mod tests {
             app.world().resource::<MacroLibrary>().sets[&0][0].name,
             "KT"
         );
+    }
+
+    #[test]
+    fn a_trigger_pull_steps_the_edit_window_once() {
+        assert_eq!(pulled_button([false; 2], [true, false]), Some(FIELD_PREV));
+        assert_eq!(pulled_button([false; 2], [false, true]), Some(FIELD_NEXT));
+        assert_eq!(pulled_button([true, false], [true, false]), None, "held");
+        assert_eq!(pulled_button([true, false], [false; 2]), None, "released");
     }
 
     /// The edit window reopens on the field the cursor was last on.

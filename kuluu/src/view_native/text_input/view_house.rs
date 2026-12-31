@@ -1301,14 +1301,34 @@ fn navigate_storage(
     }
     if view.composition == StorageComposition::Bank {
         if bindings.matches_logical(Action::NavRight, key) {
-            view.focused = StoragePane::Inventory;
+            focus_pane(view, StoragePane::Inventory);
         }
         if bindings.matches_logical(Action::NavLeft, key) {
-            view.focused = StoragePane::Storage;
+            focus_pane(view, StoragePane::Storage);
         }
     }
     step_pane_cursor(view, key, bindings);
     false
+}
+
+/// Gives the keys to `pane`. Its cursor goes to the drawn row that the other pane's cursor is on,
+/// or to its last item (docs/charts/input-window-gamepad.md, "Page modifier").
+fn focus_pane(view: &mut StorageView, pane: StoragePane) {
+    if view.focused == pane {
+        return;
+    }
+    let onto = |row: usize, start: usize, len: usize| (start + row).min(len.saturating_sub(1));
+    match pane {
+        StoragePane::Inventory => {
+            let row = view.storage_cursor.saturating_sub(view.storage_start);
+            view.inventory_cursor = onto(row, view.inventory_start, view.inventory.len());
+        }
+        StoragePane::Storage => {
+            let row = view.inventory_cursor.saturating_sub(view.inventory_start);
+            view.storage_cursor = onto(row, view.storage_start, view.storage.len());
+        }
+    }
+    view.focused = pane;
 }
 
 /// Up and Down move the focused pane's cursor and stop at both ends.
@@ -3428,6 +3448,8 @@ mod tests {
         assert_eq!(view.inventory_cursor, 5);
         navigate_storage(&mut view, &Key::ArrowLeft, &bindings);
         assert_eq!(view.focused, StoragePane::Storage);
+        let last = view.storage.len().saturating_sub(1);
+        assert_eq!(view.storage_cursor, last.min(5), "the drawn row carries");
         assert!(navigate_storage(&mut view, &Key::Escape, &bindings));
         let InputMode::Menu(stack) = mode() else {
             unreachable!()

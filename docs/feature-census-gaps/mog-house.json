@@ -756,7 +756,7 @@
    "state": "charted",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. Left: in the reference the step also changes the container of the right pane, and bare Left or Right moves the cursor to the same drawn row of the other pane; Kuluu does neither.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Bare Left or Right carries the drawn row. Left: in the reference the step also changes the container of the right pane, in the order 0, 1, 9, 2, 4 to 8, 10 to 16, without the container of the other pane. StorageView holds container 0 as its fixed right pane; transfer, sort, saved order, pointer selection, captions and switch rows assume it, so the change needs a container for each pane.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
    "chart_game": "30261102_0"
   }

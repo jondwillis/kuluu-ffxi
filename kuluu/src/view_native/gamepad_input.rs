@@ -22,6 +22,7 @@ use kuluu_render::keybinds::pad::{apply_axial_stick_deadzone, apply_stick_deadzo
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, PadAction, PadBindings, SceneState};
 
 use super::held_repeat::{FrameClock, Repeat};
+use super::text_input::window_card_page::shows_card;
 
 /// Owns gamepad device selection, stick and button reading, launcher
 /// navigation from the pad, and release of held pad state when play ends.
@@ -218,6 +219,16 @@ impl PadPressed {
     /// Whether a palette trigger is down, in any input mode.
     pub(super) fn macro_held(&self) -> bool {
         self.triggers.contains(&true)
+    }
+
+    /// Whether the trigger of the Ctrl palette is down, in any input mode.
+    pub(super) fn ctrl_trigger_held(&self) -> bool {
+        self.triggers[0]
+    }
+
+    /// The two palette triggers, Ctrl then Alt, in any input mode.
+    pub(super) fn triggers_held(&self) -> [bool; 2] {
+        self.triggers
     }
 
     /// Whether both palette triggers are down, in any input mode.
@@ -986,7 +997,9 @@ pub(super) fn gamepad_action_system(
             ROOT_PAGE_EFFECT
         } else if pad_action == PadAction::MainMenu
             && !trading
-            && (card_page_window(&mode) || dialog_without_text)
+            && (card_page_window(&mode)
+                || shows_card(&mode, keyboard.types_recipient())
+                || dialog_without_text)
         {
             CARD_PAGE_EFFECT
         } else {

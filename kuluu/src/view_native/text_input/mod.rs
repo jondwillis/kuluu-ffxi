@@ -100,6 +100,9 @@ mod equipment_menu;
 pub(super) mod maze_monger;
 pub use equipment_menu::EquipmentMenuPlugin;
 
+mod equipment_compare;
+pub(super) mod window_card_page;
+
 mod held_modifiers;
 
 mod inventory_menu;

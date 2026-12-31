@@ -1173,17 +1173,6 @@
    "chart": "docs/charts/chat-client-side-lines.md#refusals-of-other-menus",
    "owner_bead": "kuluu-next-dwfc.6.32",
    "chart_game": "30261102_0"
-  },
-  {
-   "family": "communication",
-   "scenario": "Friend and Unity style tabbed lists: a held trigger, Ctrl or Alt pages, bare Left and Right turn the tab",
-   "feature_id": "communication.friend-and-unity-style-tabbed-lists-a-he-aaef6c",
-   "state": "charted",
-   "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu has no page there.",
-   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
-   "chart_game": "30261102_0"
   }
  ]
 }

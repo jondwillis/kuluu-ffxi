@@ -1577,6 +1577,7 @@ pub(crate) fn update_delivery_screen(
     >,
     mut bar_q: Query<(&DeliveryRowBar, &mut Visibility)>,
     pointer_ready: Option<Res<MenuPointerReady>>,
+    mut card_page: Option<ResMut<crate::hud::item_detail::WindowCardPage>>,
 ) {
     let snap = &state.snapshot;
     let Some(d) = snap.delivery_box.as_ref() else {
@@ -1639,12 +1640,13 @@ pub(crate) fn update_delivery_screen(
     };
     // The reference leaves the strip empty with no item under the cursor.
     let (detail_name, detail_rows) = match focus_item {
-        Some(_) => item_ui::focus_detail(
+        Some(_) => item_ui::focus_detail_page(
             focus_item,
             detail_instance,
             snap,
             &dat_root,
             &mut icon_cache,
+            card_page.as_deref_mut().map(|page| &mut page.0),
         ),
         None => Default::default(),
     };

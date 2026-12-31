@@ -368,12 +368,12 @@
   },
   {
    "family": "macros",
-   "scenario": "Macro palette editor: the left trigger picks the Ctrl row and the right trigger the Alt row",
-   "feature_id": "macros.macro-palette-editor-the-left-trigger-pi-068b6f",
+   "scenario": "Macro button edit window: the left trigger is Prev and the right trigger is Next",
+   "feature_id": "macros.macro-button-edit-window-the-left-trigge-eae503",
    "state": "charted",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. It cancels an open pick first. Kuluu does nothing on the press; the whole-set options after a hold of 30 frames agree.",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. An open text edit is cancelled first; the first and last button refuse. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Unknown: whether the reference keeps the text of the open edit, and the sound.",
    "chart": "docs/charts/input-window-gamepad.md#macro-windows",
    "chart_game": "30261102_0"
   }
