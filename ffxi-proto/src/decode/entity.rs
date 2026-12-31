@@ -54,6 +54,11 @@ impl PosHead {
     /// 2026-11-02 FFXiMain (VA 0x1009c3d1) and read by its message setup (VA 0x100c12c9).
     pub const PROPER_NAME: u32 = 1 << 29;
 
+    /// Bit of [`PosHead::flags2`] on a General CHAR_PC or CHAR_NPC update: the name is a plural,
+    /// so battle lines print the plural verb. Packet byte 0x27 bit 6
+    /// (docs/charts/chat-text-control-codes-dropped.md).
+    pub const PLURAL_NAME: u32 = 1 << 30;
+
     /// Our `flags0..flags3` are the header's `flags1..flags4`: the names are
     /// off by one, the offsets are not.
     const FLAGS0_OFFSET: usize = 20;

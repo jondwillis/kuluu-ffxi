@@ -1,7 +1,7 @@
 use super::*;
 
 /// Build a synthetic DialogTable from per-entry (already-plain) text bytes.
-fn synth(entries: &[&[u8]]) -> Vec<u8> {
+pub(crate) fn synth(entries: &[&[u8]]) -> Vec<u8> {
     let count = entries.len();
     let table_size = 4 * count;
     let mut offsets = Vec::with_capacity(count);
@@ -474,6 +474,27 @@ fn case_modes_emit_their_markers() {
         };
         assert_eq!(dat.text(i).as_deref(), Some(want.as_str()), "case {i}");
     }
+}
+
+/// The operand 7 must not start a new row, and the parameter counts as read.
+#[test]
+fn a_spell_name_code_reads_its_parameter() {
+    let mut entry = b"Learned ".to_vec();
+    entry.extend([CC_SPELL_NAME, 7, b'!', CC_AUTO, 0x31, 0]);
+    let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+    assert_eq!(dat.param_slots(0), Some(1 << 7));
+    assert!(dat.text(0).unwrap().starts_with("Learned {SpellName:7}!"));
+    assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
+}
+
+/// The operand is a member number, not a message parameter.
+#[test]
+fn a_member_number_code_reads_no_parameter() {
+    let entry = [b'(', CC_MEMBER_NUMBER, 3, b')', CC_AUTO, 0x31, 0];
+    let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+    assert!(dat.text(0).unwrap().starts_with("({NumberedMemberName:3})"));
+    assert_eq!(dat.param_slots(0), Some(0));
+    assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
 }
 
 #[test]
@@ -968,7 +989,7 @@ fn decodes_inline_substitution_tags() {
     let dat = StringDat::parse(&synth(&[&obtain])).expect("parse");
     assert_eq!(
         dat.text(0).as_deref(),
-        Some("get {Num:1} {ItemNumber:1}{Item:0}!")
+        Some("get {ItemCount:1} {ItemNumber:1}{Item:0}!")
     );
 
     let singular = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM, 0x82, 0x80];

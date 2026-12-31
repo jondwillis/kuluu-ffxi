@@ -104,19 +104,18 @@ const AUTO_JOB_POINT_CATEGORY: u8 = 0xb1;
 const AUTO_ALTER_EGO_CATEGORY: u8 = 0xb7;
 /// Job-ability name from message parameter `n`.
 const AUTO_JOB_ABILITY: u8 = 0x8f;
-/// `[singular/plural]` chosen by the grammatical number of the entity the
-/// following clause is about — retail's second branch is the second-person
-/// form it prints when that entity is the local player.
+/// `[singular/plural]` chosen by the grammatical number of the actor (`n` 0)
+/// or the target (any other `n`).
 const AUTO_SUBJECT_AGREEMENT: u8 = 0x87;
 /// A numeric parameter carrying tenths, rendered with one decimal place: the
 /// horizonxi-2023 table spells the same slot as a literal `0.` ahead of a bare
 /// [`CC_NUM2`], which retail-2026-09 folded into this code.
 const AUTO_TENTHS: u8 = 0x9b;
-/// Introduces a battle line's result clause and carries no text of its own:
-/// the NA table places it at the head of the clause naming what the action did,
-/// the JP table (`ROM/27/71.DAT`) at the same point, right after that table's
-/// double-arrow separator.
-const AUTO_RESULT_CLAUSE: u8 = 0x84;
+/// The result words ("Resist! ") of the bits set in [`RESULT_WORD_PARAM`], from
+/// bank `n` of [`ResultWordDat`].
+const AUTO_RESULT_WORDS: u8 = 0x84;
+/// The battle parameter whose bits select result words.
+pub const RESULT_WORD_PARAM: usize = 4;
 /// `E[p]` as `%02d`.
 const AUTO_PADDED_NUM: u8 = 0x94;
 /// `E[p]` as `$` plus hexadecimal.
@@ -189,6 +188,9 @@ pub struct SysMesParams<'a> {
     /// The actor and the target take the second branch of `[his/her]`.
     pub caster_female: bool,
     pub target_female: bool,
+    /// The entity's name is a plural: it takes the second branch of `[is/are]`.
+    pub caster_plural: bool,
+    pub target_plural: bool,
     pub strings: [Option<&'a str>; PARAM_SLOTS],
     /// The battle parameter array `B`. The reference fills it from s2c 0x029
     /// and 0x02D battle messages. Codes `0x12`, `0x14`, `0x86`, `0x8F`, `0x97`,
@@ -220,6 +222,8 @@ pub struct SysMesParams<'a> {
     pub merit_names: [Option<&'a str>; PARAM_SLOTS],
     /// Job point category names, by message parameter.
     pub job_point_names: [Option<&'a str>; PARAM_SLOTS],
+    /// The words code `0x84` prints. Without them the code prints nothing.
+    pub result_words: Option<&'a ResultWordDat>,
     /// Alter ego category names for code `0xB7`, indexed by the parameter slot
     /// the code reads. A slot left `None` keeps the line from rendering.
     pub category_names: [Option<&'a str>; PARAM_SLOTS],
@@ -235,6 +239,24 @@ pub struct SysMesParams<'a> {
 }
 
 impl<'a> SysMesParams<'a> {
+    /// Whether the entity that [`AUTO_SUBJECT_AGREEMENT`] names by `operand`
+    /// has a plural name.
+    fn name_is_plural(&self, operand: usize) -> bool {
+        if operand == 0 {
+            self.caster_plural
+        } else {
+            self.target_plural
+        }
+    }
+
+    /// What [`AUTO_RESULT_WORDS`] prints for word bank `bank`.
+    fn result_words(&self, bank: usize) -> String {
+        let bits = self.b_numbers[RESULT_WORD_PARAM] as u32;
+        self.result_words
+            .map(|table| table.words(bank, bits))
+            .unwrap_or_default()
+    }
+
     /// The name the caller supplied from a menu table, for the category code
     /// `kind`.
     fn menu_name(&self, kind: u8, param: usize) -> Option<&'a str> {
@@ -374,6 +396,41 @@ impl SkillNameDat {
     /// there on. `None` for an absent or empty entry.
     pub fn name(&self, id: usize) -> Option<String> {
         self.dat.text(id).filter(|t| !t.is_empty())
+    }
+}
+
+/// The result words that a battle line prints before its result.
+pub const RESULT_WORD_FILE_ID: u32 = 7023;
+/// Words per bank: one for each bit of the parameter.
+const RESULT_WORD_BANK_LEN: usize = 32;
+const RESULT_WORD_PROBE_INDEX: usize = 1;
+const RESULT_WORD_PROBE_TEXT: &str = "Resist!";
+
+#[derive(Debug, Clone)]
+pub struct ResultWordDat {
+    dat: StringDat,
+}
+
+impl ResultWordDat {
+    pub fn open(root: &crate::DatRoot) -> Option<Self> {
+        let path = root.resolve(RESULT_WORD_FILE_ID).ok()?.path_under(root);
+        Self::parse(&std::fs::read(path).ok()?)
+    }
+
+    pub fn parse(bytes: &[u8]) -> Option<Self> {
+        let dat = StringDat::parse(bytes).ok()?;
+        (dat.text(RESULT_WORD_PROBE_INDEX)?.trim_end() == RESULT_WORD_PROBE_TEXT)
+            .then_some(Self { dat })
+    }
+
+    /// The words of the set bits, low bit first, with one space between two
+    /// words. A word keeps the trailing space the table may give it.
+    fn words(&self, bank: usize, bits: u32) -> String {
+        (0..RESULT_WORD_BANK_LEN)
+            .filter(|bit| (bits >> bit) & 1 != 0)
+            .filter_map(|bit| self.dat.text(bank * RESULT_WORD_BANK_LEN + bit))
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 }
 
@@ -760,10 +817,8 @@ enum Alt {
     /// `[singular/plural]` or `[/s]`, decided by a numeric parameter in the
     /// named array.
     Plural(NumArray, usize),
-    /// Subject agreement, which retail picks from the entity rather than from a
-    /// parameter. Composition names every entity in the third person singular,
-    /// which is the first branch.
-    Entity,
+    /// `[is/are]` — keep the first branch unless the entity's name is a plural.
+    Entity(bool),
     /// `[his/her]` for an entity that is female when the flag is set.
     Gender(bool),
     /// The `E[p]`-th branch of `[a/b]`; zero or a negative value picks the
@@ -930,8 +985,9 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     c.push_text(&format!("{n:0width$}"));
                 }
                 AUTO_JOB_ABILITY => c.push_resource(MesBasicResource::JobAbility, param, params),
-                AUTO_SUBJECT_AGREEMENT => c.alt = Alt::Entity,
-                AUTO_RESULT_CLAUSE => {}
+                AUTO_SUBJECT_AGREEMENT => c.alt = Alt::Entity(params.name_is_plural(param)),
+                // The words are copied without the pending case mode.
+                AUTO_RESULT_WORDS => c.pending.push_str(&params.result_words(param)),
                 // Menu-only category tables: without their menu the reference
                 // expander fails the whole line (basic messages 380, 381, 720).
                 AUTO_MERIT_CATEGORY | AUTO_JOB_POINT_CATEGORY | AUTO_ALTER_EGO_CATEGORY => {
@@ -1122,7 +1178,8 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         numbers.get(slot).copied().unwrap_or(0) == 1
                     }
                     Alt::Gender(female) => !female,
-                    Alt::Entity | Alt::None | Alt::Index(_) => true,
+                    Alt::Entity(plural) => !plural,
+                    Alt::None | Alt::Index(_) => true,
                 };
                 let branch = if keep_first { first } else { second }.to_string();
                 c.push_text(&branch);
@@ -1642,6 +1699,25 @@ mod tests {
     }
 
     #[test]
+    fn a_verb_agrees_with_the_entity_its_code_names() {
+        let entry =
+            b"\x01\x01\x10 \x7f\x87\x00[hits/hit] \x01\x01\x11. It \x7f\x87\x01[falls/fall].";
+        let line = |caster_plural, target_plural| {
+            let params = SysMesParams {
+                caster_name: Some("Gears"),
+                target_name: Some("Hares"),
+                caster_plural,
+                target_plural,
+                ..Default::default()
+            };
+            compose(entry, &params).line.to_plain()
+        };
+        assert_eq!(line(false, false), "Gears hits Hares. It falls.");
+        assert_eq!(line(true, false), "Gears hit Hares. It falls.");
+        assert_eq!(line(false, true), "Gears hits Hares. It fall.");
+    }
+
+    #[test]
     fn resource_codes_report_their_slot_and_table() {
         let cases: [(&[u8], MesBasicResource); 4] = [
             (b"\x05\x02", MesBasicResource::CombatSkill),
@@ -1664,6 +1740,47 @@ mod tests {
                 "entry {entry:?}"
             );
         }
+    }
+
+    /// A table of the result words, with the trailing spaces as installed.
+    fn result_words() -> ResultWordDat {
+        let mut entries: Vec<&[u8]> = vec![b"dummy\0".as_slice(); RESULT_WORD_BANK_LEN + 1];
+        entries[..4].copy_from_slice(&[b"Cover! \0", b"Resist! \0", b"Burst! \0", b"Break!\0"]);
+        entries[RESULT_WORD_BANK_LEN] = b"Fire\0";
+        ResultWordDat::parse(&crate::dmsg::tests::synth(&entries)).expect("word table")
+    }
+
+    #[test]
+    fn result_words_print_one_word_for_each_set_bit() {
+        let words = result_words();
+        let line = |entry: &[u8], bits: i64| {
+            let mut params = SysMesParams {
+                target_name: Some("Hare"),
+                result_words: Some(&words),
+                ..Default::default()
+            };
+            params.b_numbers[RESULT_WORD_PARAM] = bits;
+            compose(entry, &params).line.to_plain()
+        };
+        let entry = b"You cast.\x07\x7f\x84\x00\x01\x01\x11 falls.";
+        assert_eq!(line(entry, 0), "You cast.\nHare falls.");
+        assert_eq!(line(entry, 0b10), "You cast.\nResist! Hare falls.");
+        assert_eq!(line(entry, 0b11), "You cast.\nCover!  Resist! Hare falls.");
+        assert_eq!(line(entry, 0b1000), "You cast.\nBreak!Hare falls.");
+        assert_eq!(line(b"\x7f\x84\x01.", 1), "Fire.");
+        assert_eq!(
+            line(b"\x7f\x80\x02\x7f\x84\x00\x01\x01\x11", 1),
+            "Cover! HARE"
+        );
+    }
+
+    #[test]
+    fn result_words_print_nothing_without_their_table() {
+        let mut params = SysMesParams::default();
+        params.b_numbers[RESULT_WORD_PARAM] = 0b10;
+        let composed = compose(b"\x7f\x84\x00Done.", &params);
+        assert!(composed.fully_rendered);
+        assert_eq!(composed.line.to_plain(), "Done.");
     }
 
     /// `01 05 13 82 81 80 80` — status effect from parameter 1.

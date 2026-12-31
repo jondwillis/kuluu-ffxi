@@ -64,6 +64,20 @@ impl MemberDetails {
             .collect()
     }
 
+    /// The member numbers and names, in display order. A record without a number
+    /// waits for its GROUP_LIST.
+    pub(crate) fn numbered_names(&self, roster: &GroupRoster) -> Vec<(u8, String)> {
+        roster
+            .members
+            .iter()
+            .filter(|member| member.member_number != 0)
+            .filter_map(|member| {
+                let detail = self.0.get(&member.identity)?;
+                Some((member.member_number, detail.name.clone()))
+            })
+            .collect()
+    }
+
     /// The members with an open Mog House, by alliance display slot.
     pub(crate) fn open_mog_houses(&self, roster: &GroupRoster) -> MogVisitMembers {
         let mut open = [None; MOG_VISIT_SLOTS];
@@ -253,6 +267,21 @@ mod tests {
         details.note(MATE, None, false);
         assert_eq!(details.open_mog_houses(&group), [None; MOG_VISIT_SLOTS]);
         assert_eq!(details.names(&group), ["", "Mate"]);
+    }
+
+    #[test]
+    fn numbered_names_follow_the_member_numbers_and_include_the_player() {
+        let mut group = roster();
+        let members = [entry(LOCAL, 1, 0), entry(MATE, 2, 0), entry(MATE + 1, 3, 0)];
+        apply_table(&mut group, 0, &members);
+        apply_list(&mut group, list(LOCAL, 2, 0));
+        apply_list(&mut group, list(MATE, 1, 0));
+        let mut details = MemberDetails::default();
+        details.note(LOCAL, Some("Me"), false);
+        details.note(MATE, Some("Mate"), false);
+        details.note(MATE + 1, Some("Late"), false);
+        let expected = [(2, "Me".to_string()), (1, "Mate".to_string())];
+        assert_eq!(details.numbered_names(&group), expected);
     }
 
     #[test]

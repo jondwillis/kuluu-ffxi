@@ -2445,6 +2445,46 @@ fn zone_name_placeholders_out_of_range_or_unfilled_print_nothing() {
 }
 
 #[test]
+fn a_zone_line_names_a_party_member_by_number() {
+    let msg = tnw(23 | decode::MESNUM_HIDE_NAME_FLAG, [0; 4], "");
+    let player = crate::event_dialog::DialogPlayer {
+        numbered_names: vec![(1, "Volker".into())],
+        ..crate::event_dialog::DialogPlayer::named("Zeid")
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("{NumberedMemberName:0} meets {NumberedMemberName:1}.".to_string()),
+        ChatChannel::System,
+        &player,
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "Zeid meets Volker.");
+}
+
+/// The learned-Trust line. Bits above the low 16 do not belong to the spell id.
+#[test]
+fn a_zone_line_names_the_spell_of_its_parameter() {
+    let line = |spell: i32| {
+        let msg = tnw(7030 | decode::MESNUM_HIDE_NAME_FLAG, [spell, 0, 0, 0], "");
+        zone_message_chat_line(
+            &msg,
+            &msg.nums,
+            Some("You learned Trust: {SpellName:0}!".to_string()),
+            ChatChannel::System,
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        )
+        .text
+    };
+    let trust = ffxi_vocab::spell_names::lookup(896).expect("a built-in Trust name");
+    let expected = format!("You learned Trust: {trust}!");
+    assert_eq!(line(896), expected);
+    assert_eq!(line(0x1_0000 + 896), expected);
+    assert_eq!(line(0xffff), "You learned Trust: !");
+}
+
+#[test]
 fn talknumwork_resolves_key_item_marker_from_zone_text() {
     // Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).
     let line = zone_message_chat_line(
@@ -4381,6 +4421,8 @@ fn substitute_battle_x_marker_respects_token_boundary() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         7,
@@ -4443,6 +4485,8 @@ fn battle2_self_ja_uses_ability_line_resolves_from_override() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         39,
@@ -4487,6 +4531,8 @@ fn a_job_ability_line_is_composed_from_the_installed_table() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         BOOST,
@@ -4750,6 +4796,8 @@ fn a_two_clause_entry_becomes_two_chat_lines() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         DAMAGE,
         BOOST,
@@ -4792,6 +4840,8 @@ fn an_id_the_scrape_does_not_know_still_composes_from_the_install() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         BOOST,
@@ -4837,6 +4887,8 @@ fn an_item_use_line_names_the_item_from_the_item_dat() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         HATCHLING_SHIELD,
         HATCHLING_SHIELD,
@@ -4961,6 +5013,8 @@ fn substitute_status_placeholder_resolves_effect_name() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         40,
         0,
@@ -4992,6 +5046,65 @@ fn battle_message_43_readies_weaponskill_substitutes_entity() {
     );
 }
 
+/// The modifier field of a 0x028 result prints its words before that result,
+/// once for each result. Self-skips without game files.
+#[test]
+fn battle2_result_words_print_before_their_own_result() {
+    let Some(tables) = test_dat_root().and_then(|root| MesBasicTables::open(&root)) else {
+        eprintln!("skipping: no basic-message table");
+        return;
+    };
+    const CASTER: u32 = 7;
+    const TARGET: u32 = 8;
+    const STONE: u64 = 159;
+    const CASTS_FOR_DAMAGE: u64 = 2;
+    const RESIST: u64 = 0b10;
+    let mut w = BattleBitWriter::new(8);
+    w.write(u64::from(CASTER), 32);
+    w.write(1, 6);
+    w.write(0, 4);
+    w.write(u64::from(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH), 4);
+    w.write(STONE, 32);
+    w.write(0, 32);
+    w.write(u64::from(TARGET), 32);
+    w.write(2, 4);
+    for modifier in [RESIST, 0] {
+        w.write(0, 3 + 2 + 12 + 5 + 5);
+        w.write(9, 17);
+        w.write(CASTS_FOR_DAMAGE, 10);
+        w.write(modifier, 31);
+        w.write(0, 1);
+        w.write(0, 1);
+    }
+    let names = std::collections::HashMap::from([
+        (CASTER, "Daisy".to_string()),
+        (TARGET, "Oldman".to_string()),
+    ]);
+    let kinds = std::collections::HashMap::from(
+        [CASTER, TARGET].map(|id| (id, CachedEntityKind::from(EntityKind::Pc))),
+    );
+    let lines = super::decode_battle2_action(
+        &w.into_bytes(),
+        &names,
+        &kinds,
+        Some(&tables),
+        0,
+        &super::PartyRoster::default(),
+    );
+    let results: Vec<&str> = lines
+        .iter()
+        .map(|line| line.text.as_str())
+        .filter(|text| text.contains("9 points"))
+        .collect();
+    assert_eq!(
+        results,
+        [
+            "Resist! Oldman takes 9 points of damage.",
+            "Oldman takes 9 points of damage."
+        ]
+    );
+}
+
 /// Monster TP move names come from the install's ROM/27/80.DAT entry
 /// `skill id - 256`, keyed by the action packet's skill id. Self-skips
 /// without game files.
@@ -5012,6 +5125,8 @@ fn battle2_mob_tp_move_names_come_from_the_install_table() {
         tar_articleless: true,
         cas_female: false,
         tar_female: false,
+        cas_plural: false,
+        tar_plural: false,
     };
     // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in
     // param, so a Goobbue's Uppercut (mob skill 584) for 160 damage must not
@@ -5062,6 +5177,8 @@ fn battle2_mob_tp_move_without_an_install_does_not_print_a_server_name() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         3840,
         0,
@@ -5089,6 +5206,8 @@ fn battle2_mob_magic_start_says_starts_casting() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         4,
         0,
@@ -5115,6 +5234,8 @@ fn battle2_plain_job_ability_names_the_ability() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         44,
@@ -5136,6 +5257,8 @@ fn battle2_ability_start_readies_names_the_ability() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         52,
         0,
@@ -13045,6 +13168,8 @@ fn enfeeble_landed_lines_use_the_status_adjective_form() {
                     tar_articleless: false,
                     cas_female: false,
                     tar_female: false,
+                    cas_plural: false,
+                    tar_plural: false,
                 },
                 status as u32,
                 PARALYZE,
@@ -13084,6 +13209,8 @@ fn resist_and_effect_gain_lines_are_unchanged() {
                 tar_articleless: false,
                 cas_female: false,
                 tar_female: false,
+                cas_plural: false,
+                tar_plural: false,
             },
             12,
             216,
@@ -13141,6 +13268,8 @@ fn gain_lines_use_the_install_status_noun() {
                 tar_articleless: true,
                 cas_female: false,
                 tar_female: false,
+                cas_plural: false,
+                tar_plural: false,
             },
             numbers,
             "Surveynat",
@@ -13179,6 +13308,8 @@ fn job_point_result_line_names_the_category() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         data1,
         data2,
@@ -13791,6 +13922,27 @@ fn battle_articles_follow_the_proper_name_bit_and_the_player_id_range() {
     ));
 }
 
+/// The General update of an NPC or a character sets the plural mark; an update
+/// without that part keeps it.
+#[test]
+fn the_plural_name_bit_follows_the_general_update() {
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let id = 0x0112_0042_u32;
+    let mut kinds = std::collections::HashMap::new();
+    let mut plural_after = |send_flag: u8, flags2: u32| {
+        let mut body = [0_u8; 72];
+        body[..4].copy_from_slice(&id.to_le_bytes());
+        body[6] = send_flag;
+        body[32..36].copy_from_slice(&flags2.to_le_bytes());
+        let op = ffxi_proto::map::s2c::CHAR_NPC;
+        sub_packet_events_with_kind_cache(op, &body, &names, 0, &mut kinds);
+        is_plural(id, &kinds)
+    };
+    assert!(plural_after(0x07, PosHead::PLURAL_NAME));
+    assert!(plural_after(0x01, 0));
+    assert!(!plural_after(0x04, PosHead::PROPER_NAME));
+}
+
 #[test]
 fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
     let mut kinds = std::collections::HashMap::new();
@@ -13812,6 +13964,8 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         0,
@@ -13828,6 +13982,8 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         0,
@@ -13863,6 +14019,8 @@ fn trust_defeat_uses_installed_article_controls() {
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         0,
@@ -14351,6 +14509,8 @@ fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
                 tar_articleless: battle_name_is_articleless(tar, tar_name, &kinds),
                 cas_female: false,
                 tar_female: false,
+                cas_plural: false,
+                tar_plural: false,
             },
             0,
             0,
@@ -14597,6 +14757,8 @@ fn substitute_merit_message_names_category_and_level() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0x20,
         1,

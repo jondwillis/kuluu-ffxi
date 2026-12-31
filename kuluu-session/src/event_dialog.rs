@@ -459,6 +459,7 @@ impl DialogSession {
                 name: player_name,
                 race: None,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             },
             member_details: Default::default(),
             player_id: 0,
@@ -1951,6 +1952,7 @@ impl DialogSession {
 
     fn publish_group(&mut self) {
         self.player.member_names = self.member_details.names(&self.group);
+        self.player.numbered_names = self.member_details.numbered_names(&self.group);
         if let Some(runner) = &mut self.runner {
             runner.set_group_roster(self.group.clone());
             runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
@@ -4139,7 +4141,9 @@ fn frame_to_dialog(
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
+        let text = substitute_spell_names(text, &params, items);
         let text = substitute_member_names(text, &player.member_names);
+        let text = substitute_numbered_names(text, player);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_concierge_names(text, &params, concierge);
@@ -4366,6 +4370,8 @@ pub struct DialogPlayer {
     pub race: Option<u8>,
     /// Group member names by alliance display slot; slot 0, the player, is empty.
     pub member_names: Vec<String>,
+    /// Group member numbers and names, in display order.
+    pub numbered_names: Vec<(u8, String)>,
 }
 
 impl DialogPlayer {
@@ -4375,6 +4381,7 @@ impl DialogPlayer {
             name: name.to_string(),
             race: None,
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         }
     }
 
@@ -4624,6 +4631,7 @@ pub struct ItemWording {
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
     statuses: std::sync::OnceLock<Option<ffxi_dat::sysmes::StatusNameDat>>,
+    spells: std::sync::OnceLock<Option<std::collections::HashMap<u16, String>>>,
     /// Items a message named since the last take.
     pub(crate) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
@@ -4659,6 +4667,7 @@ impl ItemWording {
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
             statuses: std::sync::OnceLock::new(),
+            spells: std::sync::OnceLock::new(),
             item_lookups: Default::default(),
         }
     }
@@ -4670,6 +4679,18 @@ impl ItemWording {
         let wording = Self::default();
         let _ = wording.roe_objectives.set(table);
         wording
+    }
+
+    /// The install's name for a spell id, or the built-in name without an
+    /// install.
+    fn spell_name(&self, id: u16) -> Option<String> {
+        let install = self
+            .spells
+            .get_or_init(|| crate::session::install_spell_names(self.root.as_deref()?));
+        match install {
+            Some(names) => names.get(&id).cloned(),
+            None => ffxi_vocab::spell_names::lookup(id).map(str::to_string),
+        }
     }
 
     /// The install's name for a Records of Eminence objective id.
@@ -5036,6 +5057,67 @@ fn at_sentence_start(before: &str) -> bool {
     trimmed.is_empty() || trimmed.ends_with('\n') || trimmed.ends_with(['.', '!', '?'])
 }
 
+/// Append `article`. A case flag at the end of `out` applies to it ("A drover's
+/// belt", zone 100 entry 8329; kuluu-next-yxn4.62). An article at a line or
+/// sentence start is capitalised too.
+fn push_article(out: &mut String, article: &str) {
+    let (before, mode) = ffxi_dat::dmsg::split_case_marker(out);
+    let prefix_len = before.len();
+    if mode != 0 {
+        out.truncate(prefix_len);
+        out.push_str(&ffxi_dat::dmsg::apply_case_mode(mode, article));
+    } else if at_sentence_start(out) {
+        out.push_str(&capitalize_first(article));
+    } else {
+        out.push_str(article);
+    }
+}
+
+/// Resolve each `{ItemCount:N}`: the number in `params[N]`, or for a count of
+/// one the article of the counted item behind it ("You obtain a pickaxe!"). An
+/// item without a known article keeps the number.
+fn place_counts(text: String, params: &[i32], items: &ItemWording) -> String {
+    let open = format!("{{{}:", ffxi_dat::dmsg::MARKER_ITEM_COUNT);
+    if !text.contains(&open) {
+        return text;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(start) = rest.find(&open) {
+        out.push_str(&rest[..start]);
+        let after_open = &rest[start + open.len()..];
+        let Some((index, after)) = after_open.split_once('}') else {
+            rest = after_open;
+            continue;
+        };
+        let count = index
+            .parse::<usize>()
+            .ok()
+            .and_then(|i| params.get(i).copied())
+            .unwrap_or(0);
+        let article = (count == 1)
+            .then(|| counted_item(after, index))
+            .flatten()
+            .and_then(|item| items.item_log_article(name_id(params, item)?));
+        match article {
+            Some(article) => push_article(&mut out, article),
+            None => out.push_str(&count.to_string()),
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The parameter index of the item marker that `text` opens with, when parameter
+/// `count` counts that item.
+fn counted_item(text: &str, count: &str) -> Option<usize> {
+    let number = format!(" {{{}:{count}}}", ffxi_dat::dmsg::MARKER_ITEM_NUMBER);
+    let item = text.strip_prefix(&number)?;
+    let index = item.strip_prefix(&format!("{{{MARKER_ITEM}:"))?;
+    index.split_once('}')?.0.parse().ok()
+}
+
 /// Resolve each `{ItemArticle:N}`. Where the item's article and log name are
 /// known, the slot prints the article and the item marker behind it becomes a
 /// log-name marker ("an adventurer coupon"). Otherwise the slot prints nothing.
@@ -5062,29 +5144,19 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
             .and_then(|id| Some((items.item_log_article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
-            // A capitalise flag before the slot applies to the article
-            // ("A drover's belt", zone 100 entry 8329; kuluu-next-yxn4.62).
-            // An article at a line or sentence start is capitalised too.
-            let (before, mode) = ffxi_dat::dmsg::split_case_marker(&out);
-            let prefix_len = before.len();
-            let flagged = mode != 0;
-            let capitalise = flagged || at_sentence_start(&out[..prefix_len]);
-            if flagged {
-                out.truncate(prefix_len);
-            }
-            let article = if mode != 0 {
-                ffxi_dat::dmsg::apply_case_mode(mode, article)
-            } else if capitalise {
-                capitalize_first(article)
-            } else {
-                article.to_string()
-            };
-            out.push_str(&format!("{article} {{{MARKER_ITEM_LOG}:{index}}}"));
+            push_article(&mut out, article);
+            out.push_str(&format!(" {{{MARKER_ITEM_LOG}:{index}}}"));
             rest = tail;
         }
     }
     out.push_str(rest);
     out
+}
+
+/// Resolve the counts, plural forms and articles around the item markers.
+fn place_item_words(text: String, params: &[i32], items: &ItemWording) -> String {
+    let text = place_counts(text, params, items);
+    place_articles(resolve_item_number(text, params), params, items)
 }
 
 /// The item or key-item id in `params[index]`. A parameter the message does not
@@ -5105,7 +5177,7 @@ fn name_id(params: &[i32], index: usize) -> Option<u16> {
 /// not carry ([`name_id`]).
 /// Other unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
-    let text = place_articles(resolve_item_number(text, params), params, items);
+    let text = place_item_words(text, params, items);
     let text = substitute_status_names(text, params, items);
     let text = substitute_literal_names(text, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
@@ -5192,11 +5264,36 @@ fn substitute_literal_names(text: String, items: &ItemWording) -> String {
     })
 }
 
+/// Resolve `{SpellName:N}`: the low 16 bits of `params[N]` are the spell id. An
+/// id with no name prints nothing.
+pub fn substitute_spell_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_SPELL_NAME, &|index| {
+        let id = params.get(index).copied().unwrap_or(0) as u16;
+        Some(wording.spell_name(id).unwrap_or_default())
+    })
+}
+
 /// Resolve `{MemberName:N}`: the name of the group member in display slot N. A slot with no
 /// member prints nothing; the script hides that row.
 fn substitute_member_names(text: String, names: &[String]) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_MEMBER_NAME, &|slot| {
         Some(names.get(slot).cloned().unwrap_or_default())
+    })
+}
+
+/// Resolve `{NumberedMemberName:N}`: the player for 0, else the first member with
+/// member number N. A number with no member prints nothing.
+pub fn substitute_numbered_names(text: String, player: &DialogPlayer) -> String {
+    let marker = ffxi_dat::dmsg::MARKER_NUMBERED_MEMBER_NAME;
+    substitute_param_marker(text, marker, &|number| {
+        if number == 0 {
+            return Some(player.name.clone());
+        }
+        let member = player
+            .numbered_names
+            .iter()
+            .find(|(member, _)| usize::from(*member) == number);
+        Some(member.map(|(_, name)| name.clone()).unwrap_or_default())
     })
 }
 
@@ -5371,7 +5468,7 @@ pub fn spanned_entity_names(
         (MARKER_ITEM_LOG, SpanKind::Item),
         (MARKER_ITEM_PLURAL_LOG, SpanKind::Item),
     ];
-    let placed = place_articles(resolve_item_number(text.to_string(), params), params, items);
+    let placed = place_item_words(text.to_string(), params, items);
     let placed = substitute_status_names(placed, params, items);
     let text = placed.as_str();
     let opens: Vec<(String, SpanKind)> = MARKERS
@@ -10565,8 +10662,8 @@ pub(crate) mod tests {
     }
 
     /// The zone "You obtain" entry carries a counted item kind. The reference
-    /// prints the plural log name for a stack ("You obtain 12 pickaxes!"). A
-    /// count of one follows the system-message composer's singular rule.
+    /// prints the plural log name for a stack ("You obtain 12 pickaxes!") and the
+    /// article for a count of one. A plain number stays a number.
     #[test]
     fn counted_item_slots_take_the_plural_log_name_unless_the_count_is_one() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -10574,7 +10671,7 @@ pub(crate) mod tests {
             return;
         };
         let items = ItemWording::new(Some(Arc::new(root)));
-        let text = "You obtain {Num:1} {ItemNumber:1}{Item:0}!";
+        let text = "You obtain {ItemCount:1} {ItemNumber:1}{Item:0}!";
         let line = |params: &[i32]| {
             let text = substitute_nums(text.to_string(), params);
             let spans = spanned_entity_names(&text, params, &items);
@@ -10591,7 +10688,13 @@ pub(crate) mod tests {
         );
         assert_eq!(
             line(&[605, 1]),
-            ("You obtain 1 pickaxe!".into(), vec!["pickaxe".into()])
+            ("You obtain a pickaxe!".into(), vec!["pickaxe".into()])
+        );
+        assert_eq!(line(&[4148, 1]).0, "You obtain an antidote!");
+        assert_eq!(line(&[605]).0, "You obtain 0 pickaxes!");
+        assert_eq!(
+            substitute_nums("{Num:1} {ItemNumber:1}{Item:0}".into(), &[605, 1]),
+            "1 {ItemNumber:1}{Item:0}"
         );
         assert_eq!(line(&[4112, 3]).0, "You obtain 3 potions!");
         assert_eq!(line(&[5196, 6]).0, "You obtain 6 strips of buffalo jerky!");
@@ -10603,6 +10706,35 @@ pub(crate) mod tests {
             substitute_entity_names("Obtained: {Capitalize}{Item:0}.".into(), &[28540], &items),
             "Obtained: Warp ring."
         );
+    }
+
+    #[test]
+    fn a_numbered_member_name_follows_the_member_number() {
+        let player = DialogPlayer {
+            numbered_names: vec![(2, "Zeid".into()), (1, "Volker".into())],
+            ..DialogPlayer::named("Daisy")
+        };
+        let line = |text: &str| substitute_numbered_names(text.to_string(), &player);
+        assert_eq!(line("{NumberedMemberName:0} waits."), "Daisy waits.");
+        assert_eq!(line("{NumberedMemberName:1} waits."), "Volker waits.");
+        assert_eq!(line("{NumberedMemberName:3} waits."), " waits.");
+    }
+
+    /// Without the item table no article is known, so the count stays a digit.
+    #[test]
+    fn an_item_count_prints_its_number_without_an_article() {
+        let line = |text: &str, params: &[i32]| {
+            substitute_entity_names(text.to_string(), params, &ItemWording::default())
+        };
+        let obtain = "Got {ItemCount:1} {ItemNumber:1}{Item:0}.";
+        assert!(line(obtain, &[605, 1]).starts_with("Got 1 "));
+        assert!(line(obtain, &[605, 2]).starts_with("Got 2 "));
+        assert_eq!(line("Got {ItemCount:0}.", &[1]), "Got 1.");
+        assert_eq!(counted_item(" {ItemNumber:1}{Item:0}.", "1"), Some(0));
+        assert_eq!(counted_item(" {ItemNumber:2}{Item:0}.", "1"), None);
+        let mut out = "Got one. ".to_string();
+        push_article(&mut out, "an");
+        assert_eq!(out, "Got one. An");
     }
 
     /// The Mog House first-talk line names three items: one without an
@@ -12649,6 +12781,7 @@ pub(crate) mod tests {
                 name: "Zeid".into(),
                 race,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             };
             substitute_names(ffxi_event::clean_display(&text, &[]), &player, None)
         };
@@ -12694,6 +12827,7 @@ pub(crate) mod tests {
                 name: String::new(),
                 race,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             }
             .is_female()
         };
@@ -12717,11 +12851,13 @@ pub(crate) mod tests {
             name: "Surveysevr".to_string(),
             race: Some(1),
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         };
         let female = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(2),
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         };
         assert_eq!(
             substitute_names(line(), &male, None),

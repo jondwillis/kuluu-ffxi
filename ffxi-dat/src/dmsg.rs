@@ -47,6 +47,10 @@ const CC_CHOICE: u8 = 0x0c;
 /// a double-byte lead or a control code (Upper Jeuno 244 #13806 has `0E 1E`),
 /// so the code consumes it. See [`MARKER_MESSAGE_CUE`].
 const CC_MESSAGE_CUE: u8 = 0x0e;
+/// `0x11 <n>`: the name of the spell whose id message parameter `n` holds.
+const CC_SPELL_NAME: u8 = 0x11;
+/// `0x18 <n>`: the name of the party member with member number `n`.
+const CC_MEMBER_NUMBER: u8 = 0x18;
 const CC_ITEM: u8 = 0x19;
 const CC_KEY_ITEM: u8 = 0x1a;
 const CC_CHOCOBO_NAME: u8 = 0x1c;
@@ -120,6 +124,7 @@ const INLINE_TAG_MIN_LEN: usize = 3;
 const INLINE_TAG_PARAM_REF: u8 = 0x82;
 /// Param indexes arrive offset into the high-bit range: `0x80 | index`.
 const INLINE_TAG_PARAM_BASE: u8 = 0x80;
+/// The count of the counted item name behind it; see [`MARKER_ITEM_COUNT`].
 pub(crate) const INLINE_KIND_NUM: u8 = 0x03;
 /// The second numeric kind, carrying the count that an adjacent
 /// [`INLINE_KIND_ITEM_COUNTED_PLURAL`] tag pluralizes ("You synthesized 2 fire
@@ -271,12 +276,20 @@ pub const MARKER_LINE_STRING: &str = "LineString";
 pub const MARKER_PLAYER_GENDER: &str = "PlayerGender";
 pub const MARKER_SELECTION: &str = "Selection";
 pub const MARKER_NUM: &str = "Num";
+/// `{ItemCount:N}`: the count in message parameter `N`. A count of one prints the
+/// indefinite article of the item behind it.
+pub const MARKER_ITEM_COUNT: &str = "ItemCount";
 /// A numeric parameter the game prints with at least two digits.
 pub const MARKER_PADDED_NUM: &str = "PaddedNum";
 /// A numeric parameter the game prints as a grouped gil amount (`7F B4`).
 pub const MARKER_GIL: &str = "Gil";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
+/// `{SpellName:N}`: the name of the spell whose id message parameter `N` holds.
+pub const MARKER_SPELL_NAME: &str = "SpellName";
+/// `{NumberedMemberName:N}`: the name of the party member whose member number is
+/// `N` itself; 0 is the player.
+pub const MARKER_NUMBERED_MEMBER_NAME: &str = "NumberedMemberName";
 /// The name of the alliance member in display slot N: code `0x19 N` in a member list, see
 /// [`name_member_rows`].
 pub const MARKER_MEMBER_NAME: &str = "MemberName";
@@ -599,7 +612,9 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 34] = [
+const NUM_PARAM_MARKERS: [&str; 36] = [
+    MARKER_ITEM_COUNT,
+    MARKER_SPELL_NAME,
     MARKER_CONCIERGE_NAME,
     MARKER_SLOT_NAME,
     MARKER_SLOT_CHOICE,
@@ -1031,7 +1046,8 @@ impl StringDat {
                 }
                 CC_SET_X | CC_SET_Y => i += 3,
                 CC_MESSAGE_CUE => i += 2,
-                CC_NUM | CC_CHOICE | CC_ITEM | CC_KEY_ITEM | CC_CHOCOBO_NAME | CC_SET_COLOR => {
+                CC_NUM | CC_CHOICE | CC_SPELL_NAME | CC_MEMBER_NUMBER | CC_ITEM | CC_KEY_ITEM
+                | CC_CHOCOBO_NAME | CC_SET_COLOR => {
                     i += 2;
                 }
                 CC_AUTO => {
@@ -1216,6 +1232,10 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
             CC_NUM => push_param(&mut out, bytes, &mut i, MARKER_NUM),
             CC_CHOICE => push_param(&mut out, bytes, &mut i, MARKER_CHOICE),
             CC_MESSAGE_CUE => push_param(&mut out, bytes, &mut i, MARKER_MESSAGE_CUE),
+            CC_SPELL_NAME => push_param(&mut out, bytes, &mut i, MARKER_SPELL_NAME),
+            CC_MEMBER_NUMBER => {
+                push_param(&mut out, bytes, &mut i, MARKER_NUMBERED_MEMBER_NAME);
+            }
             CC_ITEM => push_param(&mut out, bytes, &mut i, MARKER_ITEM),
             CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
             CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
@@ -1519,7 +1539,8 @@ pub(crate) fn parse_inline_tag(bytes: &[u8], at: usize) -> Option<InlineTag> {
         return None; // tag data lives in the high-bit range; printable text does not
     }
     let marker = match bytes[at + 2] {
-        INLINE_KIND_NUM | INLINE_KIND_NUM2 => Some(MARKER_NUM),
+        INLINE_KIND_NUM => Some(MARKER_ITEM_COUNT),
+        INLINE_KIND_NUM2 => Some(MARKER_NUM),
         INLINE_KIND_ITEM
         | INLINE_KIND_ITEM_SINGULAR_ARTICLED
         | INLINE_KIND_ITEM_PLURAL
@@ -1609,4 +1630,4 @@ fn push_param(out: &mut String, bytes: &[u8], i: &mut usize, name: &str) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

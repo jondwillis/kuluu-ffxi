@@ -46,13 +46,13 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 |---|---|---|---|---|---|
 | 1F 0F, log mode 15 | 630 (3462) | An act told in a sentence has the Emotes row colour | 0x1012b160 | General pale yellow; the Emotes row does not reach it | kuluu-next-dwfc.3.44 |
 | 1F 97, 7C, 0D, 0E, D6 | 11, 5, 3, 3, 3 | White; the pink of mode 123; Party, Linkshell and a Linkshell 2 row | 0x1012b160 | General pale yellow | kuluu-next-dwfc.3.44 |
-| 7F 87 n | 415 (447) | Second verb or possessive form when the entity is marked plural (0x00D and 0x00E, byte 0x27 bit 6) | 0x100c21a5, 0x1008aa60 | Always the first form | kuluu-next-dwfc.3.45 |
-| 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text; the packet field is read and dropped | kuluu-next-dwfc.3.43 |
-| Lead byte 88 | 75 (124) | Accented Latin letters | Font page, not read | Replacement character | kuluu-next-dwfc.3.48 |
+| 7F 87 n | 415 (447) | Second verb or possessive form when the entity is marked plural (0x00D and 0x00E, byte 0x27 bit 6) | 0x100c21a5, 0x1008aa60 | The first form until kuluu-next-dwfc.3.45; now by the mark | kuluu-next-dwfc.3.45 |
+| 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text until kuluu-next-dwfc.3.43; now the same words | kuluu-next-dwfc.3.43 |
+| Lead byte 88 | 75 (124) | Accented Latin letters | 0x1011ddd0 | Replacement character until kuluu-next-dwfc.3.48; now the letter | kuluu-next-dwfc.3.48 |
 | Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The prompt walk stops at the 00, so the line closes on its own | kuluu-next-dwfc.3.54 |
 | Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank | kuluu-next-dwfc.3.50 |
-| Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" | kuluu-next-dwfc.3.51 |
-| 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank | kuluu-next-dwfc.3.47 |
+| Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" until kuluu-next-dwfc.3.51; now the article | kuluu-next-dwfc.3.51 |
+| 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank until kuluu-next-dwfc.3.47; now the name | kuluu-next-dwfc.3.47 |
 | 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank, also in a menu | kuluu-next-dwfc.3.50 |
 | 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion | kuluu-next-dwfc.3.55 |
 | Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
@@ -60,20 +60,40 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text | kuluu-next-dwfc.3.53 |
 | Tags 42, 45, 88, 89, 8A in basic messages | 6 (6) | Key item, reward, Unity and bonus lines | 0x100bee87, 0x100befda, 0x100bdf00, 0x100bdf52, 0x100bdfe9 | The line is refused; the fallback wording prints | kuluu-next-dwfc.3.52 |
 | EF2F, EF39, EF43 | 3 (30) | Three mentor marker flags | Font page, not read | Replacement character | kuluu-next-dwfc.3.49 |
-| 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652 | Blank | kuluu-next-dwfc.3.46 |
+| 11 n | 1 (328) | Spell name: the learned Trust | 0x100c2652, 0x100bd990 | Blank until kuluu-next-dwfc.3.46; now the spell name | kuluu-next-dwfc.3.46 |
 
 The last two rows have fewer than 5 distinct strings, but each occurs in 30 entries or more.
 
 ### Notes to the rows
 
-- 7F 84: the words come from the fifth battle parameter, one bit each. Two or more words have a space between them.
-  LSB names the bits of the 31-bit result field in the same order, so that field is taken as the source. The copy was not read.
+- 7F 84: the words come from the fifth battle parameter, one bit each, low bit first. Bank n starts at entry 32 n of file 7023.
+  Every basic message uses bank 0. One space separates two words. Case codes do not change the words.
+  The parameter is the 31-bit field of a 0x028 result (reader 0x1018e010, load 0x1009e090).
+  The main, added-effect and reaction lines of one result share it; the text of the message decides if the words show.
+  "Cover! ", "Resist! " and "Magic Burst! " end with a space in the file. "Immunobreak!" and "Critical Hit!" do not, so the next word touches them.
+- 7F 84, double words: neither client removes a word. Three groups follow from the table.
+  Words in the text and no code: 252, 265, 268, 269, 271, 272, 274, 275, 353, 379, 650, 751, 753, 803. The bits change nothing.
+  Magic Burst in the text and the code: 747, 748, 749, 750, 752, 754, 755, 804. Immunobreak in the text and the code: 653, 654.
+  Critical hit in the text and the code: 67. 746, 747 and 748 hold the code twice.
+  These print the word again only if the server also sets its bit. LSB sets no burst bit with the second group:
+  it sends the bit for Swipe, Lunge and a dragoon breath, and the Immunobreak and Resist bits with the plain spell messages.
+- 7F 84 after 0x029 or 0x02D: these handlers (0x1009e8d0, 0x1009eb10) write only the first two parameters.
+  The reference can thus keep the words of an earlier result. No trial showed it. Kuluu prints no word there.
 - Mode 15: the colour of the row is 96, 80, 160 at half scale, the Font Colors default of Emotes.
   Mode 208 has the same row in the reference. Kuluu already draws 208 in a measured lavender, but not on the Emotes row.
-- Lead 88: the trail is 60 plus the distance from a grave in Latin-1. This rule is inferred from the words.
+- Lead 88: the function that turns a code into a font cell gives trails 40 to 7E the cells of C0 to FE, and trail 80 the cell of FF.
+  They are the same cells as lead 85, trails 9F to DE. Trails 81 to 9E lead to later cells, which were not looked at; no scanned string uses them.
+  The kanji of lead 88 start at trail 9F.
   The pairs are 8869 (56 strings), 8871 (14), 8867 (2), 8860, 8864 and 8868 (1 each).
+- Tag 03: it prints event parameter n, and tag 04 prints battle parameter n by the same rule. For exactly 1 the article of the next item takes the place of the number.
+  All 19 strings have the form tag 03, space, tag 29, and both tags name the same count. Code 0A always prints digits.
 - Tag 82 and kinds 88, 89, 8A read tables that this chart did not identify.
-- 18 n compares n with the member number of each record. 19 n takes record n of the same list of 20 records.
+- 7F 87: operand 0 asks the actor and any other operand the target. The answer is one bit for each entity index (table 0x1047e858).
+  The 0x00D and 0x00E handlers set it from the part that also carries the HP. It is not the name, the count or the party state.
+  The player's own bit also comes from the zone-in block and from 0x037; LSB sends 0 there. Kuluu does not read those two.
+  Without the installed table Kuluu prints the singular wording.
+- 11 n: the low 16 bits of event parameter n are the spell id. The pending case code changes the name.
+- 18 n compares n with the member number of each record (0x0DD byte 0x1A) and takes the first match. 0 is the player. No match prints nothing. 19 n takes record n of the same list of 20 records.
 - 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 6 hap0, 8 new0, 10 tlk0.
 - 17 n also has a decoder defect: `sysmes.rs` does not step over the operand. Lines 55 to 57 of the system messages
   would print a 0 and lose their first letter. Kuluu does not print these three lines today.

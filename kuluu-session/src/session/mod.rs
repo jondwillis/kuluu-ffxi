@@ -25,6 +25,7 @@ mod battle_log_mode;
 mod battle_text;
 mod chain_lines;
 pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
+pub(crate) use battle_text::install_spell_names;
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
 #[cfg(test)]
@@ -2575,6 +2576,8 @@ fn zone_message_chat_line(
         nums,
         items,
     );
+    let substituted = crate::event_dialog::substitute_spell_names(substituted, nums, items);
+    let substituted = crate::event_dialog::substitute_numbered_names(substituted, player);
     let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
