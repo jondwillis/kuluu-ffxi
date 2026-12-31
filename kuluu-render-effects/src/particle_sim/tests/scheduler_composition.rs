@@ -313,12 +313,16 @@ fn every_composition_keeps_the_clock_the_motions_and_the_completion() {
         assert_eq!(emitting(&app), 0, "the dampen stage ends the generator");
         if outputs.sounds {
             assert_eq!(log.sounds, [(0, SE_ID)], "{outputs:?}");
+        } else {
+            assert!(log.sounds.is_empty(), "{outputs:?}");
+        }
+        // Either consumer can start a generator voice, so either one ends it at the dampen.
+        if outputs.sounds || outputs.particles {
             let [(2, stop)] = log.sound_stops[..] else {
                 panic!("one voice end: {:?} in {outputs:?}", log.sound_stops);
             };
             assert_eq!((stop.0.owner, stop.0.generator), (owner, GLOW));
         } else {
-            assert!(log.sounds.is_empty(), "{outputs:?}");
             assert!(log.sound_stops.is_empty(), "{outputs:?}");
         }
     }

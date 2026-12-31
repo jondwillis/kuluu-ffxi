@@ -252,6 +252,11 @@ pub(crate) fn release_actor_model(
             commands
                 .entity(entity)
                 .try_insert(crate::ffxi_actor_render::ModelReadyKept);
+        } else {
+            // A model built since an earlier release cleared the marks, as the reference does.
+            commands
+                .entity(entity)
+                .try_remove::<crate::ffxi_actor_render::ModelReadyKept>();
         }
         commands.entity(model.0).try_despawn();
     }
