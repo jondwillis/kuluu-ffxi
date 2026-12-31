@@ -511,9 +511,10 @@ impl WorldKeyClaims {
 }
 
 /// Whether the sub-target cursor leaves `key` alone. TradeUiPlugin's
-/// trade_key_system owns Trade's target pick, and TextTokenPlugin owns a held
-/// line's pick. An earlier owner claims the key that opened the cursor, as
-/// InventoryMenuPlugin does on Use; that key confirms nothing.
+/// trade_key_system owns the keys of Trade's target pick except the targeting
+/// keys, and TextTokenPlugin owns a held line's pick. An earlier owner claims
+/// the key that opened the cursor, as InventoryMenuPlugin does on Use; that key
+/// confirms nothing.
 fn sub_target_key_taken(
     action: kuluu_render::input_mode::SubTargetAction,
     claimed: &[Key],
@@ -776,7 +777,15 @@ pub(crate) fn text_input_system(
             // TradeUiPlugin's trade_key_system owns the open pane.
             InputMode::Trade => {}
             InputMode::SubTarget(state)
-                if sub_target_key_taken(state.action, &claimed, &ev.logical_key) => {}
+                if sub_target_key_taken(state.action, &claimed, &ev.logical_key) =>
+            {
+                // Trade's owner has no targeting sources, so its targeting keys act here.
+                use kuluu_render::input_mode::SubTargetAction;
+                if matches!(state.action, SubTargetAction::Trade { .. }) {
+                    let sources = slash_writers.pick_sources();
+                    target_key_over_cursor(state, ev.key_code, &bindings, &scene_state, &sources);
+                }
+            }
             InputMode::SubTarget(state) => {
                 if !slash_writers
                     .provider_menu

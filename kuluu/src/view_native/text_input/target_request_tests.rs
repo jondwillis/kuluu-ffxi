@@ -65,10 +65,14 @@ fn pick(action: SubTargetAction, flags: u16, candidate: u32) -> SubTargetState {
 }
 
 fn enter(app: &mut App, mode: InputMode) {
+    press(app, mode, KeyCode::Enter, Key::Enter);
+}
+
+fn press(app: &mut App, mode: InputMode, key_code: KeyCode, logical_key: Key) {
     app.insert_resource(mode);
     app.world_mut().write_message(KeyboardInput {
-        key_code: KeyCode::Enter,
-        logical_key: Key::Enter,
+        key_code,
+        logical_key,
         state: ButtonState::Pressed,
         text: None,
         repeat: false,
@@ -143,6 +147,21 @@ fn each_path_sets_the_target_in_the_same_update_without_a_cue_of_its_own() {
         enter(&mut unowned, mode);
         assert_eq!(target_cues(&app), target_cues(&unowned), "{name}");
     }
+}
+
+/// The trade owner takes the keys of its pick, so a targeting key has to pass it.
+#[test]
+fn a_targeting_key_moves_the_trade_pick_and_leaves_it_open() {
+    let (mut app, _rx) = app(true);
+    app.world_mut().resource_mut::<SceneState>().snapshot.party =
+        vec![sub_target_pick_tests::party_member(PLAYER)];
+    let mode = paths(&app)[2].1.clone();
+    press(&mut app, mode, KeyCode::F2, Key::F2);
+    let InputMode::SubTarget(state) = app.world().resource::<InputMode>() else {
+        panic!("the pick closed");
+    };
+    assert_eq!(state.candidate, Some(PLAYER));
+    assert_eq!(app.world().resource::<Target>().id, None);
 }
 
 #[test]
