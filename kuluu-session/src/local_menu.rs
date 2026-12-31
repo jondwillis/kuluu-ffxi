@@ -517,6 +517,8 @@ pub struct LocalMenuSession {
     /// The row last chosen in a furnishing's menu and in a mannequin's, which
     /// are two menus with a row memory each.
     item_rows_chosen: [Option<String>; 2],
+    /// The cursor row of the mannequin's item-first list while the grid has the keys.
+    mannequin_row: u32,
 }
 
 impl LocalMenuSession {
@@ -598,11 +600,11 @@ impl LocalMenuSession {
             Some(MogHouseMenuLevel::LayoutPlace) if !self.suspended => {
                 Back::LayoutLeft(self.leave_layout())
             }
-            Some(MogHouseMenuLevel::LayoutPlacing | MogHouseMenuLevel::MannequinEquip)
-                if !self.suspended =>
-            {
-                Back::Frame(self.object_select())
-            }
+            Some(
+                MogHouseMenuLevel::LayoutPlacing
+                | MogHouseMenuLevel::MannequinEquip
+                | MogHouseMenuLevel::MannequinList,
+            ) if !self.suspended => Back::Frame(self.object_select()),
             _ => self.pop().map_or(Back::Close, Back::Frame),
         }
     }

@@ -2077,6 +2077,8 @@ mod tests {
         for level in [
             MogHouseMenuLevel::MannequinEquip,
             MogHouseMenuLevel::MannequinPick,
+            MogHouseMenuLevel::MannequinList,
+            MogHouseMenuLevel::MannequinPlace,
         ] {
             app.insert_resource(frame(level));
             app.update();

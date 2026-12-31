@@ -224,6 +224,8 @@ pub struct SlashFacts<'a> {
     pub mog_house_open: bool,
     /// The Mog House has its second floor.
     pub second_floor: bool,
+    /// The Emote List or the Mount list is on screen under the line.
+    pub emote_or_mount_list_open: bool,
     /// No Gardening plugin is composed, so `/garden` does nothing.
     pub gardening_omitted: bool,
     /// The room layout is being changed: a Mog House Layout level is up.
@@ -1486,12 +1488,8 @@ fn refused_after_job_choice(c: &SlashCtx) -> Option<SlashOutcome> {
 }
 
 /// The refusals come in the reference's order
-/// (docs/charts/slash-commands-mog-house-words.md). The words with an argument
-/// are unobserved.
+/// (docs/charts/slash-commands-mog-house-words.md). It ignores an argument.
 fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
-    if !c.rest.is_empty() {
-        return unsupported(c);
-    }
     let echo = || Some(c.line.to_owned());
     let errors_line = |index| {
         SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -1517,6 +1515,9 @@ fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
     }
     if let Some(refusal) = refused_after_job_choice(c) {
         return refusal;
+    }
+    if row == MogMenuRow::Layout && c.facts.emote_or_mount_list_open {
+        return command_error(c);
     }
     if row == MogMenuRow::Gardening {
         if c.facts.gardening_omitted {
@@ -8311,6 +8312,54 @@ pub(crate) mod tests {
                 echo: "/remodel".into()
             }),
             "no sound without the second floor"
+        );
+    }
+
+    #[test]
+    fn the_mog_house_words_ignore_an_argument() {
+        let own = || SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            second_floor: true,
+            ..Default::default()
+        };
+        for (line, row) in [
+            ("/layout now", MogMenuRow::Layout),
+            ("/garden 1", MogMenuRow::Gardening),
+            ("/remodel off", MogMenuRow::Remodel),
+        ] {
+            let got = parse_with_facts(line, &empty_entities(), own());
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row: taken }) if taken == row
+                ),
+                "{line}: {got:?}"
+            );
+            let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+    }
+
+    #[test]
+    fn layout_alone_is_refused_over_the_emote_or_mount_list() {
+        let facts = || SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            second_floor: true,
+            mog_house_away: true,
+            emote_or_mount_list_open: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/layout", &empty_entities(), facts());
+        assert!(is_command_error(&got, "/layout"), "{got:?}");
+        let got = parse_with_facts("/garden", &empty_entities(), facts());
+        assert!(
+            matches!(
+                got,
+                SlashOutcome::Command(AgentCommand::OpenMogMenuRow { .. })
+            ),
+            "{got:?}"
         );
     }
 

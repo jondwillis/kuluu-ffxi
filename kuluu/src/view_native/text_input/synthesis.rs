@@ -25,6 +25,7 @@ use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage, SynthesisResult};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::window_cues::{synthesis_cues, LevelCues};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
@@ -649,6 +650,7 @@ fn grid_keys(
     mut mode: Option<ResMut<InputMode>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut screen: Option<ResMut<SynthesisScreen>>,
+    mut cues: LevelCues,
 ) {
     let RouteKeys {
         mut events,
@@ -679,6 +681,8 @@ fn grid_keys(
         let Some(nav) = nav_key(&key, bindings.as_deref()) else {
             continue;
         };
+        let before = grid.clone();
+        let mut refused = false;
         match press_grid(grid, &screen.rows, nav) {
             GridOutcome::Stay => {}
             GridOutcome::Close => {
@@ -688,6 +692,7 @@ fn grid_keys(
                 }
             }
             GridOutcome::Empty => {
+                refused = true;
                 feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
                     MessageResource::Refusals,
                     ffxi_dat::xistring::refusal_text::NO_SYNTHESIS_MATERIALS as u16,
@@ -697,8 +702,20 @@ fn grid_keys(
                 if send(command.as_deref(), &mut requests, now, crystal, materials) {
                     screen.grid = None;
                     close_to_commands(mode.as_deref_mut());
+                } else {
+                    refused = true;
                 }
             }
+        }
+        if let Some(bindings) = bindings.as_deref() {
+            cues.report(synthesis_cues(
+                &key,
+                bindings,
+                &before,
+                screen.grid.as_ref(),
+                &screen.rows,
+                refused,
+            ));
         }
     }
 }
@@ -1032,6 +1049,24 @@ mod tests {
             Some(GridFocus::Ok)
         );
         assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn an_empty_ok_reports_a_confirm_and_then_a_refusal() {
+        use kuluu_render::audio_state::MenuCue;
+        let (mut app, _rx) = fixture();
+        app.add_message::<MenuCue>();
+        choose_crystal(&mut app);
+        for _ in 0..4 {
+            press(&mut app, Key::ArrowRight);
+        }
+        app.world_mut().resource_mut::<Messages<MenuCue>>().clear();
+        press(&mut app, Key::Enter);
+        let mut cues = app.world_mut().resource_mut::<Messages<MenuCue>>();
+        assert_eq!(
+            cues.drain().collect::<Vec<_>>(),
+            [MenuCue::Confirm, MenuCue::Refuse]
+        );
     }
 
     #[test]

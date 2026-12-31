@@ -404,6 +404,18 @@ pub(crate) fn dialog_input_system(
                 continue;
             }
         }
+        if is_window_key(&bindings, ev, events.held.as_deref())
+            && mannequin_window_key(scene_state.snapshot.dialog.as_ref())
+        {
+            if !ev.repeat {
+                let cursor = cursor.cursor;
+                let _ = cmd_tx
+                    .0
+                    .try_send(AgentCommand::SwitchMannequinPane { cursor });
+                cues.play(|t| t.ui_window_switch);
+            }
+            continue;
+        }
         if area_picker::area_picker_key(
             &ev.logical_key,
             &bindings,
@@ -609,6 +621,9 @@ impl DialogCues<'_> {
         let Some(rows) = sounding_rows(dialog) else {
             return;
         };
+        if refuses_held_item(rows, choice) {
+            self.play(|table| table.ui_menu_confirm);
+        }
         self.play(row_confirm_cue(rows, choice));
         if dialog.is_some_and(|d| leaves_through_mog_house_door(d, choice)) {
             if let Some(exits) = self.exits.as_deref_mut() {
@@ -684,14 +699,32 @@ fn layout_cue(scene_state: &SceneState, moved: bool, confirm: bool, fits: bool) 
     moved.then_some(|table| table.layout_step)
 }
 
+/// Whether the window key moves the keys to the other pane of a mannequin's Equip window. It does
+/// nothing in the list of one slot and while an item waits
+/// (docs/charts/mog-house-mannequin-equip.md, "The two orders").
+fn mannequin_window_key(dialog: Option<&kuluu_snapshot::DialogState>) -> bool {
+    use kuluu_snapshot::MogHouseMenuLevel::{MannequinEquip, MannequinList};
+    matches!(
+        dialog.and_then(|dialog| dialog.mog_house_menu_level()),
+        Some(MannequinEquip | MannequinList)
+    )
+}
+
+/// Whether `choice` is a slot that does not take the item waiting for it. The confirm cue plays
+/// before the error cue then.
+fn refuses_held_item(dialog: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    dialog.mog_house_menu_level() == Some(kuluu_snapshot::MogHouseMenuLevel::MannequinPlace)
+        && dialog.refuses_choice(choice as usize)
+}
+
 /// Whether `dialog` draws a grid that cues none of its keys. The job grid and
 /// the mannequin's slot grid cue them as a row list does.
 fn silent_grid(dialog: &kuluu_snapshot::DialogState) -> bool {
-    use kuluu_snapshot::MogHouseMenuLevel::{JobGrid, MannequinEquip};
+    use kuluu_snapshot::MogHouseMenuLevel::{JobGrid, MannequinEquip, MannequinPlace};
     dialog.grid.is_some()
         && !matches!(
             dialog.mog_house_menu_level(),
-            Some(JobGrid | MannequinEquip)
+            Some(JobGrid | MannequinEquip | MannequinPlace)
         )
 }
 
@@ -713,9 +746,19 @@ fn sounding_rows(
 
 /// The cue of a confirm on row `choice`. A dim row of a Mog House menu plays the error cue. The
 /// job menus have a dim mark of their own: a job that is not unlocked and the locked Support Job.
+/// No changes of the Remodel list plays the cancel cue
+/// (docs/charts/slash-commands-mog-house-words.md).
 fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick {
     use kuluu_snapshot::{MogHouseMenuLevel, JOB_RUN_DIM};
     let row = choice as usize;
+    let keeps_style = dialog.mog_house_menu_level() == Some(MogHouseMenuLevel::RemodelStyles)
+        && dialog
+            .choices
+            .get(row)
+            .is_some_and(|label| label == kuluu_session::local_menu::NO_CHANGES_ROW);
+    if keeps_style {
+        return |table| table.ui_menu_cancel;
+    }
     let dim = match dialog.mog_house_menu_level() {
         Some(MogHouseMenuLevel::JobGrid) => dialog
             .choices
@@ -1894,7 +1937,8 @@ mod plugin_tests {
             DialogGrid, DialogGridCell, MannequinFrame, MannequinRow, MannequinRowState,
             MogHouseMenuLevel, MANNEQUIN_CELLS, MOG_MENU_NPC_ID,
         };
-        let grid = level == MogHouseMenuLevel::MannequinEquip;
+        let place = level == MogHouseMenuLevel::MannequinPlace;
+        let grid = place || level == MogHouseMenuLevel::MannequinEquip;
         let mut worn = [None; 8];
         worn[0] = worn_main;
         let rows = [
@@ -1915,7 +1959,8 @@ mod plugin_tests {
                 rows: 4,
                 cells: (0..16)
                     .map(|cell| DialogGridCell {
-                        choice: Some(cell),
+                        // The item that waits goes in Main or Sub.
+                        choice: (!place || cell < 2).then_some(cell),
                         item_no: None,
                         quantity: 0,
                         sent: false,
@@ -1926,7 +1971,8 @@ mod plugin_tests {
                 container: 1,
                 slot: 11,
                 item: 256,
-                focus: (!grid).then_some(0),
+                focus: (level == MogHouseMenuLevel::MannequinPick).then_some(0),
+                held: place.then_some(1),
                 worn,
                 rows: rows
                     .map(|(item, state)| MannequinRow { item, state })
@@ -1967,6 +2013,65 @@ mod plugin_tests {
             ),
             [1, 3]
         );
+    }
+
+    #[test]
+    fn no_changes_of_the_remodel_list_plays_the_cancel_cue_alone() {
+        let list = |cursor| DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(
+                kuluu_snapshot::MogHouseMenuLevel::RemodelStyles
+                    .prompt()
+                    .into(),
+            ),
+            choices: vec![
+                kuluu_session::local_menu::NO_CHANGES_ROW.into(),
+                "Bastokan style".into(),
+            ],
+            default_choice: Some(cursor),
+            cancel_armed: true,
+            ..Default::default()
+        };
+        assert_eq!(cues_of(list(0), &[Key::Enter]), [3]);
+        assert_eq!(cues_of(list(1), &[Key::Enter]), [2]);
+        assert_eq!(cues_of(list(1), &[Key::Escape]), [3]);
+    }
+
+    #[test]
+    fn the_mannequin_window_key_sounds_on_the_two_panes_only() {
+        use kuluu_snapshot::MogHouseMenuLevel::{
+            MannequinEquip, MannequinList, MannequinPick, MannequinPlace,
+        };
+        let key = || Key::Character("f".into());
+        for (level, sounds) in [
+            (MannequinEquip, vec![13]),
+            (MannequinList, vec![13]),
+            (MannequinPick, vec![]),
+            (MannequinPlace, vec![]),
+        ] {
+            assert_eq!(
+                cues_of(mannequin_dialog(level, None, 0), &[key()]),
+                sounds,
+                "{level:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_held_item_steps_among_its_slots_and_a_refused_one_sounds_twice() {
+        use kuluu_snapshot::MogHouseMenuLevel::MannequinPlace;
+        let place = || mannequin_dialog(MannequinPlace, None, 0);
+        assert!(cues_of(place(), &[Key::ArrowDown, Key::ArrowUp]).is_empty());
+        assert_eq!(
+            cues_of(place(), &[Key::ArrowRight, Key::ArrowRight, Key::Enter]),
+            [1, 1, 2],
+            "it wraps from Sub to Main"
+        );
+        assert_eq!(
+            cues_of(mannequin_dialog(MannequinPlace, None, 4), &[Key::Enter]),
+            [2, 4]
+        );
+        assert_eq!(cues_of(place(), &[Key::Escape]), [3]);
     }
 
     #[test]

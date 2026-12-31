@@ -22,7 +22,7 @@ Sound 13 plays at each switch, unless the row says otherwise.
 | Full log | The next channel tab, with sound 2 and not 13 | `0x10139630` | Has the tab (matched row in `chat`). Its sound was not compared |
 | Blue magic set editor | The slots to the spells, and back | `0x101E1020`, `0x101E1910` | Built, [see below](#blue-magic-set-spells) |
 | Event list with a filter box | The list to the filter box. The way back is silent | `0x101E5A10`, `0x101E5FB0` | Built, [see below](#filter-box-of-an-event-list) |
-| Mannequin Equip | The grid to the item list, and back | `0x10135650`, `0x10132240` | Missing |
+| Mannequin Equip | The grid to the item list, and back | `0x10135650`, `0x10132240` | Built, [the rule](mog-house-mannequin-equip.md#the-two-orders) |
 | Automaton equipment | The slots to the attachments, and back. The slots play 4 while one side waits | `0x10209490`, `0x1020A610` | Built, [see below](#automaton-equipment) |
 | Monster instincts | The slots to the instinct list, and back. The way back drops what waits | `0x101450D0`, `0x101445B0` | Built, [see below](#monster-instincts) |
 | Treasure Pool | The list to a second pane, when that pane is open. In the box of one item, back to the list, as Cancel does | `0x1013FC80`, `0x101406E0` | Missing |

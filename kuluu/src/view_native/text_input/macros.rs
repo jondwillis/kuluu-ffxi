@@ -585,6 +585,11 @@ fn macro_runs_over(opened: &InputMode) -> bool {
     matches!(opened, InputMode::Menu(_))
 }
 
+/// Whether some command refuses to run over the screen that `mode` has open.
+fn refusing_screen(mode: &InputMode) -> bool {
+    refusal_by_screen(mode).is_some() || emote_or_mount_list_open(mode)
+}
+
 /// Runs the macro's ready lines as typed chat lines. A submitted line returns to
 /// the mode it ran from, an open event dialogue and its cursor included, unless
 /// it opens its own window. That window stays open and the later lines run over
@@ -626,7 +631,7 @@ pub(super) fn macro_run_system(
     }
     while let Some(line) = run.next_line(Instant::now()) {
         // The line runs over an open screen that some commands refuse.
-        let window_open = refusal_by_screen(&mode).is_some();
+        let window_open = refusing_screen(&mode);
         let mut typed = kuluu_render::input_mode::ChatBuffer::with_prefix(&line);
         typed.under_menu = window_open.then(|| Box::new(mode.clone()));
         let previous = std::mem::replace(mode.bypass_change_detection(), InputMode::Chat(typed));
@@ -657,7 +662,7 @@ pub(super) fn macro_run_system(
         assigner.commit(&target, &picked);
         // A closed line answers Dialog while an event frame is up, on a fresh cursor.
         let closed = matches!(*mode, InputMode::World | InputMode::Dialog(_));
-        if closed || (window_open && refusal_by_screen(&mode).is_some()) {
+        if closed || (window_open && refusing_screen(&mode)) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();

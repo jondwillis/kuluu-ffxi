@@ -87,9 +87,9 @@ Only the main menu and the second Commands page play 14 when they open. Trade, S
 | Monster instinct list | 2 | - | 4, and the list closes to its slot | 2 | Same |
 | Macro edit window | 2 | - | 2 and then 4 for Prev on the first button and Next on the last | Silent | Same. The keys inside a text field were not read |
 | Macro Options boxes | 2 | 4 for Paste with nothing copied, and the box stays | - | Silent | Same. A cancel plays 3 and 13 |
-| Mannequin grid and list | 2 | 4 for a cell that is no slot, Unequip All with nothing worn, and a dim item | 4 after the 2 for a held item that the slot refuses | Silent | Same for the dim rows. Kuluu cannot hold an item first ([mog-house-mannequin-equip.md](mog-house-mannequin-equip.md)) |
+| Mannequin grid and list | 2 | 4 for a cell that is no slot, Unequip All with nothing worn, and a dim item | 4 after the 2 for a held item that the slot refuses | Silent | Same. The window key plays 13 ([mog-house-mannequin-equip.md](mog-house-mannequin-equip.md#the-two-orders)) |
 | Own bazaar price control and Sell box | Not read | - | - | Silent | The generic rule: 2, 3, and 1 between the answers. A changed value is silent |
-| Synthesis grid | 2 | 4 | 4 for an OK that is refused | Not read | Not changed |
+| Synthesis window | 2 | A dim material: 4; an empty list is silent | 2 and then 4 for a refused OK | Silent | Same. See [Synthesis window](#synthesis-window) |
 
 Shop, Auction, Bazaar and Check were read through the generic window rule and the item list rule, not from their own handlers.
 
@@ -123,6 +123,19 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
 - The window key goes between the slot list and the spell list, with 13. While a spell waits for its slot it plays 4.
   While a slot waits for its spell it is silent. The rule is in [ui-menus-window-key-panes.md](ui-menus-window-key-panes.md#blue-magic-set-spells).
 
+### Synthesis window
+
+- Grid: a move plays 1, and a press at the edge is silent. Enter on a slot plays 2 and gives the keys to the material list.
+- Escape puts the cursor on Cancel with 3. It plays 3 again when the cursor is on Cancel. Enter on Cancel plays 2 and closes the window.
+- OK plays 2. A refused OK then plays 4, and the window stays.
+- Material list: a move plays 1, a bright row 2, a dim row 4, and Escape 3. An empty list is silent for Enter.
+- Count control: a changed count is silent, Enter plays 2 and Escape 3.
+- The refusals of OK, in order: a forbidden state, a crystal or a material that is gone or locked (no line), more than eight units
+  (Notice 15), no material (Errors 99), a full bag (Errors 140), healing (Errors 81), and a repeat that comes too soon (Errors 100).
+- Kuluu refuses locally for no material and while a request waits for its answer. The second one prints no line yet.
+- Not read: where the keys go after Escape in the count control. Kuluu gives them to the slot.
+- The History window has its own handlers (0x101e4280 and 0x101e4870), which were read only in part. Kuluu reports no cue of its own there.
+
 ### Monster species and instincts
 
 - The species worn now plays 4 and the list stays. The worn species is the one that the server last sent.
@@ -153,6 +166,7 @@ Read from the item list callback, its colour rule and the scrolled list. No tria
   and 0x1014e370 the Receive grid. 0x1013fc80 is the Treasure Pool.
 - 0x101e2b00 is the Synthesis window and 0x101e1eb0 its OK. A refused OK plays 4: a state that forbids synthesis, no ingredient,
   more than eight ingredients, a full bag (Errors 140), healing (Errors 81), or a repeat that comes too soon (Errors 100). The window has the generic rule for its rows.
+  0x101e1d40 holds the tests from the units on, and 0x101e3510 the test of the crystal and the materials. 0x101e4090 is the material list.
 - 0x1014fd80 is the second Commands page. 0x1009cee0 stores the flag that opens the player's house to visitors.
 - 0x10159bc0 and 0x1015a380 open the Commands window. 0x101d2240 is the screenshot key.
 
