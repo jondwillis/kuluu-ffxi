@@ -1405,6 +1405,15 @@
    "bead": "kuluu-next-fk50.264",
    "evidence": "artifacts/implement-2d89/s81/candname/sheet.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "targeting",
+   "scenario": "/target NAME on a party member and on a member of another party of the alliance",
+   "status": "matched",
+   "reason": "Both clients typed /target with the other's name, first in one party, then as leaders of two parties of an alliance. The Target window names the other character in all four pictures, and it stays there with Commands > Party open. The script gave no verdict because its state readout of the reference target was not usable; the pictures decide.",
+   "bead": "kuluu-next-zdd.6.15",
+   "evidence": "artifacts/implement-2d89/s82/alliancetarget/sheet.png; artifacts/implement-2d89/s82/alliancetarget/result.txt",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

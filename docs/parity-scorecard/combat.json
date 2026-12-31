@@ -3189,6 +3189,16 @@
    "bead": "kuluu-next-f6s0.22.22",
    "evidence": "artifacts/implement-2d89/s82/rangedlook/result.txt; artifacts/implement-2d89/s82/rangedlook/chakram_release.png; artifacts/implement-2d89/s82/rangedlook/gun_idle.png",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "combat",
+   "scenario": "Event that puts the player in the fighting stance: no HP, MP and TP panel (zone 51 !cs 518)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu shows the engaged HP/MP/TP panel at the top left from the player's stance to the end of the event. The reference shows none.",
+   "bead": "kuluu-next-dwfc.6.50",
+   "evidence": "artifacts/implement-2d89/s82/zoneroutine/zoom.png",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

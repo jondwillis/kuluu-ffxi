@@ -2148,14 +2148,17 @@
    "family": "npc",
    "scenario": "Event opcode 0x46 case 2 gives the script the camera state",
    "feature_id": "npc.event-opcode-0x46-case-2-gives-the-scrip-bd25ac",
-   "state": "charted 2026-12-30",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.3.33",
    "basis": "Static read by implement-2d89-w275 of game 30261102_0 and a static event scan; no client ran",
    "reachability": "Zone 6 event 32000 (player block 0x7ffffff0)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event that turns the camera only when it is not in the player's hands: camera turned 90 degrees to the side, then zone 182 !cs 1600 with Teleport chosen"
+   ]
   },
   {
    "family": "npc",
@@ -2174,27 +2177,33 @@
    "family": "npc",
    "scenario": "Event opcode 0x60 case 2 starts a zone routine by its key",
    "feature_id": "npc.event-opcode-0x60-case-2-starts-a-zone-r-5e23fb",
-   "state": "charted 2026-12-30",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "2",
    "owner_bead": "kuluu-next-dwfc.3.35",
    "basis": "Static read by implement-2d89-w275 of game 30261102_0 and a static event scan; no client ran",
    "reachability": "!zone 51 then !cs 518 (block 0x10332de)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event that starts a zone routine by its key: the blue seal on the stone in zone 51 (!cs 518 with and without parameter 8)"
+   ]
   },
   {
    "family": "npc",
    "scenario": "Event opcode 0x9D case 8 branches on a compared string",
    "feature_id": "npc.event-opcode-0x9d-case-8-branches-on-a-c-e172f4",
-   "state": "charted 2026-12-30",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "2",
    "owner_bead": "kuluu-next-dwfc.3.36",
    "basis": "Static read by implement-2d89-w275 of game 30261102_0 and a static event scan; no client ran",
    "reachability": "!zone 249 then !cs 398 (block 0x10f909a), type a wrong and a right answer",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event quiz with a typed answer: a wrong word and the right word (zone 249 !cs 398)"
+   ]
   },
   {
    "family": "npc",

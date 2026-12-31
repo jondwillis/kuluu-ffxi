@@ -5647,6 +5647,33 @@
    "bead": "kuluu-next-dwfc.3.29",
    "evidence": "artifacts/implement-2d89/s82/fullalpha/sheet-884-01.png; artifacts/implement-2d89/s82/fullalpha/sheet-884-02.png; artifacts/implement-2d89/s82/fullalpha/result.txt",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that turns the camera only when it is not in the player's hands: camera turned 90 degrees to the side, then zone 182 !cs 1600 with Teleport chosen",
+   "status": "matched",
+   "reason": "Read twice a second from the choice to 10 s after it. The look direction turns 91.4 degrees in Kuluu and 91.0 in the reference, both to byte 191, and stays there after the event. Pitch after the event is -0.49 against -0.41 radians.",
+   "bead": "kuluu-next-dwfc.3.33",
+   "evidence": "artifacts/implement-2d89/s82/cameraquery/sheet.png; artifacts/implement-2d89/s82/cameraquery/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that starts a zone routine by its key: the blue seal on the stone in zone 51 (!cs 518 with and without parameter 8)",
+   "status": "matched",
+   "reason": "One picture a second. With the parameter the stone shows the lit blue seal in both clients, in the wide shot and in the close shot from behind the caster. Without it the stone stays dark in both. The HP, MP and TP panel that Kuluu draws in the event is a separate row.",
+   "bead": "kuluu-next-dwfc.3.35",
+   "evidence": "artifacts/implement-2d89/s82/zoneroutine/cmp-routine.png; artifacts/implement-2d89/s82/zoneroutine/cmp-control.png; artifacts/implement-2d89/s82/zoneroutine/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event quiz with a typed answer: a wrong word and the right word (zone 249 !cs 398)",
+   "status": "matched",
+   "reason": "The typed word xyzzy gives 'Womp, womp!' and AMAN gives 'Correct!' in both clients. The lines after the answer are the same.",
+   "bead": "kuluu-next-dwfc.3.36",
+   "evidence": "artifacts/implement-2d89/s82/strcompare/result.txt; artifacts/implement-2d89/s82/strcompare/sheet.png",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }
