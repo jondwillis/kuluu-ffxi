@@ -400,6 +400,7 @@ fn history_recipe(result: &SynthesisResult, sent: Option<Recipe>) -> Option<Reci
         return Some(Recipe {
             product: result.item_no,
             grade: result.grade,
+            result: result.result,
             crystal: result.crystal,
             materials: result.materials,
             ..Default::default()
@@ -408,6 +409,7 @@ fn history_recipe(result: &SynthesisResult, sent: Option<Recipe>) -> Option<Reci
     sent.map(|recipe| Recipe {
         product: result.item_no,
         grade: result.grade,
+        result: result.result,
         ..recipe
     })
 }
@@ -438,6 +440,7 @@ fn track(
         screen.reset_history_cursor();
         if new_character {
             screen.history.clear();
+            screen.history_char = None;
         }
     }
     if let Some(result) = snapshot.and_then(|snapshot| snapshot.synthesis_result) {
@@ -1299,6 +1302,7 @@ mod tests {
             broke,
             Some(Recipe {
                 product: MANGLED_MESS,
+                result: RESULT_FAILED,
                 crystal: WIND,
                 materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
                 ..Default::default()

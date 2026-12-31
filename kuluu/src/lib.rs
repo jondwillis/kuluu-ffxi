@@ -47,6 +47,8 @@ pub mod spell_order_store;
 #[cfg(feature = "native-window")]
 pub mod style_lock_store;
 #[cfg(feature = "native-window")]
+pub mod synthesis_history_store;
+#[cfg(feature = "native-window")]
 pub mod view_zoom_store;
 
 /// The windowed viewer lives in the library (not the binary) so examples and

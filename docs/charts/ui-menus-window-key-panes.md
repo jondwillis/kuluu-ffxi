@@ -196,16 +196,57 @@ Rule for what the list keeps:
 - That recipe also keeps the product with the lowest grade. The new product replaces the old one when the old one is a Mangled Mess,
   when the old grade is negative and the new one is not, or when the new grade is not above the old one.
   A result with a negative grade never replaces a real product.
-- The list is saved in `cmb0.dat` of the character and read at login.
+- The list is saved in the character's USER folder and read back. The files are [below](#the-saved-history-files).
 
 Read from: list `0x101E4280`, box `0x101E4870`, mark `0x101E47D0` and `0x101E4820`, help `0x101E46D0`, rows `0x101E4560`,
-buttons `0x101E2B00`, record `0x101E3110` with `0x101E3260`, `0x101E31A0`, `0x101E3340` and `0x101E3310`, saved file `0x101E3040`.
+buttons `0x101E2B00`, record `0x101E3110` with `0x101E3260`, `0x101E31A0`, `0x101E3340` and `0x101E3310`,
+saved files `0x101E3040` (read), `0x101E30B0` (write), `0x101E3A60` and `0x101E3AC0` (one file), `0x101BB190` and `0x101BAFE0`
+(header and checksum), both called from `0x101E2790`.
 
 Unknowns:
 
-- Kuluu has no saved list. It forgets the recipes when the client ends.
 - Whether Up and Down wrap in the box. Kuluu stops at the ends.
 - The icon of the mark was not seen. Kuluu draws a star at the end of the row.
+
+### The saved history files
+
+Rule:
+
+- Each recipe has one file, `cmb0.dat` to `cmb9.dat`, in the character's USER folder. `cmb0.dat` is the top row.
+- A file is 56 bytes. All values are little-endian.
+
+| Offset | Size | Value |
+|---:|---:|---|
+| 0 | 4 | Version, 1 |
+| 4 | 4 | Zero in the files read |
+| 8 | 16 | MD5 of bytes 24 to 55 |
+| 24 | 4 | 2 in the files read. The read ignores it |
+| 28 | 1 | Result code of the latest synthesis |
+| 29 | 1 | Grade, signed |
+| 30 | 2 | Product item |
+| 32 | 2 | Crystal item in bits 0 to 14. Bit 15 is the Favorite mark |
+| 34 | 16 | Eight material items, zero for an empty place |
+| 50 | 2 | Zero |
+| 52 | 4 | 1 |
+
+- The read empties the list and then takes the ten files in order. Each row it takes goes to the foot of the list.
+- A file that is absent, fails to read, has another version or a wrong checksum adds no row. The other files are still read.
+- A file with zero at offset 52 adds no row.
+- Two files of the same crystal and materials give one row. The later file's place is used, and a mark on either stays.
+- The write takes the list from the top and writes one file for each row. It deletes no file.
+- The list is not written when a recipe is added or marked. It is written by a separate notice to the Synthesis controller.
+
+Read from: the functions listed above. The offsets and the zero header word were checked on the reference's own `cmb0.dat`
+to `cmb2.dat` of two characters (`artifacts/survey-485f/w31/backup/USER_7`, `artifacts/survey-503c-t1/fixture/USER-before/14`).
+A reference launch with no saved list tried all ten names before the first zone (`artifacts/survey-f8a8-w16/ref-trace.log`).
+
+Unknowns:
+
+- Which events send the read and write notices. The trace fixes a read at entry to the game. The write was not timed.
+- No drawing of the list was found to read the result code.
+
+Kuluu: `kuluu/src/synthesis_history_store.rs`. It reads the files when a character enters the game. It writes them at the end
+of the frame that changed the list, so a client that dies keeps the list.
 
 ## Trade with a player
 
