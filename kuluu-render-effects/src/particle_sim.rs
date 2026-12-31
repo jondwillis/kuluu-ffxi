@@ -27,6 +27,7 @@ mod screen_flash;
 mod specular;
 mod trace_frame;
 mod turn_bank;
+mod two_point_frame;
 mod voyage;
 mod weighted;
 
@@ -2251,21 +2252,10 @@ fn fit_vector(nibble: u8, caster: &AttachActor<'_>, target: &AttachActor<'_>) ->
     Vec3::new(horizontal, vertical, horizontal)
 }
 
-// The two-point basis: X along `span`, pitch and yaw taken from it and no roll, so Z stays
-// horizontal. A zero span has no direction and leaves the frame unturned.
-fn two_point_rotation(span: Vec3) -> Quat {
-    let Some(x) = span.try_normalize() else {
-        return Quat::IDENTITY;
-    };
-    let z = x.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::Z);
-    let y = z.cross(x);
-    Quat::from_mat3(&Mat3::from_cols(x, y, z))
-}
-
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (11, 12 and 16-31): the caster's source reference, or for a target-side type the target's ring
-// entry nearest the caster unless the source reference is itself a selector; the celestial and
-// unattached types sit at the caster's feet.
+// (11, 12, 16, 17 and 19-31): the caster's source reference, or for a target-side type the
+// target's ring entry nearest the caster unless the source reference is itself a selector; the
+// celestial and unattached types sit at the caster's feet.
 fn legacy_attach_point(
     def: &ParticleGeneratorDef,
     caster: &AttachActor<'_>,
@@ -2357,8 +2347,8 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
-// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
-// length replacing the X position fit. 9 and 10 take the full matrix of the caster's source
+// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13 and 18 span the two points
+// (`two_point_frame`). 9 and 10 take the full matrix of the caster's source
 // reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
@@ -2438,15 +2428,14 @@ fn attach_frame(
         mode::SOURCE_WITH_TARGET_YAW => (source_point(), target.yaw, None),
         mode::TARGET => (target_point(), target.yaw, None),
         mode::TARGET_WITH_SOURCE_YAW => (target_point(), caster.yaw, None),
-        mode::SOURCE_TO_TARGET | mode::TARGET_TO_SOURCE => {
-            let (start, end) = if def.attach_mode == mode::SOURCE_TO_TARGET {
-                (source_point(), target_point())
-            } else {
-                (target_point(), source_point())
-            };
-            let span = end - start;
-            (start, two_point_rotation(span), Some(span.length()))
-        }
+        mode::SOURCE_TO_TARGET
+        | mode::TARGET_TO_SOURCE
+        | mode::SOURCE_TO_TARGET_UNSCALED
+        | mode::TARGET_TO_SOURCE_UNSCALED => two_point_frame::place(
+            def,
+            source_point() + two_point_frame::offset(&caster, def.attach_offsets.source),
+            target_point() + two_point_frame::offset(&target, def.attach_offsets.target),
+        ),
         mode::TARGET_REFERENCE_MATRIX => {
             let (point, turn) = reference_matrix_frame(Some(&target), def.attach_target_reference);
             (point, turn, None)
@@ -8524,6 +8513,8 @@ mod tests {
     mod surf_draw_order;
     mod turn_bank;
     #[cfg(not(target_arch = "wasm32"))]
+    mod two_point_frame;
+    #[cfg(not(target_arch = "wasm32"))]
     mod unattached_frame;
     mod view_basis_depth;
     mod voyage_frame;
@@ -8663,6 +8654,7 @@ mod tests {
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             rate_tracks: Default::default(),
             turn_bank: None,
+            attach_offsets: Default::default(),
             accel: None,
             rotation_accel: None,
             scale_accel: None,
@@ -20111,16 +20103,16 @@ mod tests {
     }
 
     // A mode the record leaves open keeps the single-point placement its legacy attach type
-    // gave it: here mode 18 (bit 16 plus type 2) still lands on the target's ring entry
+    // gave it: here mode 22 (bit 16 plus type 6) still lands on the target's ring entry
     // nearest the caster, unturned.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn modes_outside_the_record_keep_the_legacy_single_point_placement() {
-        const LEGACY_TWO_POINT_MODE: u8 = 18;
+        const LEGACY_TWO_POINT_MODE: u8 = 22;
         let skeleton = synthetic_skeleton();
         let mut d = synthetic_attached_def();
         d.attach_mode = LEGACY_TWO_POINT_MODE;
-        d.attach_type = ffxi_dat::particle_gen::AttachType::TargetActor;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::TargetToSourceBasis;
         d.attach_eid = 0;
         d.attach_target_reference = SYNTHETIC_CHEST_REFERENCE as u8;
         let mut scene = two_posed_actors(&skeleton);

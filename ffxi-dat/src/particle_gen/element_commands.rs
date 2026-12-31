@@ -3,6 +3,8 @@
 
 use super::f32_le;
 
+pub(super) const SEC2_OPCODE_ATTACH_OFFSETS: u8 = 0x7B;
+
 /// Lights the colour of the new element with the area of the attached actor.
 pub(super) const SEC2_OPCODE_ACTOR_LIGHT: u8 = 0x8F;
 
@@ -15,10 +17,31 @@ pub(super) fn vec3_le(body: &[u8], at: usize) -> [f32; 3] {
     std::array::from_fn(|axis| f32_le(body, at + axis * size_of::<f32>()))
 }
 
+/// How far the end points of a two-point attach mode lie from their body points, in DAT axes
+/// turned by the facing of each point's own actor.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub struct AttachOffsets {
+    /// For the point on the source actor, in both directions of the span.
+    pub source: [f32; 3],
+    pub target: [f32; 3],
+}
+
+impl AttachOffsets {
+    pub(super) const LEN: usize = 2 * size_of::<[f32; 3]>();
+
+    pub(super) fn read(body: &[u8], at: usize) -> Self {
+        AttachOffsets {
+            source: vec3_le(body, at),
+            target: vec3_le(body, at + size_of::<[f32; 3]>()),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::test_support::*;
     use super::super::{LinkedDataKind, ParticleGeneratorDef};
+    use super::AttachOffsets;
 
     fn floats(values: &[f32]) -> Vec<u8> {
         values.iter().flat_map(|v| v.to_le_bytes()).collect()
@@ -40,6 +63,19 @@ mod tests {
         let lit = parse(&[op(0x8F, 1, &[])], &[]);
         assert!(lit.actor_lit && !lit.environment_lit);
         assert!(!parse(&[], &[]).actor_lit);
+    }
+
+    #[test]
+    fn op_0x7b_holds_the_source_offset_before_the_target_offset() {
+        let offsets = op(0x7B, 7, &floats(&[1.4, 0.3, 0.0, 0.0, -2.6, 0.5]));
+        assert_eq!(
+            parse(&[offsets], &[]).attach_offsets,
+            AttachOffsets {
+                source: [1.4, 0.3, 0.0],
+                target: [0.0, -2.6, 0.5],
+            }
+        );
+        assert_eq!(parse(&[], &[]).attach_offsets, AttachOffsets::default());
     }
 
     #[test]

@@ -42,7 +42,7 @@ An update command and its creation command are one row. The creation command is 
 | 123 | zone 123 | creation `0x6B` | The sound comes from the point of a rail that is nearest to the listener. | `0x100364E0` | parsed as `path_ref`, no consumer | kuluu-next-dwfc.4.61 |
 | 114 | other 113, event scene 1 | stage `0xB0` | Stops each playing sound of the named resource. | `0x1005A12C` | Unknown stage, skipped | kuluu-next-dwfc.4.65 |
 | 92 | other 52, monster skill 15, weapon skill 11, ability 7, zone 2, pet skill 2, spell 1, item 1, monster or model 1 | generator life `0x0C` | The base position y follows a track. | `0x10049FEE` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.57 |
-| 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | no arm | kuluu-next-dwfc.4.62 |
+| 88 | monster skill 51, other 17, pet skill 11, weapon skill 6, spell 1, ability 1, event scene 1 | creation `0x7B` | Offsets the two end points of a beam between two actors, and so its length. | `0x10053E60` | applied since 2026-12-30; no trial. See [the beam](#beam-end-points-creation-0x7b) | kuluu-next-dwfc.4.62 |
 | 78 | zone 25, other 24, event scene 14, monster skill 7, monster or model 6, item 1, weapon skill 1 | creation `0x92` | A sound counts the height difference once. An attached sound counts it three times. | `0x10050291` | no arm | kuluu-next-dwfc.4.61 |
 | 76 | monster or model 76 | stage `0xB7` | Sets the animation sub value of a trust and marks it as set by the model. | `0x1005C1FB` | Unknown stage, skipped | kuluu-next-dwfc.4.69 |
 | 56 | zone 51, pet skill 2, monster skill 2, other 1 | update `0x64` | The part leans while its path bends (creation `0x87`). See [banking](#banking-creation-0x87-update-0x64). | `0x1004B249` | applied since 2026-12-30; no trial | kuluu-next-dwfc.4.60 |
@@ -191,6 +191,30 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
 - About half of the generators have more than one live element, so Kuluu gives each element its own angle and colour.
 - The test at `0x10041521` does not select a second vector. It selects the alpha operation of the texture stage.
 
+## Beam end points (creation `0x7B`)
+
+Read from: attach refresh `0x10053E60`, frame `0x1003BE10` (table `0x1003C650`), body point `0x1003BA20`, basis `0x1003B980`.
+
+- The payload is two vectors. The first belongs to the body point on the source actor and the second to the one on the target actor.
+  This does not depend on the direction of the beam.
+- Each vector is in game axes, turned about y by the facing of its own actor. It has no scale. y is negative upward.
+- The attach refresh adds the vectors in each update, so a beam follows both actors.
+- Four attach modes in use join the two points. The X axis of the frame then runs from the start point to the end point:
+
+| Mode | Uses with `0x7B` | Start | Length |
+| ---: | ---: | --- | --- |
+| 3 | 75 | source | the distance replaces the X position scale |
+| 6 | 10 | target | the distance replaces the X position scale |
+| 13 | 6 | source | not used |
+| 18 | 85 | target | not used |
+
+- The other modes with the command (1, 2 and 4: 29 uses) pass no vector, so it has no effect there. This includes most parts of file 3165.
+- Before this change Kuluu gave modes 13 and 18 a frame without a turn, at the source point or at a ring point of the target.
+  Now they have the frame of the table, also without `0x7B` (131 and 849 uses).
+- Body references 49, 50 and 51 select the nearest ring point. The reference adds the vector before it compares the distances. Kuluu adds it after.
+- Without a target the reference makes an identity frame. Kuluu uses the caster as the target, as it did before.
+- Not built: modes 16, 17, 19 and 21 to 27, which also join two points. No generator with `0x7B` uses them.
+
 ## Light at the attached actor (creation `0x8F`)
 
 - The command multiplies the colour of the new element, as creation `0x90` does (`0x1004F5AC`). The term is the ambient light plus the sun or moon light.
@@ -249,7 +273,6 @@ One step is the frame step of the reference: 2 at 30 frames per second, so a rat
 | 61 | creation `0x01`, first word (`0x40000000`) | The same search found no reader. |
 | 10 | stage `0x86`, `0x1005968F` | Sets entity bit `+0x128` `0x80` on the source (Invisible, Hide). No reader was found. |
 
-- The two vectors of creation `0x7B`: which end and which frame each one uses.
 - The code that draws at the `0x9E` anchor, and the camera modes that read the `0xAD` height.
 - The reader of the `0x7F` actor value.
 - Header bit `0x200` (411 files): `0x10044AE0` calls `0x10053DD0` with the view distance. The Kuluu state was not checked.

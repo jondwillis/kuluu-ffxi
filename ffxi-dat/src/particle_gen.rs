@@ -5,6 +5,7 @@ mod bound_tracks;
 mod element_commands;
 use bound_tracks::*;
 pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
+pub use element_commands::AttachOffsets;
 use element_commands::*;
 
 // research/xim ParticleGeneratorParser.kt + ParticleInitializers.kt + ParticleKeyFrameSection.kt
@@ -337,6 +338,10 @@ pub mod attach_mode {
     /// target reference
     /// (docs/attach-mode-10-target-matrix-static-read-implement-d433-w308-20261227.json).
     pub const TARGET_REFERENCE_MATRIX: u8 = 10;
+    /// [`SOURCE_TO_TARGET`] without the stretch to the distance.
+    pub const SOURCE_TO_TARGET_UNSCALED: u8 = 13;
+    /// [`TARGET_TO_SOURCE`] without the stretch to the distance.
+    pub const TARGET_TO_SOURCE_UNSCALED: u8 = 18;
     /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
     /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
     pub const VOYAGE_FRAME: u8 = 20;
@@ -925,6 +930,8 @@ pub struct ParticleGeneratorDef {
     pub attach_eid: u8,
     /// The target reference: bits 10-15 of the attach word.
     pub attach_target_reference: u8,
+    /// sec2 0x7B: moves the two points of a two-point attach mode. No other mode reads it.
+    pub attach_offsets: AttachOffsets,
     /// The position-fit nibble (bits 20-23): which actor's size scales element positions.
     pub attach_position_fit: u8,
     /// The model-fit nibble (bits 24-27): which actor's size scales element sprites.
@@ -1985,6 +1992,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) rate_tracks: RateTracks,
     pub(crate) turn_bank: Option<[f32; 3]>,
+    pub(crate) attach_offsets: AttachOffsets,
     pub(crate) accel: Option<[f32; 3]>,
     pub(crate) rotation_accel: Option<[f32; 3]>,
     pub(crate) scale_accel: Option<[f32; 3]>,
@@ -2278,6 +2286,7 @@ impl ParticleGeneratorDef {
             uv_track_curves: s.uv_track_curves,
             rate_tracks: s.rate_tracks,
             turn_bank: s.turn_bank,
+            attach_offsets: s.attach_offsets,
             accel: s.accel,
             rotation_accel: s.rotation_accel,
             scale_accel: s.scale_accel,
@@ -2540,6 +2549,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut environment_lit = false;
     let mut actor_lit = false;
     let mut turn_bank_stored = false;
+    let mut attach_offsets = AttachOffsets::default();
     let mut turn_bank = None;
     let mut saved_color_slot = None;
     let mut parent_rotate = false;
@@ -3182,6 +3192,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             }
             SEC2_OPCODE_GROUND_SNAP => ground_snap = true,
             SEC2_OPCODE_TURN_BANK_STORE => turn_bank_stored = true,
+            SEC2_OPCODE_ATTACH_OFFSETS if payload + AttachOffsets::LEN <= body.len() => {
+                attach_offsets = AttachOffsets::read(body, payload);
+            }
             SEC2_OPCODE_GROUND_BLEND if payload + 2 <= body.len() => {
                 ground_blend_word = Some(u16_le(body, payload));
             }
@@ -3814,6 +3827,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_track_curves,
             rate_tracks: rate_tracks.into(),
             turn_bank: turn_bank.filter(|_| turn_bank_stored),
+            attach_offsets,
             accel,
             rotation_accel,
             scale_accel,
