@@ -313,6 +313,38 @@ fn a_talk_from_the_side_steps_left_once() {
     assert_eq!(talk.started(), [LEFT]);
 }
 
+/// 0x59 case 1 with 5 percent, as zone 94 event 174 runs it: each tick closes 1/160 of the angle.
+/// The turn back after the event runs at the usual rate.
+#[test]
+fn an_event_turn_rate_slows_the_turn_until_the_event_ends() {
+    const PERCENT: i32 = 5;
+    const FRAMES: usize = 15;
+    let mut talk = Talk::new(SIDE);
+    let rest = talk.drawn_heading();
+    let turn = signed_angle(heading_towards(SIDE) - rest);
+    talk.push(kuluu_snapshot::ViewerEvent::Cutscene {
+        cue: CutsceneCue::ActorFlag {
+            target: kuluu_snapshot::CutsceneActor::Entity { server_id: FEMITTE },
+            flag: kuluu_snapshot::EventActorFlag::TurnRate { percent: PERCENT },
+            set: true,
+        },
+    });
+    talk.look_at_player();
+    for _ in 0..FRAMES {
+        talk.frame();
+    }
+    let ticks = FRAMES as f32 * FRAME_SECS * 60.0;
+    let left = signed_angle(heading_towards(SIDE) - talk.drawn_heading());
+    assert!(
+        (left - turn * (159.0_f32 / 160.0).powf(ticks)).abs() < 0.01,
+        "{left} rad left of {turn}"
+    );
+
+    let turned = signed_angle(talk.drawn_heading() - rest);
+    talk.end_event();
+    talk.assert_eases(rest, -turned);
+}
+
 #[test]
 fn a_talk_turn_eases_by_the_routine_frames_of_the_update() {
     let mut talk = Talk::new(SIDE);

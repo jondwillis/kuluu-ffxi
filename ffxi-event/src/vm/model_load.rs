@@ -14,7 +14,7 @@ use crate::cue::ActorLookup;
 /// A model load that an event task started.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ModelRequest {
-    /// 0xB6 case 0, 0x95 or 0x96 gave this actor a new model.
+    /// 0xB6 cases 0 to 0x0A, 0x95 or 0x96 gave this actor a new model.
     Look(ActorLookup),
     /// The last pass of a MAPLOAD. Its first pass released every actor's model, and the actors
     /// ask for them again in the next update.
@@ -50,7 +50,7 @@ impl EventVm {
         std::mem::take(&mut self.event_signals.lock().unwrap().model_requests)
     }
 
-    /// 0xB6 case 0, 0x95 and 0x96 start a load of the event entity's model.
+    /// 0xB6 cases 0 to 0x0A, 0x95 and 0x96 start a load of the event entity's model.
     pub(super) fn request_look_model(&mut self) {
         let actor = self.model_actor(ActorLookup::EVENT_ENTITY);
         self.request_model(ModelRequest::Look(actor));

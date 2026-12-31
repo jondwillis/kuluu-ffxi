@@ -4486,6 +4486,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::TalkSent { .. } => (),
         AgentEvent::ControlReleased => (),
         AgentEvent::EventActorLook { .. } => (),
+        AgentEvent::EventActorLookWord { .. } => (),
         AgentEvent::EventActorMount { .. } => (),
         AgentEvent::EventActorScale { .. } => (),
         AgentEvent::ShopUpdated { .. } => (),

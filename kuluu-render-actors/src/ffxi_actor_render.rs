@@ -6812,7 +6812,7 @@ fn compose_native_pose(
         bend_point.map(|point| Look {
             point,
             weight: head_look.weight,
-            pace: pace.weight_per_frame(),
+            pace: head_look.weight_per_frame(pace),
             records: look_at_gates::look_at_bend_records(*wire_animation),
             anchor_drop: look_at_gates::look_at_anchor_y_drop(*wire_animation),
             split: pace.split(),
@@ -6941,7 +6941,7 @@ fn advance_prepared_actor_pose(
         bend_point.map(|point| Look {
             point,
             weight: actor.head_look.weight,
-            pace: pace.weight_per_frame(),
+            pace: actor.head_look.weight_per_frame(pace),
             records: look_at_gates::look_at_bend_records(actor.wire_animation),
             anchor_drop: look_at_gates::look_at_anchor_y_drop(actor.wire_animation),
             split: pace.split(),
@@ -7183,7 +7183,7 @@ const LOOK_RELEASE_FORWARD: f32 = -0.5;
 /// `0x87060` passes and `[vt+0x144]()` returns non-zero (RVA 0xD5D44..0xD5D70), the step becomes
 /// `[vt+0x144]() × .rdata 0x10329A18 (= 0.01) × .rdata 0x1032a85c (= 0.04)`; `vt+0x144` is the getter at
 /// RVA 0x84B80 = `[actor+0x70] → [+0xE0]`, which defaults to **100** when there is no such object, so the arm
-/// reproduces the same 0.04 by default and kuluu has no producer for a different percentage. kuluu opens and closes
+/// reproduces the same 0.04 by default. Event opcode 0x59 writes that percent ([`HeadLook::rate`]). kuluu opens and closes
 /// it half again as fast, the same playtest call as [`HEAD_LOOK_CHASE_FRACTION`]: retail's 25 frames left the head
 /// trailing every turn.
 const HEAD_LOOK_WEIGHT_PER_FRAME: f32 = 1.5 * 0.04;
@@ -7273,6 +7273,9 @@ struct HeadLook {
     anchor: Option<PoseFrame>,
     /// No pose pass has run on this model yet.
     new_model: bool,
+    /// The share of the pace at which an event opens and closes the look
+    /// ([`kuluu_snapshot::EventActorFlags::head_look_rate`]).
+    rate: f32,
 }
 
 impl Default for HeadLook {
@@ -7282,6 +7285,7 @@ impl Default for HeadLook {
             chased_pose: POSE_FORWARD * HEAD_LOOK_NEUTRAL_AHEAD,
             anchor: None,
             new_model: false,
+            rate: 1.0,
         }
     }
 }
@@ -7306,6 +7310,10 @@ impl HeadLook {
             new_model: self.new_model,
             ..Self::default()
         };
+    }
+
+    fn weight_per_frame(&self, pace: HeadLookPace) -> f32 {
+        pace.weight_per_frame() * self.rate
     }
 
     /// Call while the actor's event state holds a look, before [`HeadLook::advance`]. A model built
@@ -7342,7 +7350,7 @@ impl HeadLook {
             }
             HeadLookPace::Face => self.anchor = frame,
         }
-        let step = pace.weight_per_frame() * elapsed_frames;
+        let step = self.weight_per_frame(pace) * elapsed_frames;
         self.weight = if aiming {
             (self.weight + step).min(1.0)
         } else {
@@ -7915,6 +7923,36 @@ mod head_look_tests {
             assert!(open_frames < 60, "weight stuck at {}", head.weight);
         }
         assert!((24..=26).contains(&open_frames), "opened in {open_frames}");
+    }
+
+    /// 0x59 case 3 with 200 percent, as zone 53 event 300 runs it, opens the look in half the frames.
+    #[test]
+    fn an_event_rate_scales_the_opening_of_the_look() {
+        let mut flags = kuluu_snapshot::EventActorFlags::default();
+        flags.assign(
+            kuluu_snapshot::EventActorFlag::HeadLookRate { percent: 200 },
+            true,
+        );
+        let weight_after_ten = |rate| {
+            let mut head = HeadLook {
+                rate,
+                ..HeadLook::default()
+            };
+            for _ in 0..10 {
+                head.advance(
+                    true,
+                    Some(Vec3::new(4.0, 0.0, 0.0)),
+                    1.0,
+                    HeadLookPace::Event,
+                    None,
+                    Vec3::ZERO,
+                );
+            }
+            head.weight
+        };
+        assert!((weight_after_ten(flags.head_look_rate()) - 0.8).abs() < 1e-5);
+        flags.end_event();
+        assert!((weight_after_ten(flags.head_look_rate()) - 0.4).abs() < 1e-5);
     }
 
     /// An event look holds its chased point in world space: when the actor walks, the point stays where
@@ -10929,6 +10967,8 @@ pub fn tick_live_ffxi_actors(
             {
                 actor.head_look.hold_for_event();
             }
+            actor.head_look.rate =
+                event_flags.map_or(1.0, kuluu_snapshot::EventActorFlags::head_look_rate);
             let look_gates_open = if event_look.is_some() {
                 !look_at_suppression.locked
             } else {

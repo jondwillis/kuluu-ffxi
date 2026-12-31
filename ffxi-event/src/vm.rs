@@ -811,16 +811,22 @@ const CLIENT_WORD_CONSTANT: u8 = 2;
 const CLIENT_WORD_SETTINGS: std::ops::RangeInclusive<u8> = 0..=1;
 const CLIENT_WORD_DEST_OFS: usize = 2;
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
+const LOOKSET_WORD_FIRST: u8 = 0x01;
+const LOOKSET_WORD_LAST: u8 = 0x0A;
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
 const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
-/// The race word of a yellow chocobo. 0xB6 case 0x0D adds the colour to it.
+/// Case 0x0D with a legs word after its last operand.
+const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
+/// The race word of a yellow chocobo. 0xB6 cases 0x0D and 0x0E add the colour to it.
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
 const DEFCAMERA_CASE_LOCK: u8 = 1;
+const DEFCAMERA_CASE_QUERY: u8 = 2;
 const DEFCAMERA_CASE_OFFSET: u8 = 3;
+const DEFCAMERA_QUERY_DEST_OFS: usize = 2;
 const EVENTHIDE_FLAG_OFS: usize = 1; // 0x004E
 const EVENTHIDE_FLAG_MASK: u8 = 1;
 const EVENTHIDE_TARGET_OFS: usize = 2;
@@ -836,10 +842,16 @@ const ACTOR_FLAG_WORK_OFS: usize = 1;
 // 0x97: the wind base is work operand +1 and the wind width work operand +3.
 const WIND_BASE_OFS: usize = 1;
 const WIND_WIDTH_OFS: usize = 3;
-// 0x0059 case 4: the actor at +2 and its event speed, a value operand at +6
+// 0x0059 cases 1, 3 and 4: the actor at +2 and its rate or event speed, a value operand at +6
 // (docs/cs955-amaura-speed-source-20261221.json).
 const ACTOR_SPEED_TARGET_OFS: usize = 2;
 const ACTOR_SPEED_VALUE_OFS: usize = 6;
+// 0x0059 cases 0 to 3: an even case acts on the event entity and takes its value operand at +2.
+const TURN_RATE_OWN: u8 = 0;
+const TURN_RATE_NAMED: u8 = 1;
+const HEAD_LOOK_RATE_OWN: u8 = 2;
+const HEAD_LOOK_RATE_NAMED: u8 = 3;
+const OWN_RATE_VALUE_OFS: usize = 2;
 const SNAP_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
 const SNAP_HOLD_VALUE_OFS: usize = 6;
 const MUSICVOLUME_LEVEL_OFS: usize = 1; // 0x005D
@@ -1525,6 +1537,10 @@ pub struct NameSlot {
 
 struct EventSignals {
     completion: EventCompletion,
+    /// The camera follows the player. 0x46 case 1 clears it, cases 0 and 3 set it, and case 2
+    /// reads it. The host gives the camera back at event end, so each event starts with it set
+    /// (docs/charts/npc-event-opcodes-stepped-over.md).
+    camera_follows: bool,
     /// The integer delivery clock one update published; every task reads the same value.
     delivery_clock: DeliveryClockTicks,
     /// When the open countdown window reaches zero.
@@ -1639,6 +1655,7 @@ impl Default for EventSignals {
     fn default() -> Self {
         Self {
             completion: EventCompletion::default(),
+            camera_follows: true,
             delivery_clock: DeliveryClockTicks::default(),
             timer_ends: None,
             delivery_readiness: DeliveryReadiness::default(),
@@ -4727,23 +4744,11 @@ impl EventVm {
                     self.cues.push(EventCue::ActorPlace { actor, position });
                     self.advance(op);
                 }
-                // Case 2 queries the camera state into a work slot rather than
-                // changing it, and every other case is retail's no-op
-                // fall-through (research/XiEvents/OpCodes/0x0046.md).
+                // Case 2 writes 1 to its work operand while the camera follows the
+                // player, else 0. Every case above 3 only advances.
                 // Partial contract: docs/reference-citation-events-vm2-contracts.json.
                 OP_DEFCAMERA => {
-                    match self.byte_at(DEFCAMERA_CASE_OFS) {
-                        DEFCAMERA_CASE_LOCK => self.cues.push(EventCue::CameraLock { lock: true }),
-                        DEFCAMERA_CASE_UNLOCK => {
-                            self.cues.push(EventCue::CameraLock { lock: false })
-                        }
-                        DEFCAMERA_CASE_OFFSET => self.cues.push(EventCue::CameraOffset {
-                            x_milli: self.getworkofs(2, 0),
-                            y_milli: self.getworkofs(4, 0),
-                            z_milli: self.getworkofs(6, 0),
-                        }),
-                        _ => {}
-                    }
+                    self.define_camera();
                     self.advance(op);
                 }
                 // 0x20 writes retail's CliEventUcFlag; while it holds, the
@@ -5427,12 +5432,21 @@ impl EventVm {
                     };
                     match (op, sub) {
                         // 0xB6 case 0: the work operand at +2 becomes the event
-                        // entity's NPC model id. Cases 1 to 0x0A write other
-                        // Look words and are unobserved.
+                        // entity's NPC model id.
                         (OP_LOOKSET, 0x00) => {
                             self.cues.push(EventCue::ActorModel {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
+                            });
+                            self.request_look_model();
+                        }
+                        // One word of the look the event entity has. Each case asks for
+                        // the same model update as case 0.
+                        (OP_LOOKSET, LOOKSET_WORD_FIRST..=LOOKSET_WORD_LAST) => {
+                            self.cues.push(EventCue::ActorLookWord {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                case: sub,
+                                value: self.getworkofs(2, 0) as u16,
                             });
                             self.request_look_model();
                         }
@@ -5456,18 +5470,25 @@ impl EventVm {
                             });
                         }
                         // A chocobo look from the work operands at +4 to +12: the
-                        // colour, then body, head, feet and hands. Legs, the face
-                        // word and the weapon words are 0. The operand at +2 is no
+                        // colour, then body, head, feet and hands. Case 0x0E takes legs
+                        // from +14, and case 0x0D leaves them 0. The face word and the
+                        // weapon words are 0. The operand at +2 is no
                         // look word
                         // (docs/chocobo-stall-lookset-words-implement-084c-w73-20261224.json).
                         // The two observed looks fix race and body. The order of
                         // head, feet and hands is from a static read of the
                         // reference handler alone; the record names the build.
-                        (OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK) => {
+                        (
+                            OP_LOOKSET,
+                            LOOKSET_ACTOR_CHOCOBO_LOOK | LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS,
+                        ) => {
                             let mut equipment = [0u16; 8];
                             equipment[0] = self.getworkofs(8, 0) as u16;
                             equipment[1] = self.getworkofs(6, 0) as u16;
                             equipment[2] = self.getworkofs(12, 0) as u16;
+                            if sub == LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS {
+                                equipment[3] = self.getworkofs(14, 0) as u16;
+                            }
                             equipment[4] = self.getworkofs(10, 0) as u16;
                             self.cues.push(EventCue::ActorLook {
                                 actor: ActorLookup::EVENT_ENTITY,
@@ -5830,6 +5851,27 @@ impl EventVm {
                                 goal,
                                 speed: self.movement_speed(),
                                 spatial: false,
+                            });
+                        }
+                        (OP_ENTITYSPEED, TURN_RATE_OWN..=HEAD_LOOK_RATE_NAMED) => {
+                            let (target, value_ofs) = match sub {
+                                TURN_RATE_NAMED | HEAD_LOOK_RATE_NAMED => (
+                                    ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS)),
+                                    ACTOR_SPEED_VALUE_OFS,
+                                ),
+                                _ => (ActorLookup::EVENT_ENTITY, OWN_RATE_VALUE_OFS),
+                            };
+                            let percent = self.getworkofs(value_ofs, 0);
+                            let flag = match sub {
+                                TURN_RATE_OWN | TURN_RATE_NAMED => {
+                                    EventActorFlag::TurnRate { percent }
+                                }
+                                _ => EventActorFlag::HeadLookRate { percent },
+                            };
+                            self.cues.push(EventCue::ActorFlag {
+                                target,
+                                flag,
+                                set: true,
                             });
                         }
                         // 0x59 case 4 sets the event speed of the actor at +2, in the units
@@ -6373,6 +6415,31 @@ impl EventVm {
     fn script_word_index(val: u32) -> Option<usize> {
         let offset = val.checked_sub(SCRIPT_WORD_BASE)? as usize;
         (offset < SCRIPT_WORD_LEN).then_some(SCRIPT_WORD_STORE + offset)
+    }
+
+    /// 0x46: takes the camera, gives it back, or reports which of the two holds.
+    fn define_camera(&mut self) {
+        let case = self.byte_at(DEFCAMERA_CASE_OFS);
+        match case {
+            DEFCAMERA_CASE_LOCK | DEFCAMERA_CASE_UNLOCK => {
+                let lock = case == DEFCAMERA_CASE_LOCK;
+                self.event_signals.lock().unwrap().camera_follows = !lock;
+                self.cues.push(EventCue::CameraLock { lock });
+            }
+            DEFCAMERA_CASE_QUERY => {
+                let follows = self.event_signals.lock().unwrap().camera_follows;
+                self.setworkofs(DEFCAMERA_QUERY_DEST_OFS, i32::from(follows), 0);
+            }
+            DEFCAMERA_CASE_OFFSET => {
+                self.event_signals.lock().unwrap().camera_follows = true;
+                self.cues.push(EventCue::CameraOffset {
+                    x_milli: self.getworkofs(2, 0),
+                    y_milli: self.getworkofs(4, 0),
+                    z_milli: self.getworkofs(6, 0),
+                });
+            }
+            _ => {}
+        }
     }
 
     /// `XiEvent::setworkofs`: write `value` to the store the bytecode value at
@@ -11487,6 +11554,39 @@ mod tests {
         }
     }
 
+    /// 0x59 cases 0 and 1 set the turn rate, and cases 2 and 3 the head look rate. The even case
+    /// acts on the event entity and the odd case on the actor at +2.
+    #[test]
+    fn actor_rate_cases_name_their_actor_and_rate() {
+        const PERCENT: i32 = 5;
+        for (case, named, flag) in [
+            (0u8, false, EventActorFlag::TurnRate { percent: PERCENT }),
+            (1, true, EventActorFlag::TurnRate { percent: PERCENT }),
+            (2, false, EventActorFlag::HeadLookRate { percent: PERCENT }),
+            (3, true, EventActorFlag::HeadLookRate { percent: PERCENT }),
+        ] {
+            let mut operands = vec![case];
+            if named {
+                operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            }
+            operands.extend_from_slice(&[0, 0x80]);
+            let target = if named {
+                ActorLookup(NPC_SERVER_ID)
+            } else {
+                ActorLookup::EVENT_ENTITY
+            };
+            assert_eq!(
+                cues_of(OP_ENTITYSPEED, &operands, vec![PERCENT as u32]),
+                [EventCue::ActorFlag {
+                    target,
+                    flag,
+                    set: true,
+                }],
+                "case {case}"
+            );
+        }
+    }
+
     /// 0x59 case 5 sets or clears the floor-snap hold of the actor at +2. Woh Gates event 7 sets it
     /// on Arciela and Darrcuiln and the reference draws both while it holds.
     #[test]
@@ -13065,6 +13165,43 @@ mod tests {
         );
     }
 
+    /// 0x46 case 2 followed by the branch of zone 6 event 32000: the script gives the camera back
+    /// with case 0 only when the query stored 0.
+    #[test]
+    fn camera_query_steers_the_script_past_a_needless_give_back() {
+        const QUERY: [u8; 4] = [OP_DEFCAMERA, DEFCAMERA_CASE_QUERY, 0x0A, 0x00];
+        let give_backs = |before: &[u8]| {
+            let mut data = before.to_vec();
+            data.extend_from_slice(&QUERY);
+            let past_give_back = (data.len() + 10) as u16;
+            data.extend_from_slice(&[0x02, 0x0A, 0x00, 0x00, 0x80, 0x00]);
+            data.extend_from_slice(&past_give_back.to_le_bytes());
+            data.extend_from_slice(&[OP_DEFCAMERA, DEFCAMERA_CASE_UNLOCK, OP_END]);
+            let mut e = vm(data, vec![0]);
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            e.take_cues()
+                .into_iter()
+                .filter(|cue| *cue == EventCue::CameraLock { lock: false })
+                .count()
+        };
+        const LOCK: [u8; 2] = [OP_DEFCAMERA, DEFCAMERA_CASE_LOCK];
+        const UNLOCK: [u8; 2] = [OP_DEFCAMERA, DEFCAMERA_CASE_UNLOCK];
+        const OFFSET: [u8; 8] = [
+            OP_DEFCAMERA,
+            DEFCAMERA_CASE_OFFSET,
+            0,
+            0x80,
+            0,
+            0x80,
+            0,
+            0x80,
+        ];
+        assert_eq!(give_backs(&[]), 0, "the camera follows at event start");
+        assert_eq!(give_backs(&LOCK), 1);
+        assert_eq!(give_backs(&[LOCK, UNLOCK].concat()), 1, "only the first");
+        assert_eq!(give_backs(&[&LOCK[..], &OFFSET].concat()), 0);
+    }
+
     /// `OP_DEFCAMERA` case 1 takes the camera, case 0 gives it back; case 2
     /// only queries the current state, so it stages nothing.
     #[test]
@@ -14611,6 +14748,47 @@ mod tests {
                 equipment: [6, 5, 8, 0, 7, 0, 0, 0],
             }]
         );
+    }
+
+    /// 0xB6 case 0x0E is case 0x0D with the legs word in a seventh operand.
+    #[test]
+    fn lookset_case_fourteen_adds_legs_to_the_chocobo_look() {
+        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS];
+        for reference in 0u8..7 {
+            data.extend_from_slice(&[reference, 0x80]);
+        }
+        data.push(OP_END);
+        let mut e = vm(data, vec![9, 1, 5, 6, 7, 8, 4]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 16);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorLook {
+                actor: ActorLookup::EVENT_ENTITY,
+                race: 33,
+                face: 0,
+                equipment: [6, 5, 8, 4, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// 0xB6 cases 1 to 0x0A each write one word of the event entity's look.
+    #[test]
+    fn lookset_word_cases_write_one_look_word_each() {
+        for case in LOOKSET_WORD_FIRST..=LOOKSET_WORD_LAST {
+            let data = vec![OP_LOOKSET, case, 0, 0x80, OP_END];
+            let mut e = vm(data, vec![0x13D]);
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.exec_pointer(), 4);
+            assert_eq!(
+                e.take_cues(),
+                vec![EventCue::ActorLookWord {
+                    actor: ActorLookup::EVENT_ENTITY,
+                    case,
+                    value: 0x13D,
+                }]
+            );
+        }
     }
 
     /// 0xB4 case 5 parameter 0 turns auto-confirm on, parameter 1 clears it,
