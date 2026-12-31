@@ -9380,7 +9380,7 @@ pub struct SnapshotActorState {
     /// A PC's animationSpeed byte, the base its seen ground speed is measured against when choosing
     /// its locomotion clip and rate (`crate::actor_motion::observed_motion_speed`). `None` for other kinds.
     pc_speed_base: Option<u8>,
-    /// [`crate::actor_motion::packet_walk_limit`] of a player on foot.
+    /// [`crate::actor_motion::monster_form_walk_limit`].
     pc_walk_limit: Option<f32>,
     /// This entity's half of the look-at gate chain: whether its stamped record Type makes it aimable
     /// at all (`crate::look_at_gates::look_at_target_record_allows`, over the byte retail stamps at
@@ -10052,9 +10052,7 @@ pub fn tick_live_ffxi_actors(
                     .then(|| (e.speed, e.speed_base)),
                     pc_speed_base: (e.kind == kuluu_snapshot::EntityKind::Pc)
                         .then_some(e.speed_base),
-                    pc_walk_limit: (e.kind == kuluu_snapshot::EntityKind::Pc && e.mount.is_none())
-                        .then(|| crate::actor_motion::packet_walk_limit(e.speed, e.speed_base))
-                        .flatten(),
+                    pc_walk_limit: crate::actor_motion::monster_form_walk_limit(e),
                     look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
                         e.drawn_look().as_ref(),
                     ),

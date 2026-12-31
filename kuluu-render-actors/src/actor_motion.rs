@@ -7,6 +7,7 @@ use ffxi_actor::motion_clock::{
 };
 use ffxi_actor::motion_frame::{InvalidMotionNode, MotionFrame};
 use ffxi_actor::motion_queue::{MotionQueue, QueueError};
+use kuluu_snapshot::{Entity as SceneEntity, EntityKind, EntityLook};
 
 pub use crate::npc_presentation_motion::locomotion_for_motion_speed;
 pub use kuluu_render_core::motion_clock::{
@@ -241,16 +242,20 @@ pub fn observed_motion_speed(ground_speed_yps: f32, speed_base: u8) -> Option<f3
     })
 }
 
-/// The most motion speed a relayed player takes from its seen ground travel, when its packet
-/// speed is a walk. Half the animation base is the walk and run boundary, where the noise of the
-/// seen speed swaps the two clips on every few frames. The reference has no such limit
-/// (docs/event-log-hold-motion-and-defeat-music-paired-observations-survey-b64a-w139-20261228.json).
-/// `None` for a faster packet speed, a zero one and a zero base.
-pub fn packet_walk_limit(packet_speed: u8, speed_base: u8) -> Option<f32> {
-    if packet_speed == 0 || speed_base == 0 {
+/// The most motion speed that another player in monster form takes from its seen ground travel,
+/// when its packet speed is a walk. Kuluu keeps one walk clip there by choice: a monipulator walks
+/// at half its animation base, the walk and run boundary, where the pulse of the drawn speed between
+/// two reports swaps the clips (docs/monipulator-walk-root-help-name-aspect-paired-observations-survey-b64a-w136-20261228.json).
+/// Any other player has no limit, as in the reference, which swaps the clips at that boundary
+/// (docs/charts/movement-player-gait-speed.md).
+pub fn monster_form_walk_limit(entity: &SceneEntity) -> Option<f32> {
+    let monster_form = entity.kind == EntityKind::Pc
+        && entity.mount.is_none()
+        && (entity.monstrosity || matches!(entity.look, Some(EntityLook::Standard { .. })));
+    if !monster_form || entity.speed == 0 || entity.speed_base == 0 {
         return None;
     }
-    let ratio = f32::from(packet_speed) / f32::from(speed_base);
+    let ratio = f32::from(entity.speed) / f32::from(entity.speed_base);
     (ratio <= crate::npc_presentation_motion::WALK_MOTION_SPEED_LIMIT).then_some(ratio)
 }
 
@@ -312,13 +317,31 @@ mod tests {
     use crate::npc_presentation_motion::LocomotionGait;
 
     #[test]
-    fn a_walking_packet_speed_limits_the_seen_motion_speed() {
-        assert_eq!(packet_walk_limit(50, 100), Some(0.5));
-        assert_eq!(packet_walk_limit(12, 50), Some(0.24));
-        assert_eq!(packet_walk_limit(75, 100), None);
-        assert_eq!(packet_walk_limit(50, 50), None);
-        assert_eq!(packet_walk_limit(0, 50), None);
-        assert_eq!(packet_walk_limit(50, 0), None);
+    fn a_walking_packet_speed_limits_only_a_player_in_monster_form() {
+        let mut player = crate::scene::tests::pc_entity(1, false);
+        let limit = |player: &mut SceneEntity, speed, speed_base| {
+            (player.speed, player.speed_base) = (speed, speed_base);
+            monster_form_walk_limit(player)
+        };
+        player.look = Some(EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        });
+        assert_eq!(limit(&mut player, 25, 50), None);
+        player.look = Some(EntityLook::Standard { modelid: 269 });
+        assert_eq!(limit(&mut player, 50, 100), Some(0.5));
+        assert_eq!(limit(&mut player, 12, 50), Some(0.24));
+        assert_eq!(limit(&mut player, 75, 100), None);
+        assert_eq!(limit(&mut player, 0, 50), None);
+        assert_eq!(limit(&mut player, 50, 0), None);
     }
 
     /// Zone 261 event 36 after 0x91 sets 10.0: the reference covers 7.25 yalms per second while
