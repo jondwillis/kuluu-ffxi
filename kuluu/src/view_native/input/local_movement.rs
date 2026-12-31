@@ -1106,7 +1106,7 @@ pub fn dispatch_movement_system(
                 ?wire,
                 floor_z,
                 waited_secs = locals.deck_wait_secs,
-                ride_height = ?env.elevators.ride_height(wire),
+                deck_height = ?env.elevators.deck_under(wire),
                 deck_pending = env.elevators.deck_pending(
                     wire,
                     kuluu_render::snapshot::effective_zone_file_id(&state.snapshot),
@@ -1569,42 +1569,32 @@ pub fn dispatch_movement_system(
 /// The longest a placement waits for the deck under the player before it grounds on the floor.
 const DECK_WAIT_SECS: f32 = 5.0;
 
-/// A player placed on a lift deck, or at any height above it in the shaft, comes to rest on the
-/// deck and not on the floor of the pit under it.
+/// A player placed at any height in a lift box comes to rest on the deck and not on the floor of
+/// the pit under it (docs/charts/movement-lift-boarding.md).
 pub(super) fn seed_floor_on_deck(
     elevators: &kuluu_render::elevators::ZoneElevators,
     placed: Vec3,
     floor_z: f32,
 ) -> f32 {
-    let wire = [placed.x, placed.y, placed.z];
     elevators
-        .ride_height(wire)
-        .or_else(|| {
-            elevators
-                .deck_under(wire)
-                .filter(|deck| (placed.z..floor_z).contains(deck))
-        })
+        .deck_under([placed.x, placed.y, placed.z])
         .unwrap_or(floor_z)
 }
 
 /// A rider's feet sit on the lift platform, whatever the walker's column probe
 /// found under the shaft. The walker is told it is carried, so it keeps walking
-/// but never integrates a descending platform as a drop
-/// (research/xim/src/jsMain/kotlin/xim/poc/Scene.kt checkElevatorInteraction
-/// snaps the rider's y to the platform actor's).
+/// but never integrates a descending platform as a drop. The probe can leave the
+/// box through its bottom, so last tick's height counts too
+/// (docs/charts/movement-lift-boarding.md).
 fn ride_lift(
     elevators: &kuluu_render::elevators::ZoneElevators,
     walker: &mut super::super::walker::Walker,
     wire: [f32; 3],
     previous_z: f32,
 ) -> f32 {
-    // A rider's feet continue from last tick's height, not the walker's probe.
-    let from = if walker.lift.is_riding() {
-        [wire[0], wire[1], previous_z]
-    } else {
-        wire
-    };
-    let platform = elevators.carry(&mut walker.lift, from);
+    let platform = elevators
+        .deck_under(wire)
+        .or_else(|| elevators.deck_under([wire[0], wire[1], previous_z]));
     walker.reference.set_carried(platform.is_some());
     match platform {
         Some(platform_z) => {

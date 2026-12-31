@@ -28,8 +28,8 @@ use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_core::vana_time::{VanaClock, EARTH_EPOCH_UNIX};
 use kuluu_render_effects::scheduler_runtime::{enqueue_routine, ActionAssets, ActiveScheduler};
 pub use kuluu_render_gfx::zone_lifts::{
-    load_lifts, load_shafts, platform_height, routine_for, shafts, LiftLegs, LiftRider, Shaft,
-    ShaftDir, ZoneElevators, RIDE_CAPTURE_YALMS,
+    load_lifts, load_shafts, platform_height, routine_for, shafts, LiftLegs, Shaft, ShaftDir,
+    ZoneElevators,
 };
 
 pub fn sync_zone_elevators(
@@ -124,9 +124,6 @@ pub fn drive_elevators(
             continue;
         };
         lifts.heights.insert(four_cc, height);
-        if let Some(rest) = platform_height(&shaft.rect, wire.animation, None, None) {
-            lifts.destinations.insert(four_cc, rest);
-        }
         doors.set_platform_height(four_cc, height);
 
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
@@ -336,30 +333,25 @@ mod tests {
         assert_eq!(dir.leg_secs(&ROUTINE_UP, None), Some(8.0));
         assert_eq!(dir.leg_secs(&ROUTINE_UP, Some(0)), Some(8.0));
 
-        // Riding: a wire position inside the shaft box within reach of the platform
-        // is carried; the landing above an empty shaft is not.
+        // Riding: a wire position inside the shaft box is on the deck at any height.
         let four_cc = u32::from_le_bytes(SHAFT);
         let mut lifts = ZoneElevators::default();
         lifts.shafts.insert(four_cc, Shaft { rect, dir });
         assert_eq!(
-            lifts.ride_height([-56.0, -12.0, LOWER_FLOOR_Y]),
+            lifts.deck_under([-56.0, -12.0, LOWER_FLOOR_Y]),
             None,
             "no height yet"
         );
         lifts.heights.insert(four_cc, LOWER_FLOOR_Y);
-        let at = |lifts: &ZoneElevators, x, z_h, y_v| lifts.ride_height([x, z_h, y_v]);
+        let at = |lifts: &ZoneElevators, x, z_h, y_v| lifts.deck_under([x, z_h, y_v]);
         assert_eq!(
             at(&lifts, -56.0, -12.0, LOWER_FLOOR_Y + 0.5),
             Some(LOWER_FLOOR_Y)
         );
         assert_eq!(
-            at(&lifts, -56.0, -12.0, LOWER_FLOOR_Y - RIDE_CAPTURE_YALMS),
-            Some(LOWER_FLOOR_Y)
-        );
-        assert_eq!(
             at(&lifts, -56.0, -12.0, UPPER_FLOOR_Y),
-            None,
-            "upper landing, platform below"
+            Some(LOWER_FLOOR_Y),
+            "the box at the upper floor, platform below"
         );
         assert_eq!(
             at(&lifts, -56.0, 12.0, LOWER_FLOOR_Y),
@@ -379,8 +371,8 @@ mod tests {
         );
         assert_eq!(
             at(&lifts, -56.0, -12.0, LOWER_FLOOR_Y),
-            None,
-            "left behind at the floor"
+            Some(-4.0),
+            "far behind the deck"
         );
 
         // Binding: the wire FourCC names the shaft; the box holding the entity
@@ -445,36 +437,26 @@ mod tests {
         let mut lifts = carry_fixture();
         let cc = u32::from_le_bytes(SHAFT);
         lifts.set_height(cc, UPPER_FLOOR_Y);
-        lifts.set_destination(cc, UPPER_FLOOR_Y);
-        let mut rider = LiftRider::default();
-        assert_eq!(
-            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)),
-            Some(UPPER_FLOOR_Y)
-        );
-        lifts.set_destination(cc, LOWER_FLOOR_Y);
+        assert_eq!(lifts.deck_under(in_box(UPPER_FLOOR_Y)), Some(UPPER_FLOOR_Y));
         lifts.set_height(cc, -8.0);
         assert_eq!(
-            lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)),
+            lifts.deck_under(in_box(UPPER_FLOOR_Y)),
             Some(-8.0),
             "the rider is on the deck, not ahead of it at the leg's end"
         );
-        lifts.set_height(cc, LOWER_FLOOR_Y);
-        lifts.set_destination(cc, UPPER_FLOOR_Y);
         lifts.set_height(cc, -2.0);
-        assert_eq!(lifts.carry(&mut rider, in_box(-8.0)), Some(-2.0));
-        assert!(rider.is_riding());
+        assert_eq!(lifts.deck_under(in_box(-8.0)), Some(-2.0));
     }
 
     #[test]
-    fn player_far_from_the_deck_is_not_boarded() {
+    fn a_player_in_the_box_is_boarded_at_any_distance_from_the_deck() {
         let mut lifts = carry_fixture();
+        assert!(!lifts.in_shaft(in_box(UPPER_FLOOR_Y)), "no platform yet");
         lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
-        let mut rider = LiftRider::default();
-        assert_eq!(lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)), None);
-        assert!(!rider.is_riding());
-        assert!(!lifts.in_shaft(in_box(UPPER_FLOOR_Y)));
-        lifts.set_destination(u32::from_le_bytes(SHAFT), UPPER_FLOOR_Y);
-        assert!(lifts.in_shaft(in_box(-3.0)));
+        for z in [UPPER_FLOOR_Y, -3.0, LOWER_FLOOR_Y] {
+            assert_eq!(lifts.deck_under(in_box(z)), Some(LOWER_FLOOR_Y));
+            assert!(lifts.in_shaft(in_box(z)));
+        }
     }
 
     const LEG_STAMP: u32 = 700_000_000;
@@ -562,12 +544,10 @@ mod tests {
         for animation in [LEG_TO_UPPER, LEG_TO_LOWER] {
             let (from, to) = floors(animation);
             let mut lifts = carry_fixture();
-            let mut rider = LiftRider::default();
             let mut z = from;
             for deck in watched_leg(animation, 0.66) {
                 lifts.set_height(cc, deck);
-                lifts.set_destination(cc, to);
-                z = lifts.carry(&mut rider, in_box(z)).unwrap();
+                z = lifts.deck_under(in_box(z)).unwrap();
                 assert_eq!(z, deck);
             }
             assert!((z - to).abs() < 1e-4);
@@ -578,10 +558,8 @@ mod tests {
     fn leaving_the_shaft_releases_the_rider() {
         let mut lifts = carry_fixture();
         lifts.set_height(u32::from_le_bytes(SHAFT), LOWER_FLOOR_Y);
-        let mut rider = LiftRider::default();
-        lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y)).unwrap();
-        assert_eq!(lifts.carry(&mut rider, [-70.0, -12.0, LOWER_FLOOR_Y]), None);
-        assert!(!rider.is_riding());
+        lifts.deck_under(in_box(LOWER_FLOOR_Y)).unwrap();
+        assert_eq!(lifts.deck_under([-70.0, -12.0, LOWER_FLOOR_Y]), None);
     }
 
     #[test]
@@ -753,14 +731,12 @@ mod tests {
     #[test]
     fn rider_and_other_actor_share_the_deck_height_at_fort_ghelsba() {
         let (mut lifts, cc) = tagged_fixture(*b"@3x0");
-        let mut rider = LiftRider::default();
         lifts.set_height(cc, UPPER_FLOOR_Y);
-        lifts.carry(&mut rider, in_box(UPPER_FLOOR_Y)).unwrap();
-        lifts.set_destination(cc, LOWER_FLOOR_Y);
+        lifts.deck_under(in_box(UPPER_FLOOR_Y)).unwrap();
         let mut z = UPPER_FLOOR_Y;
         for deck in [-9.0, -6.0, -1.0, LOWER_FLOOR_Y] {
             lifts.set_height(cc, deck);
-            z = lifts.carry(&mut rider, in_box(z)).unwrap();
+            z = lifts.deck_under(in_box(z)).unwrap();
             assert_eq!(z, deck);
             assert_eq!(lifts.deck_under(in_box(UPPER_FLOOR_Y)), Some(deck));
         }
@@ -770,22 +746,18 @@ mod tests {
     fn a_zone_change_drops_every_deck() {
         let mut lifts = carry_fixture();
         lifts.set_height(u32::from_le_bytes(SHAFT), -4.0);
-        let mut rider = LiftRider::default();
-        lifts.carry(&mut rider, in_box(-4.0)).unwrap();
+        lifts.deck_under(in_box(-4.0)).unwrap();
         lifts.clear_zone_state();
-        assert_eq!(lifts.carry(&mut rider, in_box(-4.0)), None);
-        assert!(!rider.is_riding());
+        assert_eq!(lifts.deck_under(in_box(-4.0)), None);
     }
 
     #[test]
     fn unmeasured_lift_rider_keeps_pace_with_the_drawn_deck() {
         // Palborough Mines: the reference rider rode in 7.1 to 8.1 s, the deck's 8 s.
         let (mut lifts, cc) = tagged_fixture(*b"@3z0");
-        let mut rider = LiftRider::default();
         lifts.set_height(cc, LOWER_FLOOR_Y);
-        lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y)).unwrap();
-        lifts.set_destination(cc, UPPER_FLOOR_Y);
+        lifts.deck_under(in_box(LOWER_FLOOR_Y)).unwrap();
         lifts.set_height(cc, -4.0);
-        assert_eq!(lifts.carry(&mut rider, in_box(LOWER_FLOOR_Y)), Some(-4.0));
+        assert_eq!(lifts.deck_under(in_box(LOWER_FLOOR_Y)), Some(-4.0));
     }
 }

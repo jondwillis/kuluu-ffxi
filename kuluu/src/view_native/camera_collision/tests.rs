@@ -2213,7 +2213,6 @@ fn lift_deck_carries_the_rig_down_as_well_as_up() {
     let drop = lift_carry(&lifts, Vec3::new(0.0, 27.4, 0.0), Vec3::new(0.0, 27.3, 0.0)).unwrap();
     assert!((drop + 0.1).abs() < 1e-5, "{drop}");
     // A rider far ahead of the falling deck is still carried.
-    lifts.set_destination(u32::from_le_bytes(SHAFT), 0.0);
     let ahead = lift_carry(&lifts, Vec3::new(0.0, 24.1, 0.0), Vec3::new(0.0, 24.0, 0.0)).unwrap();
     assert!((ahead + 0.1).abs() < 1e-5, "{ahead}");
     // Off the deck, a fall keeps the ordinary rule: nothing carries the rig.
@@ -2259,7 +2258,6 @@ fn a_lift_gate_closing_behind_a_rider_leaves_the_eye_riding_behind() {
     });
     let shaft = u32::from_le_bytes(SHAFT);
     lifts.set_height(shaft, -DECK);
-    lifts.set_destination(shaft, -DECK);
     let mut feet = Vec3::new(0.0, DECK, 0.0);
     let (mut app, me, cam) = lock_app(false, feet, Vec3::new(0.0, DECK, 50.0));
     app.insert_resource(lifts);
@@ -2300,9 +2298,6 @@ fn a_lift_gate_closing_behind_a_rider_leaves_the_eye_riding_behind() {
         ]));
     eye = step(&mut app, feet);
     let above = eye.y - feet.y;
-    app.world_mut()
-        .resource_mut::<ZoneElevators>()
-        .set_destination(shaft, -BOTTOM);
     let mut drops = LOGGED_DROPS.iter().copied().chain(std::iter::repeat(0.1));
     for frame in 0..130 {
         feet.y = (feet.y - drops.next().unwrap()).max(BOTTOM);

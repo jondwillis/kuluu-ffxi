@@ -603,8 +603,7 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The test
-/// is the span of the ride, because the feet can be a terrain frame behind the deck.
+/// The rise of a rider's feet since last frame, or `None` when they are not on a lift.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
 fn lift_carry(
     elevators: &kuluu_render::elevators::ZoneElevators,
