@@ -152,7 +152,8 @@ Observed 2026-12-01 (cf72, `artifacts/synthesis-cf72/notes.md`, `ref/e01.png`, `
 - The action words of Water, Earth, Ice, Light and Dark crystals.
 - The count control's cap beside other filled slots, and its request wire.
 - Enter on a filled slot, removal of an ingredient, and Escape in the material list.
-- Persistence of History across login (the reference wrote `cmb0.dat`) and whether interrupted results add rows.
+- Whether interrupted results add rows. The saved History files are in
+  [the window key chart](charts/ui-menus-window-key-panes.md#the-saved-history-files).
 - Enter on a dim OK.
 - The element effect on the crafter (s2c 0x030): the paired timing to 0.1 s. See "Crafter effect and stand-up" below.
 - A valid synthesis while engaged.

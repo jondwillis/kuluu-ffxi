@@ -446,6 +446,8 @@ pub struct Recipe {
     pub product: u16,
     /// The grade of the result that named the product.
     pub grade: i8,
+    /// The code of the latest result. No drawing reads it; the saved list keeps it.
+    pub result: u8,
     /// Favorite marked the row. A full History drops no marked row.
     pub favorite: bool,
     pub crystal: u16,
@@ -464,22 +466,38 @@ impl Recipe {
 /// Adds a made recipe at the top of History
 /// (docs/charts/ui-menus-window-key-panes.md#synthesis-history-options).
 pub fn record_history(history: &mut Vec<Recipe>, mut recipe: Recipe) {
-    let repeat = history.iter().position(|existing| {
-        (existing.crystal, existing.materials) == (recipe.crystal, recipe.materials)
-    });
-    if let Some(at) = repeat {
-        let existing = history.remove(at);
-        recipe.favorite = existing.favorite;
-        if existing.outlasts(&recipe) {
-            recipe = existing;
-        }
-    } else if history.len() >= HISTORY_ROWS {
+    if !take_repeat(history, &mut recipe) && history.len() >= HISTORY_ROWS {
         let Some(oldest) = history.iter().rposition(|existing| !existing.favorite) else {
             return;
         };
         history.remove(oldest);
     }
     history.insert(0, recipe);
+}
+
+/// Adds a saved recipe at the foot of History. A row of the same recipe leaves its place and
+/// merges into it.
+pub fn append_history(history: &mut Vec<Recipe>, mut recipe: Recipe) {
+    take_repeat(history, &mut recipe);
+    history.push(recipe);
+}
+
+/// Removes the row of the same recipe and merges it into `recipe`; `false` when there is none.
+fn take_repeat(history: &mut Vec<Recipe>, recipe: &mut Recipe) -> bool {
+    let repeat = history.iter().position(|existing| {
+        (existing.crystal, existing.materials) == (recipe.crystal, recipe.materials)
+    });
+    let Some(at) = repeat else {
+        return false;
+    };
+    let existing = history.remove(at);
+    let (favorite, result) = (existing.favorite || recipe.favorite, recipe.result);
+    if existing.outlasts(recipe) {
+        *recipe = existing;
+    }
+    recipe.favorite = favorite;
+    recipe.result = result;
+    true
 }
 
 /// How the bag supplies one recipe: the stacks each part would come from,
@@ -545,6 +563,8 @@ pub struct SynthesisScreen {
     pub rows: Vec<BagRow>,
     pub grid: Option<SynthesisGrid>,
     pub history: Vec<Recipe>,
+    /// The character whose saved list `history` holds; `None` until it is read.
+    pub history_char: Option<u32>,
     /// Some while the History grid has the cursor after Enter on a row.
     pub history_focus: Option<GridFocus>,
     /// The cursor row of the Options box while the box has the keys.

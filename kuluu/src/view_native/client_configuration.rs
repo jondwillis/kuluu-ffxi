@@ -293,6 +293,10 @@ impl PluginGroup for ClientConfigurationPlugins {
             .add(crate::auction_sort_store::AuctionSortPersistencePlugin)
             .add(crate::recent_tell_store::RecentTellStorePlugin)
             .add(crate::recent_tell_store::RecentTellPersistencePlugin)
+            .add(crate::synthesis_history_store::SynthesisHistoryStorePlugin)
+            .add(StorePersistencePlugin::<
+                crate::synthesis_history_store::SynthesisHistoryStoreRes,
+            >::default())
     }
 }
 
