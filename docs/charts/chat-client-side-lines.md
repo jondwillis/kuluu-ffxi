@@ -352,8 +352,8 @@ It opens on No. Left and Right toggle the button. Cancel answers No. No count pr
 The only caller of `0x101F4690` is the Drop row of the item command box (`0x101F4970`).
 The linkshell menu and the delivery box ask their own questions.
 
-Static read, not compared: No or Cancel on the first question closes only `sortyn`, so `iuse` stays open.
-Kuluu returns to the item list after No there.
+No or Cancel on the first question closes only `sortyn`, so `iuse` stays open with the cursor on Drop.
+The stored frame `artifacts/survey-8409-l/ref/q04-drop-cancel.png` shows it for No.
 
 ## Not read
 

@@ -620,10 +620,9 @@ fn take_from_bin(t: &mut InventoryTargets, from_slot: u8, quantity: u32) {
 /// Confirm on the Items list, the usable list, the item submenu or a drop
 /// question. Retail lists Use for every item and refuses an unusable or
 /// cooling-down one silently: no sub-target cursor, no chat line, the
-/// submenu stays put. The drop confirm unwinds both the confirm and the
-/// Item submenu back to the list on either answer, unless its Yes leads to a
-/// further question. No there returns to the Item submenu; the last Yes drops
-/// and returns to the list.
+/// submenu stays put. No on a drop question returns to the Item submenu, on
+/// Drop (docs/charts/chat-client-side-lines.md#second-drop-question). The
+/// last Yes drops and returns to the list.
 /// The retail refusal behaviour is unverified here.
 fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Option<InputMode> {
     let (kind, cursor) = stack.current().map(|l| (l.kind, l.cursor))?;
@@ -635,29 +634,31 @@ fn confirm_inventory_row(stack: &mut MenuStack, t: &mut InventoryTargets) -> Opt
     } = kind
     {
         let label = kuluu_render::hud::menu::entry_label(kind, cursor, t.dynamic);
-        if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
-            if t.drop_data
-                .asks_again(&t.scene_state.snapshot, container, index, item_no)
-            {
-                let step = ItemDropStep::Protected;
-                if t.drop_data.question(step, item_no).is_none() {
-                    push_system_chat_line(
-                        t.scene_state,
-                        "[menu] no drop question in the install; the item is kept".to_string(),
-                    );
-                } else if let Some(level) = stack.current_mut() {
-                    level.kind = MenuKind::ItemDropQuestion {
-                        container,
-                        index,
-                        item_no,
-                        step,
-                    };
-                    level.cursor = kuluu_render::hud::menu::DROP_CONFIRM_DEFAULT;
-                    return None;
-                }
-            } else {
-                send_drop(t, container, index, quantity);
+        if label != kuluu_render::hud::menu::DROP_CONFIRM_YES {
+            stack.pop();
+            return None;
+        }
+        if t.drop_data
+            .asks_again(&t.scene_state.snapshot, container, index, item_no)
+        {
+            let step = ItemDropStep::Protected;
+            if t.drop_data.question(step, item_no).is_none() {
+                push_system_chat_line(
+                    t.scene_state,
+                    "[menu] no drop question in the install; the item is kept".to_string(),
+                );
+            } else if let Some(level) = stack.current_mut() {
+                level.kind = MenuKind::ItemDropQuestion {
+                    container,
+                    index,
+                    item_no,
+                    step,
+                };
+                level.cursor = kuluu_render::hud::menu::DROP_CONFIRM_DEFAULT;
+                return None;
             }
+        } else {
+            send_drop(t, container, index, quantity);
         }
         stack.pop();
         stack.pop();
@@ -1080,6 +1081,20 @@ mod tests {
     fn a_plain_item_drops_at_the_first_yes() {
         let (sent, top, _) = drop_keys(PLAIN, &drop_data(0, 1), None, &YES);
         assert_eq!((sent, top), (vec![3], MenuKind::Items));
+    }
+
+    #[test]
+    fn no_on_the_first_question_returns_to_the_item_submenu() {
+        let (sent, top, _) = drop_keys(PLAIN, &drop_data(0, 1), None, &[Key::Enter]);
+        assert!(sent.is_empty());
+        assert_eq!(
+            top,
+            MenuKind::ItemAction {
+                container: 0,
+                index: SLOT,
+                item_no: PLAIN,
+            }
+        );
     }
 
     #[test]

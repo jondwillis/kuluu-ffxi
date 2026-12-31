@@ -417,6 +417,7 @@ fn party_cursor_mark(
     let state = match mode {
         InputMode::SubTarget(st) => Some(st),
         InputMode::Chat(buffer) => buffer.under_sub_target.as_deref(),
+        InputMode::Menu(stack) => return Some((stack.party_pick.as_ref()?.member(), None)),
         _ => None,
     }?;
     Some((state.party.as_ref()?.member(), state.command_range()))
@@ -482,8 +483,9 @@ struct RowPointerArt {
 /// Shows the row marker on the row of the actor the Target box shows and steps
 /// it through the `anc_l` cycle. While the Party menu's member picker is open,
 /// the marker shows the picker's row instead, and an `<stpt>` or `<stal>`
-/// cursor shows its own row. The party-row cursor of those two colours the
-/// marker blue-violet, yellow at the pending command's range and red beyond it.
+/// cursor shows its own row. Both colour the marker blue-violet
+/// (docs/charts/targeting-party-subtarget-cursors.md). The token cursor turns
+/// it yellow at the pending command's range and red beyond it.
 /// The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
 fn update_party_row_pointer_system(
@@ -528,12 +530,9 @@ fn update_party_row_pointer_system(
         _ => None,
     };
     let party_mark = mode.as_deref().and_then(party_cursor_mark);
-    let marked = match mode.as_deref() {
-        _ if party_mark.is_some() => party_mark.and_then(|(member, _)| member),
-        Some(kuluu_render_ui::input_mode::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
-            stack.party_pick.as_ref().and_then(|pick| pick.member())
-        }
-        mode => crate::hud::target_panel::shown_target(mode, target.id),
+    let marked = match party_mark {
+        Some((member, _)) => member,
+        None => crate::hud::target_panel::shown_target(mode.as_deref(), target.id),
     };
     let art = RowPointerArt {
         provider: selection,
