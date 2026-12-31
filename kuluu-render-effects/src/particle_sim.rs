@@ -6,14 +6,18 @@ mod child_links;
 use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
+mod day_turn;
 mod distortion_mesh;
+mod distortion_strength;
 mod draw_runs;
 mod element_draws;
 mod emit_gate;
 mod generator_tracks;
 mod ground_snap;
+mod look_target;
 mod mesh_parts;
 mod occlusion;
+mod order_scale;
 pub use occlusion::{apply_visible_shares, request_visible_shares};
 pub mod position_proxy;
 pub use element_draws::attach_particle_element_draws;
@@ -23,6 +27,7 @@ pub(crate) mod draw_filter;
 mod haze;
 mod projected;
 mod rate_tracks;
+mod reference_bearing;
 mod ring;
 pub mod rumble_source;
 mod screen_flash;
@@ -882,6 +887,8 @@ struct GeneratorTracks {
     // arms (`ParticleGeneratorDef::uv_tracks`).
     uv: [Option<KeyFrameTrack>; 2],
     rate: rate_tracks::RateCurves,
+    day_turn: day_turn::DayTurnCurves,
+    haze_offset: distortion_strength::Curve,
     specular: specular::SpecularCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
@@ -963,6 +970,8 @@ impl GeneratorTracks {
             alpha: resolve_curve(def.alpha_track, def.alpha_track_curve),
             uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
             rate: rate_tracks::RateCurves::resolve(&def.rate_tracks, resolve_ref),
+            day_turn: day_turn::DayTurnCurves::resolve(&def.day_turn_tracks, resolve_ref),
+            haze_offset: distortion_strength::Curve::resolve(def.haze_offset_track, resolve_ref),
             color: std::array::from_fn(|i| {
                 let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
                 resolve_curve(id, def.color_track_curves[i])
@@ -1965,6 +1974,7 @@ pub struct AttachQueries<'w, 's> {
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
     draw: Option<Res<'w, kuluu_render_gfx::dat_mzb::DrawDistance>>,
     proxies: Option<Res<'w, PositionProxies>>,
+    look: look_target::LookTargets<'w, 's>,
 }
 
 impl AttachQueries<'_, '_> {
@@ -2261,7 +2271,7 @@ fn fit_vector(nibble: u8, caster: &AttachActor<'_>, target: &AttachActor<'_>) ->
 }
 
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (11, 12, 16, 17 and 19-31): the caster's source reference, or for a target-side type the
+// (7, 8, 17, 22-25 and 27-31): the caster's source reference, or for a target-side type the
 // target's ring entry nearest the caster unless the source reference is itself a selector; the
 // celestial and unattached types sit at the caster's feet.
 fn legacy_attach_point(
@@ -2355,8 +2365,8 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
-// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13 and 18 span the two points
-// (`two_point_frame`). 9 and 10 take the full matrix of the caster's source
+// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13, 16, 18 and 26 span two points
+// (`two_point_frame`). 11, 12 and 19 stand upright at one point (`reference_bearing`). 9 and 10 take the full matrix of the caster's source
 // reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
 // never loses its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
@@ -2421,7 +2431,10 @@ fn attach_frame(
         });
     }
     let caster = q.attach_caster(owner, target.scope)?;
-    let target = q.attach_target(target, owner, caster);
+    let target = (def.attach_mode == mode::SOURCE_TO_LOOK_TARGET_UNSCALED)
+        .then(|| attach_actor(q.look.of(owner)?, q))
+        .flatten()
+        .unwrap_or_else(|| q.attach_target(target, owner, caster));
     let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
     let target_point = || {
         reference_point(
@@ -2439,10 +2452,34 @@ fn attach_frame(
         mode::SOURCE_TO_TARGET
         | mode::TARGET_TO_SOURCE
         | mode::SOURCE_TO_TARGET_UNSCALED
+        | mode::SOURCE_TO_LOOK_TARGET_UNSCALED
         | mode::TARGET_TO_SOURCE_UNSCALED => two_point_frame::place(
             def,
             source_point() + two_point_frame::offset(&caster, def.attach_offsets.source),
             target_point() + two_point_frame::offset(&target, def.attach_offsets.target),
+        ),
+        mode::SOURCE_TO_SOURCE => {
+            let point = |eid| reference_point(&caster, eid, Some(caster.world), camera_eye);
+            two_point_frame::place(
+                def,
+                point(def.attach_eid),
+                point(def.attach_target_reference),
+            )
+        }
+        mode::SOURCE_REFERENCE_BEARING => (
+            source_point(),
+            reference_bearing::turn(&caster, def.attach_eid),
+            None,
+        ),
+        mode::TARGET_REFERENCE_BEARING => (
+            target_point(),
+            reference_bearing::turn(&target, def.attach_target_reference),
+            None,
+        ),
+        mode::TARGET_NAMEPLATE => (
+            reference_bearing::under_nameplate(&target),
+            Quat::IDENTITY,
+            None,
         ),
         mode::TARGET_REFERENCE_MATRIX => {
             let (point, turn) = reference_matrix_frame(Some(&target), def.attach_target_reference);
@@ -3253,6 +3290,10 @@ pub fn spawn_particle_generators(
                 );
             }
             continue;
+        };
+        let def = ParticleGeneratorDef {
+            sort_offset: order_scale::offset(&def, ev.actor, target, &attach),
+            ..def
         };
         let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
         let origin = frame.translation;
@@ -5676,6 +5717,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         p.scale_z += p.scale_z_vel * frames;
         p.rotation += p.spin * frames;
         g.tracks.rate.advance(p, frames);
+        g.tracks.day_turn.advance(p, g.day_fraction, frames);
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
             if let Some(track) = track {
@@ -7833,16 +7875,16 @@ fn element_orient(
 }
 
 fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
-    rebuild_mesh_shifted(g, cam, clock, Vec2::ZERO, mesh);
+    rebuild_mesh_shifted(g, cam, clock, |_| Vec2::ZERO, mesh);
 }
 
-/// [`rebuild_mesh`] with every template vertex moved by `shift` in the element's local x and y,
-/// before the element's scale and orientation. Only the distortion-model mesh shifts its mesh.
+/// [`rebuild_mesh`] with the template vertices of each element moved by its `shift` in its local x
+/// and y, before its scale and orientation. Only the distortion-model mesh shifts its mesh.
 fn rebuild_mesh_shifted(
     g: &LiveGenerator,
     cam: CameraView,
     clock: &CelestialClock,
-    shift: Vec2,
+    shift: impl Fn(&Particle) -> Vec2,
     mesh: &mut Mesh,
 ) {
     let verts_per = g.template.positions.len();
@@ -7928,7 +7970,7 @@ fn rebuild_mesh_shifted(
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                let mut oriented = orient_map.element(tp + shift.extend(0.0), element_scale);
+                let mut oriented = orient_map.element(tp + shift(p).extend(0.0), element_scale);
                 if let Some(footprint) = &g.footprint {
                     if let Some(squares) = squares.as_mut() {
                         squares.push(footprint.square(&g.entity_world, oriented).to_array());
@@ -8483,6 +8525,8 @@ mod tests {
     use std::time::Duration;
 
     mod actor_light;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod attach_frames;
     mod attach_light;
     mod batched_orientation;
     mod birth_frame;
@@ -8493,8 +8537,10 @@ mod tests {
     mod child_links;
     mod cleanup_capture;
     mod clock_emission_rate;
+    mod day_turn;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    mod distortion_strength;
     mod element_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
@@ -8508,6 +8554,8 @@ mod tests {
     mod keyframe_scope;
     mod mesh_entries;
     mod occlusion;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod order_scale;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
@@ -8677,6 +8725,8 @@ mod tests {
             uv_tracks: [None; 2],
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
             rate_tracks: Default::default(),
+            day_turn_tracks: Default::default(),
+            haze_offset_track: None,
             turn_bank: None,
             occlusion_box: None,
             attach_offsets: Default::default(),

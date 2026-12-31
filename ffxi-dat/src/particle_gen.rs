@@ -4,7 +4,7 @@ use crate::{DatError, Result};
 mod bound_tracks;
 mod element_commands;
 use bound_tracks::*;
-pub use bound_tracks::{GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
+pub use bound_tracks::{DayTurnTracks, GeneratorChannels, RateTracks, SpecularTracks, TrackRef};
 use element_commands::*;
 pub use element_commands::{AttachOffsets, OcclusionBox};
 
@@ -338,13 +338,29 @@ pub mod attach_mode {
     /// target reference
     /// (docs/attach-mode-10-target-matrix-static-read-implement-d433-w308-20261227.json).
     pub const TARGET_REFERENCE_MATRIX: u8 = 10;
+    /// Source reference on the caster, with X along the horizontal bearing of that reference's Z
+    /// axis. So the frame turns with the joint but stays upright
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Attach frames of the rare modes").
+    pub const SOURCE_REFERENCE_BEARING: u8 = 11;
+    /// [`SOURCE_REFERENCE_BEARING`] for the target reference on the target.
+    pub const TARGET_REFERENCE_BEARING: u8 = 12;
     /// [`SOURCE_TO_TARGET`] without the stretch to the distance.
     pub const SOURCE_TO_TARGET_UNSCALED: u8 = 13;
+    /// Two-point basis between two points of the caster: its source reference and its target
+    /// reference.
+    pub const SOURCE_TO_SOURCE: u8 = 16;
     /// [`TARGET_TO_SOURCE`] without the stretch to the distance.
     pub const TARGET_TO_SOURCE_UNSCALED: u8 = 18;
+    /// Just under the nameplate of the target, unturned.
+    pub const TARGET_NAMEPLATE: u8 = 19;
     /// The voyage frame of a ship zone: the scenery's matrix, which passes a ship that stays
     /// at the origin (docs/zone-sound-voyage-attach-reference-implement-084c-w511-20261225.json).
     pub const VOYAGE_FRAME: u8 = 20;
+    /// The turn of [`VOYAGE_FRAME`] without its place.
+    pub const VOYAGE_TURN: u8 = 21;
+    /// [`SOURCE_TO_TARGET_UNSCALED`] to the actor that the caster looks at, or to the target of the
+    /// routine when it looks at none.
+    pub const SOURCE_TO_LOOK_TARGET_UNSCALED: u8 = 26;
 }
 
 // research/xim ParticleInitializers.kt — the StandardParticleSetup renderStateFlags u16
@@ -1053,13 +1069,9 @@ pub struct ParticleGeneratorDef {
     // CYyGenerator.cpp CYyGenerator::ElemGenerate opcode 0x30 — the element's `field_128`
     // sort-key offset (research/xim Particle.kt `projectionBias`).
     pub sort_offset: f32,
-    // sec2 0x72 ProjectionBiasInitializer: two floats. param0 is the same `field_128` 0x30
-    // writes (the ordering-table key via CMoElem.cpp CMoElem::CheckSomethingWasTrue ->
-    // OT->Insert), so it lands in `sort_offset`; param1 is the attached SkeletalMeshActor
-    // depth-scale factor (CYyGenerator.cpp CYyGenerator::ElemGenerate case 0x72 —
-    // field_128 *= (GetDepthScale() - 1) * (param1 != 0 ? param1 : 1) + 1), which the engine
-    // does not reproduce (no actor depth scale) and xim ignores (research/xim
-    // ParticleInitializers.kt ProjectionBiasInitializer — only param0 reaches the draw bias).
+    /// sec2 0x72: the order offset, which is also in [`Self::sort_offset`], and how much of the size
+    /// of the target actor scales it. A second value of 0 stands for 1
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Order offset on a large target").
     pub projection_bias: Option<[f32; 2]>,
     // CMoElem.cpp CMoElem::PrepDX — D3DRS_ZWRITEENABLE for the element.
     pub depth_write: bool,
@@ -1182,6 +1194,8 @@ pub struct ParticleGeneratorDef {
     /// sec2 0x74..0x78 keyframe tracks that add to the texture offset and the rotation in each
     /// update, kept only for the channels whose sec3 0x54..0x58 updater is present.
     pub rate_tracks: RateTracks,
+    /// The sec2 0x83 and 0x8B..0x8D tracks whose sec3 updater (0x61, 0x66..0x68) is present.
+    pub day_turn_tracks: DayTurnTracks,
     /// sec3 0x64 with the position that sec2 0x87 saves: each update replaces an angle of the
     /// element by its factor times the change of the direction of travel since the update before.
     /// A factor of 0 leaves that angle alone.
@@ -1397,6 +1411,8 @@ pub struct ParticleGeneratorDef {
     // which kuluu-render-gfx/src/distortion_pass.rs applies. The sec3 0x24 ProgressValueUpdater
     // that animates the same value over life is not applied.
     pub haze_offset: Option<f32>,
+    /// The sec2 0x39 track that sec3 0x24 writes over [`Self::haze_offset`] in each update.
+    pub haze_offset_track: Option<TrackRef>,
 
     /// sec2 0x3A: the radii, colours and segment count of a ring mesh (link kind 0x24).
     pub ring: Option<RingSetup>,
@@ -1993,6 +2009,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) uv_tracks: [Option<[u8; 4]>; 2],
     pub(crate) uv_track_curves: [KeyFrameCurve; 2],
     pub(crate) rate_tracks: RateTracks,
+    pub(crate) day_turn_tracks: DayTurnTracks,
     pub(crate) turn_bank: Option<[f32; 3]>,
     pub(crate) occlusion_box: Option<OcclusionBox>,
     pub(crate) attach_offsets: AttachOffsets,
@@ -2049,6 +2066,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) draw_distance_band: Option<DrawDistanceBand>,
     pub(crate) weight_distance_band: Option<DrawDistanceBand>,
     pub(crate) haze_offset: Option<f32>,
+    pub(crate) haze_offset_track: Option<TrackRef>,
     pub(crate) ring: Option<RingSetup>,
     pub(crate) environment_lit: bool,
     pub(crate) actor_lit: bool,
@@ -2292,6 +2310,7 @@ impl ParticleGeneratorDef {
             uv_tracks: s.uv_tracks,
             uv_track_curves: s.uv_track_curves,
             rate_tracks: s.rate_tracks,
+            day_turn_tracks: s.day_turn_tracks,
             turn_bank: s.turn_bank,
             occlusion_box: s.occlusion_box,
             attach_offsets: s.attach_offsets,
@@ -2350,6 +2369,7 @@ impl ParticleGeneratorDef {
             draw_distance_band: s.draw_distance_band,
             weight_distance_band: s.weight_distance_band,
             haze_offset: s.haze_offset,
+            haze_offset_track: s.haze_offset_track,
             ring: s.ring,
             environment_lit: s.environment_lit,
             actor_lit: s.actor_lit,
@@ -2501,6 +2521,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut uv_track_curves = [KeyFrameCurve::Linear; 2];
     let mut rate_tracks =
         ArmedRateTracks::new(SEC2_OPCODE_RATE_TRACK_FIRST, SEC3_OPCODE_RATE_TRACK_FIRST);
+    let mut day_rotation = ArmedTracks::new(
+        SEC2_OPCODE_DAY_ROTATION_FIRST,
+        SEC3_OPCODE_DAY_ROTATION_FIRST,
+    );
+    let mut day_rate_x = ArmedTracks::new(SEC2_OPCODE_DAY_RATE_X, SEC3_OPCODE_DAY_RATE_X);
     let mut weight_flags = [0; WEIGHTED_MESH_WEIGHTS];
     let mut weight_updaters = [false; WEIGHTED_MESH_WEIGHTS];
     let mut weighted_mesh_weight_tracks: [Option<[u8; 4]>; WEIGHTED_MESH_WEIGHTS] =
@@ -2555,6 +2580,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut rumble_track = None;
     let mut rumble_scale = None;
     let mut haze_offset = None;
+    let mut haze_offset_track =
+        ArmedTracks::<1>::new(SEC2_OPCODE_HAZE_OFFSET_TRACK, SEC3_OPCODE_HAZE_OFFSET_TRACK);
     let mut ring = None;
     let mut environment_lit = false;
     let mut actor_lit = false;
@@ -2851,6 +2878,9 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             SEC2_OPCODE_HAZE_OFFSET if payload + 8 <= body.len() => {
                 haze_offset = Some(f32_le(body, payload + 4));
             }
+            SEC2_OPCODE_HAZE_OFFSET_TRACK if size_words >= BINDING_MIN_WORDS => {
+                haze_offset_track.bind(opcode, body, payload);
+            }
             SEC2_OPCODE_RING_SETUP if payload + RingSetup::PAYLOAD_LEN <= body.len() => {
                 ring = Some(RingSetup::parse(
                     &body[payload..payload + RingSetup::PAYLOAD_LEN],
@@ -3001,6 +3031,14 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 if size_words >= BINDING_MIN_WORDS =>
             {
                 rate_tracks.bind(opcode, body, payload);
+            }
+            SEC2_OPCODE_DAY_ROTATION_FIRST..=SEC2_OPCODE_DAY_ROTATION_LAST
+                if size_words >= BINDING_MIN_WORDS =>
+            {
+                day_rotation.bind(opcode, body, payload);
+            }
+            SEC2_OPCODE_DAY_RATE_X if size_words >= BINDING_MIN_WORDS => {
+                day_rate_x.bind(opcode, body, payload);
             }
             // research/xim ParticleGeneratorParser.kt sec2Handler: the keyframe track
             // bound to the element's red channel.
@@ -3518,6 +3556,11 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 SEC3_OPCODE_RATE_TRACK_FIRST..=SEC3_OPCODE_RATE_TRACK_LAST => {
                     rate_tracks.arm(opcode);
                 }
+                SEC3_OPCODE_DAY_ROTATION_FIRST..=SEC3_OPCODE_DAY_ROTATION_LAST => {
+                    day_rotation.arm(opcode);
+                }
+                SEC3_OPCODE_DAY_RATE_X => day_rate_x.arm(opcode),
+                SEC3_OPCODE_HAZE_OFFSET_TRACK => haze_offset_track.arm(opcode),
                 SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST..=SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_LAST => {
                     weight_updaters[(opcode - SEC3_OPCODE_WEIGHTED_MESH_WEIGHT_FIRST) as usize] =
                         true;
@@ -3843,6 +3886,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             uv_tracks,
             uv_track_curves,
             rate_tracks: rate_tracks.into(),
+            day_turn_tracks: day_turn_tracks(&day_rotation, &day_rate_x),
             turn_bank: turn_bank.filter(|_| turn_bank_stored),
             occlusion_box,
             attach_offsets,
@@ -3908,6 +3952,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             draw_distance_band,
             weight_distance_band,
             haze_offset,
+            haze_offset_track: haze_offset_track.applied()[0],
             ring,
             environment_lit,
             actor_lit,
