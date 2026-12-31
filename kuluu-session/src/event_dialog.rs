@@ -2436,6 +2436,7 @@ impl DialogSession {
         let nums = &self.zone_print_nums(nums);
         let text = substitute_weather_names(text, nums, &self.item_wording);
         let text = substitute_event_names(text, nums, &self.item_wording);
+        let text = monster_names::substitute(text, nums, &self.item_wording);
         let text = substitute_mission_names(text, nums, &self.item_wording);
         let text = substitute_area_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
@@ -3316,6 +3317,7 @@ mod event_actors;
 pub(crate) mod group_roster;
 #[cfg(test)]
 mod model_load_tests;
+mod monster_names;
 
 impl CutsceneScope {
     pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {
@@ -4150,6 +4152,7 @@ fn frame_to_dialog(
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
+        let text = monster_names::substitute(text, &params, items);
         let text = substitute_event_names(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
@@ -4500,8 +4503,17 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     let text = substitute_param_marker(text, MARKER_NUM, &|index| {
         Some(params.get(index).copied().unwrap_or(0).to_string())
     });
-    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
-        Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
+    let padded = [
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM, 2),
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM3, 3),
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM4, 4),
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM5, 5),
+    ];
+    let text = padded.into_iter().fold(text, |text, (marker, width)| {
+        substitute_param_marker(text, marker, &|index| {
+            let value = params.get(index).copied().unwrap_or(0);
+            Some(format!("{value:0width$}"))
+        })
     });
     let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_GIL, &|index| {
         Some(ffxi_dat::sysmes::format_gil(i64::from(
@@ -4627,6 +4639,7 @@ pub struct ItemWording {
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     event_names: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     naming_words: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
+    monster_names: std::sync::OnceLock<monster_names::MonsterNames>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
@@ -4663,6 +4676,7 @@ impl ItemWording {
             titles: std::sync::OnceLock::new(),
             event_names: std::sync::OnceLock::new(),
             naming_words: std::sync::OnceLock::new(),
+            monster_names: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
@@ -6583,6 +6597,16 @@ pub(crate) mod tests {
     fn padded_numbers_print_two_digits_and_zero_for_absent_parameters() {
         let text = "{PaddedNum:0} {PaddedNum:1} {PaddedNum:5} {Num:0}".to_string();
         assert_eq!(super::substitute_nums(text, &[3, 120]), "03 120 00 3");
+    }
+
+    /// `7F 98`, `7F 99` and `7F 9A` print at least three, four and five digits.
+    #[test]
+    fn wide_padded_numbers_print_their_digit_count() {
+        let text = "{PaddedNum3:0} {PaddedNum4:0} {PaddedNum5:0} {PaddedNum4:1}".to_string();
+        assert_eq!(
+            super::substitute_nums(text, &[7, 12345]),
+            "007 0007 00007 12345"
+        );
     }
 
     /// `7F 95` and `7F 96` print the event parameter as `$` plus hex and `%`
@@ -11142,7 +11166,7 @@ pub(crate) mod tests {
         let frame = ffxi_event::DialogFrame {
             placement: None,
             speaker_index: Some(4),
-            text: "the all \u{e105}new\u{e101}, completely \u{e105}original\u{e101} game"
+            text: "the all \u{e305}new\u{e301}, completely \u{e305}original\u{e301} game"
                 .to_string(),
             choices: Vec::new(),
             params: Vec::new(),

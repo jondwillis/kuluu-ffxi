@@ -53,8 +53,10 @@ pub fn clean_log_line(s: &str, params: &[i32]) -> String {
 }
 
 /// First private-use character of the text-colour marks. Mark `COLOR_MARK_BASE
-/// + n` stands for the text colour code `n` that `{SetColor:n}` set.
-const COLOR_MARK_BASE: u32 = 0xE100;
+/// + n` stands for the text colour code `n` that `{SetColor:n}` set. The 256
+/// marks must stay apart from the icon characters of decoded game text, such as
+/// the rank flags from U+E100.
+const COLOR_MARK_BASE: u32 = 0xE300;
 
 /// The private-use character that marks the start of a run in text colour
 /// `code`, for text that [`split_color_runs`] splits later. Code 1 restores

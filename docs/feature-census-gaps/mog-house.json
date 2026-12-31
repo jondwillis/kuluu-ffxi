@@ -603,6 +603,16 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "The Moogle speaks the Delivery Box and remaining Mog House lines",
+   "feature_id": "mog-house.the-moogle-speaks-the-delivery-box-and-r-585ad4",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.57",
+   "basis": "Static read by implement-2d89-w289 of game 30261102_0, file 7031 entries 46 to 57; no client ran",
+   "reachability": "In the Mog House: Delivery Box (47 to 49), Gardening (51, 53), diary (55), album (56), stacked furnishings (57)"
   }
  ]
 }

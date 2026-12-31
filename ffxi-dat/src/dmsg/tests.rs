@@ -45,6 +45,11 @@ fn game_symbols_and_the_log_mode_decode() {
         decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
         "\u{E001}{PaddedNum:1} "
     );
+    // Zone 267 entry 8808 holds the four-digit code.
+    assert_eq!(
+        decode_dialog_text(b"\x7F\x98\x02 \x7F\x99\x00 \x7F\x9A\x01"),
+        "{PaddedNum3:2} {PaddedNum4:0} {PaddedNum5:1}"
+    );
 }
 
 /// A log-mode operand in the double-byte lead range (here 0x92) is consumed
@@ -1273,6 +1278,21 @@ fn installed_lines_keep_the_text_after_the_string_code_and_name_each_date_width(
 
 /// A mission-name tag with another operand form prints nothing, as before
 /// the tag was known. A truncated tag emits no mission marker.
+/// Zone 71 entries 11569 and 11561 of game 30261102_0.
+#[test]
+fn pankration_tags_name_their_parameters() {
+    assert_eq!(
+        decode_dialog_text(
+            b"Name: \x01\x09\x82\x82\x80\x80\x80\x82\x81\x80\x80\x07Family: \x7f\x80\x01\x01\x05\x15\x82\x82\x80\x80\x07Level: \x0a\x03"
+        ),
+        "Name: {MonsterNameWord:0} {MonsterNameWord:1}\nFamily: {Capitalize}{MonsterFamily:2}\nLevel: {Num:3}"
+    );
+    assert_eq!(
+        decode_dialog_text(b"The feral skill \x7f\xb5\x03 is"),
+        "The feral skill {FeralSkill:3} is"
+    );
+}
+
 #[test]
 fn a_malformed_mission_name_tag_prints_no_name() {
     let register_operand = [

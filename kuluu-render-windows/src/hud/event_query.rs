@@ -679,14 +679,19 @@ fn load_event_query_pointer(
 
 /// The text colour `{SetColor:n}` selects in a selection row. Code 5 is
 /// measured in the reference's Ancestry Moogle menu and in Keturah's keyword
-/// runs, which draw about RGB 255,79,255. Other codes are unmeasured, so
-/// their runs keep the default colour. A client-local unavailable row draws
+/// runs, which draw about RGB 255,79,255. Codes 2 and 3 are the colours of item
+/// and key item names (docs/charts/chat-text-control-codes-dropped.md). Other
+/// codes are unmeasured, so their runs keep the default colour. A client-local unavailable row draws
 /// in the muted text colour, as the reference draws it dim lavender.
 fn dialog_text_color(code: u8) -> Option<Color> {
     match code {
+        2 => Some(crate::hud::chat_panel::span_color(
+            kuluu_snapshot::ChatSpanKind::Item,
+            theme::TEXT,
+        )),
         5 => Some(theme::TEXT_HIGHLIGHT),
         kuluu_snapshot::CHOICE_RUN_UNAVAILABLE => Some(theme::MUTED),
-        kuluu_snapshot::CHOICE_RUN_KEY_ITEM => Some(crate::hud::chat_panel::span_color(
+        3 | kuluu_snapshot::CHOICE_RUN_KEY_ITEM => Some(crate::hud::chat_panel::span_color(
             kuluu_snapshot::ChatSpanKind::KeyItem,
             theme::TEXT,
         )),
@@ -1350,6 +1355,19 @@ mod tests {
             crate::hud::chat_panel::span_color(kuluu_snapshot::ChatSpanKind::KeyItem, theme::TEXT)
         );
         assert_ne!(Some(color), dialog_text_color(5));
+        assert_eq!(dialog_text_color(3), Some(color));
+    }
+
+    /// Zone 246 entry 9405 of game 30261102_0 lists its catalysts in colour 2.
+    #[test]
+    fn a_colour_two_run_draws_in_the_item_colour() {
+        assert_eq!(
+            dialog_text_color(2),
+            Some(crate::hud::chat_panel::span_color(
+                kuluu_snapshot::ChatSpanKind::Item,
+                theme::TEXT
+            ))
+        );
     }
 
     #[test]

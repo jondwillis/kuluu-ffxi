@@ -1160,7 +1160,7 @@ pub(super) fn compose_mes_basic(
     let table = &tables.dat;
     let index = message_num as usize;
     let refs = table.resource_refs(index);
-    let resolved: Vec<String> = refs
+    let resolved: Vec<Option<String>> = refs
         .iter()
         .map(|r| mes_basic_resource_name(tables, r.kind, numbers[r.slot] as u32))
         .collect();
@@ -1187,7 +1187,7 @@ pub(super) fn compose_mes_basic(
         ..Default::default()
     };
     for (r, name) in refs.iter().zip(&resolved) {
-        params.names[r.slot] = Some(name);
+        params.names[r.slot] = name.as_deref();
     }
     let merit_label = matches!(message_num, 380 | 381)
         .then(|| merit_name_known(numbers[0] as u32))
@@ -1237,12 +1237,20 @@ pub(super) fn compose_mes_basic(
     )
 }
 
+/// The name a basic message prints for a resource id. `None` when the reference
+/// prints no line for the id.
 pub(super) fn mes_basic_resource_name(
     tables: &MesBasicTables,
     kind: sysmes::MesBasicResource,
     id: u32,
-) -> String {
-    match kind {
+) -> Option<String> {
+    Some(match kind {
+        sysmes::MesBasicResource::KeyItem => return tables.key_item_name(id, false),
+        sysmes::MesBasicResource::KeyItemArticled => return tables.key_item_name(id, true),
+        sysmes::MesBasicResource::AugmentText => {
+            let row = tables.augment_text.format(u16::try_from(id).ok()?)?;
+            row.to_string()
+        }
         sysmes::MesBasicResource::CombatSkill => tables
             .combat_skill_name(id)
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
@@ -1272,7 +1280,7 @@ pub(super) fn mes_basic_resource_name(
             .status_adjective(id as u16)
             .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("status #{id}")),
-    }
+    })
 }
 
 /// Battle messages and the item names used by inline tags. Cache failed
@@ -1308,6 +1316,10 @@ pub(crate) struct MesBasicTables {
     job_points: ffxi_dat::job_points::JobPointTable,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
+    /// The install's key item names, for basic messages 706, 758 and 759.
+    key_items: ffxi_dat::KeyItemTextTable,
+    /// The install's synthesis condition texts, for basic message 782.
+    augment_text: ffxi_dat::augment_text::AugmentText,
     /// Items a composed line named since the last take.
     pub(super) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
@@ -1404,6 +1416,8 @@ impl MesBasicTables {
             alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
             result_words: sysmes::ResultWordDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
+            key_items: ffxi_dat::KeyItemTextTable::open_from_root(root),
+            augment_text: ffxi_dat::augment_text::AugmentText::open(root),
             item_lookups: Default::default(),
         })
     }
@@ -1425,7 +1439,22 @@ impl MesBasicTables {
             job_points: Default::default(),
             item_lookups: Default::default(),
             roe_objectives: Default::default(),
+            key_items: Default::default(),
+            augment_text: Default::default(),
         }
+    }
+
+    /// A key item's in-text name, after its article when `articled` is set. Id 0
+    /// prints nothing. The id's low 16 bits select the row.
+    fn key_item_name(&self, id: u32, articled: bool) -> Option<String> {
+        if id == 0 {
+            return Some(String::new());
+        }
+        let row = self.key_items.get(id as u16)?;
+        if !articled {
+            return Some(row.name.clone());
+        }
+        Some(format!("{} {}", row.article()?, row.name))
     }
 
     /// A Records of Eminence objective's name from the install table.

@@ -1,6 +1,8 @@
 //! The game's text coding: Shift-JIS plus its own rows. One owner for the chat wire, macro files and
 //! DAT double-byte codes (docs/chat-moogle-macro-paired-observations-20261222.json).
 
+use crate::assist_channel::RankIcon;
+
 /// First of eight private-use characters that stand for the game's element
 /// icons, in the order fire, ice, wind, earth, lightning, water, light, dark.
 /// Unicode has no characters for them; a display sink selects their drawing.
@@ -94,8 +96,8 @@ fn latin_trail(c: char) -> Option<u8> {
 }
 
 /// The game's own drawing for a double-byte code outside the standard: the
-/// accented Latin rows, the element icons, the ON and OFF marks and the curved
-/// double quotation marks around names.
+/// accented Latin rows, the element icons, the ON and OFF marks, the mentor
+/// rank flags and the curved double quotation marks around names.
 fn game_symbol(pair: [u8; 2]) -> Option<char> {
     match pair {
         [LATIN_LEAD, trail] => latin_char(trail),
@@ -105,6 +107,9 @@ fn game_symbol(pair: [u8; 2]) -> Option<char> {
         [ELEMENT_ICON_LEAD, STATE_MARK_ON_TRAIL] => Some(STATE_MARK_ON),
         [ELEMENT_ICON_LEAD, STATE_MARK_OFF_TRAIL] => Some(STATE_MARK_OFF),
         [ELEMENT_ICON_LEAD, trail] => {
+            if let Some(rank) = RankIcon::from_index(trail) {
+                return Some(rank.marker());
+            }
             let index = u32::from(trail.checked_sub(ELEMENT_ICON_FIRST_TRAIL)?);
             (index < ELEMENT_ICON_COUNT)
                 .then(|| char::from_u32(ELEMENT_ICON_BASE as u32 + index))
@@ -394,6 +399,18 @@ mod tests {
             format!("{STATE_MARK_ON} {STATE_MARK_OFF}")
         );
         assert_eq!(decode(&[0xEF, 0x2B]), "\u{FFFD}");
+    }
+
+    /// Zone 230 entry 16818 of game 30261102_0 compares the flags of the three
+    /// mentor ranks.
+    #[test]
+    fn the_mentor_rank_flags_decode_to_their_icons() {
+        let flags: Vec<_> = decode(b"\xEF/ > \xEF9 > \xEFC")
+            .split(" > ")
+            .map(|flag| flag.chars().next().and_then(RankIcon::from_marker))
+            .collect();
+        assert_eq!(flags, [1, 2, 3].map(|rank| Some(RankIcon::new(rank, 1))));
+        assert_eq!(decode(&[0xEF, 0x4D]), "\u{FFFD}");
     }
 
     const TAG: [u8; 6] = [0xFD, 0x02, 0x02, 0x01, 0x11, 0xFD];

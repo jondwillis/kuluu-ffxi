@@ -3195,6 +3195,14 @@ impl SceneSnapshot {
     pub fn self_in_another_mog_house(&self) -> bool {
         self.self_in_mog_house() && self.mh_guest == Some(true)
     }
+
+    /// The server id of the Moogle of the Mog House, if one is present.
+    pub fn house_moogle_id(&self) -> Option<u32> {
+        self.entities
+            .iter()
+            .find(|e| e.kind == EntityKind::Npc && e.name.as_deref() == Some("Moogle"))
+            .map(|e| e.id)
+    }
 }
 
 /// The nation of a starting city zone: 0 San d'Oria, 1 Bastok, 2 Windurst.

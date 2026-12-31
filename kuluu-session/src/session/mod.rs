@@ -2591,7 +2591,7 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
-    let mut spans = split_highlight_runs(spans);
+    let mut spans = split_color_spans(spans);
     if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
         let prefix = format!("{name} : ");
         match spans.first_mut() {
@@ -2611,14 +2611,25 @@ fn zone_message_chat_line(
     ChatLine::spanned(channel, spans)
 }
 
-/// Takes the colour marks out of a zone line and makes each run of text colour
-/// 5 a highlight span. A run lasts until the next mark, and a name keeps its
+/// The span kind that text colour `code` draws. Codes 2 and 3 are the colours of
+/// item and key item names, and code 5 is the keyword colour.
+fn text_color_span(code: u8) -> Option<crate::state::ChatSpanKind> {
+    use crate::state::ChatSpanKind;
+    match code {
+        2 => Some(ChatSpanKind::Item),
+        3 => Some(ChatSpanKind::KeyItem),
+        5 => Some(ChatSpanKind::Highlight),
+        _ => None,
+    }
+}
+
+/// Takes the colour marks out of a zone line and makes each run of a colour in
+/// [`text_color_span`] a span of that kind. A run lasts until the next mark, and a name keeps its
 /// own colour inside it (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
-fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
+fn split_color_spans(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
     use crate::state::{ChatSpan, ChatSpanKind};
-    const HIGHLIGHT_COLOR_CODE: u8 = 5;
     let mut out: Vec<ChatSpan> = Vec::with_capacity(spans.len());
-    let mut highlighted = false;
+    let mut kind = ChatSpanKind::Text;
     for span in spans {
         if span.kind != ChatSpanKind::Text {
             out.push(span);
@@ -2636,15 +2647,11 @@ fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state:
             if !run.is_empty() {
                 out.push(ChatSpan {
                     text: run.to_string(),
-                    kind: if highlighted {
-                        ChatSpanKind::Highlight
-                    } else {
-                        ChatSpanKind::Text
-                    },
+                    kind,
                 });
             }
             if let Some((_, _, code)) = mark {
-                highlighted = code == HIGHLIGHT_COLOR_CODE;
+                kind = text_color_span(code).unwrap_or(ChatSpanKind::Text);
             }
             rest = after;
         }
@@ -3582,8 +3589,8 @@ fn event_speech_channel(log_mode: Option<u8>, has_speaker: bool) -> ChatChannel 
 }
 
 /// Split event speech around every coloured run it carries: an item or key
-/// item it names, and each keyword the event string marked with
-/// `{SetColor:5}`. The frame's text is already substituted, so each item
+/// item it names, and each run the event string marked with a colour in
+/// [`text_color_span`]. The frame's text is already substituted, so each item
 /// name is found again by its wording: the install's log name, else the
 /// built-in display name. Item names keep their colour over a highlight.
 fn event_speech_spans(
@@ -3596,9 +3603,11 @@ fn event_speech_spans(
     let mut found = event_speech_item_ranges(text, nums, items);
     for run in colors {
         let kind = match run.code {
-            5 => ChatSpanKind::Highlight,
-            kuluu_snapshot::CHOICE_RUN_OBJECTIVE => ChatSpanKind::Objective,
-            _ => continue,
+            kuluu_snapshot::CHOICE_RUN_OBJECTIVE => Some(ChatSpanKind::Objective),
+            code => text_color_span(code),
+        };
+        let Some(kind) = kind else {
+            continue;
         };
         let (start, end) = (run.start as usize, run.end as usize);
         if start >= end

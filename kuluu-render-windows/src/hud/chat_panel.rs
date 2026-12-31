@@ -793,32 +793,6 @@ pub struct ChatRowBody;
 #[derive(Component, Clone)]
 pub struct ChatRowSpan;
 
-/// Gives each rank icon marker its own segment, so it is drawn as an icon.
-fn split_rank_icons(segments: Vec<(String, Color)>) -> Vec<(String, Color)> {
-    use ffxi_proto::assist_channel::RankIcon;
-    segments
-        .into_iter()
-        .flat_map(|(text, color)| {
-            if !text.chars().any(|ch| RankIcon::from_marker(ch).is_some()) {
-                return vec![(text, color)];
-            }
-            let mut out = Vec::new();
-            let mut rest = text.as_str();
-            while let Some((at, ch)) = rest
-                .char_indices()
-                .find(|&(_, ch)| RankIcon::from_marker(ch).is_some())
-            {
-                let end = at + ch.len_utf8();
-                out.extend([&rest[..at], &rest[at..end]].map(|part| (part.to_string(), color)));
-                rest = &rest[end..];
-            }
-            out.push((rest.to_string(), color));
-            out.retain(|(part, _)| !part.is_empty());
-            out
-        })
-        .collect()
-}
-
 // untracked note 2026-09-14-chat-windows.md Observed
 const AUTOTRANSLATE_OPEN_COLOR: Color = Color::srgb(0.35, 0.90, 0.35);
 const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
@@ -2161,16 +2135,17 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
 }
 
 /// Coloured segments of decoded game text: auto-translate phrases as
-/// [`segment_chat_line`] splits them, and each element icon in its own
-/// element colour.
+/// [`segment_chat_line`] splits them, each element icon in its own element
+/// colour, and each mark or rank flag as its character.
 fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
     use kuluu_render_ui::ui_font::TextRun;
     kuluu_render_ui::ui_font::drawable_runs(text)
         .into_iter()
         .flat_map(|run| match run {
-            TextRun::Text(text) => split_rank_icons(segment_chat_line(&text, base)),
+            TextRun::Text(text) => segment_chat_line(&text, base),
             TextRun::Element(icon) => vec![(icon.cell(), theme::element_icon(icon))],
             TextRun::Mark(mark) => vec![(mark.ch().to_string(), base)],
+            TextRun::Rank(rank) => vec![(rank.marker().to_string(), base)],
         })
         .collect()
 }

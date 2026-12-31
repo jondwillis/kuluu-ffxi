@@ -97,6 +97,17 @@ pub const OBJECTIVE_DESCRIPTION_BASE: u16 = 19;
 /// (docs/chocobo-raising-research-20261202.md section 8.1).
 pub const NAMING_WORD_FILE_ID: u32 = 55474;
 
+/// VTABLE/FTABLE file id of the words of a Pankration monster's name
+/// (`ROM/187/95.DAT` on game 30261102_0): rows 0 to 63 are first words ("Pit"),
+/// rows 64 to 127 second words ("Monster").
+pub const MONSTER_NAME_WORD_FILE_ID: u32 = 55473;
+/// VTABLE/FTABLE file id of the monster family names (`ROM/188/38.DAT`):
+/// singular and plural by family id, 1 is "crab".
+pub const MONSTER_FAMILY_FILE_ID: u32 = 55690;
+/// VTABLE/FTABLE file id of the feral skill names (`ROM/187/70.DAT`): 1 is
+/// "Main Job: Warrior". An unused row holds ".".
+pub const FERAL_SKILL_FILE_ID: u32 = 55689;
+
 /// VTABLE/FTABLE file id of the Emote List table (`ROM/327/124.DAT` on game
 /// 30261102_0): a slash name at each even entry and its help line after it.
 pub const EMOTE_LIST_FILE_ID: u32 = 55676;

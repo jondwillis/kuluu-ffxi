@@ -16,6 +16,8 @@
 //! Shift-JIS (cp932) double-byte characters. Double-byte codes outside the
 //! standard, which the game uses for its own symbols, surface as `\u{FFFD}`.
 
+pub(crate) mod codes;
+
 const TEXT_XOR: u8 = 0x80;
 /// Offset entries in the DialogTable header are stored XORed with this value;
 /// exported so other crates' fixtures can synthesise a valid table without
@@ -170,6 +172,19 @@ pub(crate) const INLINE_KIND_STATUS_ADJECTIVE: u8 = 0x14;
 /// holds. Basic-message entry 704 ("You have undertaken ...") uses it
 /// (docs/roe-data-sources-20261215.md section 3).
 pub(crate) const INLINE_KIND_ROE_OBJECTIVE: u8 = 0x41;
+/// Monster family name of the family id the parameter holds.
+pub(crate) const INLINE_KIND_MONSTER_FAMILY: u8 = 0x15;
+/// Pankration monster name: two word operands, each a parameter that holds a
+/// row of the name words.
+pub(crate) const INLINE_KIND_MONSTER_NAME: u8 = 0x82;
+/// Key item name of the id in a battle parameter. Basic message 759 ("You
+/// already have key item: ...") uses it.
+pub(crate) const INLINE_KIND_BATTLE_KEY_ITEM: u8 = 0x42;
+/// The same name with its article. Basic message 706 uses it.
+pub(crate) const INLINE_KIND_BATTLE_KEY_ITEM_ARTICLED: u8 = 0x45;
+/// Row of the augment text table that a battle parameter names. Basic message
+/// 782 uses it for a synthesis condition.
+pub(crate) const INLINE_KIND_AUGMENT_TEXT: u8 = 0x8a;
 /// Records of Eminence objective name in event text, by the message
 /// parameter that holds the objective id. Zone 230 entry 16179 (game
 /// 30261102_0, Unity join dialogue, event 3526) uses it: "Why, sweetie--is
@@ -243,6 +258,7 @@ const ARTICLE_SLOT_LEN: usize = 3;
 /// Bytes of an inline tag before its length byte counts: `01 <len>`.
 const INLINE_TAG_HEADER_LEN: usize = 2;
 const MISSION_NAME_TAG_LEN: u8 = 8;
+const MONSTER_NAME_TAG_LEN: u8 = 9;
 const TAG_OPERAND_BYTE: u8 = 0x81;
 const TAG_OPERAND_WORD: u8 = 0x82;
 
@@ -281,6 +297,10 @@ pub const MARKER_NUM: &str = "Num";
 pub const MARKER_ITEM_COUNT: &str = "ItemCount";
 /// A numeric parameter the game prints with at least two digits.
 pub const MARKER_PADDED_NUM: &str = "PaddedNum";
+/// The same with at least three, four and five digits.
+pub const MARKER_PADDED_NUM3: &str = "PaddedNum3";
+pub const MARKER_PADDED_NUM4: &str = "PaddedNum4";
+pub const MARKER_PADDED_NUM5: &str = "PaddedNum5";
 /// A numeric parameter the game prints as a grouped gil amount (`7F B4`).
 pub const MARKER_GIL: &str = "Gil";
 pub const MARKER_CHOICE: &str = "Choice";
@@ -316,6 +336,13 @@ pub const MARKER_MISSION_NAME: &str = "MissionName";
 /// `{QuestName:N:A}`: the title of the quest whose id is in parameter `N`,
 /// from quest area `A` (see [`crate::journal_metadata`]).
 pub const MARKER_QUEST_NAME: &str = "QuestName";
+/// `{MonsterNameWord:N}`: the word of a Pankration monster's name whose row is
+/// in parameter `N`. A name is two of them with a space between.
+pub const MARKER_MONSTER_NAME_WORD: &str = "MonsterNameWord";
+/// `{MonsterFamily:N}`: the singular name of the monster family in parameter `N`.
+pub const MARKER_MONSTER_FAMILY: &str = "MonsterFamily";
+/// `{FeralSkill:N}`: the name of the feral skill in parameter `N`.
+pub const MARKER_FERAL_SKILL: &str = "FeralSkill";
 /// `{NamingWord:N}`: the chocobo naming word whose table index is in
 /// parameter `N`.
 pub const MARKER_NAMING_WORD: &str = "NamingWord";
@@ -612,7 +639,10 @@ const TIMESTAMP_MARKERS: [&str; 13] = [
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 36] = [
+const NUM_PARAM_MARKERS: [&str; 42] = [
+    MARKER_MONSTER_NAME_WORD,
+    MARKER_MONSTER_FAMILY,
+    MARKER_FERAL_SKILL,
     MARKER_ITEM_COUNT,
     MARKER_SPELL_NAME,
     MARKER_CONCIERGE_NAME,
@@ -641,6 +671,9 @@ const NUM_PARAM_MARKERS: [&str; 36] = [
     MARKER_VANA_TIME,
     MARKER_NUM,
     MARKER_PADDED_NUM,
+    MARKER_PADDED_NUM3,
+    MARKER_PADDED_NUM4,
+    MARKER_PADDED_NUM5,
     MARKER_GIL,
     MARKER_CHOICE,
     MARKER_ITEM,
@@ -714,26 +747,12 @@ pub fn compose_emote_line(entry: &[u8], ctx: &EmoteLineContext) -> String {
         if b == CC_AUTO {
             match entry.get(i + 1) {
                 Some(&AUTO_EMOTE_END) => break,
-                Some(&AUTO_EMOTE_TARGET_ARTICLE) => {
-                    alt = EmoteAlt::Article;
-                    // consumes one param byte after the code
-                    i += 3;
-                    continue;
-                }
-                Some(&AUTO_EMOTE_GENDER) => {
-                    alt = EmoteAlt::Gender;
-                    i += 2;
-                    continue;
-                }
-                Some(&AUTO_EMOTE_CASTER_OPEN) | Some(&AUTO_EMOTE_CASTER_CLOSE) => {
-                    i += 2;
-                    continue;
-                }
-                _ => {
-                    i += 2;
-                    continue;
-                }
+                Some(&AUTO_EMOTE_TARGET_ARTICLE) => alt = EmoteAlt::Article,
+                Some(&AUTO_EMOTE_GENDER) => alt = EmoteAlt::Gender,
+                _ => {}
             }
+            i += codes::code_len(entry, i);
+            continue;
         }
         if entry[i..].starts_with(&EMOTE_NAME_SLOT_PREFIX) {
             match entry.get(2 + i) {
@@ -1039,79 +1058,21 @@ impl StringDat {
         let mut i = 0;
         let mut end = bytes.len();
         while i < bytes.len() {
-            match bytes[i] {
-                0x00 => {
-                    end = i;
-                    break;
-                }
-                CC_SET_X | CC_SET_Y => i += 3,
-                CC_MESSAGE_CUE => i += 2,
-                CC_NUM | CC_CHOICE | CC_SPELL_NAME | CC_MEMBER_NUMBER | CC_ITEM | CC_KEY_ITEM
-                | CC_CHOCOBO_NAME | CC_SET_COLOR => {
-                    i += 2;
-                }
-                CC_AUTO => {
-                    let Some(&kind) = bytes.get(i + 1) else {
-                        i += 1;
-                        continue;
-                    };
-                    let operand = |n: usize| bytes.get(i + 2 + n).copied();
-                    let (len, wait, clear_after) = match kind {
-                        0x31 | 0x37 => (2, SegmentWait::Confirm, false),
-                        0x32 => (2, SegmentWait::Ticks(0), true),
-                        0x33 => {
-                            let len = if operand(0) == Some(0x07) { 3 } else { 2 };
-                            (len, SegmentWait::Confirm, true)
-                        }
-                        0x34..=0x36 => {
-                            let Some(seconds) = operand(0) else {
-                                i += 2;
-                                continue;
-                            };
-                            let ticks = u32::from(seconds) * TICKS_PER_SECOND;
-                            let wait = if kind == 0x35 {
-                                SegmentWait::TicksOrConfirm(ticks)
-                            } else {
-                                SegmentWait::Ticks(ticks)
-                            };
-                            (3, wait, false)
-                        }
-                        PROMPT_VARIANT => {
-                            let (Some(lo), Some(hi)) = (operand(0), operand(1)) else {
-                                i += 2;
-                                continue;
-                            };
-                            let ticks = u32::from(lo) + 256 * u32::from(hi);
-                            (4, SegmentWait::Ticks(ticks), false)
-                        }
-                        _ if auto_code_has_operand(kind) => {
-                            i += 3;
-                            continue;
-                        }
-                        _ => {
-                            i += 2; // other 7F codes (emote slots, gender choice)
-                            continue;
-                        }
-                    };
-                    segments.push(PromptSegment {
-                        text: decode_dialog_text(&bytes[start..i]),
-                        wait,
-                        clear_after,
-                    });
-                    i += len;
-                    start = i;
-                }
-                CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
-                    i += mission_name_tag(bytes, i).map_or(1, |tag| tag.len);
-                }
-                CC_INLINE_TAG if article_slot_kind(bytes, i).is_some() => i += ARTICLE_SLOT_LEN,
-                CC_INLINE_TAG => {
-                    i += parse_inline_tag(bytes, i).map_or(1, |tag| tag.len);
-                }
-                b if PRINTABLE.contains(&b) => i += 1,
-                b if is_sjis_lead(b) => i += 2,
-                _ => i += 1,
+            if bytes[i] == 0 {
+                end = i;
+                break;
             }
+            let Some(prompt) = codes::prompt_code(&bytes[i..]) else {
+                i += codes::code_len(bytes, i);
+                continue;
+            };
+            segments.push(PromptSegment {
+                text: decode_dialog_text(&bytes[start..i]),
+                wait: prompt.wait,
+                clear_after: prompt.clear_after,
+            });
+            i += prompt.len;
+            start = i;
         }
         let tail = decode_dialog_text(&bytes[start.min(end)..end]);
         if segments.is_empty() || !tail.trim().is_empty() {
@@ -1126,14 +1087,6 @@ impl StringDat {
         }
         Some(segments)
     }
-}
-
-/// True for a `0x7F` code that carries one operand byte, as the decoder reads it.
-fn auto_code_has_operand(kind: u8) -> bool {
-    matches!(
-        kind,
-        AUTO_CAPITALIZE | AUTO_CONCIERGE_NAME | AUTO_PADDED_NUM | AUTO_PLURAL | AUTO_GIL
-    ) || AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind)
 }
 
 /// The `num[]` slots `text` substitutes. Reads the rendered markers, so the mask
@@ -1212,166 +1165,98 @@ fn decode_dialog_entry(bytes: &[u8]) -> DecodedEntry {
     let mut i = 0;
     while i < bytes.len() {
         let b = bytes[i];
+        let mut len = codes::code_len(bytes, i);
+        let operand = bytes.get(i + 1).copied();
         match b {
             CC_SET_X | CC_SET_Y => {
-                let operand = i16::from_le_bytes([
-                    bytes.get(i + 1).copied().unwrap_or(0),
+                let position = i16::from_le_bytes([
+                    operand.unwrap_or(0),
                     bytes.get(i + 2).copied().unwrap_or(0),
                 ]);
                 if b == CC_SET_X {
-                    x = operand;
+                    x = position;
                 } else {
-                    placement = Some(TextPlacement { x, y: operand });
+                    placement = Some(TextPlacement { x, y: position });
                 }
-                i += 2;
             }
             CC_NEWLINE => out.push('\n'),
             CC_PLAYER_NAME => push_plain(&mut out, MARKER_PLAYER_NAME),
             CC_SPEAKER_NAME => push_plain(&mut out, MARKER_SPEAKER_NAME),
             CC_SELECTION => push_plain(&mut out, MARKER_SELECTION),
-            CC_NUM => push_param(&mut out, bytes, &mut i, MARKER_NUM),
-            CC_CHOICE => push_param(&mut out, bytes, &mut i, MARKER_CHOICE),
-            CC_MESSAGE_CUE => push_param(&mut out, bytes, &mut i, MARKER_MESSAGE_CUE),
-            CC_SPELL_NAME => push_param(&mut out, bytes, &mut i, MARKER_SPELL_NAME),
-            CC_MEMBER_NUMBER => {
-                push_param(&mut out, bytes, &mut i, MARKER_NUMBERED_MEMBER_NAME);
-            }
-            CC_ITEM => push_param(&mut out, bytes, &mut i, MARKER_ITEM),
-            CC_KEY_ITEM => push_param(&mut out, bytes, &mut i, MARKER_KEY_ITEM),
-            CC_CHOCOBO_NAME => push_param(&mut out, bytes, &mut i, MARKER_CHOCOBO_NAME),
-            CC_SET_COLOR => push_param(&mut out, bytes, &mut i, MARKER_SET_COLOR),
-            CC_LOG_MODE => {
-                i += 1;
-                log_mode = log_mode.or(bytes.get(i).copied());
-            }
-            CC_AUTO => match bytes.get(i + 1) {
-                Some(&AUTO_CAPITALIZE) if i + 2 < bytes.len() => {
-                    match bytes[i + 2] {
-                        1 => push_plain(&mut out, MARKER_CAPITALIZE),
-                        2 => push_plain(&mut out, MARKER_CASE_UPPER),
-                        3 => push_plain(&mut out, MARKER_CASE_LOWER),
-                        4 => push_plain(&mut out, MARKER_CASE_ALTERNATING),
-                        _ => {}
-                    }
-                    i += 2;
-                }
-                Some(&AUTO_CONCIERGE_NAME) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_CONCIERGE_NAME}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_HEX_E) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_HEX_E}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_BINARY_E) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_BINARY_E}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_HEX_B) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_HEX_B}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_PADDED_NUM) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_PADDED_NUM}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_PLURAL) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_PLURAL}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_GIL) if i + 2 < bytes.len() => {
-                    out.push_str(&format!("{{{MARKER_GIL}:{}}}", bytes[i + 2]));
-                    i += 2;
-                }
-                Some(&AUTO_LINE_STRING) => {
-                    push_plain(&mut out, MARKER_LINE_STRING);
-                    i += 1;
-                }
-                Some(&kind)
-                    if i + 2 < bytes.len() && AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind) =>
-                {
-                    let marker = AUTO_DATE_FIELDS
-                        .iter()
-                        .find(|(k, _)| *k == kind)
-                        .map(|f| f.1);
-                    out.push_str(&format!(
-                        "{{{}:{}}}",
-                        marker.unwrap_or_default(),
-                        bytes[i + 2] & 0x7f
-                    ));
-                    i += 2;
-                }
-                Some(&AUTO_GENDER_CHOICE) => {
-                    push_plain(&mut out, MARKER_PLAYER_GENDER);
-                    i += 1;
-                }
-                Some(&kind) => {
-                    out.push_str(&format!("{{{MARKER_AUTO}:{kind}}}"));
-                    i += 1;
-                    if i + 1 < bytes.len() {
-                        i += 1;
-                    }
-                }
-                None => push_plain(&mut out, MARKER_AUTO),
-            },
-            CC_INLINE_TAG if articled_literal_item(bytes, i).is_some() => {
-                if let Some((marker, id, len)) = articled_literal_item(bytes, i) {
-                    out.push_str(&format!("{{{marker}:{id}}}"));
-                    i += len - 1;
-                }
-            }
-            CC_INLINE_TAG if item_article_param(bytes, i).is_some() => {
-                let param = item_article_param(bytes, i).unwrap_or(0);
-                out.push_str(&format!("{{{MARKER_ITEM_ARTICLE}:{param}}}"));
-                i += ARTICLE_SLOT.len() - 1;
-            }
-            CC_INLINE_TAG if mission_name_tag(bytes, i).is_some() => {
-                if let Some(tag) = mission_name_tag(bytes, i) {
-                    out.push_str(&format!("{{{}:{}:{}}}", tag.marker, tag.param, tag.group));
-                    i += tag.len - 1;
-                }
-            }
-            CC_INLINE_TAG if zone_name_tag(bytes, i).is_some() => {
-                if let Some((zone, len)) = zone_name_tag(bytes, i) {
-                    out.push_str(&format!("{{{MARKER_ZONE_NAME}:{zone}}}"));
-                    i += len - 1;
-                }
-            }
-            CC_INLINE_TAG if word_marker_tag(bytes, i).is_some() => {
-                if let Some((marker, value, len)) = word_marker_tag(bytes, i) {
-                    out.push_str(&format!("{{{marker}:{value}}}"));
-                    i += len - 1;
-                }
-            }
-            // An article slot that names no item prints nothing. Its bytes and
-            // the space after it must not read as position codes or as a tag.
-            CC_INLINE_TAG if article_slot_kind(bytes, i).is_some() => {
-                i += ARTICLE_SLOT_LEN - 1;
-            }
-            // A malformed tag drops only the 0x01, like other control bytes.
-            CC_INLINE_TAG => {
-                if let Some(tag) = parse_inline_tag(bytes, i) {
-                    if let Some(marker) = tag.marker {
-                        push_item_number(&mut out, &tag);
-                        out.push_str(&format!("{{{marker}:{}}}", tag.param));
-                    }
-                    i += tag.len - 1;
-                }
+            CC_LOG_MODE => log_mode = log_mode.or(operand),
+            CC_AUTO => push_auto(&mut out, operand, bytes.get(i + 2).copied()),
+            CC_INLINE_TAG => len = push_inline_tag(&mut out, bytes, i).unwrap_or(len),
+            _ if codes::param_marker(b).is_some() => {
+                push_param(
+                    &mut out,
+                    codes::param_marker(b).unwrap_or_default(),
+                    operand,
+                );
             }
             _ if PRINTABLE.contains(&b) => out.push(b as char),
-            _ if is_sjis_lead(b) => {
-                out.push(sjis_pair(b, bytes.get(i + 1).copied()).unwrap_or('\u{FFFD}'));
-                i += 1; // skip the trail byte too
-            }
-            _ => {} // other control bytes: drop
+            _ if is_sjis_lead(b) => out.push(sjis_pair(b, operand).unwrap_or('\u{FFFD}')),
+            _ => {} // other codes print nothing
         }
-        i += 1;
+        i += len;
     }
     DecodedEntry {
         text: out,
         log_mode,
         placement,
     }
+}
+
+/// Emit the marker of the `0x7F <kind> <operand>` code.
+fn push_auto(out: &mut String, kind: Option<u8>, operand: Option<u8>) {
+    let Some(kind) = kind else {
+        push_plain(out, MARKER_AUTO);
+        return;
+    };
+    match (kind, operand) {
+        (AUTO_LINE_STRING, _) => push_plain(out, MARKER_LINE_STRING),
+        (AUTO_GENDER_CHOICE, _) => push_plain(out, MARKER_PLAYER_GENDER),
+        (AUTO_CAPITALIZE, Some(mode)) => match mode {
+            1 => push_plain(out, MARKER_CAPITALIZE),
+            2 => push_plain(out, MARKER_CASE_UPPER),
+            3 => push_plain(out, MARKER_CASE_LOWER),
+            4 => push_plain(out, MARKER_CASE_ALTERNATING),
+            _ => {}
+        },
+        (_, Some(param)) if codes::auto_param_marker(kind).is_some() => {
+            let marker = codes::auto_param_marker(kind).unwrap_or_default();
+            push_param(out, marker, Some(param & 0x7f));
+        }
+        _ => push_param(out, MARKER_AUTO, Some(kind)),
+    }
+}
+
+/// Emit the marker of the inline tag at `at`. Returns the byte count when it is
+/// not the length of the tag itself.
+fn push_inline_tag(out: &mut String, bytes: &[u8], at: usize) -> Option<usize> {
+    if let Some((marker, id, len)) = articled_literal_item(bytes, at) {
+        out.push_str(&format!("{{{marker}:{id}}}"));
+        return Some(len);
+    }
+    if let Some(param) = item_article_param(bytes, at) {
+        push_param(out, MARKER_ITEM_ARTICLE, Some(param));
+    } else if let Some(tag) = mission_name_tag(bytes, at) {
+        out.push_str(&format!("{{{}:{}:{}}}", tag.marker, tag.param, tag.group));
+    } else if let Some(([first, second], _)) = monster_name_tag(bytes, at) {
+        let marker = MARKER_MONSTER_NAME_WORD;
+        out.push_str(&format!("{{{marker}:{first}}} {{{marker}:{second}}}"));
+    } else if let Some((zone, _)) = zone_name_tag(bytes, at) {
+        out.push_str(&format!("{{{MARKER_ZONE_NAME}:{zone}}}"));
+    } else if let Some((marker, value, _)) = word_marker_tag(bytes, at) {
+        out.push_str(&format!("{{{marker}:{value}}}"));
+    } else if article_slot_kind(bytes, at).is_some() {
+        // An article slot that names no item prints nothing.
+    } else if let Some(tag) = parse_inline_tag(bytes, at) {
+        if let Some(marker) = tag.marker {
+            push_item_number(out, &tag);
+            push_param(out, marker, Some(tag.param));
+        }
+    }
+    None
 }
 
 /// The a/an slot: an inline tag with no kind data.
@@ -1400,12 +1285,14 @@ fn article_slot_kind(bytes: &[u8], at: usize) -> Option<u8> {
 }
 
 /// The marker, operand value and byte count of the tag at `at`, for the kinds
-/// whose one operand is a literal id or the parameter index of a status.
+/// whose one operand is a literal id or the parameter index of a status or a
+/// monster family.
 fn word_marker_tag(bytes: &[u8], at: usize) -> Option<(&'static str, u16, usize)> {
     let tag = parse_inline_tag(bytes, at)?;
     let marker = match tag.kind {
         INLINE_KIND_STATUS => MARKER_STATUS_NOUN,
         INLINE_KIND_STATUS_ADJECTIVE => MARKER_STATUS_ADJECTIVE,
+        INLINE_KIND_MONSTER_FAMILY => MARKER_MONSTER_FAMILY,
         INLINE_KIND_LITERAL_ITEM | INLINE_KIND_LITERAL_ITEM_ARTICLED => MARKER_LITERAL_ITEM,
         INLINE_KIND_LITERAL_ITEM_PLURAL => MARKER_LITERAL_ITEM_PLURAL,
         INLINE_KIND_LITERAL_KEY_ITEM | INLINE_KIND_LITERAL_KEY_ITEM_ARTICLED => {
@@ -1419,8 +1306,7 @@ fn word_marker_tag(bytes: &[u8], at: usize) -> Option<(&'static str, u16, usize)
     else {
         return None;
     };
-    let value = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
-    Some((marker, value, tag.len))
+    Some((marker, word_operand([n0, n1, n2]), tag.len))
 }
 
 /// An article slot, one space, then a singular literal item tag: the marker,
@@ -1466,13 +1352,30 @@ fn mission_name_tag(bytes: &[u8], at: usize) -> Option<MissionNameTag> {
         _ => return None,
     };
     let group = (g0 & 0x7f) | ((g1 & 1) << 7);
-    let param = u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14);
     Some(MissionNameTag {
         marker,
-        param,
+        param: word_operand([n0, n1, n2]),
         group,
         len: tag.len(),
     })
+}
+
+/// The value of a word operand, seven bits a byte from the lowest.
+fn word_operand([n0, n1, n2]: [u8; 3]) -> u16 {
+    u16::from(n0 & 0x7f) | (u16::from(n1 & 0x7f) << 7) | (u16::from(n2 & 0x03) << 14)
+}
+
+/// The parameter indexes of the two name words and the byte count of the
+/// [`INLINE_KIND_MONSTER_NAME`] tag at `at`.
+fn monster_name_tag(bytes: &[u8], at: usize) -> Option<([u16; 2], usize)> {
+    let tag = bytes.get(at..at + INLINE_TAG_HEADER_LEN + usize::from(MONSTER_NAME_TAG_LEN))?;
+    let &[CC_INLINE_TAG, MONSTER_NAME_TAG_LEN, INLINE_KIND_MONSTER_NAME, TAG_OPERAND_WORD, a0, a1, a2, TAG_OPERAND_WORD, b0, b1, b2] =
+        tag
+    else {
+        return None;
+    };
+    let words = [[a0, a1, a2], [b0, b1, b2]].map(word_operand);
+    Some((words, tag.len()))
 }
 
 /// The zone id and byte count of the [`INLINE_KIND_ZONE`] tag at `at`.
@@ -1512,6 +1415,7 @@ fn is_word_operand_kind(kind: u8) -> bool {
         kind,
         INLINE_KIND_STATUS
             | INLINE_KIND_STATUS_ADJECTIVE
+            | INLINE_KIND_MONSTER_FAMILY
             | INLINE_KIND_LITERAL_ITEM
             | INLINE_KIND_LITERAL_ITEM_ARTICLED
             | INLINE_KIND_LITERAL_ITEM_PLURAL
@@ -1619,14 +1523,27 @@ fn push_plain(out: &mut String, name: &str) {
     out.push_str(&plain_marker(name));
 }
 
-/// Emit `{name:N}` for a parameterized control code, consuming the param byte.
-fn push_param(out: &mut String, bytes: &[u8], i: &mut usize, name: &str) {
-    if let Some(&p) = bytes.get(*i + 1) {
-        out.push_str(&format!("{{{name}:{p}}}"));
-        *i += 1;
-    } else {
-        push_plain(out, name);
+/// Emit `{name:N}` for a parameterized control code.
+fn push_param(out: &mut String, name: &str, param: Option<u8>) {
+    match param {
+        Some(param) => out.push_str(&format!("{{{name}:{param}}}")),
+        None => push_plain(out, name),
     }
+}
+
+/// Byte count of the inline tag at `at`. A malformed tag is only its `0x01`.
+fn inline_tag_len(bytes: &[u8], at: usize) -> usize {
+    if let Some(tag) = mission_name_tag(bytes, at) {
+        return tag.len;
+    }
+    if let Some((_, len)) = monster_name_tag(bytes, at) {
+        return len;
+    }
+    // A slot, `01 01 <kind>`: an article or an entity name.
+    if bytes.get(at + 1) == Some(&1) && at + ARTICLE_SLOT_LEN <= bytes.len() {
+        return ARTICLE_SLOT_LEN;
+    }
+    parse_inline_tag(bytes, at).map_or(1, |tag| tag.len)
 }
 
 #[cfg(test)]

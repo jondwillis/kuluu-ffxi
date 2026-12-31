@@ -82,6 +82,13 @@ impl RankIcon {
         }
     }
 
+    /// The icon of `index`, which is also the trail byte of its pair `EF xx` in game text.
+    pub fn from_index(index: u8) -> Option<Self> {
+        (RANK_ICON_FIRST..=RANK_ICON_LAST)
+            .contains(&index)
+            .then_some(Self(index))
+    }
+
     pub fn index(self) -> u8 {
         self.0
     }
@@ -104,8 +111,7 @@ impl RankIcon {
 
     pub fn from_marker(ch: char) -> Option<Self> {
         let offset = u8::try_from((ch as u32).checked_sub(RANK_ICON_CHAR_BASE)?).ok()?;
-        let index = RANK_ICON_FIRST.checked_add(offset)?;
-        (index <= RANK_ICON_LAST).then_some(Self(index))
+        Self::from_index(RANK_ICON_FIRST.checked_add(offset)?)
     }
 }
 
