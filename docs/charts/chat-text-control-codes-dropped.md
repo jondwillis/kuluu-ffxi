@@ -49,7 +49,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | 7F 87 n | 415 (447) | Second verb or possessive form when the entity is marked plural (0x00D and 0x00E, byte 0x27 bit 6) | 0x100c21a5, 0x1008aa60 | The first form until kuluu-next-dwfc.3.45; now by the mark | kuluu-next-dwfc.3.45 |
 | 7F 84 n | 106 (115) | Result words of file 7023: Cover!, Resist!, Magic Burst!, Immunobreak!, Critical Hit! | 0x100c18e4 | No text until kuluu-next-dwfc.3.43; now the same words | kuluu-next-dwfc.3.43 |
 | Lead byte 88 | 75 (124) | Accented Latin letters | 0x1011ddd0 | Replacement character until kuluu-next-dwfc.3.48; now the letter | kuluu-next-dwfc.3.48 |
-| Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The prompt walk stops at the 00, so the line closes on its own | kuluu-next-dwfc.3.54 |
+| Operand 00 of 05, 0D, 13, 18, 7F 95, 96, 99, B5; 1F 92 before 0A | 28 (1023) | The line waits for the confirm key | 0x100c1650 | The line closed on its own until kuluu-next-dwfc.3.54; now it waits | kuluu-next-dwfc.3.54 |
 | Tag 82 | 22 (23) | Two-part monster name | 0x100bdd33 | Blank | kuluu-next-dwfc.3.50 |
 | Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" until kuluu-next-dwfc.3.51; now the article | kuluu-next-dwfc.3.51 |
 | 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank until kuluu-next-dwfc.3.47; now the name | kuluu-next-dwfc.3.47 |

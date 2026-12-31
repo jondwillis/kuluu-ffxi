@@ -15,6 +15,7 @@
 //! [pair of bounding boots] on Leaping Lizzy." renders the bracketed item green
 //! against white. Unverified: read the colours of a loot line in the reference.
 
+use crate::dmsg::codes::code_len;
 use crate::dmsg::{
     self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,
     split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
@@ -996,25 +997,13 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                         None => c.fully_rendered = false,
                     }
                 }
-                // dmsg.rs: the caster-emphasis pair and the gender alternatives carry no
-                // parameter of their own.
-                dmsg::AUTO_EMOTE_CASTER_OPEN | dmsg::AUTO_EMOTE_CASTER_CLOSE => {
-                    i += 2;
-                    continue;
-                }
-                dmsg::AUTO_EMOTE_GENDER => {
-                    c.alt = Alt::Gender(params.caster_female);
-                    i += 2;
-                    continue;
-                }
-                AUTO_GENDER_TARGET => {
-                    c.alt = Alt::Gender(params.target_female);
-                    i += 2;
-                    continue;
-                }
+                // The caster-emphasis pair prints nothing.
+                dmsg::AUTO_EMOTE_CASTER_OPEN | dmsg::AUTO_EMOTE_CASTER_CLOSE => {}
+                dmsg::AUTO_EMOTE_GENDER => c.alt = Alt::Gender(params.caster_female),
+                AUTO_GENDER_TARGET => c.alt = Alt::Gender(params.target_female),
                 _ => c.fully_rendered = false,
             }
-            i += 3;
+            i += code_len(entry, i);
             continue;
         }
 
@@ -1202,9 +1191,8 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
                     c.fully_rendered = false;
                 }
             }
-            i += 1;
         }
-        i += 1;
+        i += code_len(entry, i);
     }
 
     let fully_rendered = c.fully_rendered;
@@ -1269,7 +1257,7 @@ fn next_name_article(entry: &[u8], from: usize, params: &SysMesParams) -> bool {
                 _ => {}
             }
         }
-        i += 1;
+        i += code_len(entry, i);
     }
     params.target_article
 }
@@ -1284,11 +1272,9 @@ fn next_item_tag(entry: &[u8], from: usize) -> Option<InlineTag> {
                 if tag.marker == Some(MARKER_ITEM) {
                     return Some(tag);
                 }
-                i += tag.len;
-                continue;
             }
         }
-        i += 1;
+        i += code_len(entry, i);
     }
     None
 }
