@@ -191,17 +191,6 @@ fn moogle_row(container: Container) -> (&'static str, &'static str) {
 
 const MOOGLE_CARE_HELP: &str = "Leave items in the care of your moogle.";
 
-/// The line the reference prints each time a two-pane storage window opens
-/// inside the player's own Mog House, from the Moogle's Storage list or from
-/// View House. It is client text (dialog table 7031 entry 46), so no packet
-/// carries it. Read-only windows, Back, and every open outside the house print
-/// nothing (docs/moogle-storage-observations.md).
-const MOOGLE_STORAGE_LINE: &str = "Moogle : I'll look after your items, kupo!";
-
-/// The chat mode of [`MOOGLE_STORAGE_LINE`]
-/// (docs/storage-command-observations.json).
-const MOOGLE_LINE_CHAT_MODE: u8 = 141;
-
 fn container(id: u8) -> Option<Container> {
     CONTAINERS
         .iter()
@@ -932,10 +921,11 @@ fn open_container(
             }
             let own_house =
                 scene.snapshot.self_in_mog_house() && !scene.snapshot.self_in_another_mog_house();
+            // Read-only windows, Back, and every open outside the own house print
+            // nothing (docs/moogle-storage-observations.md).
             if own_house && view.composition == StorageComposition::Bank {
-                feedback.write(CommandFeedbackEmitted(CommandFeedback::ModeLine {
-                    log_mode: MOOGLE_LINE_CHAT_MODE,
-                    text: MOOGLE_STORAGE_LINE.into(),
+                feedback.write(CommandFeedbackEmitted(CommandFeedback::MoogleLine {
+                    index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
                 }));
             }
             screen.active = Some(view);
@@ -3521,11 +3511,7 @@ mod tests {
     /// Mog House only; the Satchel opens two-pane outside too, silently.
     #[test]
     fn view_house_prints_the_moogle_line_for_two_pane_windows_inside_only() {
-        let line = CommandFeedback::ModeLine {
-            log_mode: 141,
-            text: "Moogle : I'll look after your items, kupo!".into(),
-        };
-        for (inside, expected) in [(false, Vec::new()), (true, vec![line])] {
+        for (inside, expected) in [(false, Vec::new()), (true, vec![moogle_line()])] {
             let mut data = snapshot(inside, true);
             data.mh_guest = inside.then_some(false);
             let (mut app, path) = policy_app(data);
@@ -3571,13 +3557,7 @@ mod tests {
         app.update();
         queue_container(&mut app, 8);
         app.update();
-        assert_eq!(
-            drain_feedback(&mut app),
-            vec![CommandFeedback::ModeLine {
-                log_mode: 141,
-                text: "Moogle : I'll look after your items, kupo!".into()
-            }]
-        );
+        assert_eq!(drain_feedback(&mut app), vec![moogle_line()]);
         let view = app
             .world()
             .resource::<ViewHouseScreen>()

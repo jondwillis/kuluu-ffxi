@@ -161,6 +161,20 @@ impl MapConnectionContext {
         }
         self.flood_zone_messages.push((opcode, body.to_vec()));
     }
+
+    /// The loaded NPC that stands in the Mog House as its Moogle.
+    pub(super) fn house_moogle_id(&self) -> Option<u32> {
+        self.kind_cache
+            .iter()
+            .filter(|(_, cached)| cached.kind == crate::state::EntityKind::Npc)
+            .map(|(&id, _)| id)
+            .filter(|id| {
+                self.name_cache
+                    .get(id)
+                    .is_some_and(|name| name == crate::local_menu::MOG_MENU_NPC_NAME)
+            })
+            .min()
+    }
 }
 
 #[cfg(test)]

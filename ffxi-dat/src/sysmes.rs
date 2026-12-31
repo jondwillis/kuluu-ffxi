@@ -15,13 +15,15 @@
 //! [pair of bounding boots] on Leaping Lizzy." renders the bracketed item green
 //! against white. Unverified: read the colours of a loot line in the reference.
 
-use crate::dmsg::codes::code_len;
+use crate::dmsg::codes::{code_len, CC_MOOGLE_MOTION};
 use crate::dmsg::{
     self, apply_case_mode, format_binary, format_hex, parse_inline_tag, select_alternative,
     split_alternative, InlineTag, StringDat, ALT_OPEN, CC_AUTO, CC_INLINE_TAG, CC_NEWLINE, CC_NUM,
     INLINE_KIND_ITEM_ANY, INLINE_KIND_ITEM_PLURAL, INLINE_KIND_NUM2, INLINE_KIND_ROE_OBJECTIVE,
     INLINE_KIND_STATUS, INLINE_KIND_STATUS_ADJECTIVE, MARKER_ITEM, MARKER_KEY_ITEM, PRINTABLE,
 };
+
+mod moogle;
 
 /// The system-message table's file id; `ROM/27/76.DAT` on the horizonxi-2023
 /// and retail-2026-09 [`crate::client_profile::KNOWN_CLIENTS`] rows.
@@ -167,6 +169,8 @@ pub struct Span {
 pub struct SysMesLine {
     pub log_mode: Option<u8>,
     pub lines: Vec<Vec<Span>>,
+    /// The routine that the Mog House Moogle starts as the line prints.
+    pub moogle_motion: Option<[u8; 4]>,
 }
 
 impl SysMesLine {
@@ -930,6 +934,7 @@ impl Composer {
 
 fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
     let mut log_mode = None;
+    let mut moogle_motion = None;
     let mut c = Composer::new();
     let mut i = 0;
     while i < entry.len() {
@@ -937,6 +942,12 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
 
         if b == CC_LOG_MODE {
             log_mode = entry.get(i + 1).copied();
+            i += 2;
+            continue;
+        }
+
+        if b == CC_MOOGLE_MOTION {
+            moogle_motion = entry.get(i + 1).and_then(|&number| moogle::motion(number));
             i += 2;
             continue;
         }
@@ -1202,6 +1213,7 @@ fn compose(entry: &[u8], params: &SysMesParams) -> Composed {
         line: SysMesLine {
             log_mode,
             lines: c.finish(),
+            moogle_motion,
         },
         fully_rendered,
         resources,

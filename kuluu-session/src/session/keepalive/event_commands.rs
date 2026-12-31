@@ -472,20 +472,7 @@ impl Keepalive<'_> {
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
             crate::local_menu::Advance::LayoutEntered { frame } => {
-                let _ = self.event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::GameMessage {
-                            log_mode: Some(LAYOUT_LINE_LOG_MODE),
-                        },
-                        sender: String::new(),
-                        text: crate::local_menu::LAYOUT_MOOGLE_LINE.into(),
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                        battle: None,
-                    },
-                });
+                self.print_moogle_line(crate::local_menu::LAYOUT_LINE);
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
@@ -679,12 +666,27 @@ impl Keepalive<'_> {
         }
     }
 
+    /// Prints a line of the house Moogle and starts the motion it carries.
+    fn print_moogle_line(&mut self, line: crate::local_menu::MoogleLine) {
+        let Some((line, motion)) = self.ctx.sysmes_resolver.moogle_line(line) else {
+            return;
+        };
+        let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+        if let (Some(key), Some(moogle)) = (motion, self.ctx.house_moogle_id()) {
+            let _ = self.event_tx.send(AgentEvent::ActorRoutineStart {
+                caster_id: moogle,
+                target_id: moogle,
+                key,
+                zone_id: self.ctx.current_zone_id,
+                zone_dat: false,
+            });
+        }
+    }
+
     /// Prints the step's Moogle lines, sends its request and shows its frame.
     async fn gardening_step(&mut self, step: crate::local_menu::GardeningStep) {
         for line in step.lines {
-            if let Some(line) = self.ctx.sysmes_resolver.moogle_line(line) {
-                let _ = self.event_tx.send(AgentEvent::ChatLine { line });
-            }
+            self.print_moogle_line(line);
         }
         if let Some(request) = step.request {
             let payload = build_subpacket_gardening(self.sub_seq, request);

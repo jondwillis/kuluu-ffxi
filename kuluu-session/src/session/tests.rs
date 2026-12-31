@@ -15092,6 +15092,7 @@ fn installed_gardening_lines_carry_the_moogle_as_speaker() {
         sysmes
             .moogle_line(MoogleLine::Entry(entry))
             .expect("line")
+            .0
             .text
     };
     for (entry, want) in [

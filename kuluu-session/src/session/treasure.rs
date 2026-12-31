@@ -413,11 +413,14 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
-    /// A Gardening line of the Moogle, from the system-message table. The
-    /// table holds the sentence alone and the reference puts the speaker
-    /// before it. `Either` picks one of its two entries at random. `None`
-    /// without the table or its entry.
-    pub(super) fn moogle_line(&mut self, line: crate::local_menu::MoogleLine) -> Option<ChatLine> {
+    /// A line of the house Moogle and the routine it plays, from the
+    /// system-message table. The table holds the sentence alone and the
+    /// reference puts the speaker before it. `Either` picks one of its two
+    /// entries at random. `None` without the table or its entry.
+    pub(super) fn moogle_line(
+        &mut self,
+        line: crate::local_menu::MoogleLine,
+    ) -> Option<(ChatLine, Option<[u8; 4]>)> {
         use crate::local_menu::MoogleLine;
         let entry = match line {
             MoogleLine::Entry(entry) => entry,
@@ -435,7 +438,7 @@ impl SysMesResolver {
                 kind: ChatSpanKind::Text,
             },
         );
-        Some(line)
+        Some((line, composed.moogle_motion))
     }
 
     fn item_table(&mut self) -> Option<&ffxi_dat::item_dat::ItemTable> {
@@ -1096,6 +1099,7 @@ mod tests {
                     kind: SpanKind::Item,
                 },
             ]],
+            moogle_motion: None,
         }
     }
 
@@ -1123,6 +1127,7 @@ mod tests {
                     kind: SpanKind::Text,
                 }],
             ],
+            moogle_motion: None,
         };
         let lines = chat_lines(&composed);
         assert_eq!(lines.len(), 2);

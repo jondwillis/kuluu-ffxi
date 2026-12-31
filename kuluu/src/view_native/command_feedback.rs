@@ -10,8 +10,8 @@ use bevy::prelude::*;
 use ffxi_dat::menu_text::{ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
 use ffxi_dat::sysmes::{MesBasicDat, SpanKind, SysMesDat, SysMesLine, SysMesParams};
 use ffxi_dat::{DatRoot, MenuTextTable};
-use kuluu_render::SceneState;
-use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind};
+use kuluu_render::{EventLog, SceneState};
+use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind, ViewerEvent};
 
 use super::command_surface::{
     CommandFeedback, MessageResource, COMMAND_ERROR_CHAT_MODE, COMMAND_ERROR_ECHO_PREFIX,
@@ -172,6 +172,33 @@ fn moogle_lines(tables: &mut FeedbackTables, root: &DatRoot, index: u16) -> Vec<
     lines
 }
 
+/// The routine that a Moogle's entry starts on the house Moogle, for the scheduler
+/// that also plays the server's actor routines.
+fn moogle_routine(
+    feedback: &CommandFeedback,
+    tables: &mut FeedbackTables,
+    root: Option<&DatRoot>,
+    scene: &SceneState,
+) -> Option<ViewerEvent> {
+    let CommandFeedback::MoogleLine { index } = *feedback else {
+        return None;
+    };
+    let line = tables.compose(
+        root?,
+        MessageResource::System,
+        index,
+        MessageArgs::default(),
+    )?;
+    let moogle = scene.snapshot.house_moogle_id()?;
+    Some(ViewerEvent::ActorRoutineStarted {
+        actor_id: moogle,
+        target_id: moogle,
+        key: line.moogle_motion?,
+        zone_id: scene.snapshot.zone_id.unwrap_or_default(),
+        zone_dat: false,
+    })
+}
+
 /// The number slot of a fixed-mode table entry.
 const NUMBER_SLOT: &str = "%d";
 
@@ -199,6 +226,7 @@ fn fixed_mode_line(text: &str, log_mode: u8, args: MessageArgs) -> Option<SysMes
                 }]
             })
             .collect(),
+        moogle_motion: None,
     })
 }
 
@@ -359,6 +387,7 @@ fn present_command_feedback(
     mut tables: ResMut<FeedbackTables>,
     dat_root: Option<Res<DatRootRes>>,
     mut scene_state: ResMut<SceneState>,
+    mut events: Option<ResMut<EventLog>>,
 ) {
     // A reloaded install replaces the tables.
     if dat_root.as_ref().is_some_and(|root| root.is_changed()) {
@@ -368,6 +397,10 @@ fn present_command_feedback(
     for CommandFeedbackEmitted(feedback) in emitted.read() {
         for line in chat_lines(feedback.clone(), &mut tables, root) {
             scene_state.push_local_toast(line);
+        }
+        let motion = moogle_routine(feedback, &mut tables, root, &scene_state);
+        if let (Some(motion), Some(events)) = (motion, events.as_mut()) {
+            events.push(motion);
         }
     }
 }
@@ -448,6 +481,41 @@ mod tests {
             texts(&lines),
             [(Some(141), "Moogle : I'll look after your items, kupo!")]
         );
+    }
+
+    /// The motion needs a Moogle to play it.
+    #[test]
+    fn the_installed_storage_entry_moves_the_house_moogle() {
+        const MOOGLE: u32 = 0x010E_608D;
+        let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+            return;
+        };
+        let root = DatRoot::open(dir).expect("install");
+        let mut tables = FeedbackTables::default();
+        let mut scene = SceneState::default();
+        let feedback = CommandFeedback::MoogleLine {
+            index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+        };
+        let mut routine =
+            |scene: &SceneState| moogle_routine(&feedback, &mut tables, Some(&root), scene);
+        assert!(routine(&scene).is_none());
+        scene.snapshot.entities.push(
+            serde_json::from_value(serde_json::json!({
+                "id": MOOGLE, "act_index": 141, "kind": "npc", "name": "Moogle",
+                "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+                "bt_target_id": 0
+            }))
+            .expect("a minimal NPC entity"),
+        );
+        assert!(matches!(
+            routine(&scene),
+            Some(ViewerEvent::ActorRoutineStarted {
+                actor_id: MOOGLE,
+                target_id: MOOGLE,
+                key: [b'e', b'x', b'p', b'0'],
+                ..
+            })
+        ));
     }
 
     #[test]

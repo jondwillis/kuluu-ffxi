@@ -131,8 +131,7 @@ pub const CLOSE_MOG_HOUSE_ROW: &str = "Close Mog";
 pub const REMODEL_ROW: &str = "Remodel";
 pub const REMOVE_ALL_ROW: &str = "Remove All";
 /// The line the reference prints each time the Layout view opens.
-pub const LAYOUT_MOOGLE_LINE: &str =
-    "Moogle : You can place new furnishings by selecting \"Layout,\" kupo!";
+pub const LAYOUT_LINE: MoogleLine = MoogleLine::Entry(54);
 pub const CANCEL_ROW: &str = "Cancel";
 
 pub const MOG_SAFE_ROW: &str = "Mog Safe";

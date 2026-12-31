@@ -54,7 +54,7 @@ Sorted by distinct strings. "Entries" counts the same string once for each table
 | Tag 03 | 19 (561) | The article instead of the number when the value is 1 | 0x100be827 | "1" until kuluu-next-dwfc.3.51; now the article | kuluu-next-dwfc.3.51 |
 | 18 n | 17 (3287) | Name of the party member with number n | 0x100c23c3, 0x100e8f30 | Blank until kuluu-next-dwfc.3.47; now the name | kuluu-next-dwfc.3.47 |
 | 7F B5 n | 15 (15) | Feral skill name of file 55689 | 0x100c211a | Blank, also in a menu | kuluu-next-dwfc.3.50 |
-| 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion | kuluu-next-dwfc.3.55 |
+| 17 n | 11 (11) | A motion of the Mog House Moogle, no text | 0x100c27f9 | No motion until kuluu-next-dwfc.3.55; now the motion of each line that Kuluu prints (46, 50, 54) | kuluu-next-dwfc.3.55 |
 | Tag 15 | 7 (8) | Monster family name | 0x100bf104 | Blank | kuluu-next-dwfc.3.50 |
 | 1E 02 | 7 (7) | Item colour in raw text | 0x100c27ec | Plain colour | kuluu-next-dwfc.3.56 |
 | 7F 99 n | 6 (6) | Number with four digits | 0x100c1ca5 | Blank in zone text | kuluu-next-dwfc.3.53 |
@@ -94,9 +94,10 @@ The last two rows have fewer than 5 distinct strings, but each occurs in 30 entr
   Without the installed table Kuluu prints the singular wording.
 - 11 n: the low 16 bits of event parameter n are the spell id. The pending case code changes the name.
 - 18 n compares n with the member number of each record (0x0DD byte 0x1A) and takes the first match. 0 is the player. No match prints nothing. 19 n takes record n of the same list of 20 records.
-- 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 6 hap0, 8 new0, 10 tlk0.
-- 17 n also has a decoder defect: `sysmes.rs` does not step over the operand. Lines 55 to 57 of the system messages
-  would print a 0 and lose their first letter. Kuluu does not print these three lines today.
+- 17 n: the motion names at 0x1035e518 are, by number, 0 exp0, 1 exp1, 2 gak0, 3 gak1, 4 job0, 5 job1, 6 hap0, 7 hap1,
+  8 new0, 9 new1, 10 tlk0, 11 tlk1, 12 dan0, 13 dae0, 14 dan1, 15 dae1, 16 dan2, 17 dae2, 18 dan3, 19 dae3, 20 daz0.
+  The Moogle is an actor of model 0x52, 0x3d5, 0x58a or 0x939 (0x100a0080). Without one the code does nothing.
+  Kuluu prints no line for 47 to 49, 51, 53 and 55 to 57, so their motions wait for the lines.
 
 ## No visible effect, or already the same
 
