@@ -6668,6 +6668,12 @@ pub enum MogHouseExit {
         slot: u8,
     },
 
+    /// A district of the second floor's list while the login's exit bit is 0. The bit on the
+    /// wire stays 0 (docs/charts/slash-commands-mog-house-words.md, "The exit list").
+    DistrictWithoutBit {
+        slot: u8,
+    },
+
     /// The floor and garden exits echo the room's MyRoomExitBit, as "Area you
     /// entered from" does: the reference sends bit 1 with mode 126 for 2F to 1F
     /// in a San d'Oria house (docs/mog-house-change-floors-c2s-observations-20261215.json).
@@ -6722,6 +6728,7 @@ impl MogHouseExit {
             MogHouseExit::Jeuno { slot } => (4, slot),
             MogHouseExit::Whitegate { slot } => (5, slot),
             MogHouseExit::Adoulin { slot } => (9, slot),
+            MogHouseExit::DistrictWithoutBit { slot } => (0, slot),
             MogHouseExit::Mog1F { exit_bit } => (exit_bit, 126),
             MogHouseExit::Mog2F { exit_bit } => (exit_bit, 125),
             MogHouseExit::MogGarden { exit_bit } => (exit_bit, 127),

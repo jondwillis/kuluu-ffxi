@@ -592,9 +592,9 @@
    "owner_bead": "kuluu-next-dwfc.6.45",
    "chart": "docs/charts/slash-commands-mog-house-words.md#the-exit-list",
    "chart_game": "30261102_0",
-   "basis": "Static read of game 30261102_0 (0x101D7610, 0x101D77F0, 0x101D7880): before the record the house counts as not the player's own. The first floor lists Leave Mog House. and a dim Change floors. when the login's exit bit is set, else it asks the question; the second floor asks the question. Kuluu follows it, uncompiled. Left: upstairs with exit bit 0 the reference lists the home nation's districts and Kuluu does not.",
-   "reachability": "No trial can hold the record back: the server sends it with the zone-in. Check build/implement-2d89/checks/g614_mog_door_list.py compares the list and the question for the own house after the record.",
-   "chart_kuluu": "differs"
+   "basis": "Static read of game 30261102_0 (0x101D7610, 0x101D77F0, 0x101D7880, 0x10097D20): before the record the house counts as not the player's own. The first floor lists Leave Mog House. and a dim Change floors. when the login's exit bit is set, else it asks the question; the second floor asks the question. Upstairs the own house lists the districts of the home nation, whatever the exit bit is, and a pick sends the login's exit bit. Kuluu follows it, uncompiled.",
+   "reachability": "No trial can hold the record back: the server sends it with the zone-in. Check build/implement-2d89/checks/g614_mog_door_list.py compares the lists and the question for the own house after the record, also upstairs with exit bit 0.",
+   "chart_kuluu": "differs, fixed uncompiled"
   }
  ]
 }

@@ -40,6 +40,16 @@ impl MogExitOptions {
     }
 }
 
+/// The exit bit whose districts the list of `myroom` names: on the second floor that of the
+/// home nation, else the bit of the login packet. The server gets the login's bit in
+/// both cases (docs/charts/slash-commands-mog-house-words.md, "The exit list").
+pub(super) fn listed_bit(myroom: &MyRoomInfo, home_nation: Option<u8>) -> u8 {
+    match home_nation {
+        Some(nation @ 0..=2) if myroom.sub_map == ServerLoginMyroom::SUB_MAP_2F => nation + 1,
+        _ => myroom.exit_bit,
+    }
+}
+
 /// Whose Mog House the player stands in.
 ///
 /// The 0x067 self sync carries a guest byte: 1 in another character's house and
@@ -89,14 +99,17 @@ pub(super) fn rows_with_dim_floors(dim: bool) -> Vec<Vec<ChoiceColorRun>> {
 /// and help bar, lists the districts and ends on a dim Mog Garden row; it has
 /// no Cancel row, so Escape goes back (docs/mog-house-exit-destinations-
 /// observations-20261215.json).
-pub(super) fn areas_menu(exit_bit: u8) -> Menu {
-    let mut rows: Vec<(String, Action)> = district_rows(exit_bit)
+///
+/// The rows name the districts of `listed`; a pick sends `exit_bit`.
+pub(super) fn areas_menu(listed: u8, exit_bit: u8) -> Menu {
+    let mut rows: Vec<(String, Action)> = district_rows(listed)
         .iter()
         .map(|&(label, slot)| {
-            (
-                label.to_string(),
-                Action::Exit(MogHouseExit::from_bit_slot(exit_bit, slot)),
-            )
+            let exit = match exit_bit {
+                0 => MogHouseExit::DistrictWithoutBit { slot },
+                bit => MogHouseExit::from_bit_slot(bit, slot),
+            };
+            (label.to_string(), Action::Exit(exit))
         })
         .collect();
     rows.push((
