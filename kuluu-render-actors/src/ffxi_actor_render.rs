@@ -867,7 +867,7 @@ fn prepare_actor_parts(
     let mut skel_built = Vec::new();
     for (mesh_index, skel_mesh) in loaded.skel_meshes.iter().enumerate() {
         for buffer in &skel_mesh.meshes {
-            if buffer.vertices.is_empty() || hidden.hides(buffer) {
+            if buffer.vertices.is_empty() || buffer.has_vertex_color || hidden.hides(buffer) {
                 continue;
             }
             let reflection = block_reflection(&buffer.render_properties, evev_texture.is_some());
@@ -879,7 +879,6 @@ fn prepare_actor_parts(
                 ),
                 texture_alpha_test: !reflection.covers_alpha(),
                 reflection,
-                ambient_from_material: !buffer.has_vertex_color,
                 light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
                 model_slot: loaded.weapon_mesh_slots.slot_of(mesh_index).or_else(|| {
@@ -2212,9 +2211,6 @@ struct BuiltGroup {
     tint: Vec4,
     texture_alpha_test: bool,
     reflection: BlockReflection,
-    // Skeletal ops without a vertex colour light their ambient term at the material's 1.0.
-    // See `FfxiInstance::ambient_from_material`.
-    ambient_from_material: bool,
     light_multiplier: f32,
 
     joint_aabbs: Arc<[JointLocalAabb]>,
@@ -5069,11 +5065,7 @@ fn build_actor_children(
             reveal: 1.0,
             opacity: 1.0,
             texture_alpha_test: if built.texture_alpha_test { 1.0 } else { 0.0 },
-            ambient_from_material: if built.ambient_from_material {
-                1.0
-            } else {
-                0.0
-            },
+            ambient_from_material: 1.0,
             composite_gain: 0.0,
             light_multiplier: built.light_multiplier,
             reflection_mode: reflection.mode.shader_value(),
@@ -12136,6 +12128,15 @@ mod actor_texture_tests {
     }
 
     #[test]
+    fn untextured_triangles_make_no_part() {
+        let blocks = vec![reflection_props(false, 0); 2];
+        let mut loaded = reflecting_actor(blocks, false);
+        loaded.skel_meshes[0].meshes[1].has_vertex_color = true;
+        let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+        assert_eq!(parts.skel_built.len(), 1);
+    }
+
+    #[test]
     fn a_crown_block_looks_up_the_actors_own_texture() {
         let crown = ffxi_dat::skel_mesh::RenderProperties {
             specular_highlight_power: 146.0,
@@ -12438,7 +12439,6 @@ mod actor_texture_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 reflection: BlockReflection::default(),
-                ambient_from_material: true,
                 light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
                 model_slot: None,
@@ -12960,7 +12960,6 @@ mod mesh_dedup_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 reflection: BlockReflection::default(),
-                ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: Vec::new().into(),
                 model_slot: None,
@@ -22978,7 +22977,6 @@ mod actor_bounds_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 reflection: BlockReflection::default(),
-                ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
                 model_slot: None,

@@ -610,6 +610,21 @@ mod tests {
         }
     }
 
+    /// The elementals (models 8 to 15 but 11) hold only untextured triangles, which the client does
+    /// not draw. Their particles are the body.
+    #[test]
+    fn installed_elementals_draw_no_skeletal_part() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for model in [8, 9, 10, 12, 13, 14, 15] {
+            let loaded =
+                load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("installed model");
+            let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+            assert!(parts.skel_built.is_empty(), "model {model}");
+        }
+    }
+
     /// The Voidwatch Riftworn Pyxis (model 969) holds the flare D3ms `hika` and `pika` beside its
     /// chest. Drawn as static alpha-tested parts they put an opaque black quad behind it.
     #[test]
