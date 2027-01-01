@@ -6008,7 +6008,7 @@
    "family": "world-render",
    "scenario": "Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 09:00 and 17:00)",
    "feature_id": "world-render.sky-dome-start-and-end-while-weather-rec-7bca89",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.12",
    "confidence": "exists",
@@ -6021,7 +6021,10 @@
     "Whether another pass covers the scene between the Clear and the sky step"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
+   "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json",
+   "scorecard_rows": [
+    "world-render: Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 06:30, 09:00, 15:30 and 17:05)"
+   ]
   },
   {
    "family": "world-render",

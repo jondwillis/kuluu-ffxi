@@ -13735,6 +13735,15 @@
    "bead": "kuluu-next-fk50.276",
    "evidence": "artifacts/implement-2d89/s82/turnrate/hood_hair.png",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 06:30, 09:00, 15:30 and 17:05)",
+   "status": "matched",
+   "reason": "Same camera in both clients. Flat at 06:30 and 17:05 with equal colours; the same gradient at 09:00 and 15:30. Largest difference of a colour band 3 of 255.",
+   "bead": "kuluu-next-dwfc.8.12",
+   "evidence": "artifacts/implement-2d89/s82/skydome/sheet.png; artifacts/implement-2d89/s82/skydome/result.txt",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }
