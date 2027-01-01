@@ -21,9 +21,9 @@ use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::view_camera::OperatorCamera;
 
 /// Height of the eye and of the look point above the pot's own position, on
-/// the floor or on a table (VA 0x1032EF40).
+/// the floor or on a table.
 const LOOK_HEIGHT: f32 = 0.4;
-/// How far the eye stands from the look point (VA 0x1032B3AC).
+/// How far the eye stands from the look point.
 const EYE_DISTANCE: f32 = 1.5;
 const FOCAL: f32 = 350.0;
 

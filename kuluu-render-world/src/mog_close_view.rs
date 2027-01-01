@@ -1,8 +1,8 @@
 //! The close view of one furnishing: the gardening view of a flowerpot and the
 //! dress view of a mannequin.
 //!
-//! The reference builds both the same way (`FFXiMain.dll` 30261102_0 VA
-//! 0x101D5AD0 and 0x101D5D30). The eye stands off the look point toward the
+//! The reference builds both the same way (`FFXiMain.dll` 30261102_0). The eye
+//! stands off the look point toward the
 //! room's origin, which is not the player and not the furnishing's facing. The
 //! paired record
 //! docs/mog-house-layout-leftovers-paired-implement-d433-w124-20261226.json

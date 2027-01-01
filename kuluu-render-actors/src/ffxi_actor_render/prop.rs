@@ -70,11 +70,11 @@ impl PropActorLoad {
 const MANNEQUIN_FACE: u8 = 30;
 
 /// The size class the reference draws a mannequin at. `FFXiMain.dll`
-/// 30261102_0 VA 0x101CE980 takes it from extdata byte 22, which no mannequin
-/// field of LSB writes, so it is the small one.
+/// 30261102_0 takes it from extdata byte 22, which no mannequin field of LSB
+/// writes, so it is the small one.
 const MANNEQUIN_SIZE: u8 = 0;
 
-/// The race skeleton's authored scale for [`MANNEQUIN_SIZE`] (VA 0x10022120).
+/// The race skeleton's authored scale for [`MANNEQUIN_SIZE`].
 fn mannequin_scale(loaded: &LoadedActor) -> f32 {
     loaded
         .cib
