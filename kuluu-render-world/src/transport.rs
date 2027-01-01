@@ -43,6 +43,10 @@ const PATH_FACE_DIRECTION: u32 = 2;
 /// The age from which a newly seen sequence starts part-way instead of from its first frame.
 const SEEK_THRESHOLD_FRAMES: f32 = 600.0;
 
+/// A path stage that starts this few frames after the last one continues it. Ship file 31018
+/// leaves two frames between its departure stages.
+const PATH_GAP_FRAMES: f32 = 2.0;
+
 /// The meshes, by name, that the reference takes as the hull of a ship. A model with one eases
 /// each angle to its new value; any other model of the class turns at once (0x100C4410, 0x100C47F0).
 const EASED_HULL_MESHES: [[u8; 4]; 2] = [*b"fune", *b"_fun"];
@@ -329,11 +333,12 @@ fn sequence_routine(asset: &TransportAsset, animation: u8) -> Option<&Scheduler>
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct PathPose {
     position: Vec3,
+    /// The turn along the path, or `None` when no stage up to this one turns the ship. It then
+    /// keeps the angles it has.
     turn: Option<PathTurn>,
     /// The start frame of the stage that places the ship.
     stage: u32,
-    /// Whether that stage still runs. After it the ship stands at the end of the path, and an
-    /// event can place it.
+    /// Whether that stage still runs. After it the ship stands at its server or event place.
     running: bool,
 }
 
@@ -357,18 +362,22 @@ fn transport_pose(
     caught_up_frames: f32,
 ) -> Option<PathPose> {
     let routine = sequence_routine(asset, animation)?;
-    let mut placed = None;
-    let mut turn = None;
+    let mut placed: Option<PathPose> = None;
+    let mut end = 0.0;
     for stage in &routine.stages {
         let Some(motion) = stage.stage.follow_points else {
             continue;
         };
-        if stage.frame as f32 > elapsed_frames {
-            break;
-        }
         let Some(path) = asset.paths.get(&stage.stage.id) else {
             continue;
         };
+        let continues = stage.frame as f32 - end <= PATH_GAP_FRAMES;
+        if stage.frame as f32 > elapsed_frames {
+            if let Some(placed) = placed.as_mut() {
+                placed.running |= continues;
+            }
+            break;
+        }
         let duration = stage.stage.duration_u32() as f32;
         if caught_up_frames > 0.0 && stage.frame as f32 + duration <= caught_up_frames {
             continue;
@@ -383,8 +392,7 @@ fn transport_pose(
             if forward { progress } else { 1.0 - progress },
             motion.easing,
         );
-        let position = Vec3::from_array(path.sample(t));
-        placed = Some((position, stage.frame, progress < 1.0));
+        let mut turn = placed.and_then(|last| last.turn).filter(|_| continues);
         if motion.flags & PATH_FACE_DIRECTION != 0 {
             let delta = Vec3::from_array(path.tangent(t));
             let delta = if forward { delta } else { -delta };
@@ -395,13 +403,15 @@ fn transport_pose(
                 });
             }
         }
+        placed = Some(PathPose {
+            position: Vec3::from_array(path.sample(t)),
+            turn,
+            stage: stage.frame,
+            running: progress < 1.0,
+        });
+        end = stage.frame as f32 + duration;
     }
-    placed.map(|(position, stage, running)| PathPose {
-        position,
-        turn,
-        stage,
-        running,
-    })
+    placed
 }
 
 /// Where a look size 4 model stands without a path: at its server pose, with what a running event
@@ -549,7 +559,9 @@ impl TransportPlayback {
 }
 
 /// Poses each ship. A running path stage owns the pose, also during an event: the reference
-/// leaves the event place unused until the stage ends (0x100A57F0).
+/// leaves the event and server places unused until the stage ends (0x100A57F0). The server moves
+/// its place to the far end of a path before the path ends, so a ship that arrived does not jump
+/// (docs/charts/npc-event-opcodes-stepped-over.md, "Where a ship stands after its path").
 fn pose_transports(
     table: Res<EntityTable>,
     clock: Res<VanaClock>,
@@ -614,18 +626,19 @@ fn pose_transports(
         let event = event.as_ref().and_then(|event| event.model_pose(world.id));
         let path = age
             .and_then(|age| transport_pose(asset, wire.animation, age, playback.caught_up_frames))
-            .filter(|path| path.running || event.is_none());
-        let mut pose = RestPose::new(wire, event);
-        if let Some(path) = path {
-            let PathTurn { yaw, pitch } = path.turn.unwrap_or(PathTurn {
-                yaw: heading_yaw(wire.heading),
-                pitch: 0.0,
+            .filter(|path| {
+                // A departed ship is drawn until its sequence ends, and some servers leave its
+                // place at the dock.
+                path.running || (event.is_none() && wire.status == status_type::DISAPPEAR)
             });
-            pose = RestPose {
-                position: path.position,
-                turn: [0.0, yaw, pitch],
-            };
-        }
+        let pose = RestPose::new(wire, event);
+        let mut pose = path.map_or(pose, |path| RestPose {
+            position: path.position,
+            turn: match path.turn {
+                Some(PathTurn { yaw, pitch }) => [0.0, yaw, pitch],
+                None => playback.turn.unwrap_or(pose.turn),
+            },
+        });
         let path_stage = path.filter(|p| p.turn.is_some()).map(|p| p.stage);
         pose.turn = playback.step_turn(
             pose.turn,
@@ -1941,7 +1954,83 @@ pub(crate) mod tests {
             .resource_mut::<CutsceneActorState>()
             .clear();
         ship.pose(sequence, status_type::NORMAL, DEPARTURE_FRAMES + 60.0);
-        assert!((ship.x() - 270.0).abs() < 0.01, "back at the path end");
+        assert!((ship.x() - server_x()).abs() < 0.01, "at the server place");
+    }
+
+    fn server_x() -> f32 {
+        size4_entity(FIRST_SHIP_ANIMATION, status_type::NORMAL)
+            .pos
+            .x
+    }
+
+    #[test]
+    fn a_ship_stands_at_its_server_place_once_its_path_ends() {
+        assert!((server_x() - 270.0).abs() > 1.0, "the two places differ");
+        let mut ship = Voyager::new();
+        ship.pose(
+            FIRST_SHIP_ANIMATION,
+            status_type::NORMAL,
+            DEPARTURE_FRAMES - 1.0,
+        );
+        assert!((ship.x() - 269.9).abs() < 0.01, "{}", ship.x());
+        ship.pose(FIRST_SHIP_ANIMATION, status_type::NORMAL, DEPARTURE_FRAMES);
+        assert!((ship.x() - server_x()).abs() < 0.01, "{}", ship.x());
+
+        let mut departed = Voyager::new();
+        let sequence = FIRST_SHIP_ANIMATION + 1;
+        departed.pose(sequence, status_type::DISAPPEAR, DEPARTURE_FRAMES);
+        assert!((departed.x() - 270.0).abs() < 0.01, "{}", departed.x());
+    }
+
+    /// The first stage has no turn, the second turns the ship to +z, and the third has none.
+    #[test]
+    fn a_path_stage_without_a_turn_keeps_the_last_angles() {
+        let asset = |gap: u32| TransportAsset {
+            routines: vec![Scheduler {
+                name: *b"seq0",
+                stages: vec![
+                    stage(0, *b"side", PATH_FORWARD, 0),
+                    stage(60, *b"path", PATH_FORWARD | PATH_FACE_DIRECTION, 0),
+                    stage(120 + gap, *b"side", PATH_FORWARD, 0),
+                ],
+            }],
+            paths: HashMap::from([
+                (
+                    *b"side",
+                    Spline::new(vec![[0.0, 0.0, 0.0], [10.0, 0.0, 0.0]]).unwrap(),
+                ),
+                (
+                    *b"path",
+                    Spline::new(vec![[0.0, 0.0, 0.0], [0.0, 0.0, 10.0]]).unwrap(),
+                ),
+            ]),
+            ..Default::default()
+        };
+        let at =
+            |gap, frame| transport_pose(&asset(gap), FIRST_SHIP_ANIMATION, frame, 0.0).unwrap();
+        assert_eq!(at(0, 30.0).turn, None);
+        let turned = at(0, 90.0).turn.unwrap().yaw;
+        assert!((at(0, 150.0).turn.unwrap().yaw - turned).abs() < 1e-3);
+        assert!(at(2, 121.0).running, "two frames do not break the path");
+        assert!((at(2, 150.0).turn.unwrap().yaw - turned).abs() < 1e-3);
+        assert!(!at(600, 121.0).running, "a stop between two legs");
+        assert_eq!(at(600, 750.0).turn, None);
+
+        let mut ship = Voyager::new();
+        let sequence = FIRST_SHIP_ANIMATION;
+        event_place(&mut ship.app, [None, Some(512), None]);
+        ship.pose(sequence, status_type::NORMAL, DEPARTURE_FRAMES);
+        let yaw = |ship: &Voyager| {
+            ship.app
+                .world()
+                .get::<RenderedTransportPose>(ship.ship)
+                .unwrap()
+                .yaw
+        };
+        let drawn = yaw(&ship);
+        assert!((drawn - std::f32::consts::FRAC_PI_4).abs() < 1e-3);
+        ship.pose(sequence, status_type::NORMAL, 100.0);
+        assert!((yaw(&ship) - drawn).abs() < 1e-5, "{}", yaw(&ship));
     }
 
     #[test]

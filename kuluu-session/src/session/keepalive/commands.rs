@@ -397,6 +397,7 @@ impl Keepalive<'_> {
                             let mog = &self.ctx.mog;
                             let away = mog.nation.is_some()
                                 && !kuluu_snapshot::mog_house_is_home(Some(zone_id), mog.nation);
+                            self.local_menu.set_home_nation(mog.nation);
                             let dialog = self.local_menu.open_mh_exit(
                                 &myroom,
                                 mog.mh_2f_unlocked.filter(|_| !away),

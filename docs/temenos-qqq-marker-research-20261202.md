@@ -172,7 +172,8 @@ per model file.
   `0x1008e4d0` then does not call the actor's hide function (`0x10085a50`),
   as it does at status 7. It sets hide bit 23 of `entity+0x120` at its end,
   through the `0x44000` test. Live reading 2026-12-28 (injected 0x00E): no
-  target at status 4, 5 or 7. Whether status 4, 5 and 7 draw is open.
+  target at status 4, 5 or 7. Hide bit 23 frees the model of a body
+  (`docs/charts/npc-event-opcodes-stepped-over.md`, "The server status of an actor").
 - LSB sends an NPC to a client only at status Normal or Update
   (`CZoneEntities::SpawnNPCs`), so no NPC of that server changes.
 

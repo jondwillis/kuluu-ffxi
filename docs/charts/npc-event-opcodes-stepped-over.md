@@ -187,6 +187,7 @@ All of this is a static read, except the height rule, which event 20089 also sho
   Such a ship closes 1/8 of the angle that is left on each frame tick. Its first angles, and those of a new path, apply at once.
 - The draw asks for the light and the fog of area 0, which is the zone's own record, on each frame (0x100c4c20, 0x10185a90).
   A prop or a ship thus takes no light area from its floor, and a move changes nothing. A paired picture of this is still open.
+  Only a furnishing in a Mog House takes a lamp ([Lights of each class of draw](world-render-light-by-draw-class.md)).
 
 ### Where an event stands a ship
 
@@ -197,12 +198,51 @@ A ship has the same actor class as a furnishing prop, and the rules above hold f
   It does not read the actor position, so the place and turn of an event change nothing on screen.
 - The task ends with its stage and clears the bit (0x1005f2c0). From then on the ship stands at the event pose.
   An actor outside the event takes the server pose instead. All of this is a static read.
+- A path stage without flag 2 writes no angles (0x1005e9c0), so the ship keeps the last drawn ones. At a berth that is the server heading.
 - Files that place a ship: zone 2 event 10, zone 31 event 32000, zone 32 events 0 and 2, and zone 246 events 10010 to 10013.
   Entries without an event id do so in zones 31 and 32.
+
+#### Where a ship stands after its path
+
+Outside an event the ship goes from the path end to the server place and heading in one update. It does not wait there.
+
+- Recorded: at the Mhaura and Port Jeuno berths the reference rests at the server heading, 4.5 to 7.5 degrees from the end of the path
+  ([record](../transport-spline-paired-observations-survey-8d0c-w11-20261207.json), `rest-yaw`).
+  Before an arrival it rests at the server place (-391, -205), and not at the end of the last departure (403, -202) (`parked-pose`).
+- A docked ship does not jump. The server moves its place to the dock 0 to 20 s into the arrival, and the path ends after 25 s or more.
+  The recorded path ends are at most 0.3 yalms from the dock.
+- A departed ship does not jump in view. Each departure path ends with the sequence or 1 s before it, at 30 to 53 s.
+  LSB hides the ship some seconds earlier, at 29 to 49 s. The barge has no hide: its place goes to height 100, under the land, before its path ends.
+- The barge returns to service with two paths and 15 s between them. In that time it stands at the dock, which is its server place.
+- Kuluu (`pose_transports`), built, not compiled: the same, with two additions. It draws a hidden ship until its sequence ends
+  ([record](../manaclipper-departure-camera-paired-implement-084c-w376-20261225.json)), so that ship stays at the path end.
+  And it takes two path stages with at most two frames between them as one path. Only file 31018 has such a pair.
+- The path times were read from files 31004 to 31021, and the server times from the zone data of LSB.
 
 - Cases 0x12 and 0x13 clear and set bit 4 of +0x128 of the event actor. Cases 0x14 and 0x15 do so for a named actor.
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
+
+### The server status of an actor
+
+The status byte of s2c `0x00E` is the low byte of the word at offset 0x20. Bit 1 goes to bit 14 of +0x120, and bit 2 to bit 18.
+Outside an event the visibility step (0x1008e4d0) reads both. This is a static read.
+
+| Status | Bits | A body (look sizes 0, 1, 5 and later) | A door, lift or ship (look sizes 2, 3, 4) |
+| --- | --- | --- | --- |
+| 0, 1 | none | Drawn | Drawn |
+| 4, 5 | 18 | No model | Drawn |
+| 7 | 14, 18 | No model | Hidden by the hide byte of its model |
+
+- Either bit sets hide bit 23 of +0x120. The actor pass (0x10095900) then frees the model of a body (0x10092900).
+  The same bit hides an alter ego ([record](trust-hidden-alter-ego-effects.md)).
+- The actor pass builds a door, lift or ship without a look at bit 23 (0x10096200). Only bits 14 and 15 reach the hide byte
+  of the model (0x10085a50), so bit 18 alone leaves the model on screen.
+- An actor that takes part in the running event is exempt (0x100961d0 and the step itself). Only bit 17 hides it.
+- The Compass (0x102219c0) asks 0x10098210, which rejects bits 14, 15 and 18 and each door, lift and ship. So status 4, 5 and 7 have no dot.
+- A live reading of 2026-12-28 found no target at status 4, 5 and 7.
+- Kuluu: `Entity::hidden_unless_shown`, built, not compiled. Kuluu draws an actor in an event only on a show cue,
+  and not each actor that takes part. LSB sends NPCs only at status 0 and 1.
 
 ### Which actors 0x4E hides
 

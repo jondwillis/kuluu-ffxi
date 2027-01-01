@@ -81,6 +81,9 @@ the floor and the own-house test decide which one.
 - "Change floors." is bright only in the own house, in a city of the home nation, with the second floor unlocked. Else it is dim.
 - Enter on the dim row plays 2 from the generic window rule and then 4 from its handler. The list stays.
 - The door does nothing while an exit already runs.
+- Upstairs the districts are those of the home nation (`0x10097D20`), whatever the exit bit is. A pick still sends
+  the exit bit of the login packet with the row number (`0x1008ACED`), so with exit bit 0 it sends 0 and the row number.
+  LSB refuses that pair and the player stays.
 
 ### The open house
 
@@ -127,8 +130,8 @@ the floor and the own-house test decide which one.
   exit bit 0 with the second floor unlocked and for a visitor, the dim "Change floors." of the own house, and its 2 and 4.
   The recorded visitor without exit quests also got the question
   ([record](../mog-house-host-role-swap-paired-observations-20261202.json)). The other cells were read only.
-- Kuluu takes the districts of the second floor from the exit bit too. The difference needs exit bit 0 upstairs, which the
-  first floor's question does not lead to.
+- Built, not compiled: the districts of the home nation upstairs (`listed_bit`), and the sent exit bit 0. The first floor's
+  question does not lead upstairs with exit bit 0. A character whose Mog House flag has `0x40` enters on the second floor.
 - Kuluu takes the open byte from the record. After its own Open Mog or Close Mog request it changes the state at once.
   So a Close Mog lets the two commands through a little before the reference does.
 - Kuluu counts an unknown owner as the player.

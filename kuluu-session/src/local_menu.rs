@@ -18,7 +18,7 @@ mod mannequin;
 mod remodel;
 #[cfg(test)]
 use exits::NOT_READY_FOR_MOG_GARDENS;
-use exits::{areas_menu, rows_with_dim_floors};
+use exits::{areas_menu, listed_bit, rows_with_dim_floors};
 pub use exits::{MogExitOptions, MogHouseOccupancy};
 pub use gardening::{
     examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
@@ -187,7 +187,9 @@ fn district_rows(exit_bit: u8) -> &'static [(&'static str, u8)] {
 enum Action {
     Close,
     Exit(MogHouseExit),
+    /// The district list of the exit bit `listed`; a pick sends `exit_bit`.
     OpenAreas {
+        listed: u8,
         exit_bit: u8,
     },
     OpenJobType,
@@ -444,6 +446,8 @@ pub struct LocalMenuSession {
     job_info: Option<JobInfoState>,
     /// The Mog House is in a city of the player's home nation.
     home_house: bool,
+    /// The player's home nation, once the server has sent it.
+    home_nation: Option<u8>,
     /// The house is open to visitors.
     house_open: bool,
     /// The second floor is unlocked.
@@ -665,6 +669,11 @@ impl LocalMenuSession {
         dialog
     }
 
+    /// The nation whose districts the second floor's exit list names.
+    pub fn set_home_nation(&mut self, nation: Option<u8>) {
+        self.home_nation = nation;
+    }
+
     /// Opens what the exit door offers: the Moogle's question, or the list of
     /// destinations as the owner or another character sees it.
     pub fn open_mh_exit(
@@ -734,12 +743,11 @@ impl LocalMenuSession {
         };
         let colors = rows_with_dim_floors(matches!(other_floor, Action::Inert));
         rows.push((CHANGE_FLOORS_ROW.to_string(), other_floor));
-        if !district_rows(myroom.exit_bit).is_empty() {
+        let listed = listed_bit(myroom, self.home_nation);
+        if !district_rows(listed).is_empty() {
             rows.push((
                 SELECT_AREA_ROW.to_string(),
-                Action::OpenAreas {
-                    exit_bit: myroom.exit_bit,
-                },
+                Action::OpenAreas { listed, exit_bit },
             ));
         }
         let mut dialog = self.open_root(Menu {
@@ -773,7 +781,13 @@ impl LocalMenuSession {
             (CHANGE_FLOORS_ROW.to_string(), Action::Inert),
         ];
         if !district_rows(exit_bit).is_empty() {
-            rows.push((SELECT_AREA_ROW.to_string(), Action::OpenAreas { exit_bit }));
+            rows.push((
+                SELECT_AREA_ROW.to_string(),
+                Action::OpenAreas {
+                    listed: exit_bit,
+                    exit_bit,
+                },
+            ));
         }
         let mut dialog = self.open_root(Menu {
             view: MenuView {
@@ -1044,9 +1058,9 @@ impl LocalMenuSession {
                 self.clear();
                 Advance::Exit(kind)
             }
-            Action::OpenAreas { exit_bit } => {
+            Action::OpenAreas { listed, exit_bit } => {
                 // The reference opens the second list on its first row.
-                let mut list = self.push(areas_menu(exit_bit));
+                let mut list = self.push(areas_menu(listed, exit_bit));
                 list.default_choice = Some(0);
                 Advance::Frame(list)
             }
@@ -1790,6 +1804,36 @@ mod tests {
         }
         assert_eq!(options(UPSTAIRS, 0, Owner), Destinations);
         assert_eq!(options(UPSTAIRS, 1, Unrecorded), ConfirmOnly);
+    }
+
+    #[test]
+    fn upstairs_lists_the_home_nation_and_sends_the_login_bit() {
+        const UPSTAIRS: u8 = ServerLoginMyroom::SUB_MAP_2F;
+        for (floor, bit, nation, second, sent) in [
+            (UPSTAIRS, 0, Some(0), Some("Northern San d'Oria"), (0, 2)),
+            (UPSTAIRS, 0, Some(1), Some("Bastok Markets"), (0, 2)),
+            (UPSTAIRS, 3, Some(2), Some("Windurst Walls"), (3, 2)),
+            (UPSTAIRS, 2, Some(0), Some("Northern San d'Oria"), (2, 2)),
+            (UPSTAIRS, 1, None, Some("Northern San d'Oria"), (1, 2)),
+            (UPSTAIRS, 0, None, None, (0, 0)),
+            (0, 2, Some(0), Some("Bastok Markets"), (2, 2)),
+        ] {
+            let mut s = LocalMenuSession::new();
+            s.set_home_nation(nation);
+            let f = s.open_mh_exit(&room(floor, bit), Some(true), MogHouseOccupancy::Owner);
+            let Some(second) = second else {
+                assert!(!f.choices.iter().any(|row| row == SELECT_AREA_ROW));
+                continue;
+            };
+            let Advance::Frame(areas) = pick(&mut s, &f, SELECT_AREA_ROW) else {
+                panic!("the district list opens");
+            };
+            assert_eq!(areas.choices[1], second);
+            match pick(&mut s, &areas, second) {
+                Advance::Exit(kind) => assert_eq!(kind.wire_pair(), sent),
+                other => panic!("{second}: {other:?}"),
+            }
+        }
     }
 
     #[test]

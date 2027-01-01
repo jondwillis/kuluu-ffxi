@@ -629,10 +629,11 @@ pub mod status_type {
     pub const STATUS_18: u8 = 18;
     pub const SHUTDOWN: u8 = 20;
 
-    /// The statuses at which a non-player actor, of any model, is not drawn unless an event
-    /// shows it. A static reading also puts [`STATUS_4`] and [`STATUS_5`] here; no frame has
-    /// decided them (`docs/temenos-qqq-marker-research-20261202.md`).
-    pub const HIDDEN_UNLESS_SHOWN: &[u8] = &[STATUS_7];
+    /// The statuses at which a non-player body, of any model, is not drawn unless an event
+    /// shows it (`docs/charts/npc-event-opcodes-stepped-over.md`, "The server status of an
+    /// actor"). A door, lift or ship stays drawn at
+    /// [`STATUS_4`] and [`STATUS_5`].
+    pub const HIDDEN_UNLESS_SHOWN: &[u8] = &[STATUS_4, STATUS_5, STATUS_7];
 }
 
 // Retail's decode of the wire movement/animation speed bytes (research/XiPackets
@@ -790,8 +791,13 @@ impl Entity {
 
     /// A non-player at one of the [`status_type::HIDDEN_UNLESS_SHOWN`] statuses.
     pub fn hidden_unless_shown(&self) -> bool {
+        let scenery = matches!(
+            self.look,
+            Some(EntityLook::Door { .. } | EntityLook::Transport { .. })
+        );
         !matches!(self.kind, EntityKind::Pc)
             && status_type::HIDDEN_UNLESS_SHOWN.contains(&self.status)
+            && (!scenery || self.status == status_type::STATUS_7)
     }
 
     /// A server-created (dynamic) entity that the server lists before its real spawn. Its status is
@@ -7050,6 +7056,38 @@ mod tests {
             assert!(!shown.is_invisible(), "model {modelid}");
             assert!(shown.is_targetable(), "model {modelid}");
         }
+    }
+
+    #[test]
+    fn status_four_and_five_hide_a_body_but_no_door_or_ship() {
+        let base = sample_snapshot().entities.remove(0);
+        let with_look = |kind, look, status| Entity {
+            kind,
+            look: Some(look),
+            status,
+            ..base.clone()
+        };
+        let body = EntityLook::Standard { modelid: 388 };
+        let door = EntityLook::Door {
+            size: 2,
+            door_id: None,
+        };
+        let ship = EntityLook::Transport {
+            size: 4,
+            model_id: Some(18),
+            animation_start: None,
+            travel_secs: None,
+        };
+        for status in [status_type::STATUS_4, status_type::STATUS_5] {
+            let hides =
+                |kind, look: &EntityLook| with_look(kind, look.clone(), status).is_invisible();
+            assert!(hides(EntityKind::Npc, &body), "status {status}");
+            assert!(hides(EntityKind::Mob, &body), "status {status}");
+            assert!(!hides(EntityKind::Pc, &body), "status {status}");
+            assert!(!hides(EntityKind::Other, &door), "status {status}");
+            assert!(!hides(EntityKind::Other, &ship), "status {status}");
+        }
+        assert!(with_look(EntityKind::Other, door, status_type::STATUS_7).is_invisible());
     }
 
     #[test]

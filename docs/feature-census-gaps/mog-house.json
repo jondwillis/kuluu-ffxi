@@ -759,6 +759,23 @@
    "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branches implement-2d89-w338 and implement-2d89-w348, uncompiled and without a trial. Bare Left or Right carries the drawn row. The held step changes the container of the focused pane in the order 0, 1, 9, 2, 4 to 8, 10 to 16, without the container of the other pane. Check: build/implement-2d89/checks/g604_storage_panes.py.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Light of a furnishing in an Al Zahbi or Adoulin Mog House",
+   "feature_id": "mog-house.light-of-a-furnishing-in-an-al-zahbi-or-6bc161",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.33.7",
+   "confidence": "exists",
+   "basis": "Static read by implement-2d89-w349 of game 30261102_0; no client ran. A Mog House furnishing takes the light of the zone record and the lamp l_01, never the lamps of its floor. Files 314 (Al Zahbi) and 392 (Adoulin) have no l_01, so a furnishing takes no lamp there. Kuluu follows it, uncompiled. The recorded bed in a San d Oria house (kuluu-next-f6s0.24.3.3) agrees.",
+   "reachability": "Own Mog House entered from Aht Urhgan Whitegate (zone 50) or Western Adoulin (zone 256) with one placed Simple Bed, same camera and hour in both clients. Compare the median colour of the bed and of the floor beside it. Control: part C of check g391_layoutlimit.py in a San d Oria house, where the furnishing must stay as bright as before.",
+   "chart": "docs/charts/world-render-light-by-draw-class.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a lamp left in slot 2, 3 or 4 also lights a furnishing"
+   ],
+   "chart_kuluu": "differs, fixed uncompiled"
   }
  ]
 }

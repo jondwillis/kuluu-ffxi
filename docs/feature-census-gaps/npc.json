@@ -1997,10 +1997,14 @@
    "family": "npc",
    "scenario": "An NPC with server status 4 or 5 is not drawn outside an event, and a status 5 NPC has no Compass dot",
    "feature_id": "npc.an-npc-with-server-status-4-or-5-is-not-a932ad",
-   "state": "open",
+   "state": "charted 2027-01-01",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",
-   "basis": "pin 4cb22de1: 0x1008e4d0 and 0x10098210 reject status bit 2 (static); live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; drawing not decided; kuluu-next-rvly.66 makes status 5 unselectable (uncompiled), Kuluu still draws 4 and 5; LSB sends NPCs only at status Normal and Update, so this needs an injected packet. Check build/implement-2d89/checks/status7.py; its pictures decide the drawing. The Compass dot has no check."
+   "basis": "Static read of game 30261102_0: status bit 2 sets bit 18 of the actor word, the visibility step (0x1008e4d0) makes hide bit 23 of it, and the actor pass (0x10095900) then frees the model of a body. A door, lift or ship stays drawn. 0x10098210 gives status 4, 5 and 7 no Compass dot. Live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; the pictures of that run show the test NPC in neither client. Kuluu follows the rule, uncompiled. Check build/implement-2d89/checks/status7.py compares body, target and Compass.",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md#the-server-status-of-an-actor",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "reachability": "LSB sends NPCs only at status Normal and Update, so this needs an injected s2c 0x00E."
   },
   {
    "family": "npc",
@@ -2458,8 +2462,8 @@
    "state": "charted 2026-12-31",
    "priority": 3,
    "reachability": "!zone 32 then !cs 0 (ship 16908447); also zone 246 events 10010 to 10013",
-   "chart_kuluu": "differs",
-   "basis": "Static read by implement-2d89-w344 of game 30261102_0 and a static event scan; no client ran. Rule: a running path stage keeps the ship; after it, the ship stands at the event place and angles, and it eases its turn by 1/8 per frame. Check: g620_shipevent.py compares the drawn ship place in both clients",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "basis": "Static read by implement-2d89-w344 and w349 of game 30261102_0, a static event scan and the recorded berth poses of 2026-12-07; no client ran. Rule: a running path stage keeps the ship, and a path stage without a turn keeps its last angles. After the path the ship stands at the event place, or outside an event at the server place and heading. It eases its turn by 1/8 per frame. Kuluu follows it, uncompiled. Checks: g620_shipevent.py compares the drawn ship place in both clients during an event, and g605_shiprest.py the rest pose at the Port Jeuno berths.",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "owner_bead": "kuluu-next-dwfc.3.62"
