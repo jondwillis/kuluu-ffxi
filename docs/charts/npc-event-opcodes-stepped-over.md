@@ -186,6 +186,7 @@ All of this is a static read, except the height rule, which event 20089 also sho
   Such a ship closes 1/8 of the angle that is left on each frame tick. Its first angles, and those of a new path, apply at once.
 - The draw asks for the light and the fog of area 0, which is the zone's own record, on each frame (0x100c4c20, 0x10185a90).
   A prop or a ship thus takes no light area from its floor, and a move changes nothing. A paired picture of this is still open.
+  Only a furnishing in a Mog House takes a lamp ([Lights of each class of draw](world-render-light-by-draw-class.md)).
 
 ### Where an event stands a ship
 

@@ -123,30 +123,11 @@ const PLANT_RAISE: f32 = 0.3;
 pub(crate) struct LoadingFurnitureModel {
     file_id: u32,
     task: Task<FurnitureModelRead>,
-    /// The model file's effects, when it has auto-run generators.
-    effects: Option<Arc<ActionAssets>>,
-    /// The chunks once read, held while the floor under the model has no
-    /// lighting yet.
-    chunks: Option<Vec<usize>>,
-    /// Frames the chunks have waited for the floor's lighting.
-    unlit_frames: u16,
 }
 
-/// Frames a read model waits for the floor's lights before it is requested
-/// without them, as on a floor with no lighting.
-const UNLIT_WAIT_FRAMES: u16 = 150;
-
-/// The lighting a read model is requested with, or `None` while it still
-/// waits for the floor's lights.
-fn request_lighting(
-    ground: Option<kuluu_render_gfx::dat_mzb::GroundLighting>,
-    waited_frames: u16,
-) -> Option<kuluu_render_gfx::dat_mzb::GroundLighting> {
-    if waited_frames >= UNLIT_WAIT_FRAMES {
-        return Some(ground.unwrap_or_default());
-    }
-    ground
-}
+/// The one lamp of a Mog House furnishing. Each interior file lights its own models with this
+/// lamp too, apart from Al Zahbi and Adoulin, which have no lamp of this name.
+const FURNISHING_LAMP: ffxi_dat::mzb::LightId = u32::from_le_bytes(*b"l_01");
 
 impl LoadingFurnitureModel {
     pub(crate) fn start(root: Arc<ffxi_dat::DatRoot>, file_id: u32) -> Self {
@@ -154,9 +135,6 @@ impl LoadingFurnitureModel {
             file_id,
             task: AsyncComputeTaskPool::get()
                 .spawn(async move { read_furniture_model(&root, file_id) }),
-            effects: None,
-            chunks: None,
-            unlit_frames: 0,
         }
     }
 }
@@ -164,6 +142,7 @@ impl LoadingFurnitureModel {
 /// What the background read takes from a furnishing model file.
 pub(crate) struct FurnitureModelRead {
     pub(crate) chunks: Vec<usize>,
+    /// The model file's effects, when it has auto-run generators.
     pub(crate) effects: Option<Arc<ActionAssets>>,
 }
 
@@ -422,37 +401,21 @@ fn sync_placed_furniture(
     }
 }
 
-/// Requests each read model with the lights and area of the floor under it,
-/// so it is lit like the room's own models. The reference lit a placed bed
-/// like the floor around it (Layout frames s10_placed and s12b on Bead
-/// kuluu-next-f6s0.24.3.3).
+/// Requests each read model with the light of the zone (area 0) and [`FURNISHING_LAMP`],
+/// wherever it stands (0x10185a90; docs/charts/world-render-light-by-draw-class.md).
 fn request_furniture_models(
     mut commands: Commands,
     mut loading: Query<(Entity, &Transform, &mut LoadingFurnitureModel)>,
-    collision: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
     mut models: MessageWriter<LoadMmbRequest>,
 ) {
     for (entity, transform, mut pending) in &mut loading {
-        if pending.chunks.is_none() {
-            if let Some(read) = future::block_on(future::poll_once(&mut pending.task)) {
-                pending.chunks = Some(read.chunks);
-                pending.effects = read.effects;
-            }
-        }
-        if pending.chunks.is_none() {
-            continue;
-        }
-        let ground = collision
-            .as_ref()
-            .and_then(|collision| collision.lighting_at(transform.translation));
-        let Some(ground) = request_lighting(ground, pending.unlit_frames) else {
-            pending.unlit_frames += 1;
+        let Some(read) = future::block_on(future::poll_once(&mut pending.task)) else {
             continue;
         };
-        for chunk_idx in pending.chunks.take().unwrap_or_default() {
+        for chunk_idx in read.chunks {
             models.write(LoadMmbRequest {
-                light_bindings: ground.lights,
-                area_id: ground.area,
+                light_bindings: [Some(FURNISHING_LAMP), None, None, None],
+                area_id: 0,
                 file_id: pending.file_id,
                 chunk_idx,
                 world_pos: transform.translation,
@@ -467,7 +430,7 @@ fn request_furniture_models(
                 voyage_backdrop: false,
             });
         }
-        if let Some(assets) = pending.effects.take() {
+        if let Some(assets) = read.effects {
             commands
                 .entity(entity)
                 .insert(ActorAutoRunEffects { assets });
@@ -524,17 +487,42 @@ mod tests {
     }
 
     #[test]
-    fn a_model_waits_for_the_floor_lights_and_then_goes_without() {
-        let lit = kuluu_render_gfx::dat_mzb::GroundLighting {
-            area: 3,
-            ..Default::default()
-        };
-        assert_eq!(request_lighting(Some(lit), 0), Some(lit));
-        assert_eq!(request_lighting(None, 0), None);
-        assert_eq!(
-            request_lighting(None, UNLIT_WAIT_FRAMES),
-            Some(Default::default())
-        );
+    fn a_furnishing_takes_the_zone_light_and_the_room_lamp() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<LoadMmbRequest>()
+            .add_systems(Update, request_furniture_models);
+        app.world_mut().spawn((
+            Transform::from_xyz(1.0, 2.0, 3.0),
+            LoadingFurnitureModel {
+                file_id: 9,
+                task: AsyncComputeTaskPool::get().spawn(async {
+                    FurnitureModelRead {
+                        chunks: vec![4],
+                        effects: None,
+                    }
+                }),
+            },
+        ));
+        for _ in 0..200 {
+            app.update();
+            let sent: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<LoadMmbRequest>>()
+                .drain()
+                .collect();
+            if let [request] = sent.as_slice() {
+                assert_eq!((request.file_id, request.chunk_idx), (9, 4));
+                assert_eq!(request.area_id, 0);
+                assert_eq!(
+                    request.light_bindings,
+                    [Some(FURNISHING_LAMP), None, None, None]
+                );
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        panic!("the model was never requested");
     }
 
     fn bed() -> FurnishingPlacement {
