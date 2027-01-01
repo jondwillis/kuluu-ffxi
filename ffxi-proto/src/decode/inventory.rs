@@ -533,8 +533,8 @@ impl HourglassExdata {
 }
 
 /// The exdata of a measured fish: size at bytes 0-1, weight at 2-3 and the
-/// ranked flag in bit 0 of byte 4 (FFXiMain.dll 30261102_0 0x1013EC9C, item
-/// DAT type 3). The reference shows no line for size 0.
+/// ranked flag in bit 0 of byte 4 (item DAT type 3). The reference shows no
+/// line for size 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FishMeasure {
     pub size: u16,
