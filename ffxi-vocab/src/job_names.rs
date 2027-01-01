@@ -2,7 +2,7 @@ include!(concat!(env!("OUT_DIR"), "/job_names_table.rs"));
 include!(concat!(env!("OUT_DIR"), "/job_abbrevs_table.rs"));
 
 /// Job 18, which LSB's job_name.lua misspells.
-const PUPPETMASTER: u16 = 18;
+pub const PUPPETMASTER: u16 = 18;
 
 /// The scrape's spelling of job 18, which typed job arguments still accept.
 pub const SCRAPED_PUPPETMASTER: &str = "Puppermaster";

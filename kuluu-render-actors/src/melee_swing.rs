@@ -154,7 +154,7 @@ pub fn bearing_sector(to_target: Vec3, heading_rad: f32) -> usize {
 
 /// The `atk0` stage that draws a standing swing and starts it. Only this draw is skipped for an
 /// actor with a blocking routine; the eight-way draw ([`StageKind::BearingSwing`]) has no such
-/// test (FFXiMain.dll 30261102_0, VA 0x1005A95E against VA 0x1005AA0F).
+/// test (FFXiMain.dll 30261102_0).
 const STANDING_SWING_PICK_OPCODE: u8 = 0x24;
 
 /// Whether a model's voice routine picks its swing with the standing draw.

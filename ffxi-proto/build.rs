@@ -624,7 +624,7 @@ const MAP_RS: &str = "src/map.rs";
 /// name. Each entry needs recorded reference evidence; an unlisted mismatch still
 /// fails the build.
 const REFERENCE_ONLY_S2C: &[(u32, &str)] = &[
-    // Handler f_10210b30 closes the open shop menu (docs/census/packet-handlers.json).
+    // The reference handler closes the open shop menu (docs/census/packet-handlers.json, 0x040).
     (0x040, "SHOP_CLOSE"),
     // The vendored enum names it GP_SERV_PACKET_ALTER_EGO_POINTS, outside the
     // scraped prefix (docs/trust-ascension-spend-research-20261202.md).

@@ -94,10 +94,37 @@ fn local_actor(identity: &ReceiptScope) -> Option<u32> {
         .filter(|id| *id != 0)
 }
 
+/// The action states in which the reference refuses a local actor's receipt
+/// (docs/preparation-admission-branch-observations.json
+/// `blocked_active_state_values`): 6, the old and the current fishing states,
+/// and 51 to 53. These are action states, not status-effect ids.
+const REFUSING_ACTION_STATES: [u8; 18] = {
+    use ffxi_proto::decode::animation as anim;
+    [
+        6,
+        anim::FISHING_FISH_OLD,
+        anim::FISHING_CAUGHT_OLD,
+        anim::FISHING_ROD_BREAK_OLD,
+        anim::FISHING_LINE_BREAK_OLD,
+        anim::FISHING_MONSTER_OLD,
+        anim::FISHING_STOP_OLD,
+        anim::FISHING_START_OLD,
+        51,
+        52,
+        53,
+        anim::FISHING_START,
+        anim::FISHING_FISH,
+        anim::FISHING_CAUGHT,
+        anim::FISHING_ROD_BREAK,
+        anim::FISHING_LINE_BREAK,
+        anim::FISHING_MONSTER,
+        anim::FISHING_STOP,
+    ]
+};
+
 /// Whether the reference refuses a local actor's receipt in this action state.
-/// These are action states, not status-effect ids.
 fn action_state_refuses(state: u8) -> bool {
-    matches!(state, 6 | 38..=43 | 50..=53 | 56..=62)
+    REFUSING_ACTION_STATES.contains(&state)
 }
 
 /// The admission of one receipt from the current scope. Missing knowledge

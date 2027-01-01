@@ -136,11 +136,17 @@ impl MacroLibrary {
             .unwrap_or_else(|| format!("Book{:02}", book + 1))
     }
 
+    /// [`Self::book_name`] as the player reads it: a stored auto-translate tag or
+    /// double-byte pair shows its text.
+    pub fn book_label(&self, book: u8) -> String {
+        ffxi_proto::text::display(&self.book_name(book))
+    }
+
     /// The help text naming the active set: "Macro Set Book01 (#1)".
     pub fn set_caption(&self) -> String {
         format!(
             "Macro Set {} (#{})",
-            self.book_name(self.book),
+            self.book_label(self.book),
             self.set + 1
         )
     }
@@ -233,8 +239,8 @@ impl MacroLibrary {
     /// The book row text; a book being renamed shows its text and cursor.
     pub fn row_label(&self, book: u8) -> String {
         match &self.naming {
-            Some((b, text)) if *b == book => format!("{text}_"),
-            _ => self.book_name(book),
+            Some((b, text)) if *b == book => format!("{}_", ffxi_proto::text::display(text)),
+            _ => self.book_label(book),
         }
     }
 
@@ -610,7 +616,7 @@ fn update_macro_bar(
     for (name, mut text) in &mut name_q {
         let label = library
             .active_macro(row.base() + usize::from(name.0))
-            .map(|m| m.name.clone())
+            .map(|m| ffxi_proto::text::display(&m.name))
             .unwrap_or_default();
         if **text != label {
             **text = label;

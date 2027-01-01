@@ -5296,9 +5296,11 @@ pub enum AgentCommand {
     /// Edit the Blue Magic set. `source`, `selected`, `table` and `opaque_prefix` come
     /// from the received selection record being edited, and the session sends nothing
     /// once that record is no longer current. `slot` and `command` follow
-    /// `ExtendedJob::slot_edit`. A `slot` of `None` removes every set spell.
+    /// `ExtendedJob::slot_edit`. A `slot` of `None` removes every set spell. A command
+    /// with no `source`, as one written before the field existed, is refused.
     EditBlueMagicSet {
-        source: crate::blue_magic_sources::BlueMagicSourceId,
+        #[serde(default)]
+        source: Option<crate::blue_magic_sources::BlueMagicSourceId>,
         table: u8,
         opaque_prefix: [u8; 2],
         selected: [u8; 20],
