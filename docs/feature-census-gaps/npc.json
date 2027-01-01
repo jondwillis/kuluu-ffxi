@@ -2436,6 +2436,15 @@
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
    "owner_bead": "kuluu-next-dwfc.3.62"
+  },
+  {
+   "family": "npc",
+   "scenario": "A working NPC in an event that runs 0x95 or 0x96 on it stops its work and takes it up again (zone 235 event 434)",
+   "feature_id": "npc.a-working-npc-in-an-event-that-runs-0x95-bc7ef1",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.63",
+   "basis": "docs/charts/npc-event-opcodes-stepped-over.md, 0x95 and 0x96"
   }
  ]
 }

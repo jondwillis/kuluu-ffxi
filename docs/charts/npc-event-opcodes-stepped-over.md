@@ -357,6 +357,37 @@ Every other mode jumps. The compare stops at the first zero byte.
 - Kuluu kept the models at full opacity. Now it restarts the arrival fade of every actor but the player at the event end (`event_model_release.rs`), uncompiled.
 - Difference left: the idle motion starts again from its first frame in the reference, and it runs on in Kuluu.
 
+### 0x95 and 0x96: the work routine in an event
+
+Question: what ends the resident routine `@scd` of an NPC in an event, what holds it off, and when does it start again?
+
+- An event does not stop `@scd` by itself. Its start, its end, and a talk leave the routine alone.
+  Only 0x95 and 0x96 in a script of that actor change it. A guild worker beside an event, or in one, works on.
+- `@scd` has one start site, 0x1008f250, which every frame of an actor can reach through 0x100845f0 and 0x100c83c0.
+  It starts the routine only while the actor's form (0x10087dc0) is 3. It then also holds off the idle motion.
+- The form is the one that 0x95 wrote (+0x12C bit 19 on, value in bits 20 and 21), else the one of the server (+0x124 bits 13 and 14).
+- 0x95 (0x100b9c20) writes the form, and 0x96 (0x100b9c70) drops it. Both then delete the body (0x10092900), and a new one is built.
+  The deletion ends every routine and motion of the old body.
+- So 0x95 with a form other than 3 ends the work. The routine stays off while that form holds, also after the event if no 0x96 runs.
+- 0x96 gives the server's form back. A server form of 3 starts `@scd` in the new body at once, also before the event ends.
+- 0x95 with form 3 starts `@scd` on an actor that the server keeps idle.
+- Every test of 0x1008f250: a body exists (+0x120 bit 9), the form is 3, and +0x128 bit 29 is on. With status 0x22 it starts neither the routine nor an idle motion.
+  None of them reads event state. `@scd` is named nowhere else in the image, so no code stops it by name.
+
+Zone 235 event 434 (`!cs 434`) is the witness:
+
+- The puppet Valkeng (0x10EB097) has form 3 from the server. Its model 998 dances in `@scd`.
+- The script of Shamarhaan (0x10EB096) requests entry 5 of the puppet at offset 0x59: 0x95 with form 0. It waits for it.
+- The dance `dan0` starts at 0x6A as an ordinary event routine, and `6B idl0` ends it at 0xD9.
+- Entry 6 at 0x34E is 0x96, after the text and before the last fade-in. The puppet dances in `@scd` again from there.
+- The paired trace of 2027-01-01 agrees: the layers of the puppet go empty 6 s into the trace, `idl0` starts, and `dc00` does not come back.
+  The trace ends before 0x34E (`artifacts/implement-2d89/s82/puppet/result.txt`).
+
+Uses: 0x95 at 287 places and 0x96 at 179. Of the 267 uses in zone files, 126 write form 0, 48 form 1, 75 form 2 and 18 form 3.
+
+Kuluu kept the server's form, so the dance came back every 13.8 s. Now the work routine follows the form of the event (`work_routine.rs`), uncompiled.
+Difference left: Kuluu keeps the body of a standard model, so 0x95 and 0x96 neither fade the actor in again nor run its `init`.
+
 ### 0xB6 cases 0x0C, 0x12 to 0x15
 
 - Case 0x0C writes look kind 7 and one model word. The server's model kind 6 arrives at the same two fields (0x1009cda2).
