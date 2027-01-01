@@ -55,8 +55,8 @@ struct Container {
     /// The storage window's title, which abbreviates some labels.
     title: &'static str,
     help: &'static str,
-    /// The help line while the inventory pane has focus. The install's Mog
-    /// Safe sentence has no full stop.
+    /// The help line while the other pane has focus and a move would come
+    /// here. The install's Mog Safe sentence has no full stop.
     move_help: &'static str,
 }
 
@@ -767,30 +767,9 @@ fn publish(
             } else if view.manual.is_some() {
                 let (title, counter) = pane_title(view);
                 (title, Some(counter), Some(MOVE_ITEM_HINT.into()))
-            } else if view.focused == StoragePane::Inventory {
-                (
-                    "Items".into(),
-                    Some((view.inventory.len(), usize::from(view.inventory_capacity))),
-                    Some(
-                        container(view.container)
-                            .map(|entry| entry.move_help.to_owned())
-                            .unwrap_or_default(),
-                    ),
-                )
             } else {
-                (
-                    view.caption.clone(),
-                    Some((view.storage.len(), usize::from(view.storage_capacity))),
-                    Some(
-                        if view.composition == StorageComposition::Bank
-                            && view.storage.get(view.storage_cursor).is_some()
-                        {
-                            "Move an item to your inventory.".into()
-                        } else {
-                            String::new()
-                        },
-                    ),
-                )
+                let (title, counter) = pane_title(view);
+                (title, Some(counter), Some(move_hint(view)))
             }
         })
         .unwrap_or_else(|| {
@@ -850,16 +829,27 @@ fn publish(
 
 /// The focused pane's help bar title and item count.
 fn pane_title(view: &StorageView) -> (String, (usize, usize)) {
-    match view.focused {
-        StoragePane::Storage => (
-            view.caption.clone(),
-            (view.storage.len(), usize::from(view.storage_capacity)),
-        ),
-        StoragePane::Inventory => (
-            "Items".into(),
-            (view.inventory.len(), usize::from(view.inventory_capacity)),
-        ),
-    }
+    let title = match view.focused {
+        StoragePane::Storage => view.caption.clone(),
+        StoragePane::Inventory => container(view.right_container)
+            .map(|entry| entry.title.to_owned())
+            .unwrap_or_default(),
+    };
+    let (rows, _, _) = view.rows(view.focused);
+    let capacity = usize::from(view.capacity_of(view.focused));
+    (title, (rows.len(), capacity))
+}
+
+/// The help line of the focused pane, which names the container a move goes
+/// to. The left pane shows it only on an item of a bank window.
+fn move_hint(view: &StorageView) -> String {
+    let (rows, cursor, _) = view.rows(view.focused);
+    let shown = view.focused == StoragePane::Inventory
+        || (view.composition == StorageComposition::Bank && rows.get(cursor).is_some());
+    container(view.container_of(view.focused.other()))
+        .filter(|_| shown)
+        .map(|entry| entry.move_help.to_owned())
+        .unwrap_or_default()
 }
 
 /// The help bar title and line while the Options box or the Switch list has
@@ -3604,6 +3594,37 @@ mod tests {
         keep_pane_order(&view, Some(&mut sort), Some(&mut orders));
         assert_eq!(orders.0.get(&7), Some(&vec![9]));
         assert!(sort.order.is_empty());
+    }
+
+    #[test]
+    fn captions_counts_and_pointer_follow_each_panes_container() {
+        let mut data = snapshot(true, false);
+        data.containers[7].items = (1..=2)
+            .map(|index| InventoryItem {
+                container: 7,
+                ..item(index, 100 + u16::from(index))
+            })
+            .collect();
+        let case = container(7).unwrap();
+        let mut view = storage_view_panes(&data, INVENTORY, case, &[]).unwrap();
+        assert_eq!(pane_title(&view), ("Items".into(), (0, 30)));
+        assert_eq!(move_hint(&view), "", "no item under the cursor");
+        view.focused = StoragePane::Inventory;
+        assert_eq!(pane_title(&view), ("Mog Case".into(), (2, 80)));
+        assert_eq!(move_hint(&view), "Move an item to your inventory.");
+        let mut screen = ViewHouseScreen {
+            revision: 7,
+            active: Some(view),
+            ..default()
+        };
+        let row = ViewHouseRowSelection {
+            revision: 7,
+            pane: StoragePane::Inventory,
+            row: 1,
+            item: Some(ViewHouseItemIdentity::from(&data.containers[7].items[1])),
+        };
+        select_pointer(&mut screen, row);
+        assert_eq!(screen.active.as_ref().unwrap().inventory_cursor, 1);
     }
 
     #[test]

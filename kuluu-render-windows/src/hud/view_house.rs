@@ -78,6 +78,9 @@ pub enum StorageComposition {
     Bank,
 }
 
+/// The left and right lists of a storage window. The names are the containers
+/// the two show as a window opens; [`StorageView::container_of`] gives the
+/// current ones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StoragePane {
     Storage,
