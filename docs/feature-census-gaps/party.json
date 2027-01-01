@@ -621,11 +621,11 @@
    "state": "charted 2026-12-31",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.24",
-   "basis": "Static read of the vote sender (0x100798E0, 0x100E0A50). Kuluu refuses too, uncompiled. It still sends before it has the blacklist, where the reference refuses.",
+   "basis": "Static read of the vote sender (0x100798E0, 0x100E0A50). Kuluu refuses too, uncompiled, also until the whole blacklist has arrived. Left: the reference then asks for the list with c2s 0x03C, and Kuluu does not. Check g481_repeat_typed.py covers the blacklisted name and a vote that leaves. No check covers the wait: the server sends the list with the zone-in.",
    "reachability": "Shared server; check g481.",
    "chart": "docs/charts/packet-request-bytes.md#polls",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs, fixed uncompiled"
   }
  ]
 }

@@ -271,7 +271,11 @@ Other senders with 0 are in the Mog House job window and three dialogs that show
 - A name has at most 15 characters and starts with a letter. It replaces the proposer of the last poll. It is sent in name case.
 - With a name and no number the choice is 0. A number outside 1 to 8 is the command error.
 - A proposer on the blacklist gets no vote. The line answers with the command error, and the interval has started (`0x100E0A50`).
-  The test uses the final name, typed or remembered. The reference also refuses before it has the blacklist; Kuluu then sends.
+  The test uses the final name, typed or remembered.
+- Every `/vote` gets the same answer until the client has the blacklist (`0x1A698` of the network block). The last page of s2c `0x041`
+  (stat bit 1) and any s2c `0x042` end the wait. The network block is made anew in each zone. Built, not compiled (`BlacklistedNames::admits_vote`).
+- A refusal during the wait also asks for the list with c2s `0x03C`, at most once in 60 s (`0x100E0AA0`). Kuluu does not ask.
+  LSB sends the list with each zone-in, so the request matters only when that packet is lost.
 
 ## Logout
 

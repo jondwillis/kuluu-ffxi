@@ -273,8 +273,9 @@ impl Keepalive<'_> {
         }
     }
 
-    /// Whether a poll command may leave; every other party command may. A `/vote` for a
-    /// blacklisted player starts the interval and is refused, as in the reference.
+    /// Whether a poll command may leave; every other party command may. A `/vote`
+    /// before the blacklist arrives, or for a player on it, starts the interval and is
+    /// refused, as in the reference.
     fn admit_poll_command(&mut self, command: &AgentCommand) -> bool {
         use ffxi_proto::map::c2s;
         match command {
@@ -283,14 +284,14 @@ impl Keepalive<'_> {
                 if !self.admit_request(c2s::POLL_VOTE) {
                     return false;
                 }
-                let blacklisted = self
+                let admitted = self
                     .ctx
                     .blacklisted
-                    .contains(&self.poll_proposer(proposer.as_deref()));
-                if blacklisted {
+                    .admits_vote(&self.poll_proposer(proposer.as_deref()));
+                if !admitted {
                     self.show_refusal(c2s::POLL_VOTE);
                 }
-                !blacklisted
+                admitted
             }
             _ => true,
         }

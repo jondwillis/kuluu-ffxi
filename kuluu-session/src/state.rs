@@ -3496,7 +3496,8 @@ pub enum AgentEvent {
         pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
     },
     /// The session did not send a request, and the player sees that: a request of the same
-    /// packet id left under 1 s ago, or a `/vote` named a blacklisted player.
+    /// packet id left under 1 s ago, or a `/vote` named a blacklisted player or came before
+    /// the blacklist.
     RequestRefused {
         packet_id: u16,
     },
