@@ -499,8 +499,8 @@
   {
    "family": "nameplate",
    "scenario": "Player nameplate behind a tree trunk is covered by it, West Ronfaure",
-   "status": "matched",
-   "reason": "Both depth-test the nameplate against the trunk. Reference: a player fully behind the trunk shows no plate. Kuluu: a trunk covers part of an alter ego plate.",
+   "status": "unverified",
+   "reason": "Both depth-test the nameplate against the trunk. Reference: a player fully behind the trunk shows no plate. Kuluu: a trunk covers part of an alter ego plate. The two frames come from different trials with different subjects, so a paired trial at the same trunk is still owed.",
    "bead": "kuluu-next-ptu4.22",
    "evidence": "artifacts/implement-084c-w762/tree1/pair_ref.png, artifacts/implement-084c-w762/hidetrust-on2/pair_kuluu.png",
    "identity": "november"
