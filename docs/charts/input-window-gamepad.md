@@ -67,11 +67,11 @@ Rule: with LT and RT held together, or with Alt held, Left and Right step the wh
 
 - Storage: the focused pane shows the previous or next container (`0x101dcfb0`, `0x101dd0f0`, `0x101dd170`). The order is container
   0, 1, 9, 2, 4 to 8, then 10 to 16, and it wraps. It skips containers that cannot open and the container of the other pane.
-  A window on container 17 does not step.
+  A window on container 17 does not step. The two panes therefore never show one container, and a transfer always
+  goes from the focused pane's container to the other one.
 - Trust Ascension editor: the previous or next of six types, with a wrap (`0x10117750`, `0x10117980`). Ctrl alone, or one trigger, pages.
 
-Kuluu state: both follow the rule for the left pane. The inventory pane takes the keys and does not change. Its container is fixed: the
-transfer, the sort, the saved order, the pointer selection and the captions all assume container 0. The step needs a container for each pane.
+Kuluu state: both follow the rule. In Storage each pane has its own container, and the Switch list keeps the right pane's.
 
 An earlier trial tried Ctrl alone and Ctrl with Alt, and found that Ctrl with Alt steps. It did not try Alt alone.
 

@@ -164,22 +164,25 @@ pub struct StorageSwitchRow {
 }
 
 impl StorageView {
-    /// Whether an inventory item can move into this container. The reference
-    /// greys every inventory name for a container of capacity 0 and for the
-    /// Recycling Bin (docs/storage-command-observations.json). A full
+    /// Whether an item of `from` can move into the other pane's container. The
+    /// reference greys every inventory name for a container of capacity 0 and
+    /// for the Recycling Bin (docs/storage-command-observations.json). A full
     /// container of nonzero capacity was not observed.
-    fn accepts_items(&self) -> bool {
-        self.storage_capacity != 0 && self.container != ffxi_proto::map::container::LOC_RECYCLEBIN
+    fn accepts_items(&self, from: StoragePane) -> bool {
+        let to = from.other();
+        self.capacity_of(to) != 0
+            && self.container_of(to) != ffxi_proto::map::container::LOC_RECYCLEBIN
     }
 
-    /// Whether an inventory item with this DAT equipment slot mask can move
-    /// into the container. A Mog Wardrobe takes only equipment: the reference
+    /// Whether an item of `from` with this DAT equipment slot mask can move
+    /// into the other pane's container. A Mog Wardrobe takes only equipment: the reference
     /// dimmed every item without an equipment slot, Linkpearl and Pickaxe
     /// included, and kept ammunition and fishing rods bright. Unknown item
     /// data does not dim the row.
-    fn accepts(&self, slot_mask: Option<u16>) -> bool {
-        self.accepts_items()
-            && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
+    fn accepts(&self, from: StoragePane, slot_mask: Option<u16>) -> bool {
+        self.accepts_items(from)
+            && (!is_wardrobe(self.container_of(from.other()))
+                || slot_mask.is_none_or(|mask| mask != 0))
     }
 
     pub fn container_of(&self, pane: StoragePane) -> u8 {
@@ -948,8 +951,8 @@ fn update_rows(
             })
             .unwrap_or_default(),
         ));
-        let blocked = tag.pane == StoragePane::Inventory
-            && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
+        let blocked = active
+            .is_some_and(|view| !view.accepts(tag.pane, metadata.as_ref().map(|s| s.slot_mask)));
         let counting = active.is_some_and(|v| {
             let (_, cursor, start) = v.rows(tag.pane);
             v.quantity.is_some()
@@ -976,8 +979,7 @@ fn update_rows(
             item_ui::PENDING_EQUIPMENT
         } else if picked {
             PICKED
-        } else if tag.pane == StoragePane::Storage
-            && !whole_row_dim
+        } else if !whole_row_dim
             && item
                 .zip(scene.as_ref())
                 .is_some_and(|(item, scene)| on_other_floor(item, &scene.snapshot))
@@ -994,7 +996,8 @@ fn update_rows(
                         .as_ref()
                         .is_some_and(|s| s.snapshot.self_in_mog_house()),
                 )
-                || (tag.pane == StoragePane::Inventory
+                || ((tag.pane == StoragePane::Inventory
+                    || item.container == ffxi_proto::map::container::LOC_INVENTORY)
                     && scene.as_ref().is_some_and(|s| {
                         item_ui::is_equipped(item, &s.snapshot)
                             || item_ui::is_equipped_linkshell(item, &s.snapshot)
@@ -1173,9 +1176,13 @@ fn update_scrollbars(
 /// cursor row in the view-only View House window outside the Mog House.
 fn dim_whole_row(view: &StorageView, pane: StoragePane, row: usize, in_mog_house: bool) -> bool {
     match view.composition {
+        // The right pane dims only toward the inventory: a right pane that
+        // shows it was not observed to dim for a full container.
         StorageComposition::Bank => {
-            pane == StoragePane::Storage
-                && view.inventory.len() >= usize::from(view.inventory_capacity)
+            let to = pane.other();
+            (pane == StoragePane::Storage
+                || view.container_of(to) == ffxi_proto::map::container::LOC_INVENTORY)
+                && view.rows(to).0.len() >= usize::from(view.capacity_of(to))
         }
         StorageComposition::ReadOnly => {
             view.origin == StorageOrigin::Selector && !in_mog_house && row != view.storage_cursor
@@ -1449,6 +1456,12 @@ mod tests {
         let room = bank_view(29);
         assert!(!dim_whole_row(&room, StoragePane::Storage, 0, true));
         assert!(!dim_whole_row(&room, StoragePane::Storage, 1, true));
+        let mut swapped = bank_view(0);
+        (swapped.container, swapped.right_container) = (0, 1);
+        swapped.storage = vec![item(); 30];
+        (swapped.storage_capacity, swapped.inventory_capacity) = (30, 50);
+        assert!(dim_whole_row(&swapped, StoragePane::Inventory, 0, true));
+        assert!(!dim_whole_row(&swapped, StoragePane::Storage, 0, true));
     }
 
     #[test]
@@ -2191,7 +2204,12 @@ mod tests {
             (7, Some(0), true),
         ] {
             view.container = container;
-            assert_eq!(view.accepts(mask), accepted, "{container} {mask:?}");
+            assert_eq!(
+                view.accepts(StoragePane::Inventory, mask),
+                accepted,
+                "{container} {mask:?}"
+            );
+            assert!(view.accepts(StoragePane::Storage, mask), "to the inventory");
         }
     }
 
