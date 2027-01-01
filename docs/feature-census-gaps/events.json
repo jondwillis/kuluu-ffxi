@@ -36,7 +36,7 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.9",
-   "basis": "Reference observed 2026-12-29 with the hide bytes set by hand (zone 104 event 901, artifacts/implement-2d89/s60/q_eventmap_0x67/sheet.png). Kuluu has the unit test the_hud_hide_keeps_the_map_sheet_and_hides_its_lists only. No paired check can run: no shipped event is known to hide the HUD over a map, and Kuluu has no outside switch for the hide mode."
+   "basis": "Reference observed 2026-12-29 (zone 104 event 901, hide bytes set by hand). Kuluu: unit test only, f70a4e35b. No shipped event is known that hides the HUD over a map; a paired frame needs a way to set the hide in both clients"
   },
   {
    "family": "events",

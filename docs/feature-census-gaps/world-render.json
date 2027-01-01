@@ -5576,7 +5576,7 @@
    "family": "world-render",
    "scenario": "Effect after routine command 0x9C or 0x9D on an actor that turns or animates",
    "feature_id": "world-render.effect-after-routine-command-0x9c-or-0x9-906b78",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.5.63",
    "confidence": "exists",
@@ -5592,7 +5592,10 @@
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Al'Taieu disks after routine command 0x9D while the player turns, walks and changes height"
+   ]
   },
   {
    "family": "world-render",
@@ -5797,7 +5800,7 @@
    "family": "world-render",
    "scenario": "A partial s2c 0x00D for a player the client does not hold: discarded or drawn",
    "feature_id": "world-render.a-partial-s2c-0x00d-for-a-player-the-cli-0ddf50",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.85",
    "confidence": "exists",
@@ -5809,7 +5812,10 @@
     "whether the reference asks for the missing data with c2s 0x016"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json"
+   "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json",
+   "scorecard_rows": [
+    "world-render: A partial s2c 0x00D for a player the client does not hold: no player appears until a packet with all update bits (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "world-render",
@@ -5942,7 +5948,7 @@
    "family": "world-render",
    "scenario": "Zone point light with a life intensity or range track: intensity over one period, the dark time between elements, and its start at zone load",
    "feature_id": "world-render.zone-point-light-with-a-life-intensity-o-6e8735",
-   "state": "charted 2026-12-28; the period is scored, the dark time between elements and the start at zone load are not paired",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.235",
    "confidence": "likely",
@@ -5958,13 +5964,16 @@
     "Whether generator updates stop for a far or undrawn area",
     "On-screen brightness of a sampled power"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Quicksand Caves zone light sizu: dark time between two elements, and the first light after zone load"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Zone point light that moves on position tracks: drawn position over one period and the chunks it lights",
    "feature_id": "world-render.zone-point-light-that-moves-on-position-8bc5d1",
-   "state": "charted 2026-12-28; the period and brightness are scored, the chunks each light reaches are not paired",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.236",
    "confidence": "likely",
@@ -5977,7 +5986,10 @@
     "Whether the lamp update precedes the zone chunk draw of the same frame",
     "Light lists in the other zone draw variants"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Promyvion-Dem zone light se25: path over one period and the scenery it lights"
+   ]
   },
   {
    "family": "world-render",
@@ -6000,7 +6012,7 @@
    "family": "world-render",
    "scenario": "Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 09:00 and 17:00)",
    "feature_id": "world-render.sky-dome-start-and-end-while-weather-rec-7bca89",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8.12",
    "confidence": "exists",
@@ -6013,7 +6025,10 @@
     "Whether another pass covers the scene between the Clear and the sky step"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json"
+   "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json",
+   "scorecard_rows": [
+    "world-render: Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 06:30, 09:00, 15:30 and 17:05)"
+   ]
   },
   {
    "family": "world-render",
@@ -6097,7 +6112,7 @@
    "family": "world-render",
    "scenario": "Bee (model 272) idle wing flap rate at frame resolution",
    "feature_id": "world-render.bee-model-272-idle-wing-flap-rate-at-fra-38475c",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "The 2026-11-17 capture at 4-5 fps aliased the flap; matched bee rows compare 8 fps stills only. Check: build/implement-2d89/checks/fk50.13.py Q1.",
@@ -6109,13 +6124,16 @@
     "How the first 16-tick cross-fade changes the wings",
     "The exact game FPS at a divisor: 34 ms per update at divisor 2 gives 14.7 loops per second"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Bee (model 272): idle wing flap rate from per-frame clip traces"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Bee (model 272) death clip to corpse clip length at frame resolution",
    "feature_id": "world-render.bee-model-272-death-clip-to-corpse-clip-a1a3a4",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "gyh8 compared phase lengths at 0.4-0.5 s spacing; no row. Check: fk50.13.py Q2.",
@@ -6127,13 +6145,16 @@
     "The exact pace of an update: 34 ms at divisor 2 gives 1.80 s",
     "How much of the last death frames is seen as movement"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Bee (model 272): time from the death clip to the corpse clip"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Monster attack motion after its target dies during the fight",
    "feature_id": "world-render.monster-attack-motion-after-its-target-d-4ce200",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q3 (bee model 272).",
@@ -6146,13 +6167,16 @@
     "Whether the common child routines of dada (atpr, crtl, dam0) turn an actor",
     "Effect of the missing bton routine"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Bee (model 272): motion after its target dies during the fight"
+   ]
   },
   {
    "family": "world-render",
    "scenario": "Two monsters overlapping on one spot while both attack",
    "feature_id": "world-render.two-monsters-overlapping-on-one-spot-whi-1c6104",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-fk50.13",
    "basis": "Not exercised by ao2p or any row. Check: fk50.13.py Q4 (bee model 272).",
@@ -6163,7 +6187,10 @@
     "Which body is drawn in front where two intersect, and the order of transparent parts",
     "Whether the server moves one of them apart"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Two bees (model 272) on one spot both attack the same target"
+   ]
   },
   {
    "family": "world-render",
@@ -6229,7 +6256,7 @@
    ],
    "chart_kuluu": "same",
    "scorecard_rows": [
-    "world-render: Mog House Gardening pot view with the own character in the room: body and name not drawn"
+    "activities: Mog House Gardening pot view with the own character in the room: body and name not drawn"
    ]
   },
   {
@@ -6335,7 +6362,7 @@
    "family": "world-render",
    "scenario": "Particle op 0x0C colour drift rate at frame rates other than 30 FPS",
    "feature_id": "world-render.particle-op-0x0c-colour-drift-rate-at-fr-3cb7dc",
-   "state": "open: fix committed uncompiled on branch implement-2d89-w229, no paired check",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "Static: handler 0x1004d822 truncates once per reference update; Kuluu truncated once per own frame (code read, implement-2d89-w229)",
    "existing_row": null,
@@ -6346,7 +6373,9 @@
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Flurry core colour drift (op 0x0C) at 15, 30 and 60 FPS caps"
+   ]
   },
   {
    "family": "world-render",

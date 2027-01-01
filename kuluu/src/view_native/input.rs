@@ -5843,10 +5843,10 @@ mod tests {
         let mut lifts = ZoneElevators::default();
         lifts.insert_shaft(Shaft {
             rect: ZoneInteraction {
-                position: [0.0, -10.0, 0.0],
+                position: [0.0, -20.0, 0.0],
                 rect_class: 0,
                 orientation: [0.0; 3],
-                size: [4.0, 40.0, 4.0],
+                size: [4.0, 60.0, 4.0],
                 source_id: ffxi_dat::datid::DatId(SHAFT),
                 dest_id: None,
                 param: 0,

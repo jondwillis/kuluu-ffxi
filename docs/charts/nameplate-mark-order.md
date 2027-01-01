@@ -38,9 +38,9 @@ So a level-synced mentor shows the Level Sync mark, and the mentor mark comes ba
 ### Where it was read
 
 Selector `f_10097500`, called from `f_10097840` and `f_10151770`. Level Sync test `0x10097697`, mentor test `0x100976B6`.
-A matched trial shows the Level Sync glyph in place of the new adventurer mark (order 11 before 14).
+Matched trials show the Level Sync glyph in place of the new adventurer mark (order 11 before 14) and of the mentor
+mark (order 11 before 13).
 
 ### Unknowns
 
-- No trial showed a mentor under Level Sync.
 - The names of orders 1 to 3, 6 to 10 and 12 were not established here.

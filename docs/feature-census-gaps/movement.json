@@ -489,7 +489,7 @@
    "owner_bead": "kuluu-next-fk50.226",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "lsb"
@@ -501,7 +501,10 @@
     "that the sender pace equals current speed (step read, product with input not followed)",
     "how evenly movement times keep the drawn pace between packets"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "movement: Another player seen moving at half the base speed or less: walk clip rate, and the change between walk and run at half speed"
+   ]
   },
   {
    "family": "movement",
@@ -646,7 +649,7 @@
    "owner_bead": "kuluu-next-rvly.60",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "reachable"
@@ -658,7 +661,10 @@
     "Whether the flag changes before the next movement update when a lift moves a player who stands still",
     "What the map window shows on a ride zone, and what a missing map key item changes there"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "movement: Map refused in a Metalworks lift shaft with the deck at the bottom, in motion and at the top: /map and Commands > Map"
+   ]
   },
   {
    "family": "movement",
@@ -757,7 +763,7 @@
    "family": "movement",
    "scenario": "Mount clip playback rate on mounts whose Info byte 0x0F is not the default",
    "feature_id": "movement.mount-clip-playback-rate-on-mounts-whose-48fd31",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": "4",
    "owner_bead": "kuluu-next-f6s0.136",
    "basis": "docs/mount-size-and-seat-rule-implement-084c-w792-20261227.json: static read, percent rate for the mount's clips; not run.",
@@ -774,7 +780,10 @@
    "triage": {
     "fixture_group": "solo-town",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "movement: Mount clip playback rate while standing: raptor (100), moogle (50) and dhalmel (150)"
+   ]
   },
   {
    "family": "movement",
@@ -789,10 +798,13 @@
    "family": "movement",
    "scenario": "Auto-run on at logout or a dropped connection: state after the next login",
    "feature_id": "movement.auto-run-on-at-logout-or-a-dropped-conne-8fbfb4",
-   "state": "open",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.35.18",
-   "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed"
+   "basis": "Kuluu keeps AutoRun over a disconnect (read in code 2026-12-28); reference not observed",
+   "scorecard_rows": [
+    "movement: Auto-run on at /logout: the character stands still after the next login"
+   ]
   },
   {
    "family": "movement",

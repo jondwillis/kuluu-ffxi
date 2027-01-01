@@ -768,6 +768,25 @@
    "bead": "kuluu-next-zdd.152",
    "evidence": "docs/stage41-check-implement-d433-w250-20261227.json",
    "identity": "d433-w250-09449686f"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout hold question: how long Yes must be held",
+   "status": "matched",
+   "reason": "A hold of 2.35 s leaves both dialogs open. The reference closes between 2.5 and 2.65 s, Kuluu between 2.35 and 2.5 s; the rule is 2.5 s, and the driver's key times vary by about 0.1 s. The close sends the same c2s 0x10D. No sound was recorded in this launch.",
+   "bead": "kuluu-next-f6s0.21.8",
+   "evidence": "artifacts/implement-2d89/s82/holdyes/result.txt; docs/charts/quests-roe-hold-to-confirm.md",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout hold question: place of the question and the gauge window over it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference puts the question at the bottom of the screen and opens a small window with the gauge and its percentage over it while the cursor is on Yes. Kuluu puts it under the detail with a bare gauge inside, also while the cursor is on No.",
+   "bead": "kuluu-next-dwfc.6.43",
+   "evidence": "artifacts/implement-2d89/s82/holdyes/sheet.png; artifacts/implement-2d89/s82/holdyes/gauge_crop.png",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

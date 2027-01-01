@@ -22,6 +22,10 @@ use kuluu_render::hud::trade::{
     TRADE_OUT_OF_RANGE,
 };
 
+/// Squared yalms of self movement in one frame that mark the player as the mover of a range
+/// cancel. Kuluu's choice: no observation records the reference's threshold.
+const SELF_MOVED_DIST_SQ: f32 = 0.01;
+
 /// The Trade owner. Without it the root Trade row keeps its menu stub and the
 /// Commands list's Trade row reports that Trade is not available.
 pub struct TradeUiPlugin;
@@ -289,7 +293,7 @@ pub(super) fn player_trade_sync_system(
     let self_pos = scene_state.snapshot.self_pos.pos;
     let moved = prev_self_pos.replace(self_pos).is_some_and(|p| {
         let (dx, dy, dz) = (self_pos.x - p.x, self_pos.y - p.y, self_pos.z - p.z);
-        dx * dx + dy * dy + dz * dz > 0.01
+        dx * dx + dy * dy + dz * dz > SELF_MOVED_DIST_SQ
     });
     if moved && trade.open && trade.player {
         flow.moved_since_open = true;

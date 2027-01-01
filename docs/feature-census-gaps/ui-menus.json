@@ -295,6 +295,15 @@
    "reachability": "Two characters on the shared server.",
    "chart": "docs/charts/ui-menus-window-key-panes.md#trade-with-a-player",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Refusals left over: dim ability rows, type 20 TP, typed /mount wait, chair, furnishing on the other floor, charged item",
+   "feature_id": "ui-menus.refusals-left-over-dim-ability-rows-type-0e668e",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.28",
+   "basis": "Static read of game 30261102_0 (docs/charts/chat-client-side-lines.md on branch implement-2d89-s86); Kuluu has none of them. No client ran."
   }
  ]
 }

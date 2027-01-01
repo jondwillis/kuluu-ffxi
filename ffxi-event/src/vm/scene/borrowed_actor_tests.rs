@@ -6,6 +6,9 @@ use ffxi_dat::event_dat::{EventBlock, EventDat};
 
 const HELPER: u32 = 0x0103_32C0;
 const OTHER: u32 = HELPER + 1;
+/// The entity table positions that the two ids name.
+const HELPER_POSITION: u16 = 0x2C0;
+const OTHER_POSITION: u16 = 0x2C1;
 const PLAYER: u32 = ActorLookup::LOCAL_PLAYER.0;
 const BORROW_WIDTH: usize = 6;
 const PRIORITY: u8 = 8;
@@ -109,14 +112,14 @@ fn a_borrow_ends_with_its_event() {
 #[test]
 fn a_borrow_waits_for_an_actor_that_is_not_loaded() {
     let mut vm = borrowing(OTHER);
-    vm.set_actor_presence(HELPER, Some(1));
+    vm.set_actor_presence(HELPER, Some(HELPER_POSITION));
     for _ in 0..3 {
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(vm.exec_pointer(), 0);
         assert_eq!(vm.scene.as_ref().unwrap().actor, HELPER);
     }
     assert_eq!(vm.park(), Park::Yield);
-    vm.set_actor_presence(OTHER, Some(2));
+    vm.set_actor_presence(OTHER, Some(OTHER_POSITION));
     vm.step();
     assert_eq!(vm.exec_pointer(), BORROW_WIDTH);
     assert_eq!(vm.scene.as_ref().unwrap().actor, OTHER);
@@ -125,7 +128,7 @@ fn a_borrow_waits_for_an_actor_that_is_not_loaded() {
 #[test]
 fn a_cancelled_event_ends_a_borrow_that_waits() {
     let mut vm = borrowing(OTHER);
-    vm.set_actor_presence(HELPER, Some(1));
+    vm.set_actor_presence(HELPER, Some(HELPER_POSITION));
     assert_eq!(vm.step(), StepResult::Waiting);
     vm.force_cancel();
     assert_eq!(vm.step(), StepResult::Cancelled);

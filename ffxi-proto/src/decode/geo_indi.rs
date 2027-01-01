@@ -1,9 +1,9 @@
 //! The Geomancer Indi aura byte that s2c 0x037 and 0x00D carry for a character.
 //!
-//! FFXiMain.dll 30261102_0 reads the byte at packet offset 0x58 in the 0x037 handler
-//! (VA 0x1009D8E9) and at packet offset 0x42 in the 0x00D handler (VA 0x1009AA11). The 0x00D
-//! read sits inside the SendFlg 0x04 block. Both pass the same fields to one actor setter
-//! (VA 0x1009AD20). Body offsets below exclude the four-byte subpacket header.
+//! FFXiMain.dll 30261102_0 reads the byte at packet offset 0x58 in the 0x037 handler and at
+//! packet offset 0x42 in the 0x00D handler. The 0x00D read sits inside the SendFlg 0x04 block.
+//! Both pass the same fields to one actor setter. Body offsets below exclude the four-byte
+//! subpacket header.
 
 /// The Indi aura state of one character: which element, which size, and whether it shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

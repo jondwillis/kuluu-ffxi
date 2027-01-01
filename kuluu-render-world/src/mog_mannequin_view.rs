@@ -18,8 +18,7 @@ use crate::mog_close_view::{ease_close_view, set_fov, CloseEase, CloseView};
 use crate::mog_house::{PlacedFurniture, PlacedFurnitureSet};
 use crate::mog_view_pose::{add_view_pose, PlayerBody, ShownViewPose};
 
-/// Radians a second: the reference turns 3 degrees in each drawn frame (VA 0x101CFC70, constant
-/// 0x10338F74), whatever its frame rate, so this is its speed at the baseline 30 frames a second.
+/// Radians a second: the reference turns 3 degrees in each drawn frame, whatever its frame rate, so this is its speed at the baseline 30 frames a second.
 const TURN_SPEED: f32 = std::f32::consts::FRAC_PI_2;
 
 /// The heading the view gives a mannequin. It starts at 0, not at the placed facing, and keeps
@@ -28,18 +27,18 @@ const TURN_SPEED: f32 = std::f32::consts::FRAC_PI_2;
 #[derive(Component, Debug, Default, Clone, Copy)]
 pub(crate) struct TurntableHeading(f32);
 
-// The dress view of `FFXiMain.dll` 30261102_0 VA 0x101D5D30. It looks half way
+// The dress view of `FFXiMain.dll` 30261102_0. It looks half way
 // up the mannequin, whose height is its skeleton's standing camera point (body
 // point 12) at its drawn scale, so each race has its own target and distance.
-/// The rise of the eye's direction (VA 0x1032C15C).
+/// The rise of the eye's direction.
 const EYE_LIFT: f32 = 0.3;
 /// The distance is this factor times the look point's height over the world
-/// origin less [`EYE_LIFT`] (VA 0x1033960C); the height is not taken over the
+/// origin less [`EYE_LIFT`]; the height is not taken over the
 /// mannequin's own floor.
 const DISTANCE_PER_HEIGHT: f32 = 2.5;
 const FOCAL: f32 = 300.0;
-/// The least height over the world origin of the mannequin being dressed (VA
-/// 0x101CFC70, constant 0x1032EFA4). It is not taken over the floor, so a
+/// The least height over the world origin of the mannequin being dressed. It
+/// is not taken over the floor, so a
 /// mannequin upstairs is not raised. Leaving the view puts it back.
 const DRESSED_HEIGHT: f32 = 0.3;
 

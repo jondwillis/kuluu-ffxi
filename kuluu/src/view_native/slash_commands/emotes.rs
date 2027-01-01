@@ -77,7 +77,7 @@ pub(super) fn resolve_job_id(arg: &str) -> Option<u16> {
         })
         .or_else(|| {
             arg.eq_ignore_ascii_case(ffxi_vocab::job_names::SCRAPED_PUPPETMASTER)
-                .then_some(18)
+                .then_some(ffxi_vocab::job_names::PUPPETMASTER)
         })
 }
 

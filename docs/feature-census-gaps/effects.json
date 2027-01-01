@@ -372,7 +372,7 @@
    "family": "effects",
    "scenario": "Child particle with a random colour range after the parent colour copy (sec2 0x48, then 0x17): the draw is added to the copied colour",
    "feature_id": "effects.child-particle-with-a-random-colour-rang-49d96b",
-   "state": "charted 2026-12-28",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.251",
    "residual_of": "effects: Child particle that takes over from its parent keeps the parent's texture offset (sec2 0x4A) and adds its colour draw to the copied colour (0x48, 0x17)",
@@ -384,6 +384,9 @@
     "The colours of the drawn children were not read from a running client.",
     "Whether a colour track of the child replaces the draw in a later update.",
     "Kuluu adds the draw after the copy whatever the record order; the scan of shipped data by implement-2d89-w38 found no generator with 0x17 before 0x48."
+   ],
+   "scorecard_rows": [
+    "effects: Zone 72 door _20t: the colour of a child particle is the colour of its parent plus its own random draw"
    ]
   },
   {

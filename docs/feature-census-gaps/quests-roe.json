@@ -429,7 +429,7 @@
    "owner_bead": "kuluu-next-f6s0.21.8",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic provider"
@@ -443,7 +443,10 @@
     "Whether confirm auto-repeat reaches the dialog during a hold",
     "How the gauge looks and how the sounds sound"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "quests-roe: Vana'Bout hold question: how long Yes must be held"
+   ]
   },
   {
    "family": "quests-roe",

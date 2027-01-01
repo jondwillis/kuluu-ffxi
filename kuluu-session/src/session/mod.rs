@@ -423,8 +423,8 @@ fn item_search_lines(
 }
 
 /// The open NPC shop window. It opens on s2c 0x03E, accumulates s2c 0x03C
-/// pages, loses its list on s2c 0x040, and closes on a client decision or a
-/// zone change.
+/// pages, pops back to its Buy/Sell picker on s2c 0x040 (`ShopState::list_reset`)
+/// while keeping its rows, and closes on a client decision or a zone change.
 #[derive(Debug, Default)]
 struct ShopSession {
     open: Option<ShopState>,
@@ -3135,8 +3135,7 @@ const SHOP_LIST_FLAG_LAST: u8 = 0x01;
 ///
 /// Each row goes into the table at its own ShopIndex byte; the reference
 /// handler copies every row verbatim and never reads ShopItemOffsetIndex
-/// (docs/census/packet-handlers.json, 0x03C; static read of reference handler
-/// 0x100f8c40). A short final page pads with an all-zero row, which decodes
+/// (docs/census/packet-handlers.json, 0x03C). A short final page pads with an all-zero row, which decodes
 /// like any other and clears slot 0.
 fn decode_shop_list(data: &[u8]) -> Option<ShopListPage> {
     const HEADER_LEN: usize = 4;

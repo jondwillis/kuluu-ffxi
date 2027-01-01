@@ -89,8 +89,9 @@ pub fn spawn_mode_routine(animationsub: u8) -> Option<[u8; 4]> {
         .flatten()
 }
 
-/// The wire state retail's special-pose mechanism consumes: the raw animationsub byte, whether
-/// status hides the actor, and which routine was last triggered.
+/// The wire state retail's special-pose mechanism consumes: the last animationsub byte that
+/// selected the mode, the stance, whether status hides the actor, and which routine was last
+/// triggered.
 /// No per-mob interpretation: what a sub value does is defined by the model DAT's routine of
 /// that name if it ships one at all (worms use ini1/init for their dig/pop special poses; other
 /// models may point sp?? clips at entirely different things, or ship nothing).

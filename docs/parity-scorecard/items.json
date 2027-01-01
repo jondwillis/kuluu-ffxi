@@ -1104,6 +1104,16 @@
    "bead": "kuluu-next-zdd.161",
    "evidence": "artifacts/implement-2d89/s60/cards/sheet.png; artifacts/survey-b64a-w143/items",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Drop: No on 'Dispose of item?' leaves the Use and Drop box open",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "After No the reference still shows Use and Drop with the cursor on Drop; Kuluu returns to the item list. Fixed on the stage 86 branch, not built.",
+   "bead": "kuluu-next-dwfc.6.22",
+   "evidence": "artifacts/survey-8409-l/ref/q04-drop-cancel.png; artifacts/survey-8409-l/kul/q04-drop-cancel.png",
+   "identity": "november"
   }
  ]
 }

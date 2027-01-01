@@ -1019,7 +1019,8 @@ const WORK_ZONE_LEN: usize = 96;
 /// String writes start below this zone word, as the reference limits them.
 const WORK_ZONE_STR_WRITE_LEN: usize = 0x50;
 /// String writes start below this word of the 0x1700 band, though reads and integer stores
-/// reach all of it (docs/reference-citation-events-vm3-contracts.json).
+/// reach all of it (docs/event-text-name-slot-codes-implement-1462-w47-20261222.json,
+/// `string_banks`).
 const PARAM_EXT_STR_WRITE_LEN: usize = 0x10;
 
 /// Alliance member slots of the reference's party table.
@@ -2857,7 +2858,7 @@ impl EventVm {
     /// (docs/charts/npc-event-opcodes-stepped-over.md, "The item rows of 0xD4 cases 4 and 5").
     fn item_row_data(&self, opens_at_augments: bool) -> Option<ItemRowData> {
         let mut extdata = [0u8; ITEM_ROW_WORDS * 4];
-        for (word, bytes) in extdata.chunks_exact_mut(4).enumerate() {
+        for (word, bytes) in extdata.as_chunks_mut::<4>().0.iter_mut().enumerate() {
             bytes.copy_from_slice(&self.getworkofs(6 + 2 * word, 0).to_le_bytes());
         }
         (extdata[..2] != NO_ITEM_DATA).then_some(ItemRowData {
@@ -5979,7 +5980,11 @@ impl EventVm {
                                 spatial: false,
                             });
                         }
-                        (OP_ENTITYSPEED, TURN_RATE_OWN..=HEAD_LOOK_RATE_NAMED) => {
+                        (
+                            OP_ENTITYSPEED,
+                            TURN_RATE_OWN | TURN_RATE_NAMED | HEAD_LOOK_RATE_OWN
+                            | HEAD_LOOK_RATE_NAMED,
+                        ) => {
                             let (target, value_ofs) = match sub {
                                 TURN_RATE_NAMED | HEAD_LOOK_RATE_NAMED => (
                                     ActorLookup(self.eventgetcode2(ACTOR_SPEED_TARGET_OFS)),

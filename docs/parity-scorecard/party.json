@@ -691,10 +691,10 @@
    "family": "party",
    "scenario": "Party menu Autogroup row when solo: toggle, row label and flag",
    "status": "matched",
-   "reason": "Paired: both relabel row 5 to Play Solo, stay open and restore on the second Enter.",
-   "bead": "kuluu-next-zdd.6",
-   "evidence": "docs/party-alliance-observations-implement-084c-w773-20261226.json; artifacts/implement-084c-w773/",
-   "identity": "084c-w773-176b6a6db"
+   "reason": "Two Enters on the row: no chat line, one c2s 0x0DC each, the list stays open, the label goes Autogroup, Play Solo, Autogroup, and the player's name keeps its look in both.",
+   "bead": "kuluu-next-zdd.6.17",
+   "evidence": "artifacts/implement-2d89/s81/autogroup/result.txt; artifacts/implement-2d89/s81/autogroup/sheet.png; docs/party-alliance-observations-implement-084c-w773-20261226.json",
+   "identity": "implement-2d89-52824bdae"
   },
   {
    "family": "party",
@@ -748,6 +748,35 @@
    "bead": "kuluu-next-f6s0.149",
    "evidence": "artifacts/implement-2d89/s71/level-sync-question/keys.png; artifacts/implement-2d89/s71/level-sync-question/result.txt",
    "identity": "implement-2d89-d605fe833"
+  },
+  {
+   "family": "party",
+   "scenario": "Party Member List open: compass and clock hidden",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu keeps the compass and clock; the reference hides them (menu scresult has the hiding flag).",
+   "bead": "kuluu-next-dwfc.39",
+   "evidence": "artifacts/implement-2d89/s81/compass/member_ref.png; artifacts/implement-2d89/s81/compass/member_kuluu.png; artifacts/implement-2d89/s81/compass/base_ref.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu Chg. Leader and Rmv. Member on a targeted member: start row, request, lines and party list",
+   "status": "matched",
+   "reason": "Party of two, each client leading in turn: the pick opens on the targeted member. Enter sends one 0x077 or 0x071, prints no line on either side, and ends with the same leader and party. Chg. Leader returns to Commands, Rmv. Member to the Party list.",
+   "bead": "kuluu-next-zdd.6.16",
+   "evidence": "artifacts/implement-2d89/s81/leaderpick/result.txt; artifacts/implement-2d89/s81/leaderpick/sheet.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "party",
+   "scenario": "Party menu member pick: colour of the row marker",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws the marker blue-violet while the pick is open; Kuluu draws the plain cream arrow. Fixed on the stage 86 branch, not built.",
+   "bead": "kuluu-next-dwfc.6.26",
+   "evidence": "artifacts/implement-2d89/s81/leaderpick/cursor.png; artifacts/implement-2d89/s81/leaderpick/sheet.png",
+   "identity": "implement-2d89-52824bdae"
   }
  ]
 }

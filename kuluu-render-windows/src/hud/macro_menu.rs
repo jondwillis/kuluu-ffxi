@@ -150,8 +150,8 @@ pub fn macro_help(
             let book = list_index(page, cursor);
             let title = match library {
                 Some(lib) => match &lib.naming {
-                    Some((named, text)) if *named == book => text.clone(),
-                    _ => lib.book_name(book),
+                    Some((named, text)) if *named == book => ffxi_proto::text::display(text),
+                    _ => lib.book_label(book),
                 },
                 None => label.to_string(),
             };

@@ -45,15 +45,15 @@ impl Drop for ChocoboRaceScope {
     }
 }
 
+/// The main job of the last s2c 0x061, 0 before the first one. It outlives a map connection,
+/// so a zone-in reads the job the character had in the zone before.
+pub(super) type ClistatusMainJob = std::sync::Arc<std::sync::atomic::AtomicU8>;
+
 /// Everything the s2c handlers read or write during one map connection.
 ///
 /// `run_map_session` builds it when the connection opens. The zone-in drain and the keepalive
 /// loop then borrow it in turn. A zone change or a disconnect ends the connection and drops the
 /// whole context, so no cache outlives one zone.
-/// The main job of the last s2c 0x061, 0 before the first one. It outlives a map connection,
-/// so a zone-in reads the job the character had in the zone before.
-pub(super) type ClistatusMainJob = std::sync::Arc<std::sync::atomic::AtomicU8>;
-
 pub(super) struct MapConnectionContext {
     pub(super) event_tx: EventSender,
     pub(super) self_char_id: u32,

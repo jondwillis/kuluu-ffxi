@@ -288,8 +288,10 @@ fn macro_book_name_key(
         return;
     }
     match key {
+        // A stored double-byte pair or auto-translate tag goes as one unit.
         Key::Backspace => {
-            text.pop();
+            let unit = ffxi_proto::text::last_unit_len(&text);
+            text.truncate(text.len() - unit);
         }
         Key::Space if text.len() < BOOK_NAME_MAX => text.push(' '),
         Key::Character(s) => {

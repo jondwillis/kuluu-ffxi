@@ -1133,6 +1133,15 @@
    "chart_kuluu": "missing",
    "basis": "Static read (0x101E1D40, 0x100E4120). Built under kuluu-next-dwfc.6.38, uncompiled. No trial.",
    "reachability": "A second OK before the server answers the first request. The delay after the last request was not timed."
+  },
+  {
+   "family": "audio",
+   "scenario": "Confirm and refusal sounds in grids, item lists, Trade and Delivery",
+   "feature_id": "audio.confirm-and-refusal-sounds-in-grids-item-547a77",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.27",
+   "basis": "Static read of game 30261102_0 (sound chart on branch implement-2d89-s86): 2 for a confirm, 4 for a dim or refused row. Kuluu is silent there. No client ran."
   }
  ]
 }

@@ -5562,6 +5562,156 @@
    "bead": "kuluu-next-dwfc.3.11",
    "evidence": "artifacts/implement-2d89/s79/loadwaits/load-ref-cs191.json; artifacts/implement-2d89/s79/loadwaits/load-kuluu-cs191.json; artifacts/implement-2d89/s79/loadwaits/result-load.txt",
    "identity": "implement-2d89-a8f0b210c"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that loaded a scene map is cancelled by the server: the map drawn afterwards (zone 256 event 185)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference keeps drawing the event's room 3, 8 and 20 s after s2c 0x052 case 2. Kuluu draws the street at once. The player position is the same in both and does not move.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "docs/charts/npc-event-scene-map-at-end.md; artifacts/implement-2d89/s81/cancelplace/sheet.png; artifacts/implement-2d89/s81/cancelplace/result.txt",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that moves the scene into a building: the interior in the first visible frame of the fade-in (zone 230 !cs 75)",
+   "status": "matched",
+   "reason": "One recorder at 30 fps on both windows. From the last dark frame on, every frame shows the interior in both clients. The start of the fade was not compared, because the two commands were sent one after the other. !cs 523 has no dark span in either client, so it does not test the fade.",
+   "bead": "kuluu-next-dwfc.3.39",
+   "evidence": "artifacts/implement-2d89/s81/interior/result.txt; artifacts/implement-2d89/s81/interior/75_ref_0.png; artifacts/implement-2d89/s81/interior/75_kul_0.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event cancelled by the server while the script holds the camera: the camera when the player walks afterwards",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Adoulin event 185 cancelled by s2c 0x052 case 2, and events 230/75, 230/523 and 246/10010 released by the server, then a walk. Reference: the camera does not follow (0.0 yalms while the player walks 17.5 to 20.3). Kuluu: the camera follows. Rule: docs/charts/npc-event-scene-map-at-end.md.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "artifacts/implement-2d89/s81/eventcamera/release/result.txt; artifacts/implement-2d89/s81/eventcamera/release/sheet.png; artifacts/implement-2d89/s81/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "npc",
+   "scenario": "Nashmau cs 300: Halshaob's head opens at the script's head rate (0x59 case 3 at 200 percent)",
+   "status": "matched",
+   "reason": "From the Enter that dismisses message 11240: 10 percent after 0.88 s in Kuluu and 0.81 s in the reference; 10 to 90 percent takes 0.34 s in both, half of a 100 percent opening. The window frames show the same poses to +2.0 s. The body rate (case 1) changes nothing in Kuluu here, because it sets the player turn of an event at once; no scene that shows it was played.",
+   "bead": "kuluu-next-dwfc.3.31",
+   "evidence": "artifacts/implement-2d89/s82/headrate/result.txt; artifacts/implement-2d89/s82/headrate/head.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Southern San d'Oria cs 3530 and Northern event 440: an event menu row with item data opens the item card with its augments",
+   "status": "matched",
+   "reason": "Zone 230 cs 3530 (case 5, Bronze cap): both open the row with data on STR+3 Accuracy+5 with the Aug and Ex marks, and the row without data on the plain card. Zone 246 cs 440 (case 4, Lizard cesti): both open on the item page with the Aug mark. A row without an item closes the card in both.",
+   "bead": "kuluu-next-dwfc.3.38",
+   "evidence": "artifacts/implement-2d89/s82/itemcard/sheet-case4.png; artifacts/implement-2d89/s82/itemcard/sheet-case5.png; artifacts/implement-2d89/s82/itemcard/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Zone 246 cs 440: the page key turns the item card of an event menu row and a cursor move returns it",
+   "status": "matched",
+   "reason": "Four presses of the page key alternate the item page and the augment page (STR+3 Accuracy+5) in both clients, the card shrinks and grows with the text in both, and moving to the next row and back shows the item page again.",
+   "bead": "kuluu-next-dwfc.3.41",
+   "evidence": "artifacts/implement-2d89/s82/itemcard/sheet-case4.png; artifacts/implement-2d89/s82/itemcard/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chamber of Oracles cs 5: the warp routine shows the player that the script hid",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zone 168 event 5: the reference draws the player on the warp circle from about 12 s. Kuluu draws only the name until about 29 s, because it multiplies the script fade of 0x6C with the routine colour.",
+   "bead": "kuluu-next-dwfc.3.60",
+   "evidence": "artifacts/implement-2d89/s82/fullalpha/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst Waters cs 884: the cast routine of an event draws the light around the caster",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Before the Tarutaru warps out, both play the casting pose. The reference draws light pillars and purple sparks around the caster; Kuluu draws none, because its lookup of an owned event routine leaves out the shared effect file.",
+   "bead": "kuluu-next-dwfc.3.61",
+   "evidence": "artifacts/implement-2d89/s82/fullalpha/cast.png; artifacts/implement-2d89/s82/fullalpha/sheet-884-03.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Windurst Waters cs 884: actors with 0xA4 stay drawn while the script holds their fade at 0",
+   "status": "matched",
+   "reason": "The script fades Shikaree Y and Ronta-Onta to 0 at the start and brings Shikaree Y back only after the tenth line. Both clients draw both actors at full strength through all of it.",
+   "bead": "kuluu-next-dwfc.3.29",
+   "evidence": "artifacts/implement-2d89/s82/fullalpha/sheet-884-01.png; artifacts/implement-2d89/s82/fullalpha/sheet-884-02.png; artifacts/implement-2d89/s82/fullalpha/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that turns the camera only when it is not in the player's hands: camera turned 90 degrees to the side, then zone 182 !cs 1600 with Teleport chosen",
+   "status": "matched",
+   "reason": "Read twice a second from the choice to 10 s after it. The look direction turns 91.4 degrees in Kuluu and 91.0 in the reference, both to byte 191, and stays there after the event. Pitch after the event is -0.49 against -0.41 radians.",
+   "bead": "kuluu-next-dwfc.3.33",
+   "evidence": "artifacts/implement-2d89/s82/cameraquery/sheet.png; artifacts/implement-2d89/s82/cameraquery/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that starts a zone routine by its key: the blue seal on the stone in zone 51 (!cs 518 with and without parameter 8)",
+   "status": "matched",
+   "reason": "One picture a second. With the parameter the stone shows the lit blue seal in both clients, in the wide shot and in the close shot from behind the caster. Without it the stone stays dark in both. The HP, MP and TP panel that Kuluu draws in the event is a separate row.",
+   "bead": "kuluu-next-dwfc.3.35",
+   "evidence": "artifacts/implement-2d89/s82/zoneroutine/cmp-routine.png; artifacts/implement-2d89/s82/zoneroutine/cmp-control.png; artifacts/implement-2d89/s82/zoneroutine/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event quiz with a typed answer: a wrong word and the right word (zone 249 !cs 398)",
+   "status": "matched",
+   "reason": "The typed word xyzzy gives 'Womp, womp!' and AMAN gives 'Correct!' in both clients. The lines after the answer are the same.",
+   "bead": "kuluu-next-dwfc.3.36",
+   "evidence": "artifacts/implement-2d89/s82/strcompare/result.txt; artifacts/implement-2d89/s82/strcompare/sheet.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event in which a helper actor walks the player: path, resting places and walk times (zone 51 !cs 16)",
+   "status": "matched",
+   "reason": "Both walks of the player follow the same path. The resting places differ by 0.03 yalm. The first walk takes 1.6 s in Kuluu and 1.7 s in the reference, the second 2.6 s and 2.4 s. The facing of the player in the reference cannot be read during the walk, so it is not part of this row. Kuluu's player faces along the path.",
+   "bead": "kuluu-next-dwfc.3.37",
+   "evidence": "artifacts/implement-2d89/s82/borrow/result2.txt; artifacts/implement-2d89/s82/borrow/paths2.json; artifacts/implement-2d89/s82/borrow/sheet2.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Local server, zone 245, !cs 20089 in both clients. The reference draws a harp, a piano, a wardrobe, a crate, plants, baskets and other furnishings in the room. Kuluu draws only the actors and the zone model. The server sends none of the 32 props; both clients know them from the NPC list of the game.",
+   "bead": "kuluu-next-dwfc.3.40",
+   "evidence": "artifacts/implement-2d89/s82/furnishshow",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event turn at 5 percent of the usual body rate (zone 94 event 174, opcodes 0x59 and 0x4B)",
+   "status": "matched",
+   "reason": "Eight pairs of pictures from 1.9 to 10.6 s after the last message show both actors at the same angle through the slow turn. The Kuluu yaw trace of the first run leaves 0.156 of the angle after 5 s; the rule gives 0.152. The reference field that the script reads holds the target heading, so the script's own verdict does not count.",
+   "bead": "kuluu-next-dwfc.3.31",
+   "evidence": "artifacts/implement-2d89/s82/turnrate/turn.png; artifacts/implement-2d89/s82/turnrate/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference stands from the idle request on. Kuluu starts the dance clip dc00 again 5 s later and after the next one-shot motion, and so makes 59 step sounds where the reference makes 8.",
+   "bead": "kuluu-next-dwfc.3.63",
+   "evidence": "artifacts/implement-2d89/s82/puppet/sheet.png; artifacts/implement-2d89/s82/puppet/result.txt",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }

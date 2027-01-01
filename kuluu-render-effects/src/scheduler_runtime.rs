@@ -866,7 +866,7 @@ impl CompletionExecutor {
 
 /// Whether the finish routine of this category blocks its actor's standing swing: a weapon skill,
 /// dance or rune finish. FFXiMain.dll 30261102_0 gives only categories 3, 14 and 15 the finish
-/// task whose routine it tags (VA 0x100A93A5).
+/// task whose routine it tags.
 #[cfg(not(target_arch = "wasm32"))]
 fn finish_blocks_swings(action_kind: u8) -> bool {
     use ffxi_proto::melee::{CATEGORY_DANCE_FINISH, CATEGORY_RUN_FINISH, CATEGORY_SKILL_FINISH};
@@ -883,8 +883,8 @@ const SWINGLESS_RELEASE_SECS: f32 = 0.5;
 
 /// Attackers whose latest melee result drew no swing. The reference applies such a result's main
 /// hits as the action ends, with no damage callback to wait for: each number and log line shows,
-/// and no reaction, spark, add-effect number or spikes number follows (FFXiMain.dll 30261102_0,
-/// VA 0x1018C620 applies only the first pass).
+/// and no reaction, spark, add-effect number or spikes number follows (FFXiMain.dll 30261102_0
+/// applies only the first pass).
 #[derive(Resource, Debug, Default)]
 pub struct SwinglessRounds {
     swings: HashMap<u32, f32>,
@@ -4890,10 +4890,9 @@ fn ready_stop_routine(ready: [u8; 4]) -> [u8; 4] {
 }
 
 /// Whether an action of this category ends the actor's stored ready. FFXiMain.dll 30261102_0 sends
-/// every finish category to one actor method (switch VA 0x1009E575, vtable +0x2C0 = VA 0x100A9230),
-/// whose effect-load callback clears the FourCC and plays its stop (VA 0x100A8FE7). The melee and
-/// ranged results take another method and keep the ready. A mob skill the server cancels as out of
-/// range arrives as a magic finish.
+/// every finish category to one actor method, whose effect-load callback clears the FourCC and
+/// plays its stop. The melee and ranged results take another method and keep the ready. A mob
+/// skill the server cancels as out of range arrives as a magic finish.
 #[cfg(not(target_arch = "wasm32"))]
 fn finishes_a_ready(action_kind: u8) -> bool {
     use ffxi_proto::melee::{
@@ -4994,8 +4993,9 @@ fn end_cast_routine(
 }
 
 // research/xim Actor.kt startCasting — a cast start runs the caster's full `ca<suffix>` model routine
-// (the `ner1` aura, its sounds, its sub-routines). Only the magic-start category and a skill
-// readying with its mob-skill finish are routed here: the melee `ati0` routine carries its own
+// (the `ner1` aura, its sounds, its sub-routines). Only the magic-start category, a skill
+// readying (category 7) and every finish category (`finishes_a_ready`) are routed here: the
+// melee `ati0` routine carries its own
 // sub-routines and would change every auto-attack swing.
 //
 // A readying (category 7) plays its cmd_arg routine the way FFXiMain.dll 30261102_0 does (start case

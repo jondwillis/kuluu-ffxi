@@ -171,7 +171,7 @@ fn edit_command(
         Edit::RemoveAll => (None, 0),
     };
     Some(AgentCommand::EditBlueMagicSet {
-        source,
+        source: Some(source),
         table: u8::try_from(table).ok()?,
         opaque_prefix: prefix,
         selected: data.selected,
@@ -1007,7 +1007,7 @@ mod tests {
                 Edit::Assign { slot: 3, index: 2 }
             ),
             Some(AgentCommand::EditBlueMagicSet {
-                source,
+                source: Some(source),
                 table: 1,
                 opaque_prefix: [0xa5, 0x5a],
                 selected: data.selected,

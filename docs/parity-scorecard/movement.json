@@ -1450,6 +1450,89 @@
    "bead": "kuluu-next-wws.42",
    "evidence": "artifacts/implement-2d89/s69/wws.42/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player seen running at base speed, 1.5 times and 0.7 times that: run clip rate, and the short walk and idle gaps",
+   "status": "matched",
+   "reason": "Each client watches the other's character run for 8 s in zone 100. Run clip keys a second, Kuluu against reference: 13.7 and 14.6 at base speed, 23.2 and 23.3 at !speed 75, 11.1 and 11.5 at !speed 35, over the same pace. Both show the same short walk and idle gaps where a position report comes late.",
+   "bead": "kuluu-next-fk50.226",
+   "evidence": "artifacts/implement-2d89/s81/gait2/result.txt; artifacts/implement-2d89/s81/gait2/kuluu_75_kuluu.json; artifacts/implement-2d89/s81/gait2/ref_75_ref.json",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Another player seen moving at half the base speed or less: walk clip rate, and the change between walk and run at half speed",
+   "status": "matched",
+   "reason": "Stage 82, zone 100, each client watches the other's character for 8 s. At !speed 25 both change between walk and run (walk share 0.48 in Kuluu, 0.53 in the reference). At !speed 15 both walk. The clip rate against the measured pace value of the chart gives the same constant in both: 14.9 and 15.5 keys a second per unit at 15, 15.1 and 15.0 at 75. The plain averages (12.6 and 13.6 at 15) follow the uneven position feed.",
+   "bead": "kuluu-next-fk50.226",
+   "evidence": "artifacts/implement-2d89/s82/gait/result.txt; artifacts/implement-2d89/s82/gait/fit.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "movement",
+   "scenario": "Map refused in a Metalworks lift shaft with the deck at the bottom, in motion and at the top: /map and Commands > Map",
+   "status": "matched",
+   "reason": "Both clients print 'You cannot view maps while riding on elevators.' on each of two /map and two Commands > Map attempts and open no map; the Commands menu stays open. Beside the shaft /map opens the map in both. The script's DIFFERENT verdict counts Kuluu's Commands menu as a map; the pictures decide. Refusal on ships is a static read only.",
+   "bead": "kuluu-next-rvly.60",
+   "evidence": "artifacts/implement-2d89/s81/liftmap/sheet.png; artifacts/implement-2d89/s81/liftmap/result.txt",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placement above a moving lift deck: standing height and chase camera (Metalworks)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference player stands on the deck and rides it with the eye 6.34 yalms above the feet. Kuluu falls past the deck to the pit floor and keeps the eye 15.7 yalms or more above the feet.",
+   "bead": "kuluu-next-dwfc.4.81",
+   "evidence": "artifacts/implement-2d89/s81/dropcamera/result.txt; artifacts/implement-2d89/s81/dropcamera/sheet.png",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Auto-run on at /logout: the character stands still after the next login",
+   "status": "matched",
+   "reason": "Auto-run moved both players 7.7 yalms in 1.5 s before /logout. After the next login neither moves in 3 s without input. A dropped connection was not driven: the reference clears the flag before every world entry (static read), and Kuluu clears it when the in-game phase ends for any cause (unit test).",
+   "bead": "kuluu-next-f6s0.35.18",
+   "evidence": "artifacts/implement-2d89/s81/autorun/result.txt; docs/autorun-clears-and-compact-log-idle-timer-static-read-implement-2d89-w122-20261228.json",
+   "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "movement",
+   "scenario": "Mount clip playback rate while standing: raptor (100), moogle (50) and dhalmel (150)",
+   "status": "matched",
+   "reason": "Films of the standing mounts, shortest loop time. Raptor 1.13 s in both. Moogle 6.87 s reference, 7.07 s Kuluu (rule 6.83 s, 3.42 s without the byte). Dhalmel 1.60 s reference, 1.67 s Kuluu (rule 1.67 s, 2.50 s without the byte). The script gave no verdict because its share test for the reference moogle was 61 to 31 percent, just under its 2 to 1 limit; the loop time and its agreement of 0.92 decide it. The moving mount is checked by g386_mountrun.",
+   "bead": "kuluu-next-f6s0.136",
+   "evidence": "artifacts/implement-2d89/s82/mountrate/result.txt; artifacts/implement-2d89/s82/mountrate/sheet.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "movement",
+   "scenario": "Mount and rider clip rates, standing and running: raptor, moogle, dhalmel and chocobo",
+   "status": "matched",
+   "reason": "Both clients traced on the same mounts. Each plays the same mount and rider clips, and the mount rate over the rider rate is equal in all eight cases: raptor 1.25 and 1.25, moogle 0.4 and 0.5, dhalmel 0.75 and 3.75, chocobo 1.0 and 1.0 (standing and running). In keys a second Kuluu is 1 to 7 percent under the reference in every case, inside the 10 percent limit; mount and rider are low by the same share, so the mount rule is not the cause.",
+   "bead": "kuluu-next-f6s0.136",
+   "evidence": "artifacts/implement-2d89/s82/mountrun/result.txt",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placed 11 yalms above flat ground: where the chase camera settles",
+   "status": "matched",
+   "reason": "Zone 100, both clients placed by !pos 11 yalms up. After about 2.5 s the eye rests 3.0 behind and 6.35 over the feet in Kuluu, 3.0 and 6.34 in the reference, with the same view direction, and stays there.",
+   "bead": "kuluu-next-dwfc.4.81",
+   "evidence": "artifacts/implement-2d89/s82/dropcamera/result.txt; artifacts/implement-2d89/s82/dropcamera/sheet.png",
+   "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "movement",
+   "scenario": "Placed 3 yalms above a Metalworks lift deck: the camera on the deck",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Both players rest on the deck at once and ride it down. The reference eye stays 4.0 behind and 5.12 to 5.23 over the feet and looks at the player. Kuluu's eye sits 3.0 behind and 4.09 over the feet, and its look point stands about 2.3 yalms over the player's own and wobbles, because the follow on a lift starts each frame again at the sent height. Fixed on stage 87, not yet built.",
+   "bead": "kuluu-next-dwfc.4.81",
+   "evidence": "artifacts/implement-2d89/s82/dropcamera/result.txt; artifacts/implement-2d89/s82/dropcamera/sheet.png",
+   "identity": "implement-2d89-9c89204d5"
   }
  ]
 }
