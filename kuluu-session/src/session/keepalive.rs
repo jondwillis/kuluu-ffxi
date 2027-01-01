@@ -936,9 +936,6 @@ impl<'a> Keepalive<'a> {
         // The server takes this state only while the event is still open, so it
         // goes before the tick that can end the event.
         self.send_event_sub_area_reports().await;
-        // Carry a scene holding on a timed wait (0x1C/0x6F). Without
-        // this the VM runs a ctx.cutscene to its end in the tick the player
-        // answers, and every cue lands on one frame.
         // The delivery-box session owns the service state. The menu stack and
         // selection context have no surfaced owner here, so those two facts
         // read as clear until their providers exist.
@@ -952,6 +949,9 @@ impl<'a> Keepalive<'a> {
         }
         .readiness();
         self.dialog_session.set_delivery_readiness(delivery);
+        // Carry a scene holding on a timed wait (0x1C/0x6F). Without
+        // this the VM runs a ctx.cutscene to its end in the tick the player
+        // answers, and every cue lands on one frame.
         drive_event_tick(
             self.map,
             &mut self.sub_seq,
