@@ -755,8 +755,8 @@
    "feature_id": "mog-house.storage-window-a-trigger-or-ctrl-with-le-5ce67e",
    "state": "charted",
    "priority": 2,
-   "owner_bead": "kuluu-next-dwfc.6.49",
-   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Bare Left or Right carries the drawn row. Left: in the reference the step also changes the container of the right pane, in the order 0, 1, 9, 2, 4 to 8, 10 to 16, without the container of the other pane. StorageView holds container 0 as its fixed right pane; transfer, sort, saved order, pointer selection, captions and switch rows assume it, so the change needs a container for each pane.",
+   "owner_bead": "kuluu-next-dwfc.6.51",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branches implement-2d89-w338 and implement-2d89-w348, uncompiled and without a trial. Bare Left or Right carries the drawn row. The held step changes the container of the focused pane in the order 0, 1, 9, 2, 4 to 8, 10 to 16, without the container of the other pane. Check: build/implement-2d89/checks/g604_storage_panes.py.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
    "chart_game": "30261102_0"
   }
