@@ -2220,8 +2220,8 @@ pub(super) fn battle_name_is_articleless(
 }
 
 /// A server id with a zero top byte is a player character, which the reference names without an
-/// article whether or not it has an update for it (message setup of the 2026-11-02 FFXiMain,
-/// VA 0x100c12ae). Id zero names nobody.
+/// article whether or not it has an update for it (message setup of the 2026-11-02 FFXiMain;
+/// Bead kuluu-next-zdd.124). Id zero names nobody.
 fn is_player_id(id: u32) -> bool {
     id != 0 && id >> 24 == 0
 }
