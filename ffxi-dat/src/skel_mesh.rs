@@ -96,7 +96,8 @@ pub struct MeshBuffer {
     pub mesh_type: MeshType,
     pub texture_name: String,
     pub render_properties: RenderProperties,
-    /// True when the draw op supplies a colour per vertex (untextured `C`/`CS` ops).
+    /// True when the op supplies a colour per vertex (untextured `C`/`CS` ops). The client draws
+    /// no such triangle (docs/charts/world-render-untextured-actor-triangles.md).
     /// Textured ops carry no colour. Their vertices hold [`MATERIAL_DIFFUSE_COLOR`] as a
     /// stand-in, and the renderer takes their ambient term from the material instead.
     pub has_vertex_color: bool,
@@ -168,8 +169,8 @@ pub struct SkelMesh {
 
 /// Material diffuse of a skinned draw whose op carries no vertex colour, as a D3DCOLOR.
 /// The actor material diffuse is 0.5; 0x80 is its nearest byte. The matching material
-/// ambient is 1.0, which a per-vertex colour cannot express, so consumers check
-/// [`MeshBuffer::has_vertex_color`] before using this value for the ambient term.
+/// ambient is 1.0, which a per-vertex colour cannot express, so consumers must not take the
+/// ambient term from this value.
 pub const MATERIAL_DIFFUSE_COLOR: [u8; 4] = [0x80, 0x80, 0x80, 0x80];
 
 struct Cursor<'a> {

@@ -6491,6 +6491,15 @@
    "reachability": "Zone 119 ground patch at 74 23 -34; zone 51 forest canopy edges",
    "basis": "Static read and installed-data scan by implement-2d89-w328 of game 30261102_0: the zone stage is min(1, 4 T V). Kuluu clamped the doubled texture alpha before the vertex alpha: 239 placed cutout pieces and 3 blended ones change",
    "evidence": "artifacts/implement-2d89-w328/zone-alpha/placed.txt"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Untextured triangles of an actor mesh, and models that hold nothing else (elementals)",
+   "feature_id": "world-render.untextured-triangles-of-an-actor-mesh-an-cdbbbb",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.277",
+   "basis": "docs/charts/world-render-untextured-actor-triangles.md"
   }
  ]
 }

@@ -43,6 +43,10 @@ Which parts of the meshes of an actor does the client leave out under equipment?
 - A mesh hides its classes when it draws for the first time. A mesh that is still loading, or switched off, hides nothing yet.
 - The draw follows the order of the parts of the body. So hair that draws before a new head piece can show for one frame.
 - The body object keeps the hidden classes. Only the construction of a body object clears them.
+- A changed equipment model builds a new body object, so hair comes back after a hood is removed:
+  - The look update compares each model word with the one it holds. A word that differs sets the bit of its slot in entity `+0xF4`.
+  - The next entity pass deletes the body when `+0xF4` is not 0, clears the word, and builds a body from the new look.
+  - The pass waits while the character is busy. The bits stay set, and the old body with its hidden classes stays too.
 
 ## Data layout
 
@@ -56,6 +60,8 @@ Which parts of the meshes of an actor does the client leave out under equipment?
 - Part mark: preparation of a mesh `f_1002cb80` (`0x1002cbc6` to `0x1002cc15`), then `0x1002e0ca` to `0x1002e0d4` in the draw.
 - Cloth mesh `f_100224d0`: class test `0x1002265d` to `0x1002267d`. Choice of the mesh kind: `f_10029f70`.
 - Hidden classes: nine bytes at `+0xA8` of the model part of the body, cleared in `f_1002b4b0`.
+- New body on a changed look: look words `f_1009afe0` (`0x1009b069`, `0x1009b258`), deletion `f_10095dd0`, busy test `f_10095850`,
+  removal `f_10092900`, build `f_1008f740`. The body constructors (`f_100c52a0`, `f_100c5560`, `f_100c56e0`, `f_100c5880`, `f_100c59b0`) call `f_1002b4b0`.
 - Order: model draw `f_1002b6e0`, parts `f_1002c360`, meshes of one part `f_1002a3b0`.
 
 ## Shipped files
@@ -71,6 +77,7 @@ All files of the NPC models 0 to 4095 and all equipment files of the eleven race
 
 ## Kuluu
 
+Kuluu also builds the actor again after a changed look, so its hidden classes follow the new equipment.
 Kuluu took the table from an earlier project. It had two errors:
 
 - Class 2 stayed visible under `0x03`.
@@ -84,7 +91,4 @@ Now Kuluu follows the rule. It hides parts when it builds the actor, so it shows
 
 ## Unknowns
 
-- Whether the client builds a new body object when a character changes equipment. If it does not, hair stays hidden after a hood is removed.
-- Untextured triangles (opcodes `0x43` and `0x4353`) of an ordinary mesh: `f_1002dc10` steps over them and draws nothing.
-  Kuluu draws them. 267 of the scanned files have some. No client was looked at for this.
 - A class over 8. The client would test other data behind the nine bytes. No shipped record has one.
