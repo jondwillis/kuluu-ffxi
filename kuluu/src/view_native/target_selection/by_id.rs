@@ -102,11 +102,11 @@ pub(crate) fn select_by_id_system(
     let mut current = target.id;
     let mut select = |selector: TargetSelector| {
         let outcome = gate.resolve(selector, current);
+        // Always write the pick: a Clear or Cycle from a key this frame is still
+        // queued, and an unchanged id applies as a no-op.
         if let Ok(selected) = &outcome {
-            if current != Some(selected.id) {
-                requests.write(TargetRequest::Select(selected.id));
-                current = Some(selected.id);
-            }
+            requests.write(TargetRequest::Select(selected.id));
+            current = Some(selected.id);
         }
         outcome
     };
