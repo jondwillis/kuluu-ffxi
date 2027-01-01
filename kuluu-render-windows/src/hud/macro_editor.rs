@@ -1040,7 +1040,7 @@ fn update_macro_grid(
     for (name, mut text) in &mut name_q {
         let label = library
             .active_macro(name.0)
-            .map(|m| m.name.clone())
+            .map(|m| ffxi_proto::text::display(&m.name))
             .unwrap_or_default();
         if **text != label {
             **text = label;

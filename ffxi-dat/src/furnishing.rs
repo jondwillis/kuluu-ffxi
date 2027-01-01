@@ -87,9 +87,9 @@ const MANNEQUIN_MOTION_FILES: [u32; 8] = [10088, 13264, 16440, 19616, 22792, 230
 /// The clip the reference plays for pose 8.
 const HURRAY_CLIP: u8 = 6;
 
-/// The race a mannequin draws as. The reference's mannequin motion table (VA
-/// 0x1035E83C) opens with the Hume male files twice, for race 0 and race 1, and
-/// its reader takes race 1 from 9 up (VA 0x100D1F70). The extdata byte decides;
+/// The race a mannequin draws as. The reference's mannequin motion table opens
+/// with the Hume male files twice, for race 0 and race 1, and its reader takes
+/// race 1 from 9 up. The extdata byte decides;
 /// the item does not.
 pub fn mannequin_drawn_race(race: u8) -> u8 {
     if (1..=8).contains(&race) {

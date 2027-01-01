@@ -437,7 +437,7 @@ fn select_name(
     }
     match wire_name {
         Some(wire) => Some(wire),
-        None if act_index < 0x400 => Some(entity_display_name(
+        None if act_index < decode::PosHead::STATIC_ACT_INDEX_END => Some(entity_display_name(
             &npc_name_resolver.static_name(unique_no),
         )),
         None => None,

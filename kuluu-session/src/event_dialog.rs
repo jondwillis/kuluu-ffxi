@@ -5436,23 +5436,28 @@ pub fn spanned_entity_names(
 
         let before = &rest[..at];
         let (before, mode) = ffxi_dat::dmsg::split_case_marker(before);
-        let capitalize = mode != 0;
         push_text(&mut spans, before);
         match resolved {
             Some((Some((article, name)), consumed)) => {
-                let name = if mode != 0 {
-                    ffxi_dat::dmsg::apply_case_mode(mode, &name)
-                } else {
-                    name
+                let (article, name) = match article.filter(|article| !article.is_empty()) {
+                    // The case mode applies to the substituted "article name" as one string,
+                    // as the plain substitution does, so `{Capitalize}` raises only the article.
+                    Some(article) if mode != 0 => {
+                        let whole =
+                            ffxi_dat::dmsg::apply_case_mode(mode, &format!("{article} {name}"));
+                        let split = whole
+                            .char_indices()
+                            .nth(article.chars().count())
+                            .map_or(whole.len(), |(at, _)| at);
+                        let (article, name) = whole.split_at(split);
+                        let name = name.strip_prefix(' ').unwrap_or(name);
+                        (Some(article.to_string()), name.to_string())
+                    }
+                    Some(article) => (Some(article.to_string()), name),
+                    None if mode != 0 => (None, ffxi_dat::dmsg::apply_case_mode(mode, &name)),
+                    None => (None, name),
                 };
-                if let Some(article) = article.filter(|article| !article.is_empty()) {
-                    let article = if mode != 0 {
-                        ffxi_dat::dmsg::apply_case_mode(mode, article)
-                    } else if capitalize {
-                        capitalize_first(article)
-                    } else {
-                        article.to_string()
-                    };
+                if let Some(article) = article {
                     push_text(&mut spans, &format!("{article} "));
                 }
                 if !name.is_empty() {

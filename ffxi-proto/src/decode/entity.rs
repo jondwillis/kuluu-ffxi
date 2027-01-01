@@ -355,12 +355,20 @@ impl PosHead {
     const NPC_RENAMED_NAME_MAX: usize = 24;
     const NPC_PACKET_NAME_MAX: usize = 15;
 
+    /// The end of the static `ActIndex` range: zone actors sit below it
+    /// (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+    pub const STATIC_ACT_INDEX_END: u16 = 0x400;
+    /// The dynamic `ActIndex` range that the 0x00E gate accepts
+    /// (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+    pub const DYNAMIC_ACT_INDEXES: core::ops::RangeInclusive<u16> = 0x700..=0x8FF;
+
     /// Whether the reference accepts a 0x00E `CHAR_NPC` update at all.
     /// It ignores `SendFlg` 0 and every `ActIndex` outside the static range
-    /// below 0x400 and the dynamic range 0x700..=0x8FF
-    /// (docs/npc-0x00e-name-selection-research-20261204-w12.json).
+    /// below [`Self::STATIC_ACT_INDEX_END`] and [`Self::DYNAMIC_ACT_INDEXES`].
     pub fn accepts_char_npc(act_index: u16, send_flag: u8) -> bool {
-        send_flag != 0 && (act_index < 0x400 || (0x700..=0x8FF).contains(&act_index))
+        send_flag != 0
+            && (act_index < Self::STATIC_ACT_INDEX_END
+                || Self::DYNAMIC_ACT_INDEXES.contains(&act_index))
     }
 
     /// Extracts the packet name of a 0x00E `CHAR_NPC` under reference rules
@@ -395,7 +403,7 @@ impl PosHead {
             *body.get(Self::NPC_LOOK_KIND_OFFSET)?,
             *body.get(Self::NPC_LOOK_KIND_OFFSET + 1)?,
         ]) & 7;
-        let dynamic = act_index >= 0x700;
+        let dynamic = act_index >= *Self::DYNAMIC_ACT_INDEXES.start();
 
         // A: a dynamic spawn or rename of look kinds 0, 1, 5, 6, 7 carries its
         // name at 0x34.

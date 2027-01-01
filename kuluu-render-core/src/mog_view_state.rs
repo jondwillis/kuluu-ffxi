@@ -59,7 +59,7 @@ pub struct MogLayoutView {
 impl MogLayoutView {
     /// The world step, (east, north), of a placement arrow given as it points
     /// on the screen. The reference reverses both axes while the eye on screen
-    /// is not south of its target (`FFXiMain.dll` 30261102_0 VA 0x101CE630).
+    /// is not south of its target (`FFXiMain.dll` 30261102_0).
     /// Its Config option 0xC1 keeps them unreversed; that option was not
     /// identified or observed.
     pub fn placement_arrow(self, right: i8, up: i8) -> (i8, i8) {
