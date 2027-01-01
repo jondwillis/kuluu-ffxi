@@ -106,7 +106,7 @@ impl BlueMagicReceiptScope {
     /// still this connection's current one. A `slot` of `None` removes every set spell.
     pub(crate) fn edit_request(
         &self,
-        from: BlueMagicSourceId,
+        from: Option<BlueMagicSourceId>,
         table: u8,
         opaque_prefix: [u8; 2],
         selected: [u8; 20],
@@ -116,7 +116,7 @@ impl BlueMagicReceiptScope {
         let source = self
             .source
             .as_ref()
-            .filter(|source| !self.retired && BlueMagicSourceId::of(source) == from)
+            .filter(|source| !self.retired && Some(BlueMagicSourceId::of(source)) == from)
             .ok_or(EditRefusal::NotCurrent)?;
         let table = usize::from(table);
         let job = source
@@ -474,7 +474,7 @@ mod tests {
             revision: 1,
         };
         assert_eq!(
-            scope.edit_request(unreceived, 0, [0; 2], [0; 20], Some(0), 5),
+            scope.edit_request(Some(unreceived), 0, [0; 2], [0; 20], Some(0), 5),
             Err(EditRefusal::NotReceived)
         );
         scope.observe(
@@ -485,7 +485,7 @@ mod tests {
         drain(&mut rx, &mut state);
         let current = BlueMagicSourceId::of(state.self_blue_magic_sources.as_ref().unwrap());
         let edit = |scope: &BlueMagicReceiptScope, from| {
-            scope.edit_request(from, 0, [0; 2], [35; 20], Some(2), 5)
+            scope.edit_request(Some(from), 0, [0; 2], [35; 20], Some(2), 5)
         };
         let request = edit(&scope, current).unwrap();
         assert_eq!(request.body()[0], 5);
@@ -515,13 +515,13 @@ mod tests {
             (0, [0; 2], [36; 20]),
         ] {
             assert_eq!(
-                scope.edit_request(current, table, prefix, selected, Some(2), 5),
+                scope.edit_request(Some(current), table, prefix, selected, Some(2), 5),
                 Err(EditRefusal::NotReceived),
                 "{table} {prefix:?}"
             );
         }
         assert_eq!(
-            scope.edit_request(current, 0, [0; 2], [35; 20], Some(2), 35),
+            scope.edit_request(Some(current), 0, [0; 2], [35; 20], Some(2), 35),
             Err(EditRefusal::Codec(SlotEditError::Unchanged))
         );
         let mut changed = record(0, 16, 35);
