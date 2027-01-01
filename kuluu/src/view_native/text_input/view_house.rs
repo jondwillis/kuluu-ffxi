@@ -55,8 +55,8 @@ struct Container {
     /// The storage window's title, which abbreviates some labels.
     title: &'static str,
     help: &'static str,
-    /// The help line while the inventory pane has focus. The install's Mog
-    /// Safe sentence has no full stop.
+    /// The help line while the other pane has focus and a move would come
+    /// here. The install's Mog Safe sentence has no full stop.
     move_help: &'static str,
 }
 
@@ -196,10 +196,20 @@ fn moogle_row(container: Container) -> (&'static str, &'static str) {
 
 const MOOGLE_CARE_HELP: &str = "Leave items in the care of your moogle.";
 
+/// The inventory as the content of a pane. It has no row in the container
+/// list, and the Switch list draws its row apart.
+const INVENTORY: Container = Container {
+    id: ffxi_proto::map::container::LOC_INVENTORY,
+    label: "Inventory",
+    title: "Items",
+    help: "",
+    move_help: "Move an item to your inventory.",
+};
+
 fn container(id: u8) -> Option<Container> {
     CONTAINERS
         .iter()
-        .chain(std::iter::once(&RECYCLE_BIN))
+        .chain([&RECYCLE_BIN, &INVENTORY])
         .find(|entry| entry.id == id)
         .copied()
 }
@@ -448,55 +458,91 @@ fn arrival_order(previous: &[InventoryItem], next: &mut Vec<InventoryItem>, keep
     *next = kept;
 }
 
+/// The rows of one pane: the inventory in its saved order, any other container
+/// in slot order.
+fn pane_items(
+    snapshot: &SceneSnapshot,
+    container: u8,
+    inventory_order: &[u8],
+) -> Option<Vec<InventoryItem>> {
+    let mut rows = items(snapshot, container)?;
+    if container == ffxi_proto::map::container::LOC_INVENTORY {
+        sort_by_display_order(inventory_order, &mut rows, |item| Some(item.index));
+    }
+    Some(rows)
+}
+
+/// A window as it opens: `container` on the left, the inventory on the right.
 fn storage_view(
     snapshot: &SceneSnapshot,
     container: Container,
     inventory_order: &[u8],
 ) -> Option<StorageView> {
-    if !selectable(snapshot, container) {
+    storage_view_panes(snapshot, container, INVENTORY, inventory_order)
+}
+
+fn storage_view_panes(
+    snapshot: &SceneSnapshot,
+    container: Container,
+    right: Container,
+    inventory_order: &[u8],
+) -> Option<StorageView> {
+    if !selectable(snapshot, container) || !selectable(snapshot, right) {
         return None;
     }
-    let mut inventory = items(snapshot, 0)?;
-    sort_by_display_order(inventory_order, &mut inventory, |item| Some(item.index));
     Some(StorageView {
         container: container.id,
         caption: container.title.into(),
         origin: StorageOrigin::Selector,
         composition: composition(snapshot, container.id),
         focused: StoragePane::Storage,
-        storage: items(snapshot, container.id)?,
+        storage: pane_items(snapshot, container.id, inventory_order)?,
         storage_capacity: capacity(snapshot, container.id)?,
-        inventory,
-        inventory_capacity: capacity(snapshot, 0)?,
+        right_container: right.id,
+        inventory: pane_items(snapshot, right.id, inventory_order)?,
+        inventory_capacity: capacity(snapshot, right.id)?,
         storage_cursor: 0,
         inventory_cursor: 0,
         storage_start: 0,
         inventory_start: 0,
         options: None,
-        switch_rows: switch_rows(snapshot, container.id),
+        switch_rows: switch_rows(snapshot, container.id, right.id),
         quantity: None,
         manual: None,
     })
 }
 
-/// Shows a freshly opened window's storage pane in the container's saved
-/// order; slots the order does not name keep slot order at the end.
+/// Shows a freshly opened window's panes in each container's saved order;
+/// slots the order does not name keep slot order at the end. The inventory's
+/// order is in [`SortOptions`].
 fn apply_storage_order(view: &mut StorageView, orders: Option<&StorageOrders>) {
-    let Some(order) = orders.and_then(|orders| orders.0.get(&view.container)) else {
+    let Some(orders) = orders else {
         return;
     };
-    view.storage.sort_by_key(|item| {
-        order
-            .iter()
-            .position(|slot| *slot == item.index)
-            .unwrap_or(usize::MAX)
-    });
+    let panes = [
+        (view.container, &mut view.storage),
+        (view.right_container, &mut view.inventory),
+    ];
+    for (id, rows) in panes {
+        if id == ffxi_proto::map::container::LOC_INVENTORY {
+            continue;
+        }
+        let Some(order) = orders.0.get(&id) else {
+            continue;
+        };
+        rows.sort_by_key(|item| {
+            order
+                .iter()
+                .position(|slot| *slot == item.index)
+                .unwrap_or(usize::MAX)
+        });
+    }
 }
 
 /// The Switch list beside an open window: Inventory, then the storage rows.
 /// The reference dimmed the open container and the rows it could not open as
 /// a two-pane window, such as the Mog Locker without a lease.
-fn switch_rows(snapshot: &SceneSnapshot, open: u8) -> Vec<StorageSwitchRow> {
+fn switch_rows(snapshot: &SceneSnapshot, open: u8, right: u8) -> Vec<StorageSwitchRow> {
     std::iter::once(StorageSwitchRow {
         container: ffxi_proto::map::container::LOC_INVENTORY,
         label: "Inventory".into(),
@@ -506,6 +552,7 @@ fn switch_rows(snapshot: &SceneSnapshot, open: u8) -> Vec<StorageSwitchRow> {
         container: container.id,
         label: container.label.into(),
         enabled: container.id != open
+            && container.id != right
             && selectable(snapshot, *container)
             && composition(snapshot, container.id) == StorageComposition::Bank,
     }))
@@ -614,8 +661,14 @@ fn reconcile(
         return;
     }
     if let Some(previous) = screen.active.as_ref() {
-        let next = container(previous.container)
-            .and_then(|container| storage_view(snapshot, container, &sort.as_ref()?.order));
+        let next = container(previous.container).and_then(|left| {
+            let order = &sort.as_ref()?.order;
+            let open = |right| storage_view_panes(snapshot, left, right, order);
+            // A right pane whose container went away shows the inventory again.
+            container(previous.right_container)
+                .and_then(open)
+                .or_else(|| open(INVENTORY).filter(|_| left.id != INVENTORY.id))
+        });
         // A command window has no container list to fall back to.
         if next.is_none() && previous.origin == StorageOrigin::Command {
             *mode = InputMode::World;
@@ -631,9 +684,14 @@ fn reconcile(
             // Only a bank window has the Options box.
             next.options = previous.options.filter(|_| bank);
             next.manual = previous.manual.filter(|_| bank);
+            // The inventory's order is saved, so only its new rows move.
             if previous.container == next.container {
-                arrival_order(&previous.storage, &mut next.storage, true);
-                arrival_order(&previous.inventory, &mut next.inventory, false);
+                let keep = next.container != INVENTORY.id;
+                arrival_order(&previous.storage, &mut next.storage, keep);
+            }
+            if previous.right_container == next.right_container {
+                let keep = next.right_container != INVENTORY.id;
+                arrival_order(&previous.inventory, &mut next.inventory, keep);
             }
             next.storage_cursor =
                 preserve_cursor(&previous.storage, previous.storage_cursor, &next.storage);
@@ -709,30 +767,9 @@ fn publish(
             } else if view.manual.is_some() {
                 let (title, counter) = pane_title(view);
                 (title, Some(counter), Some(MOVE_ITEM_HINT.into()))
-            } else if view.focused == StoragePane::Inventory {
-                (
-                    "Items".into(),
-                    Some((view.inventory.len(), usize::from(view.inventory_capacity))),
-                    Some(
-                        container(view.container)
-                            .map(|entry| entry.move_help.to_owned())
-                            .unwrap_or_default(),
-                    ),
-                )
             } else {
-                (
-                    view.caption.clone(),
-                    Some((view.storage.len(), usize::from(view.storage_capacity))),
-                    Some(
-                        if view.composition == StorageComposition::Bank
-                            && view.storage.get(view.storage_cursor).is_some()
-                        {
-                            "Move an item to your inventory.".into()
-                        } else {
-                            String::new()
-                        },
-                    ),
-                )
+                let (title, counter) = pane_title(view);
+                (title, Some(counter), Some(move_hint(view)))
             }
         })
         .unwrap_or_else(|| {
@@ -792,16 +829,27 @@ fn publish(
 
 /// The focused pane's help bar title and item count.
 fn pane_title(view: &StorageView) -> (String, (usize, usize)) {
-    match view.focused {
-        StoragePane::Storage => (
-            view.caption.clone(),
-            (view.storage.len(), usize::from(view.storage_capacity)),
-        ),
-        StoragePane::Inventory => (
-            "Items".into(),
-            (view.inventory.len(), usize::from(view.inventory_capacity)),
-        ),
-    }
+    let title = match view.focused {
+        StoragePane::Storage => view.caption.clone(),
+        StoragePane::Inventory => container(view.right_container)
+            .map(|entry| entry.title.to_owned())
+            .unwrap_or_default(),
+    };
+    let (rows, _, _) = view.rows(view.focused);
+    let capacity = usize::from(view.capacity_of(view.focused));
+    (title, (rows.len(), capacity))
+}
+
+/// The help line of the focused pane, which names the container a move goes
+/// to. The left pane shows it only on an item of a bank window.
+fn move_hint(view: &StorageView) -> String {
+    let (rows, cursor, _) = view.rows(view.focused);
+    let shown = view.focused == StoragePane::Inventory
+        || (view.composition == StorageComposition::Bank && rows.get(cursor).is_some());
+    container(view.container_of(view.focused.other()))
+        .filter(|_| shown)
+        .map(|entry| entry.move_help.to_owned())
+        .unwrap_or_default()
 }
 
 /// The help bar title and line while the Options box or the Switch list has
@@ -1222,22 +1270,63 @@ fn open_from_command(
     }
 }
 
-/// The containers in the order the held step walks them. The inventory comes first in the
-/// reference's table and is always the other pane here.
-const STEP_ORDER: [u8; 15] = [1, 9, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16];
+/// The containers in the order the held step walks them.
+const STEP_ORDER: [u8; 16] = [0, 1, 9, 2, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16];
 
-/// The usable container one step from the open one, wrapping at both ends. The Recycling Bin is
-/// outside the walk.
+/// The usable container one step from the focused pane's, wrapping at both ends. The other pane's
+/// container is skipped, and the Recycling Bin is outside the walk.
 fn stepped_container(view: &StorageView, forward: bool) -> Option<u8> {
-    let at = STEP_ORDER.iter().position(|id| *id == view.container)?;
+    let open = view.container_of(view.focused);
+    let waiting = view.container_of(view.focused.other());
+    let at = STEP_ORDER.iter().position(|id| *id == open)?;
     let len = STEP_ORDER.len();
     (1..len)
         .map(|step| STEP_ORDER[(at + if forward { step } else { len - step }) % len])
         .find(|id| {
-            view.switch_rows
-                .iter()
-                .any(|row| row.enabled && row.container == *id)
+            *id != waiting
+                && (*id == INVENTORY.id
+                    || view
+                        .switch_rows
+                        .iter()
+                        .any(|row| row.enabled && row.container == *id))
         })
+}
+
+/// The window after the focused pane takes the container `id`. The other pane keeps its rows and
+/// its cursor.
+fn stepped_view(
+    snapshot: &SceneSnapshot,
+    view: &StorageView,
+    id: u8,
+    inventory_order: &[u8],
+    orders: Option<&StorageOrders>,
+) -> Option<StorageView> {
+    let (left, right) = match view.focused {
+        StoragePane::Storage => (id, view.right_container),
+        StoragePane::Inventory => (view.container, id),
+    };
+    let mut next = storage_view_panes(
+        snapshot,
+        container(left)?,
+        container(right)?,
+        inventory_order,
+    )?;
+    apply_storage_order(&mut next, orders);
+    next.origin = view.origin;
+    next.focused = view.focused;
+    match view.focused.other() {
+        StoragePane::Storage => {
+            next.storage.clone_from(&view.storage);
+            next.storage_cursor = view.storage_cursor;
+            next.storage_start = view.storage_start;
+        }
+        StoragePane::Inventory => {
+            next.inventory.clone_from(&view.inventory);
+            next.inventory_cursor = view.inventory_cursor;
+            next.inventory_start = view.inventory_start;
+        }
+    }
+    Some(next)
 }
 
 /// What Left and Right do in a bank window while a modifier is held.
@@ -1247,13 +1336,12 @@ enum HeldSideways {
     Plain,
     /// The focused pane took the key.
     Taken,
-    /// The storage pane shows this container.
+    /// The focused pane shows this container.
     Open(u8),
 }
 
-/// A held modifier pages the focused pane, or steps the storage pane to another container
-/// (docs/charts/input-window-gamepad.md). The reference steps its other pane too; the inventory
-/// pane here holds one container and only takes the key.
+/// A held modifier pages the focused pane, or steps it to another container
+/// (docs/charts/input-window-gamepad.md).
 fn held_sideways(
     view: &mut StorageView,
     key: &bevy::input::keyboard::Key,
@@ -1269,9 +1357,6 @@ fn held_sideways(
         return HeldSideways::Plain;
     }
     if turn == SidewaysTurn::Step && view.container != RECYCLE_BIN.id {
-        if view.focused == StoragePane::Inventory {
-            return HeldSideways::Taken;
-        }
         return stepped_container(view, forward).map_or(HeldSideways::Taken, HeldSideways::Open);
     }
     let (total, cursor, start) = match view.focused {
@@ -1424,36 +1509,30 @@ fn transfer(
 }
 
 /// The item under the focused pane's cursor and the container Enter moves it
-/// to. Locked and unselectable items do not move. Nothing moves into a full
-/// pane: with the inventory at 30/30 the reference opened no count control
-/// for a Mog Safe stack and moved nothing (kuluu-next-f6s0.24.1.6).
+/// to, which is the other pane's. Locked and unselectable items do not move.
+/// Nothing moves into a full pane: with the inventory at 30/30 the reference
+/// opened no count control for a Mog Safe stack and moved nothing
+/// (kuluu-next-f6s0.24.1.6). The two panes never show one container.
 fn moved_item(view: &StorageView) -> Option<(&InventoryItem, u8)> {
-    let inventory = ffxi_proto::map::container::LOC_INVENTORY;
-    let (item, to_container, room) = match view.focused {
-        StoragePane::Storage => (
-            view.storage.get(view.storage_cursor)?,
-            inventory,
-            view.inventory.len() < usize::from(view.inventory_capacity),
-        ),
-        StoragePane::Inventory if view.storage_capacity != 0 => (
-            view.inventory.get(view.inventory_cursor)?,
-            view.container,
-            view.storage.len() < usize::from(view.storage_capacity),
-        ),
-        StoragePane::Inventory => return None,
-    };
-    (room && !item.locked && !item.unselectable).then_some((item, to_container))
+    let (rows, cursor, _) = view.rows(view.focused);
+    let item = rows.get(cursor)?;
+    let to = view.focused.other();
+    (pane_has_room(view, to) && !item.locked && !item.unselectable)
+        .then_some((item, view.container_of(to)))
 }
 
-/// Whether the cursor of a storage pane is on a furnishing of the other floor.
+fn pane_has_room(view: &StorageView, pane: StoragePane) -> bool {
+    view.rows(pane).0.len() < usize::from(view.capacity_of(pane))
+}
+
+/// Whether the cursor is on a furnishing of the other floor.
 fn other_floor_row(view: &StorageView, snapshot: &SceneSnapshot) -> bool {
+    let (rows, cursor, _) = view.rows(view.focused);
     view.composition == StorageComposition::Bank
-        && view.focused == StoragePane::Storage
         && view.quantity.is_none()
-        && view.inventory.len() < usize::from(view.inventory_capacity)
-        && view
-            .storage
-            .get(view.storage_cursor)
+        && pane_has_room(view, view.focused.other())
+        && rows
+            .get(cursor)
             .is_some_and(|item| on_other_floor(item, snapshot))
 }
 
@@ -1575,7 +1654,8 @@ fn enter_manual(view: &mut StorageView) {
 fn dim_destination(item: &InventoryItem, pane: StoragePane, snapshot: &SceneSnapshot) -> bool {
     item.locked
         || item.unselectable
-        || (pane == StoragePane::Inventory
+        || ((pane == StoragePane::Inventory
+            || item.container == ffxi_proto::map::container::LOC_INVENTORY)
             && (item_ui::is_equipped(item, snapshot)
                 || item_ui::is_equipped_linkshell(item, snapshot)))
 }
@@ -1654,25 +1734,13 @@ fn keep_pane_order(
 ) {
     let (rows, _, _) = view.rows(view.focused);
     let slots: Vec<u8> = rows.iter().map(|item| item.index).collect();
-    match view.focused {
-        StoragePane::Inventory => {
-            if let Some(sort) = sort {
-                sort.order = slots;
-            }
+    let container = view.container_of(view.focused);
+    if container == ffxi_proto::map::container::LOC_INVENTORY {
+        if let Some(sort) = sort {
+            sort.order = slots;
         }
-        StoragePane::Storage => {
-            if let Some(orders) = orders {
-                orders.0.insert(view.container, slots);
-            }
-        }
-    }
-}
-
-/// The container id of the focused pane, as ITEM_STACK names it.
-fn pane_container(view: &StorageView) -> u8 {
-    match view.focused {
-        StoragePane::Storage => view.container,
-        StoragePane::Inventory => ffxi_proto::map::container::LOC_INVENTORY,
+    } else if let Some(orders) = orders {
+        orders.0.insert(container, slots);
     }
 }
 
@@ -1754,12 +1822,17 @@ fn storage_keys(
                 held_sideways(view, &key, &bindings, events.modifiers.sideways())
             };
             let row = row_under_cursor(view, &scene.snapshot);
-            if view.options.is_some() || matches!(sideways, HeldSideways::Open(_)) {
-                let choice = match sideways {
-                    HeldSideways::Open(id) => Some(OptionsChoice::Open(id)),
-                    _ => navigate_options(view, &key, &bindings, &mut runtime),
-                };
+            if let HeldSideways::Open(id) = sideways {
+                if let Some(next) = sort.as_ref().and_then(|sort| {
+                    stepped_view(&scene.snapshot, view, id, &sort.order, orders.as_deref())
+                }) {
+                    screen.active = Some(next);
+                    bump(&mut screen);
+                }
+            } else if view.options.is_some() {
+                let choice = navigate_options(view, &key, &bindings, &mut runtime);
                 let origin = view.origin;
+                let right = view.right_container;
                 if choice == Some(OptionsChoice::AutoSort) {
                     let fallback = ItemSortValues::default();
                     auto_sort_pane(
@@ -1767,13 +1840,14 @@ fn storage_keys(
                         sort_values.as_deref().unwrap_or(&fallback),
                         auto_sort.as_ref().map(|auto| auto.kind).unwrap_or_default(),
                     );
-                    let inventory = view.focused == StoragePane::Inventory;
+                    let inventory = view.container_of(view.focused)
+                        == ffxi_proto::map::container::LOC_INVENTORY;
                     if let Some(sort) = sort.as_mut().filter(|_| inventory) {
                         sort.auto = true;
                     }
                     keep_pane_order(view, sort.as_deref_mut(), orders.as_deref_mut());
                     let command = AgentCommand::StackInventory {
-                        container: pane_container(view),
+                        container: view.container_of(view.focused),
                     };
                     if let Some(commands) = commands.as_ref() {
                         if commands.0.try_send(command).is_err() {
@@ -1788,8 +1862,10 @@ fn storage_keys(
                     _ => None,
                 }
                 .zip(sort.as_ref())
-                .and_then(|(next, sort)| storage_view(&scene.snapshot, next, &sort.order))
-                {
+                .zip(container(right))
+                .and_then(|((left, sort), right)| {
+                    storage_view_panes(&scene.snapshot, left, right, &sort.order)
+                }) {
                     next.origin = origin;
                     apply_storage_order(&mut next, orders.as_deref());
                     screen.active = Some(next);
@@ -3424,11 +3500,131 @@ mod tests {
             press(Key::ArrowLeft, SidewaysTurn::Step),
             (HeldSideways::Open(8), 3, 0)
         );
+        // The right pane steps from its own container and skips the left one, 1.
         view.focused = StoragePane::Inventory;
+        let mut step = |right, key| {
+            view.right_container = right;
+            held_sideways(&mut view, &key, &bindings, SidewaysTurn::Step)
+        };
+        assert_eq!(step(0, Key::ArrowLeft), HeldSideways::Open(8));
+        assert_eq!(step(0, Key::ArrowRight), HeldSideways::Open(2));
+        assert_eq!(step(2, Key::ArrowLeft), HeldSideways::Open(0));
+        view.focused = StoragePane::Storage;
+        view.right_container = 8;
         assert_eq!(
             held_sideways(&mut view, &Key::ArrowLeft, &bindings, SidewaysTurn::Step),
-            HeldSideways::Taken
+            HeldSideways::Open(0),
+            "the left pane takes the inventory once the right one left it"
         );
+    }
+
+    #[test]
+    fn a_step_changes_the_focused_pane_and_keeps_the_other() {
+        let mut data = snapshot(true, false);
+        data.containers[0].items = vec![item(1, 100), item(2, 200)];
+        let mut view = storage_view(&data, CONTAINERS[0], &[]).unwrap();
+        view.focused = StoragePane::Inventory;
+        view.storage_cursor = 1;
+        view.inventory_cursor = 1;
+        let right = stepped_view(&data, &view, 2, &[], None).unwrap();
+        assert_eq!((right.container, right.right_container), (1, 2));
+        assert_eq!(right.focused, StoragePane::Inventory);
+        assert_eq!((right.storage_cursor, right.inventory_cursor), (1, 0));
+        let mut view = right;
+        view.focused = StoragePane::Storage;
+        view.inventory_cursor = 1;
+        let left = stepped_view(&data, &view, 0, &[], None).unwrap();
+        assert_eq!((left.container, left.right_container), (0, 2));
+        assert_eq!(left.storage.len(), 2);
+        assert_eq!((left.storage_cursor, left.inventory_cursor), (0, 1));
+    }
+
+    #[test]
+    fn each_pane_reads_the_rows_and_order_of_its_own_container() {
+        let mut data = snapshot(true, false);
+        data.containers[0].items = vec![item(1, 100), item(2, 200)];
+        data.containers[7].items = vec![item(1, 300), item(2, 400)]
+            .into_iter()
+            .map(|row| InventoryItem {
+                container: 7,
+                ..row
+            })
+            .collect();
+        let opened = storage_view(&data, CONTAINERS[0], &[2, 1]).unwrap();
+        assert_eq!(opened.right_container, INVENTORY.id);
+        let case = container(7).unwrap();
+        let mut view = storage_view_panes(&data, CONTAINERS[0], case, &[2, 1]).unwrap();
+        let orders = StorageOrders(std::collections::BTreeMap::from([(7, vec![2, 1])]));
+        apply_storage_order(&mut view, Some(&orders));
+        assert_eq!(view.container_of(StoragePane::Inventory), 7);
+        assert_eq!(view.inventory_capacity, 80);
+        let slots: Vec<u8> = view.inventory.iter().map(|row| row.index).collect();
+        assert_eq!(slots, [2, 1]);
+        assert!(view
+            .switch_rows
+            .iter()
+            .all(|row| !row.enabled || (row.container != 1 && row.container != 7)));
+        let swapped = storage_view_panes(&data, INVENTORY, case, &[2, 1]).unwrap();
+        let slots: Vec<u8> = swapped.storage.iter().map(|row| row.index).collect();
+        assert_eq!((swapped.caption.as_str(), slots), ("Items", vec![2, 1]));
+    }
+
+    #[test]
+    fn a_move_goes_between_the_containers_of_the_two_panes() {
+        let mut data = snapshot(true, false);
+        data.containers[1].items = vec![InventoryItem {
+            container: 1,
+            ..item(4, 100)
+        }];
+        data.containers[7].items = vec![InventoryItem {
+            container: 7,
+            ..item(9, 200)
+        }];
+        let case = container(7).unwrap();
+        let mut view = storage_view_panes(&data, CONTAINERS[0], case, &[]).unwrap();
+        let moved =
+            |view: &StorageView| moved_item(view).map(|(row, to)| (row.container, row.index, to));
+        assert_eq!(moved(&view), Some((1, 4, 7)));
+        view.focused = StoragePane::Inventory;
+        assert_eq!(moved(&view), Some((7, 9, 1)));
+        view.storage_capacity = 1;
+        assert_eq!(moved(&view), None, "the left pane is full");
+        let mut orders = StorageOrders::default();
+        let mut sort = SortOptions::default();
+        keep_pane_order(&view, Some(&mut sort), Some(&mut orders));
+        assert_eq!(orders.0.get(&7), Some(&vec![9]));
+        assert!(sort.order.is_empty());
+    }
+
+    #[test]
+    fn captions_counts_and_pointer_follow_each_panes_container() {
+        let mut data = snapshot(true, false);
+        data.containers[7].items = (1..=2)
+            .map(|index| InventoryItem {
+                container: 7,
+                ..item(index, 100 + u16::from(index))
+            })
+            .collect();
+        let case = container(7).unwrap();
+        let mut view = storage_view_panes(&data, INVENTORY, case, &[]).unwrap();
+        assert_eq!(pane_title(&view), ("Items".into(), (0, 30)));
+        assert_eq!(move_hint(&view), "", "no item under the cursor");
+        view.focused = StoragePane::Inventory;
+        assert_eq!(pane_title(&view), ("Mog Case".into(), (2, 80)));
+        assert_eq!(move_hint(&view), "Move an item to your inventory.");
+        let mut screen = ViewHouseScreen {
+            revision: 7,
+            active: Some(view),
+            ..default()
+        };
+        let row = ViewHouseRowSelection {
+            revision: 7,
+            pane: StoragePane::Inventory,
+            row: 1,
+            item: Some(ViewHouseItemIdentity::from(&data.containers[7].items[1])),
+        };
+        select_pointer(&mut screen, row);
+        assert_eq!(screen.active.as_ref().unwrap().inventory_cursor, 1);
     }
 
     #[test]
