@@ -51,7 +51,7 @@ impl PosHead {
 
     /// Bit of [`PosHead::flags2`] on a General CHAR_NPC update: battle and emote lines name the
     /// entity without an article. Packet byte 0x27 bit 5, copied by the 0x00E handler of the
-    /// 2026-11-02 FFXiMain and read by its message setup (Bead kuluu-next-zdd.124).
+    /// 2026-11-02 FFXiMain and read by its message setup.
     pub const PROPER_NAME: u32 = 1 << 29;
 
     /// Our `flags0..flags3` are the header's `flags1..flags4`: the names are
