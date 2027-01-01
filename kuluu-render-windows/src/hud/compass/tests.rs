@@ -522,6 +522,25 @@ fn a_marker_class_model_has_no_dot() {
 }
 
 #[test]
+fn a_hidden_server_status_has_no_dot() {
+    use kuluu_snapshot::status_type::{NORMAL, STATUS_4, STATUS_5, STATUS_7};
+    let (mut world, _) = fixture();
+    add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);
+    for (status, drawn) in [
+        (NORMAL, true),
+        (STATUS_4, false),
+        (STATUS_5, false),
+        (STATUS_7, false),
+    ] {
+        let mut npc = standard_look(NPC_ID, EntityKind::Npc, 82);
+        npc.status = status;
+        world.resource_mut::<EntityTable>().upsert(&npc);
+        world.run_system_once(update_compass_dots).unwrap();
+        assert_eq!(dot(&mut world, NPC_ID).is_some(), drawn, "status {status}");
+    }
+}
+
+#[test]
 fn keeping_the_server_height_does_not_decide_the_dot() {
     let (mut world, _) = fixture();
     add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X);

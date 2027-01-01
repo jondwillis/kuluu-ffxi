@@ -1997,10 +1997,14 @@
    "family": "npc",
    "scenario": "An NPC with server status 4 or 5 is not drawn outside an event, and a status 5 NPC has no Compass dot",
    "feature_id": "npc.an-npc-with-server-status-4-or-5-is-not-a932ad",
-   "state": "open",
+   "state": "charted 2027-01-01",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",
-   "basis": "pin 4cb22de1: 0x1008e4d0 and 0x10098210 reject status bit 2 (static); live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; drawing not decided; kuluu-next-rvly.66 makes status 5 unselectable (uncompiled), Kuluu still draws 4 and 5; LSB sends NPCs only at status Normal and Update, so this needs an injected packet. Check build/implement-2d89/checks/status7.py; its pictures decide the drawing. The Compass dot has no check."
+   "basis": "Static read of game 30261102_0: status bit 2 sets bit 18 of the actor word, the visibility step (0x1008e4d0) makes hide bit 23 of it, and the actor pass (0x10095900) then frees the model of a body. A door, lift or ship stays drawn. 0x10098210 gives status 4, 5 and 7 no Compass dot. Live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; the pictures of that run show the test NPC in neither client. Kuluu follows the rule, uncompiled. Check build/implement-2d89/checks/status7.py compares body, target and Compass.",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md#the-server-status-of-an-actor",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "reachability": "LSB sends NPCs only at status Normal and Update, so this needs an injected s2c 0x00E."
   },
   {
    "family": "npc",

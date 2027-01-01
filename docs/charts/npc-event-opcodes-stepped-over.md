@@ -203,6 +203,27 @@ A ship has the same actor class as a furnishing prop, and the rules above hold f
   Entity updates write the same bit. 0x100cbde0 (model draw) and 0x10083430 (a target filter) read it through 0x10084580.
   0x10159330 skips an actor with the bit when it looks for an actor by its owner word.
 
+### The server status of an actor
+
+The status byte of s2c `0x00E` is the low byte of the word at offset 0x20. Bit 1 goes to bit 14 of +0x120, and bit 2 to bit 18.
+Outside an event the visibility step (0x1008e4d0) reads both. This is a static read.
+
+| Status | Bits | A body (look sizes 0, 1, 5 and later) | A door, lift or ship (look sizes 2, 3, 4) |
+| --- | --- | --- | --- |
+| 0, 1 | none | Drawn | Drawn |
+| 4, 5 | 18 | No model | Drawn |
+| 7 | 14, 18 | No model | Hidden by the hide byte of its model |
+
+- Either bit sets hide bit 23 of +0x120. The actor pass (0x10095900) then frees the model of a body (0x10092900).
+  The same bit hides an alter ego ([record](trust-hidden-alter-ego-effects.md)).
+- The actor pass builds a door, lift or ship without a look at bit 23 (0x10096200). Only bits 14 and 15 reach the hide byte
+  of the model (0x10085a50), so bit 18 alone leaves the model on screen.
+- An actor that takes part in the running event is exempt (0x100961d0 and the step itself). Only bit 17 hides it.
+- The Compass (0x102219c0) asks 0x10098210, which rejects bits 14, 15 and 18 and each door, lift and ship. So status 4, 5 and 7 have no dot.
+- A live reading of 2026-12-28 found no target at status 4, 5 and 7.
+- Kuluu: `Entity::hidden_unless_shown`, built, not compiled. Kuluu draws an actor in an event only on a show cue,
+  and not each actor that takes part. LSB sends NPCs only at status 0 and 1.
+
 ### Which actors 0x4E hides
 
 Opcode 0x4E writes bit 17 of +0x120 of a named actor (0x100b3580, 0x1008e4b0). The visibility step 0x1008e4d0 reads it.
