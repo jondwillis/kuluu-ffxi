@@ -1375,11 +1375,30 @@
   {
    "family": "lobby",
    "scenario": "Create Character: movie actor environment and gloss passes",
+   "status": "matched",
+   "reason": "Kuluu 0adc25f33, in-client frames on both sides, eight races, Face 1, Hair A. Kuluu / reference where the maps decide: Hume F hands 0.97 0.96 0.96 and legs 0.97 0.97 0.96, Galka belt 0.98 0.98 0.97, open eyes of Tarutaru F at 4.9 s 1.02 1.00 1.00 with the same bright spot. Other skin and cloth 0.95 to 1.10, except differences with other causes: skin at grazing angles (kuluu-next-7m8.27.1.11) and the turning Mithra, whose body, hips and sleeve change by over 10 percent within 0.2 s.",
+   "bead": "kuluu-next-7m8.27.1.10",
+   "evidence": "docs/creation-sheen-implement-ae58-w54-20270102.json; artifacts/implement-ae58-w54/after/; artifacts/implement-ae58-w54/dense/; artifacts/implement-ae58-w54/base_walk/",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: movie actor skin shading at grazing angles",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference adds reflection maps to the skin, clothes and eyes of the movie actor. The rule is recorded and Kuluu has code for it that no build has checked. No Kuluu frame shows it yet.",
-   "bead": "kuluu-next-7m8.27.1.10",
-   "evidence": "docs/creation-sheen-implement-ae58-w54-20270102.json; docs/creation-hair-highlight-implement-ae58-w37-20270102.json",
+   "reason": "Kuluu 0adc25f33. The reference darkens skin at grazing angles and on sides turned from the key light: 0.78 of Kuluu at n.eye 0.2 to 0.4, about 0.5 below 0.2 (Mithra, Tarutaru M). Kuluu draws skin flat. The rule is not known.",
+   "bead": "kuluu-next-7m8.27.1.11",
+   "evidence": "artifacts/implement-ae58-w54/after/skin_edge.log; artifacts/implement-ae58-w54/after/sheen_mithra.png; artifacts/implement-ae58-w54/dense/sheen_taru_m.png",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: movie actor ground shadow",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 0adc25f33. The reference draws the actor's shadow on the grass of the creation movie. Kuluu draws none.",
+   "bead": "kuluu-next-7m8.27.1.12",
+   "evidence": "artifacts/implement-ae58-w54/dense/sheen_taru_m.png; artifacts/implement-ae58-w54/after/sheen_mithra.png",
    "identity": "november"
   }
  ]
