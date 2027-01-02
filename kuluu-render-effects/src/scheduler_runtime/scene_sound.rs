@@ -135,11 +135,12 @@ mod tests {
     #[test]
     fn a_stop_names_the_voice_its_slot_started_last() {
         let (mut app, actor) = app(LOOP_FLAG);
-        fire(&mut app, actor, SCENE_SOUND_OPCODE, SOUND, 0);
-        fire(&mut app, actor, SCENE_SOUND_OPCODE, SOUND, 1);
-        fire(&mut app, actor, SCENE_SOUND_OPCODE, SOUND, 0);
-        let scenes: Vec<_> = drain::<SfxEvent>(&mut app)
+        let scenes: Vec<_> = [0, 1, 0]
             .into_iter()
+            .flat_map(|slot| {
+                fire(&mut app, actor, SCENE_SOUND_OPCODE, SOUND, slot);
+                drain::<SfxEvent>(&mut app)
+            })
             .map(|ev| {
                 assert_eq!((ev.se_id, ev.emitter, ev.volume), (SE, None, 1.0));
                 assert!(ev.loops());
@@ -149,11 +150,12 @@ mod tests {
             .collect();
         assert_eq!(scenes.len(), 3);
 
-        fire(&mut app, actor, SCENE_SOUND_STOP_OPCODE, SOUND, 0);
-        fire(&mut app, actor, SCENE_SOUND_STOP_OPCODE, SOUND, 1);
-        fire(&mut app, actor, SCENE_SOUND_STOP_OPCODE, SOUND, 2);
-        let stopped: Vec<_> = drain::<SceneSoundStop>(&mut app)
+        let stopped: Vec<_> = [0, 1, 2]
             .into_iter()
+            .flat_map(|slot| {
+                fire(&mut app, actor, SCENE_SOUND_STOP_OPCODE, SOUND, slot);
+                drain::<SceneSoundStop>(&mut app)
+            })
             .map(|stop| (stop.handle, stop.se_id))
             .collect();
         assert_eq!(

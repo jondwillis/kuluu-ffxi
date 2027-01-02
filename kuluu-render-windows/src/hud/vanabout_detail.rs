@@ -727,7 +727,7 @@ mod tests {
             2,
             "the detail window, then the question box"
         );
-        assert_eq!(children[1], boxed);
+        assert_eq!(world.get::<ChildOf>(boxed).unwrap().parent(), children[1]);
     }
 
     #[test]

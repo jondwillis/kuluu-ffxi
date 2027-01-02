@@ -5524,7 +5524,7 @@ fn an_event_refuses_and_accepts_an_actor_as_a_target() {
             set,
         },
     };
-    let refused = |s: &SessionState| s.entities[0].char_flags.untargetable;
+    let refused = |s: &SessionState| s.entities[0].char_flags.unwrap().untargetable;
     assert!(s.apply_event(&cue(true)));
     s.apply_event(&AgentEvent::CutsceneEnded);
     assert!(refused(&s));

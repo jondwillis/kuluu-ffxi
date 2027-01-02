@@ -133,6 +133,15 @@ const WINDOWS: &[(&str, Clearance)] = &[
         Tested("key_item_window/tests.rs", LIST_TEST),
     ),
     (
+        "key_item_window/event_view.rs",
+        MayCover(
+            SHORT_WINDOW,
+            "one key item's text, shown by an event and without a cursor",
+            "key_item_window/event_view.rs",
+            MAY_COVER_TEST,
+        ),
+    ),
+    (
         "macro_editor.rs",
         MayCover(
             SHORT_WINDOW,

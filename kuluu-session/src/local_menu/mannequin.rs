@@ -529,6 +529,7 @@ mod tests {
     use super::super::{Back, EQUIP_ROW, LAYOUT_ROW, REMOVE_ALL_ROW};
     use super::*;
     use crate::furnishing::GearFit;
+    use crate::wire_translate::dialog_to_wire;
 
     const MANNEQUIN: u16 = 256;
     const SWORD: u16 = 16806;
@@ -537,6 +538,10 @@ mod tests {
     const TARU_TOP: u16 = 14471;
     const EARRING: u16 = 13327;
     const HUME_M: u8 = 1;
+
+    fn refuses(frame: &Frame, choice: usize) -> bool {
+        dialog_to_wire(frame).refuses_choice(choice)
+    }
 
     fn fit(item: u16) -> Option<GearFit> {
         let slot_mask = match item {
@@ -813,7 +818,7 @@ mod tests {
         assert_eq!(level(&list), Some(MogHouseMenuLevel::MannequinList));
         assert_eq!(list.default_choice, Some(0));
         assert_eq!(list.choices.len(), 4);
-        assert!(list.refuses_choice(0), "another mannequin wears the sword");
+        assert!(refuses(&list, 0), "another mannequin wears the sword");
         let back = s.switch_mannequin_pane(3).expect("the grid takes the keys");
         assert_eq!(level(&back), Some(MogHouseMenuLevel::MannequinEquip));
         assert_eq!(back.default_choice, Some(6), "neither cursor moved");
@@ -827,9 +832,12 @@ mod tests {
             Some(0),
             "the first slot of the club is Main"
         );
-        assert_eq!(place.mannequin_frame().unwrap().held, Some(1));
+        assert_eq!(
+            dialog_to_wire(&place).mannequin_frame().unwrap().held,
+            Some(1)
+        );
         let open = (0..17)
-            .filter(|&cell| !place.refuses_choice(cell))
+            .filter(|&cell| !refuses(&place, cell))
             .collect::<Vec<_>>();
         assert_eq!(open, [0, 1], "Main and Sub");
         assert!(
@@ -884,7 +892,7 @@ mod tests {
         s.switch_mannequin_pane(0).expect("the list");
         let place = drawn(s.advance(Some(1)));
         let open = (0..17)
-            .filter(|&cell| !place.refuses_choice(cell))
+            .filter(|&cell| !refuses(&place, cell))
             .collect::<Vec<_>>();
         assert_eq!(open, [0]);
         let (dress, _) = dressed(s.advance(Some(0)));
@@ -897,21 +905,21 @@ mod tests {
         let grid = grid(&mut s);
         let same = drawn(pick(&mut s, &grid, UNEQUIP_ALL_ROW));
         assert_eq!(level(&same), Some(MogHouseMenuLevel::MannequinEquip));
-        assert!(same.refuses_choice(UNEQUIP_ALL_CHOICE as usize));
+        assert!(refuses(&same, UNEQUIP_ALL_CHOICE as usize));
         for (cell, (label, slot)) in CELLS.iter().enumerate() {
-            assert_eq!(grid.refuses_choice(cell), slot.is_none(), "{label}");
+            assert_eq!(refuses(&grid, cell), slot.is_none(), "{label}");
             if slot.is_none() {
                 let same = drawn(s.advance(Some(cell as u32)));
                 assert_eq!(level(&same), Some(MogHouseMenuLevel::MannequinEquip));
             }
         }
         let list = drawn(pick(&mut s, &grid, "Main"));
-        assert!(list.refuses_choice(0), "another mannequin wears the sword");
-        assert!(!list.refuses_choice(1));
+        assert!(refuses(&list, 0), "another mannequin wears the sword");
+        assert!(!refuses(&list, 1));
         s.back();
 
         let dressed = server_wears(&mut s, 0, 2).expect("the club shows as worn");
-        assert!(!dressed.refuses_choice(UNEQUIP_ALL_CHOICE as usize));
+        assert!(!refuses(&dressed, UNEQUIP_ALL_CHOICE as usize));
     }
 
     #[test]

@@ -597,6 +597,7 @@ fn automaton_pointer_system(
 mod tests {
     use super::*;
     use kuluu_render::hud::automaton_equipment::{PuppetCatalog, PuppetEntry};
+    use kuluu_render::KeyBind;
     use tokio::sync::mpsc;
 
     fn app(job: u8) -> App {

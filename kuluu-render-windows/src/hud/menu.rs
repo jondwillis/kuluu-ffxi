@@ -3332,7 +3332,7 @@ mod tests {
         use crate::hud::chat_panel::{ChatPanel, ChatPanelPlugin};
         use crate::hud::equipment_screen::EquipScreenRoot;
         use bevy::input::mouse::MouseWheel;
-        use bevy::picking::events::PointerRelease;
+        use bevy::picking::events::{PointerPress, PointerRelease};
         use kuluu_render_core::pointer_state::MousePointer;
 
         let mut app = root_menu_app(0);
@@ -3341,6 +3341,7 @@ mod tests {
             .init_resource::<UiScale>()
             .init_resource::<MousePointer>()
             .add_message::<MouseWheel>()
+            .add_message::<PointerPress>()
             .add_message::<PointerRelease>()
             .add_systems(PreStartup, crate::hud::spawn_bottom_left_stack)
             .add_plugins(ChatPanelPlugin::new(PreStartup));

@@ -748,13 +748,16 @@ mod tests {
         let out = f.on_packet(&bid);
         assert!(matches!(
             out.events[..],
-            [AgentEvent::AuctionBidResult {
-                ok: false,
-                item_no: 17440,
-                price: 490,
-                quantity: 1,
-                result: BID_FAILED,
-            }]
+            [
+                AgentEvent::AuctionBidAnswered,
+                AgentEvent::AuctionBidResult {
+                    ok: false,
+                    item_no: 17440,
+                    price: 490,
+                    quantity: 1,
+                    result: BID_FAILED,
+                }
+            ]
         ));
     }
 

@@ -15,7 +15,6 @@ pub use kuluu_render_actors::actor_pose;
 pub use kuluu_render_actors::actor_scene;
 pub use kuluu_render_actors::combat_stance;
 pub use kuluu_render_actors::remote_motion;
-#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_core::audio_state;
 pub use kuluu_render_core::battle_tables;
 pub use kuluu_render_core::chat_filter;
@@ -67,6 +66,7 @@ pub use kuluu_render_actors::defeat_latch;
 pub use kuluu_render_actors::despawn_sequence;
 pub use kuluu_render_actors::drawn_targets;
 pub use kuluu_render_actors::event_full_alpha;
+#[cfg(not(target_arch = "wasm32"))]
 pub use kuluu_render_actors::event_model_release;
 pub use kuluu_render_actors::event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
@@ -468,13 +468,14 @@ impl PluginGroup for WorldPresentationPlugins {
             .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
             .add(event_full_alpha::EventFullAlphaPlugin)
-            .add(event_model_release::EventModelReleasePlugin)
             .add(actor_marks::ActorMarksPlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)
             .add(target_ring::TargetRingPlugin);
         #[cfg(not(target_arch = "wasm32"))]
-        let group = group.add(area_effect_indicator::AreaEffectIndicatorPlugin);
+        let group = group
+            .add(event_model_release::EventModelReleasePlugin)
+            .add(area_effect_indicator::AreaEffectIndicatorPlugin);
         group
     }
 }

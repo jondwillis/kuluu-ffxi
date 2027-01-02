@@ -19,7 +19,9 @@ use kuluu_render::{InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{JobPointLevel, SceneSnapshot, Stage};
 
-use super::{list_page, page, panel_for, row, Effect, JOB_COUNT, JOB_HELP, JOB_LIST};
+use super::{
+    list_page, page, panel_for, row, Effect, JOB_COUNT, JOB_HELP, JOB_LIST, OUTSIDE_MOG_HOUSE,
+};
 use crate::view_native::input::CommandTx;
 use crate::view_native::DatRootRes;
 
@@ -287,7 +289,9 @@ pub(super) fn pages(
 pub(super) fn step(stack: &mut MenuStack, action: JobAction, snap: &SceneSnapshot) -> Effect {
     match action {
         JobAction::Open(job) => stack.push(kind(category_page(job))),
-        JobAction::Select | JobAction::Gift if !snap.self_in_mog_house() => return Effect::Refuse,
+        JobAction::Select | JobAction::Gift if !snap.self_in_mog_house() => {
+            return Effect::Refuse(OUTSIDE_MOG_HOUSE)
+        }
         JobAction::Gift => {}
         JobAction::Select => {
             if selected(stack).is_some_and(|at| affordable(snap, at)) {
@@ -546,7 +550,7 @@ mod tests {
         let mut stack = category_stack(0);
         assert_eq!(
             step(&mut stack, JobAction::Select, &snap(30, &levels)),
-            Effect::Refuse
+            Effect::Refuse(OUTSIDE_MOG_HOUSE)
         );
         assert_eq!(
             step(&mut stack, JobAction::Select, &inside(snap(1, &levels))),
@@ -633,7 +637,7 @@ mod tests {
         let mut stack = category_stack(0);
         assert_eq!(
             step(&mut stack, JobAction::Gift, &snap(30, &[])),
-            Effect::Refuse
+            Effect::Refuse(OUTSIDE_MOG_HOUSE)
         );
         assert_eq!(
             step(&mut stack, JobAction::Gift, &inside(snap(30, &[]))),

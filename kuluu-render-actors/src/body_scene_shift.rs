@@ -217,6 +217,7 @@ fn present_body_scene_shift(
 mod tests {
     use super::*;
     use crate::actor_arrival::{BaselineActorFadePlugin, WholeActorFadePart};
+    use bevy::camera::CameraProjection;
     use bevy::mesh::MeshTag;
     use kuluu_render_core::graphics_settings::GraphicsSettings;
     use kuluu_render_gfx::skinned_ffxi_material::FfxiInstance;
@@ -256,7 +257,7 @@ mod tests {
     fn the_shader_samples_two_shifts_right_and_two_shifts_down() {
         let src = include_str!("../../kuluu-render-gfx/src/skinned_ffxi.wesl");
         assert!(src.contains("SCENE_SHIFT_AXES: vec2<f32> = vec2<f32>(2.0, -2.0);"));
-        let clip_from_view = Mat4::perspective_infinite_reverse_rh(1.0, 1.0, 0.1);
+        let clip_from_view = PerspectiveProjection::default().get_clip_from_view();
         let uv = |view: Vec3| {
             let clip = clip_from_view * view.extend(1.0);
             Vec2::splat(0.5) + Vec2::new(0.5, -0.5) * clip.truncate().truncate() / clip.w

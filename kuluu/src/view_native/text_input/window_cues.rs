@@ -661,7 +661,7 @@ mod tests {
             price: StackCount::price(5, 9),
             answer,
         };
-        let heard = |key: Key, before, after| {
+        let heard = |key: Key, before, after: Option<Option<PriceAnswer>>| {
             own_price_cue(&key, &Bindings::default(), entry(before), after.map(entry))
         };
         let (cancel, sell) = (Some(PriceAnswer::Cancel), Some(PriceAnswer::Sell));

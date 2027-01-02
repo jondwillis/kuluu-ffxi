@@ -955,7 +955,11 @@ impl GeneratorTracks {
                     .point_lists
                     .get(&key)
                     .or_else(|| global.and_then(|tier| tier.point_lists.get(&key)))?;
-                Some((spline.clone(), resolve(Some(track))))
+                // 0x54 skips an empty track name; the other bindings take the first track for it
+                // (docs/charts/effects-stages-and-commands-ignored.md, "A command without a name").
+                let track =
+                    Some(track).filter(|name| *name != kuluu_render_gfx::action_assets::NO_NAME);
+                Some((spline.clone(), resolve(track)))
             }),
             rotation: std::array::from_fn(|i| {
                 resolve_curve(def.rotation_tracks[i], def.rotation_track_curves[i])

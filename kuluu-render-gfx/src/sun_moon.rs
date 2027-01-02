@@ -1820,8 +1820,8 @@ mod tests {
                 ..WeatherRecord::default()
             }]
         };
-        let zone = record(0x80_67_3F_54, 0x80_00_28_0C, 0x80_8F_52_64);
-        let area = record(0x80_40_80_FF, 0x80_00_80_00, 0x80_A3_51_64);
+        let zone = record(0x80_67_3F_54, 0x80_00_28_0C, 0x808F_5264);
+        let area = record(0x80_40_80_FF, 0x80_00_80_00, 0x80A3_5164);
         let irradiance = |rec: WeatherRecord, n: Vec3| {
             terrain_irradiance(&landscape_lighting(&rec, Vec3::X, Vec3::NEG_X), n)
         };

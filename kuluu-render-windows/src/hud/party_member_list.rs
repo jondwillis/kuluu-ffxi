@@ -729,7 +729,8 @@ mod tests {
     #[test]
     fn the_window_draws_rows_while_the_party_level_has_it_open() {
         let mut app = App::new();
-        app.add_systems(Startup, spawn_window)
+        app.init_resource::<MemberListViewport>()
+            .add_systems(Startup, spawn_window)
             .add_systems(Update, update_window);
         let mut scene = SceneState::default();
         scene.snapshot.party_member_list = PartyMemberListView {
@@ -793,7 +794,8 @@ mod tests {
         use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
         for (window, scale) in cases() {
             let mut laid = app(window, scale);
-            laid.add_systems(Startup, spawn_window)
+            laid.init_resource::<MemberListViewport>()
+                .add_systems(Startup, spawn_window)
                 .add_systems(Update, update_window)
                 .insert_resource(SceneState {
                     snapshot: kuluu_snapshot::SceneSnapshot {

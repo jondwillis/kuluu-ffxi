@@ -1,4 +1,5 @@
 use super::*;
+use crate::particle_sim::actor_light;
 
 const GREY: f32 = 128.0 / 255.0;
 const CURRENT: Vec3 = Vec3::splat(1.0);
@@ -20,7 +21,7 @@ fn light_at(feet: Vec3) -> Option<Vec3> {
 fn sim_of(d: ParticleGeneratorDef, feet: Vec3) -> ParticleSimulator {
     let mut sim = ParticleSimulator::default();
     sim.set_environment_light(Some(CURRENT));
-    let mut g = live(d, 0.0);
+    let mut g = live(d, f32::MAX);
     g.at_actor_feet = true;
     g.origin = feet;
     sim.generators.push(g);

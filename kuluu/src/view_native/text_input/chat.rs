@@ -1517,8 +1517,10 @@ mod plugin_tests {
                 description: String::new(),
                 entries: vec![1],
             };
-            let mut data = super::super::help_desk_pages::HelpDeskData::default();
-            data.primer = Some(PrimerTables::from_parts(vec![topic], vec![entry]));
+            let data = super::super::help_desk_pages::HelpDeskData {
+                primer: Some(PrimerTables::from_parts(vec![topic], vec![entry])),
+                ..Default::default()
+            };
             app.init_resource::<Time>()
                 .add_plugins(super::super::help_desk_pages::HelpDeskPagesPlugin);
             // The plugin's first frame reloads the data from the absent install.

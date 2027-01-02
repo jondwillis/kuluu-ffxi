@@ -14,7 +14,7 @@ use ffxi_dat::ui_element::UI_SHEET_FILE_ID;
 use kuluu_render::hud::delivery::DeliveryScreenState;
 use kuluu_render::hud::equip_set::EquipmentSets;
 use kuluu_render::hud::linkshell::LinkshellNamingForm;
-use kuluu_render::hud::macro_bar::MacroBarState;
+use kuluu_render::hud::macro_bar::MacroLibrary;
 use kuluu_render::hud::macro_editor::MacroEditDraft;
 use kuluu_render::hud::map_screen::MapScreenState;
 use kuluu_render::hud::phrase_picker::PhrasePickerView;
@@ -87,7 +87,7 @@ fn line_under_edit(mode: &InputMode, draft: Option<&MacroEditDraft>) -> Option<K
 pub(crate) struct TextFields<'w> {
     pub(crate) draft: Option<Res<'w, MacroEditDraft>>,
     pub(crate) delivery: Option<Res<'w, DeliveryScreenState>>,
-    macro_sets: Option<Res<'w, MacroBarState>>,
+    macro_sets: Option<Res<'w, MacroLibrary>>,
     equipment_sets: Option<Res<'w, EquipmentSets>>,
     linkshell: Option<Res<'w, LinkshellNamingForm>>,
     map: Option<Res<'w, MapScreenState>>,

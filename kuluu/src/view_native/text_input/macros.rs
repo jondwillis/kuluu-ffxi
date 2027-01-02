@@ -904,7 +904,7 @@ const WHOLE_SET_HOLD: Duration = Duration::from_secs(1);
 /// Switches the grid's Options between the cursor button and the whole set
 /// (docs/charts/chat-client-side-lines.md, "Macro sets").
 fn whole_set_hold_system(
-    time: Res<Time<Real>>,
+    time: If<Res<Time<Real>>>,
     keys: Res<ButtonInput<KeyCode>>,
     pad: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
     mode: Res<InputMode>,
@@ -1279,6 +1279,7 @@ fn release_macros(mut bar: ResMut<MacroBarState>, mut run: ResMut<MacroRun>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::hud::macro_editor::OPTION_DELETE;
     use kuluu_render::hud::software_keyboard::TextEntryAction;
 
     fn lines(list: &[&str]) -> Vec<String> {

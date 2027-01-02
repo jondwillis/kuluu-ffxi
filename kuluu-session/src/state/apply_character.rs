@@ -1234,7 +1234,8 @@ impl SessionState {
             return index
                 .and_then(|index| self.entities.get_mut(index))
                 .is_some_and(|entity| {
-                    std::mem::replace(&mut entity.char_flags.untargetable, set) != set
+                    let flags = entity.char_flags.get_or_insert_default();
+                    std::mem::replace(&mut flags.untargetable, set) != set
                 });
         }
         let flags =

@@ -100,7 +100,7 @@ fn births(mut g: LiveGenerator, step: f32) -> LiveGenerator {
 #[test]
 fn a_ring_radius_track_moves_each_birth_and_no_live_element() {
     for step in [1.0, 2.0, 5.0] {
-        let mut d = def(LIFE_FRAMES, PERIOD_FRAMES, 1);
+        let mut d = def(LIFE_FRAMES, PERIOD_FRAMES, 0);
         d.spherical_full = Some(ring());
         d.init_velocity = [0.0; 3];
         d.relative_velocity = None;

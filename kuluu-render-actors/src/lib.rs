@@ -42,6 +42,7 @@ pub mod drawn_targets;
 pub mod event_full_alpha;
 #[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod event_model_release;
 pub mod event_other_pcs;
 pub mod event_walk;

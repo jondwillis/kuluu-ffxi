@@ -11,7 +11,7 @@ use kuluu_render::input_mode::AreaPickCursor;
 
 /// The area list's table and view, which the zone window shares with Search > Area.
 #[derive(bevy::ecs::system::SystemParam)]
-pub(super) struct AreaWindow<'w> {
+pub(crate) struct AreaWindow<'w> {
     pub(super) table: Option<Res<'w, SearchAreaTable>>,
     pub(super) view: Option<ResMut<'w, AreaListView>>,
 }

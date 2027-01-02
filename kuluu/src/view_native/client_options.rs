@@ -1624,7 +1624,7 @@ mod tests {
         assert_eq!(text(notice(TIMESTAMP_MINUTES)), ["Timestamp on (minutes)"]);
         assert_eq!(text(notice(TIMESTAMP_SECONDS)), ["Timestamp on (seconds)"]);
         assert_eq!(
-            text(notice(LAYOUT_CONTROL_TYPE_1)),
+            text(notice(LAYOUT_CONTROL_REPORT[0])),
             ["Layout control style is currently set to type 1."]
         );
         let numbered = |index, number| {

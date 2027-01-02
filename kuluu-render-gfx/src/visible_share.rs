@@ -441,17 +441,20 @@ fn measure(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::camera::CameraProjection;
 
     const SCREEN: Vec2 = Vec2::new(800.0, 600.0);
     const NEAR: f32 = 0.1;
     const TOLERANCE: f32 = 1e-4;
 
     fn lens() -> Mat4 {
-        Mat4::perspective_infinite_reverse_rh(
-            std::f32::consts::FRAC_PI_2,
-            SCREEN.x / SCREEN.y,
-            NEAR,
-        )
+        PerspectiveProjection {
+            fov: std::f32::consts::FRAC_PI_2,
+            aspect_ratio: SCREEN.x / SCREEN.y,
+            near: NEAR,
+            ..default()
+        }
+        .get_clip_from_view()
     }
 
     fn cube(x: f32, z: f32, half_size: f32) -> ShareBox {

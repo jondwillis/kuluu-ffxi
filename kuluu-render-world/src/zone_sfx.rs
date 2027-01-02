@@ -1169,6 +1169,7 @@ mod tests {
             kind,
             data,
             offset: 0,
+            packed_header: 0,
         };
         let node = |chunk, children| ChunkNode { chunk, children };
         let directory = ChunkKind::Rmp as u8;

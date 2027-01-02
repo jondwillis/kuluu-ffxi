@@ -3,6 +3,7 @@ use kuluu_render::hud::config_page::ConfigKey;
 use kuluu_render::hud::config_page::ConfigKeyExt;
 use kuluu_render::hud::config_submenu::{
     unclamped_level_color, ConfigListId, ConfigSubmenuId, LogWindow, ResetTarget, RowGroup,
+    RowGroupExt,
 };
 use kuluu_render::input_mode::{MenuKind, MenuStack};
 use kuluu_render::snapshot::SceneState;

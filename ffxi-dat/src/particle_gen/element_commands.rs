@@ -145,7 +145,7 @@ mod tests {
     fn op_0x64_needs_the_position_that_op_0x87_stores() {
         let store = op(0x87, 1, &[]);
         let bank = op(0x64, 4, &floats(&[-30.0, 0.0, 0.5]));
-        let both = parse(&[store.clone()], &[bank.clone()]);
+        let both = parse(std::slice::from_ref(&store), std::slice::from_ref(&bank));
         assert_eq!(both.turn_bank, Some([-30.0, 0.0, 0.5]));
         assert_eq!(parse(&[], &[bank]).turn_bank, None);
         assert_eq!(parse(&[store], &[]).turn_bank, None);

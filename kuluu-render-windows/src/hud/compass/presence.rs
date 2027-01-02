@@ -137,7 +137,7 @@ pub(super) fn turned(facing: Vec2, level: f32) -> Vec2 {
 
 /// Dims the rose and the letters. The dots take the level in their own strength; the clock,
 /// the weather icon and the tracking arrow keep full strength until the compass is gone.
-pub(crate) fn fade_compass(
+pub(in crate::hud) fn fade_compass(
     mut commands: Commands,
     presence: Query<&CompassPresence>,
     mut dimmed: Local<bool>,

@@ -1245,7 +1245,7 @@ mod tests {
         let mut stack = list_stack();
         assert_eq!(
             step(&mut stack, MeritAction::Select(0), &snap),
-            Effect::Refuse
+            Effect::Refuse(OUTSIDE_MOG_HOUSE)
         );
         let snap = spend_snap(0, 1, 0);
         assert_eq!(

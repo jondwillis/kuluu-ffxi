@@ -55,7 +55,7 @@ mod tests {
     #[test]
     fn the_marker_takes_its_reference_point_and_the_unscaled_lift() {
         let model = Transform::from_xyz(10.0, 1.0, 0.0).with_scale(Vec3::splat(2.0));
-        let mut point = MarkerPoint {
+        let point = MarkerPoint {
             reference: 30,
             root: Entity::PLACEHOLDER,
             offset: Some(Vec3::Y * 3.0),
@@ -68,7 +68,10 @@ mod tests {
         let anchor = |point, lift| marker_anchor(&model, None, false, Some(point), lift);
         assert_eq!(anchor(&point, None), Some(Vec3::new(10.0, 7.0, 0.0)));
         assert_eq!(anchor(&point, Some(&lift)), Some(Vec3::new(10.0, 8.5, 0.0)));
-        point.offset = None;
-        assert_eq!(anchor(&point, Some(&lift)), None, "no point and no locator");
+        let bare = MarkerPoint {
+            offset: None,
+            ..point
+        };
+        assert_eq!(anchor(&bare, Some(&lift)), None, "no point and no locator");
     }
 }

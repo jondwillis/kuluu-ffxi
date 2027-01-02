@@ -1,4 +1,5 @@
 use super::*;
+use crate::particle_sim::occlusion;
 use ffxi_dat::particle_gen::OcclusionBox;
 use kuluu_render_gfx::visible_share::ShareBox;
 

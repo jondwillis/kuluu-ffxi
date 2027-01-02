@@ -7079,8 +7079,7 @@ mod tests {
             travel_secs: None,
         };
         for status in [status_type::STATUS_4, status_type::STATUS_5] {
-            let hides =
-                |kind, look: &EntityLook| with_look(kind, look.clone(), status).is_invisible();
+            let hides = |kind, look: &EntityLook| with_look(kind, *look, status).is_invisible();
             assert!(hides(EntityKind::Npc, &body), "status {status}");
             assert!(hides(EntityKind::Mob, &body), "status {status}");
             assert!(!hides(EntityKind::Pc, &body), "status {status}");

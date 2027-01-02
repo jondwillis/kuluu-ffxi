@@ -95,7 +95,7 @@ pub fn partner_down(state: &mut TradeState) {
 }
 
 pub fn partner_left(state: &mut TradeState) {
-    if state.partner_cell % TRADE_COLS > 0 {
+    if !state.partner_cell.is_multiple_of(TRADE_COLS) {
         state.partner_cell -= 1;
     }
 }

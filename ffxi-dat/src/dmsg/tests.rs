@@ -1521,7 +1521,8 @@ fn inline_tag_malformed_drops_only_the_control_byte() {
 
     let low_data = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM, b'h', b'i'];
     let dat = StringDat::parse(&synth(&[&low_data])).expect("parse");
-    assert_eq!(dat.text(0).as_deref(), Some("#hi"), "kind byte re-renders");
+    // The length byte 0x05 is a code of its own, and takes the kind byte as its operand.
+    assert_eq!(dat.text(0).as_deref(), Some("hi"));
 }
 
 /// Message index Southern San d'Oria event 503's epilogue SAY references —

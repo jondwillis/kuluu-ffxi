@@ -557,9 +557,11 @@ fn the_count_row_fits_its_box_and_the_value_field_keeps_one_width() {
                 if world.get::<Text>(child).is_some() {
                     width_of(child)
                 } else {
-                    // The arrow shapes carry their width; the value column takes the field's.
-                    let shape = world.get::<Node>(child).unwrap().width;
-                    style::points_of(shape).unwrap_or(field_points)
+                    // The shape in an arrow's button carries its width; the value column takes
+                    // the field's.
+                    let shape = world.get::<Children>(child).unwrap()[0];
+                    let width = world.get::<Node>(shape).unwrap().width;
+                    style::points_of(width).unwrap_or(field_points)
                 }
             })
             .sum::<f32>()

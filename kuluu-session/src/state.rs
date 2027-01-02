@@ -1242,7 +1242,7 @@ pub struct SessionState {
     pub party_requests: Vec<kuluu_snapshot::PartyRequestRow>,
     /// When each listed sender last asked, in [`process_monotonic_ms`] time.
     #[serde(skip)]
-    pub(crate) party_request_times: Vec<(u32, u64)>,
+    pub party_request_times: Vec<(u32, u64)>,
     /// Who collects the treasure of the own party or the alliance.
     #[serde(default)]
     pub party_quartermaster: Option<String>,

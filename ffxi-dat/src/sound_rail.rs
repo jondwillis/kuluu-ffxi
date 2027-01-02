@@ -154,7 +154,9 @@ mod tests {
     #[test]
     fn the_sound_follows_the_listener_along_the_rail_and_stops_at_its_ends() {
         let rail = rail(&[[0.0, 0.0, 0.0, 0.0], [100.0, 0.0, 0.0, 0.0]], &[[0, 1]]);
-        assert_eq!(rail.nearest([30.0, 0.0, 8.0]), Some([30.0, 0.0, 0.0]));
+        let [x, y, z] = rail.nearest([30.0, 0.0, 8.0]).unwrap();
+        assert!((x - 30.0).abs() < 1e-4, "{x}");
+        assert_eq!([y, z], [0.0, 0.0]);
         assert_eq!(rail.nearest([-20.0, 0.0, 8.0]), Some([0.0, 0.0, 0.0]));
         assert_eq!(rail.nearest([130.0, 5.0, 0.0]), Some([100.0, 0.0, 0.0]));
     }

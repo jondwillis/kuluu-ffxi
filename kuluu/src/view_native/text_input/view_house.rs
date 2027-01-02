@@ -2388,6 +2388,7 @@ mod tests {
                 ..default()
             })
             .init_resource::<WorldKeyClaims>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_message::<KeyboardInput>()
             .add_message::<crate::view_native::gamepad_input::PadKeyEvent>();
         app.update();

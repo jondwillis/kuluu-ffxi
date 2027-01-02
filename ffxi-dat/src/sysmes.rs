@@ -1481,7 +1481,7 @@ mod tests {
             let mut p = SysMesParams::default();
             p.names[..names.len()].copy_from_slice(names);
             let composed = compose(entry, &p);
-            composed.fully_rendered.then(|| composed.line)
+            composed.fully_rendered.then_some(composed.line)
         };
         let reward = b"\x1fyYou have obtained \x01\x05E\x82\x80\x80\x80 as a special reward!";
         let composed = line(reward, &[Some("a moghancement: fire")]).expect("rendered");

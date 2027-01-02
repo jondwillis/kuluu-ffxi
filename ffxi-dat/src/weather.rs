@@ -1924,12 +1924,12 @@ mod tests {
     #[test]
     fn the_zone_lit_area_takes_the_zone_light_ambient_and_fog() {
         const ZONE_SUN: u32 = 0x80_67_3F_54;
-        const ZONE_AMBIENT: u32 = 0x80_8F_52_64;
+        const ZONE_AMBIENT: u32 = 0x808F_5264;
         const AREA_SUN: u32 = 0x80_40_80_FF;
         let mut zone = indoor_rec(ZONE_SUN, 0x00_28_0C, ZONE_AMBIENT, 0x80_20_0B_20);
         zone.max_fog_dist_landscape = 1700.0;
         zone.max_fog_dist_entity = 1700.0;
-        let mut area = indoor_rec(AREA_SUN, 0x00_80_00, 0x80_A3_51_64, 0x80_16_1A_11);
+        let mut area = indoor_rec(AREA_SUN, 0x00_80_00, 0x80A3_5164, 0x80_16_1A_11);
         area.diffuse_mul_landscape = 1.5;
         let (zone, area) = ([zone], [area]);
         let plain = sample_weather_at(&area, 0.0).unwrap();
@@ -1975,7 +1975,7 @@ mod tests {
 
     #[test]
     fn the_zone_lit_area_keeps_its_record_under_an_outdoor_zone() {
-        let area = [indoor_rec(0x80_40_80_FF, 0x00_80_00, 0x80_A3_51_64, 0)];
+        let area = [indoor_rec(0x80_40_80_FF, 0x00_80_00, 0x80A3_5164, 0)];
         let zone = [mk_rec(0, 1.0)];
         assert_eq!(
             sample_zone_lit_area(&area, &zone, 0.0, ZoneLitActorSun::Zone),

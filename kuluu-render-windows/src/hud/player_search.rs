@@ -419,7 +419,7 @@ pub fn event_area_rows(
             .into_iter()
             .map(AreaRow::Zone)
             .collect(),
-        None => region_or_zone_rows(table, view.for_event(offered.belligerency), &listed),
+        None => region_or_zone_rows(table, view.for_event(offered.belligerency), listed),
     }
 }
 
@@ -2479,10 +2479,12 @@ mod tests {
         use super::super::item_screen::{yield_compass_and_clock, CompassClockCluster};
 
         let mut app = App::new();
-        app.add_systems(Startup, spawn_results_window).add_systems(
-            Update,
-            (update_results_window, yield_compass_and_clock).chain(),
-        );
+        app.init_resource::<ResultsList>()
+            .add_systems(Startup, spawn_results_window)
+            .add_systems(
+                Update,
+                (update_results_window, yield_compass_and_clock).chain(),
+            );
         let mut scene = SceneState::default();
         scene.snapshot.player_search = answer(vec![hidden("Surveyref", 107)], 1);
         app.insert_resource(scene).insert_resource(InputMode::World);

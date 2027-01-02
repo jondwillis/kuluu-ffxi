@@ -128,4 +128,21 @@ mod tests {
         app.world_mut().resource_mut::<CutsceneMode>().end();
         assert_eq!(view(&mut app).0, Display::None, "the event end closes it");
     }
+
+    #[test]
+    fn the_window_is_clear_of_the_log_or_may_cover_it() {
+        use crate::hud::row_budget_probe::{app, assert_fixed, cases};
+        for (window, scale) in cases() {
+            let mut laid = app(window, scale);
+            laid.init_resource::<SceneState>()
+                .insert_resource(CutsceneMode {
+                    key_item_view: Some(1),
+                    ..default()
+                })
+                .add_systems(Startup, spawn_event_key_item)
+                .add_systems(Update, update_event_key_item);
+            let case = format!("{window} x{scale}");
+            assert_fixed::<EventKeyItemWindow>(&mut laid, window, scale, Some(2.0), &case);
+        }
+    }
 }
