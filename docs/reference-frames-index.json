@@ -211,6 +211,9 @@
    {"path": "artifacts/implement-d433-w62/a1/ref-highangle/f000040.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/event-758-pauses-framing-paired-implement-d433-w62-20261225.json", "note": "csid 758 high-angle shot over the player, after the friar close-up"},
    {"path": "artifacts/implement-084c-w716/f6s0.18.98/r138.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-26", "record": "docs/camera-space-haze-event-focal-verify-implement-084c-w716-20261226.json", "note": "csid 758 high-angle shot, local slot"}
   ],
+  "event/fish-ranking-refusal": [
+   {"path": "artifacts/implement-ae58-w51/r7_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing", "date": "2027-01-02", "record": "docs/charts/fish-ranking-transfer-timeout.md", "note": "Selbina Chenon 10006: refusal line after View the ranking board Yes, shared xi-trial"}
+  ],
   "event/opening-367-flat-fill": [
    {"path": "artifacts/implement-084c-w767/e367/r023.0.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline --timing 1280x720", "date": "2026-12-26", "record": "docs/windurst-367-jack-label-alzahbi-hold-implement-084c-w767-20261226.json", "note": "Jack of Spades on the flat fill, no name label"}
   ],
@@ -225,6 +228,12 @@
   ],
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
+  ],
+  "fishing/bite-cue": [
+   {"path": "artifacts/implement-ae58-w43/frames/ref-bite-cue.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, Selbina 44.5 -44.5 rot 64", "date": "2027-01-02", "record": "docs/fishing-packet-state-observations.md", "note": "White glow above the angler for 0x115 flag bit 1"}
+  ],
+  "fishing/ko-in-fight": [
+   {"path": "artifacts/implement-ae58-w43/frames/ref-ko-fight.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, Selbina 44.5 -44.5 rot 64", "date": "2027-01-02", "record": "docs/fishing-packet-state-observations.md", "note": "K.O. in the fishing fight: gauge gone, K.O. window"}
   ],
   "friend-list/message-friend-request-menu": [
    {"path": "artifacts/implement-ae58-w19/open-fwt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 1 opened: Accept, Decline, Ignore Sender, Leave Unread"}

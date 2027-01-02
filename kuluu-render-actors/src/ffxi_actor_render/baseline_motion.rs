@@ -206,9 +206,10 @@ pub(super) fn selection_request(
 }
 
 /// Whether a selection's request leaves out the waist role (role 2). The reference closes it for
-/// a routine's Motion stage on a non-PC actor whose stance is non-zero
+/// a routine's Motion stage on a non-PC actor in stance 1
 /// ([`ffxi_actor::actor_state::SpecialPose::stance`]). Paired runs flipped it both ways between
-/// stance 0 (open) and 1 (closed); the rule covers values 2 and 3 by inference, untested.
+/// stance 0 (open) and 1 (closed). Stances 2 and 3 stay open by a static read alone: the model
+/// build of game 30261102_0 (0x1008f740) loads the NPC motion set for stance 1 only.
 /// Idle and hold selections keep every role.
 pub(super) fn waist_gated_selection(
     selection: &MotionSelection,
@@ -216,8 +217,9 @@ pub(super) fn waist_gated_selection(
     stance_gates_waist: bool,
     stance: u8,
 ) -> bool {
+    const NPC_MOTION_STANCE: u8 = 1;
     stance_gates_waist
-        && stance != 0
+        && stance == NPC_MOTION_STANCE
         && action.is_some()
         && matches!(selection.tier, PoseTier::Action)
 }

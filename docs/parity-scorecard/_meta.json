@@ -4605,6 +4605,17 @@
    "host": "laptop",
    "date": "2027-01-02"
   },
+  "implement-ae58-w51-8f3b555d5": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "8f3b555d5",
+   "kuluu_profile": "run-client.py baseline, --timing; build of the tree committed as 8f3b555d5",
+   "server": "reference on shared xi-trial; Kuluu on private local slot 2 behind fault_proxy.py",
+   "host": "laptop, builds and other clients running",
+   "date": "2027-01-02"
+  },
   "implement-ae58-w45-1404ed96f": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -4724,6 +4735,17 @@
    "kuluu_profile": "baseline, run-client.py --timing; stage 2 build; PlayOnline rows through scripts/pol_fake_service.py in its loopback-only sandbox",
    "server": "private local slot 0, lazy, --why inject",
    "host": "laptop, one client at a time",
+   "date": "2027-01-02"
+  },
+  "implement-ae58-w43-1404ed96f": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "1404ed96f",
+   "kuluu_profile": "run-client.py baseline, --timing, --sound --master-volume 0.001",
+   "server": "private local slot 1, --why fishing, shim image xi-survey-shim:73e01519",
+   "host": "laptop, heavily loaded; no timing scored",
    "date": "2027-01-02"
   }
  },

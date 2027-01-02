@@ -65,6 +65,7 @@ pub(super) fn handle(
         own_monster,
         self_race,
         self_act_index,
+        blacklisted,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -146,6 +147,7 @@ pub(super) fn handle(
                     name: self_char_name,
                     heading: self_pos.heading,
                     race: *self_race,
+                    blacklisted,
                 };
                 publish_motion_message(&m, &me, event_tx, name_cache, kind_cache, emote_text);
             }
@@ -378,7 +380,7 @@ fn publish_jump(
 }
 
 /// Publishes one s2c 0x05A: the emote motion and its chat line, or the refusal line of a
-/// refused emote.
+/// refused emote. A listed performer gives neither.
 fn publish_motion_message(
     m: &decode::MotionMes,
     me: &EmoteSelf<'_>,
@@ -391,6 +393,12 @@ fn publish_motion_message(
         if let Some(line) = refused_emote_line(emote_text) {
             let _ = event_tx.send(AgentEvent::ChatLine { line });
         }
+        return;
+    }
+    if name_cache
+        .get(&m.cas_unique_no)
+        .is_some_and(|name| me.blacklisted.contains(name))
+    {
         return;
     }
     let _ = event_tx.send(AgentEvent::EntityEmoted {
@@ -591,6 +599,7 @@ mod tests {
                 name: "Player",
                 heading: 0,
                 race: None,
+                blacklisted: &Default::default(),
             },
             &tx,
             &Default::default(),
@@ -601,5 +610,46 @@ mod tests {
             panic!("no emote event");
         };
         assert_eq!(alter_egos, [0x0100_0F50, 0, 0, 0, 0]);
+    }
+
+    #[test]
+    fn a_listed_performer_gives_no_motion_and_no_line() {
+        const PERFORMER: u32 = 2;
+        let mut blacklisted = super::super::super::blacklisted_names::BlacklistedNames::default();
+        blacklisted.apply_result(&ffxi_proto::blacklist::BlacklistResult {
+            account_id: 1,
+            name: "Listed".into(),
+            outcome: ffxi_proto::blacklist::BlacklistOutcome::Added,
+        });
+        let m = ffxi_proto::decode::MotionMes {
+            cas_unique_no: PERFORMER,
+            tar_unique_no: 0,
+            cas_act_index: 2,
+            tar_act_index: 0,
+            mes_num: 8,
+            param: 0,
+            mode: ffxi_proto::map::emote::mode::ALL,
+            faith: [(0, 0); 5],
+        };
+        let publish = |name: &str| {
+            let (tx, mut rx) = EventSender::channel(4);
+            publish_motion_message(
+                &m,
+                &EmoteSelf {
+                    char_id: 1,
+                    name: "Player",
+                    heading: 0,
+                    race: None,
+                    blacklisted: &blacklisted,
+                },
+                &tx,
+                &std::collections::HashMap::from([(PERFORMER, name.to_string())]),
+                &Default::default(),
+                &mut EmoteTextResolver::new(None),
+            );
+            std::iter::from_fn(|| rx.try_recv().ok()).count()
+        };
+        assert_eq!(publish("listed"), 0);
+        assert_eq!(publish("Other"), 2, "the motion and the line");
     }
 }

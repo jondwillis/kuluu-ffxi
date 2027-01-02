@@ -1368,6 +1368,29 @@ impl ActiveScheduler {
             .map_or_else(|| self.finished(), |tasks| tasks.root_ended())
     }
 
+    /// Whether this run still holds the context of the action that started it: a routine in it has
+    /// a record left to wait through, or a task of its graph is alive. A stage that a record
+    /// started does not hold it, and neither does [`POST_FINISH_TTL_SECS`].
+    pub fn holds_action_context(&self) -> bool {
+        if self.is_looping() {
+            return false;
+        }
+        if self.holds_clock_gate() || self.branches.pending() {
+            return true;
+        }
+        if self.tasks.is_some() {
+            return !self.finished();
+        }
+        let waits_end = self
+            .calls
+            .iter()
+            .filter(|call| self.branches.admitted(&call.guards) == Some(true))
+            .map(|call| call.waits_end_frame)
+            .max()
+            .unwrap_or_else(|| self.waits_end_frame());
+        self.current_frame() < waits_end
+    }
+
     /// Whether the clock of this routine has passed one of its Motion stages.
     pub fn has_played_motion(&self) -> bool {
         self.stages
@@ -1670,6 +1693,14 @@ impl ActiveSchedulers {
     pub fn push(&mut self, mut active: ActiveScheduler) {
         active.stamp_running_instance();
         self.routines.push(active);
+    }
+
+    /// Whether any of these routines still holds an action context
+    /// ([`ActiveScheduler::holds_action_context`]).
+    pub fn holds_action_context(&self) -> bool {
+        self.routines
+            .iter()
+            .any(ActiveScheduler::holds_action_context)
     }
 
     /// Whether the routine instance `instance` runs as an item task graph.

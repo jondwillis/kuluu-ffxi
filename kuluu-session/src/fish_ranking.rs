@@ -6,6 +6,13 @@
 //! the total entry count, the requester's 36-byte own entry and the row bytes.
 //! The client asks for the next offset with c2s 0x04B until it holds
 //! `size_total` row bytes.
+//!
+//! The reference transfer object also bounds the wait
+//! (docs/charts/fish-ranking-transfer-timeout.md): it repeats an unanswered
+//! request, restarts a kind 1 transfer once, and then ends the fetch with
+//! status -1, which the event script reads as "no ranking board".
+
+use std::time::{Duration, Instant};
 
 use ffxi_event::{RankingEntry, RankingReply, RankingRequest};
 
@@ -21,6 +28,20 @@ const TOTAL_ENTRIES_AT: usize = 20;
 const OWN_AT: usize = 24;
 const ROWS_AT: usize = 60;
 const RANKING_KIND: u8 = 2;
+
+/// The request case 1 kind: the only one that pages rows and restarts.
+const LIST_KIND: u8 = 1;
+/// A round with no accepted fragment for this long ends: 450 sixtieths.
+const ROUND_LIMIT: Duration = Duration::from_millis(7500);
+/// The reference repeats or gives up on a request once more than this many
+/// whole seconds of its one-second clock have passed without a reply.
+const REPLY_WAIT_SECS: u64 = 3;
+/// Repeats of one unanswered request: once for a list, never for the others.
+const LIST_RESENDS: u8 = 1;
+/// Restarts of a whole list transfer after a round ends.
+const LIST_RESTARTS: u8 = 1;
+/// The status the reference writes when the transfer fails.
+const STATUS_FAILED: i8 = -1;
 
 /// The chunk size the reference asks for: 0xEC for selector 1, else 0xB4.
 pub fn chunk_size(selector: u8) -> i32 {
@@ -55,6 +76,25 @@ pub enum RankingFragmentOutcome {
     Complete(RankingReply),
 }
 
+/// What the clock asks of the session for a running fetch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RankingTick {
+    Idle,
+    /// Send an unanswered request again, or the first one of a new round.
+    Send(RankingNextRequest),
+    /// No reply came: land this failed reply.
+    Fail(RankingReply),
+}
+
+/// The request whose reply is awaited and the two clocks that bound it.
+#[derive(Debug, Clone, Copy)]
+struct Awaited {
+    request: RankingNextRequest,
+    sent_at: Instant,
+    resends: u8,
+    progress_at: Instant,
+}
+
 /// One Fish Ranking fetch, holding the request parameters and rows so far.
 #[derive(Debug)]
 pub struct FishRankingFetch {
@@ -69,6 +109,8 @@ pub struct FishRankingFetch {
     total_entries: u32,
     own: [u8; ENTRY_LEN],
     rows: Vec<u8>,
+    awaited: Option<Awaited>,
+    restarts: u8,
 }
 
 impl Default for FishRankingFetch {
@@ -85,20 +127,89 @@ impl Default for FishRankingFetch {
             total_entries: 0,
             own: [0; ENTRY_LEN],
             rows: Vec::new(),
+            awaited: None,
+            restarts: 0,
         }
     }
 }
 
 impl FishRankingFetch {
-    /// Begin a fetch for a 0xB3 request case. Any earlier fetch is dropped.
-    pub fn start(&mut self, request: &RankingRequest) {
+    /// Begin a fetch for a 0xB3 request case and return its first request.
+    /// Any earlier fetch is dropped.
+    pub fn start(&mut self, request: &RankingRequest, now: Instant) -> RankingNextRequest {
         *self = Self {
             active: true,
             kind: request.kind,
             selector: request.selector,
             argument: request.argument,
+            restarts: if request.kind == LIST_KIND {
+                LIST_RESTARTS
+            } else {
+                0
+            },
             ..Self::default()
         };
+        self.first_request(now)
+    }
+
+    fn first_request(&mut self, now: Instant) -> RankingNextRequest {
+        let request = RankingNextRequest {
+            command: self.kind,
+            kind: self.kind,
+            selector: self.selector,
+            argument: self.argument,
+            timestamp: 0,
+            size_total: 0,
+            offset: 0,
+            data_size: chunk_size(self.selector),
+        };
+        self.await_reply(request, now);
+        request
+    }
+
+    fn await_reply(&mut self, request: RankingNextRequest, now: Instant) {
+        self.awaited = Some(Awaited {
+            request,
+            sent_at: now,
+            resends: if self.kind == LIST_KIND {
+                LIST_RESENDS
+            } else {
+                0
+            },
+            progress_at: now,
+        });
+    }
+
+    /// Runs the reply clocks of the awaited request.
+    pub fn tick(&mut self, now: Instant) -> RankingTick {
+        let Some(awaited) = self.awaited.as_mut().filter(|_| self.active) else {
+            return RankingTick::Idle;
+        };
+        if now.saturating_duration_since(awaited.progress_at) <= ROUND_LIMIT {
+            if now.saturating_duration_since(awaited.sent_at).as_secs() <= REPLY_WAIT_SECS {
+                return RankingTick::Idle;
+            }
+            if awaited.resends > 0 {
+                awaited.resends -= 1;
+                awaited.sent_at = now;
+                return RankingTick::Send(awaited.request);
+            }
+        }
+        if self.restarts == 0 {
+            return RankingTick::Fail(self.fail());
+        }
+        self.restarts -= 1;
+        self.timestamp = 0;
+        self.size_total = 0;
+        self.received = 0;
+        self.rows.clear();
+        RankingTick::Send(self.first_request(now))
+    }
+
+    fn fail(&mut self) -> RankingReply {
+        self.status = STATUS_FAILED;
+        self.rows.clear();
+        self.finish()
     }
 
     /// Drop the fetch and its buffered rows on cancel, zone change or disconnect.
@@ -111,7 +222,7 @@ impl FishRankingFetch {
     }
 
     /// Applies the body of one s2c 0x04D packet.
-    pub fn on_fragment(&mut self, data: &[u8]) -> RankingFragmentOutcome {
+    pub fn on_fragment(&mut self, data: &[u8], now: Instant) -> RankingFragmentOutcome {
         if !self.active || data.len() < HEADER_LEN {
             return RankingFragmentOutcome::Ignored;
         }
@@ -137,6 +248,10 @@ impl FishRankingFetch {
         if self.received == 0 {
             self.timestamp = timestamp;
             self.size_total = total;
+        } else if command == 1 && timestamp != self.timestamp {
+            // The server also answered a repeated first request. The reference
+            // takes no second first fragment and fails the transfer.
+            return RankingFragmentOutcome::Complete(self.fail());
         } else if timestamp != self.timestamp || total != self.size_total {
             return RankingFragmentOutcome::Ignored;
         }
@@ -187,7 +302,7 @@ impl FishRankingFetch {
         if self.received >= self.size_total {
             return RankingFragmentOutcome::Complete(self.finish());
         }
-        RankingFragmentOutcome::Request(RankingNextRequest {
+        let next = RankingNextRequest {
             command: 2,
             kind: self.kind,
             selector: self.selector,
@@ -196,7 +311,9 @@ impl FishRankingFetch {
             size_total: self.size_total as i32,
             offset: self.received as i32,
             data_size: chunk_size(self.selector),
-        })
+        };
+        self.await_reply(next, now);
+        RankingFragmentOutcome::Request(next)
     }
 
     fn complete_self_only(&mut self, status: i8, data: &[u8]) -> RankingFragmentOutcome {
@@ -232,6 +349,7 @@ impl FishRankingFetch {
 
     fn finish(&mut self) -> RankingReply {
         self.active = false;
+        self.awaited = None;
         let rows = self
             .rows
             .as_chunks::<ENTRY_LEN>()
@@ -300,7 +418,7 @@ mod tests {
     #[test]
     fn two_fragments_join_into_the_own_entry_and_rows() {
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let own = entry("Me", 9, 80);
         let row1 = entry("Alpha", 1, 500);
         let row2 = entry("Beta", 2, 400);
@@ -309,7 +427,7 @@ mod tests {
         rows.extend_from_slice(&row2);
         let first = fragment((1, 1, 77, 72, 0, 36, 2), &own, &rows[..36]);
         assert_eq!(
-            fetch.on_fragment(&first),
+            fetch.on_fragment(&first, Instant::now()),
             RankingFragmentOutcome::Request(RankingNextRequest {
                 command: 2,
                 kind: 1,
@@ -322,9 +440,13 @@ mod tests {
             })
         );
         // A retried first fragment does not repeat its bytes.
-        assert_eq!(fetch.on_fragment(&first), RankingFragmentOutcome::Ignored);
+        assert_eq!(
+            fetch.on_fragment(&first, Instant::now()),
+            RankingFragmentOutcome::Ignored
+        );
         let second = fragment((2, 1, 77, 72, 36, 36, 0), &[0; ENTRY], &rows[36..]);
-        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&second) else {
+        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&second, Instant::now())
+        else {
             panic!("second fragment did not complete");
         };
         assert_eq!(reply.status, 1);
@@ -356,7 +478,7 @@ mod tests {
     #[test]
     fn synthetic_rows_decode_at_the_reference_offsets() {
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let own = distinct_entry("OwnEntry", 8, 111, 9);
         let rows = [
             distinct_entry("Alpha", 0, 1001, 1),
@@ -366,7 +488,8 @@ mod tests {
         let body = fragment((1, 1, 77, 72, 0, 72, 2), &own, &rows);
         assert_eq!(body[24..32], own[..8]);
         assert_eq!(body[60..68], rows[..8]);
-        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&body) else {
+        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&body, Instant::now())
+        else {
             panic!("one-fragment list did not complete");
         };
         assert_eq!(reply.own.contest_rank, 9);
@@ -396,11 +519,11 @@ mod tests {
     #[test]
     fn a_body_that_ends_before_the_rows_does_not_panic() {
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let mut body = fragment((1, 1, 77, 0, 0, 0, 0), &entry("Me", 9, 80), &[]);
         body.truncate(24);
         assert!(matches!(
-            fetch.on_fragment(&body),
+            fetch.on_fragment(&body, Instant::now()),
             RankingFragmentOutcome::Complete(_)
         ));
     }
@@ -410,12 +533,13 @@ mod tests {
         // The server writes four bytes of padding before its entries, so the
         // reference row start holds only part of the sent data.
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let own = entry("Me", 0, 0);
         let row = entry("Alpha", 1, 500);
         let mut body = fragment((1, 1, 0, 36, 0, 36, 1), &own, &row);
         body.truncate(64);
-        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&body) else {
+        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&body, Instant::now())
+        else {
             panic!("one-fragment list did not complete");
         };
         assert_eq!(reply.rows.len(), 0, "row bytes start past the short body");
@@ -426,10 +550,11 @@ mod tests {
     fn self_only_commands_complete_without_rows() {
         for command in [10u8, 11, 12, 13] {
             let mut fetch = FishRankingFetch::default();
-            fetch.start(&request());
+            fetch.start(&request(), Instant::now());
             let own = entry("Me", 7, 80);
             let data = fragment((command, 1, 0, 999, 0, 0, 42), &own, &[]);
-            let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&data) else {
+            let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&data, Instant::now())
+            else {
                 panic!("command {command} did not complete");
             };
             assert_eq!(reply.status, 1);
@@ -443,10 +568,11 @@ mod tests {
     #[test]
     fn negative_status_completes_as_an_error() {
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let own = entry("Me", 0, 0);
         let data = fragment((1, -1, 0, 36, 0, 36, 0), &own, &[]);
-        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&data) else {
+        let RankingFragmentOutcome::Complete(reply) = fetch.on_fragment(&data, Instant::now())
+        else {
             panic!("error reply did not complete");
         };
         assert_eq!(reply.status, -1);
@@ -456,60 +582,180 @@ mod tests {
     #[test]
     fn stale_out_of_order_and_oversized_fragments_are_ignored() {
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let own = entry("Me", 0, 0);
         let row = entry("Alpha", 1, 500);
         // Inactive fetch ignores everything.
         let first = fragment((1, 1, 77, 36, 0, 36, 1), &own, &row);
         let mut idle = FishRankingFetch::default();
-        assert_eq!(idle.on_fragment(&first), RankingFragmentOutcome::Ignored);
+        assert_eq!(
+            idle.on_fragment(&first, Instant::now()),
+            RankingFragmentOutcome::Ignored
+        );
 
         // Wrong kind, short body, bad offset and oversized total.
         let mut wrong_kind = first.clone();
         wrong_kind[2] = 1;
         assert_eq!(
-            fetch.on_fragment(&wrong_kind),
+            fetch.on_fragment(&wrong_kind, Instant::now()),
             RankingFragmentOutcome::Ignored
         );
         assert_eq!(
-            fetch.on_fragment(&first[..19]),
+            fetch.on_fragment(&first[..19], Instant::now()),
             RankingFragmentOutcome::Ignored
         );
         let mut wrong_offset = first.clone();
         wrong_offset[12..16].copy_from_slice(&36i32.to_le_bytes());
         assert_eq!(
-            fetch.on_fragment(&wrong_offset),
+            fetch.on_fragment(&wrong_offset, Instant::now()),
             RankingFragmentOutcome::Ignored
         );
         let mut oversized = first.clone();
         oversized[8..12].copy_from_slice(&((MAX_ROW_BYTES as i32) + 1).to_le_bytes());
         assert_eq!(
-            fetch.on_fragment(&oversized),
+            fetch.on_fragment(&oversized, Instant::now()),
             RankingFragmentOutcome::Ignored
         );
         // Zero size with rows owed would spin.
         let mut zero = first.clone();
         zero[16..20].copy_from_slice(&0i32.to_le_bytes());
-        assert_eq!(fetch.on_fragment(&zero), RankingFragmentOutcome::Ignored);
+        assert_eq!(
+            fetch.on_fragment(&zero, Instant::now()),
+            RankingFragmentOutcome::Ignored
+        );
         assert!(fetch.active());
     }
 
     #[test]
     fn clear_drops_pending_rows_and_chunk_size_follows_selector() {
         let mut fetch = FishRankingFetch::default();
-        fetch.start(&request());
+        fetch.start(&request(), Instant::now());
         let own = entry("Me", 0, 0);
         let row = entry("Alpha", 1, 500);
         let first = fragment((1, 1, 77, 72, 0, 36, 2), &own, &row);
         assert!(matches!(
-            fetch.on_fragment(&first),
+            fetch.on_fragment(&first, Instant::now()),
             RankingFragmentOutcome::Request(_)
         ));
         fetch.clear();
         assert!(!fetch.active());
-        assert_eq!(fetch.on_fragment(&first), RankingFragmentOutcome::Ignored);
+        assert_eq!(
+            fetch.on_fragment(&first, Instant::now()),
+            RankingFragmentOutcome::Ignored
+        );
         assert_eq!(chunk_size(1), 0xec);
         assert_eq!(chunk_size(2), 0xb4);
         assert_eq!(chunk_size(0), 0xb4);
+    }
+
+    fn list_request() -> RankingRequest {
+        RankingRequest {
+            kind: 1,
+            selector: 2,
+            argument: 4,
+        }
+    }
+
+    fn at(start: Instant, millis: u64) -> Instant {
+        start + Duration::from_millis(millis)
+    }
+
+    #[test]
+    fn an_unanswered_list_repeats_restarts_once_and_fails() {
+        let start = Instant::now();
+        let mut fetch = FishRankingFetch::default();
+        let first = fetch.start(&list_request(), start);
+        assert_eq!(fetch.tick(at(start, 3999)), RankingTick::Idle);
+        assert_eq!(fetch.tick(at(start, 4000)), RankingTick::Send(first));
+        assert_eq!(fetch.tick(at(start, 7500)), RankingTick::Idle);
+        assert_eq!(fetch.tick(at(start, 7501)), RankingTick::Send(first));
+        assert_eq!(fetch.tick(at(start, 11501)), RankingTick::Send(first));
+        assert_eq!(fetch.tick(at(start, 15001)), RankingTick::Idle);
+        let RankingTick::Fail(reply) = fetch.tick(at(start, 15002)) else {
+            panic!("the second round did not fail");
+        };
+        assert_eq!(reply.status, -1);
+        assert!(reply.rows.is_empty());
+        assert!(!fetch.active());
+        assert_eq!(fetch.tick(at(start, 30000)), RankingTick::Idle);
+    }
+
+    #[test]
+    fn an_unanswered_own_entry_request_fails_without_a_repeat() {
+        for kind in [10u8, 11, 12, 13] {
+            let start = Instant::now();
+            let mut fetch = FishRankingFetch::default();
+            fetch.start(
+                &RankingRequest {
+                    kind,
+                    selector: 2,
+                    argument: 4,
+                },
+                start,
+            );
+            assert_eq!(fetch.tick(at(start, 3999)), RankingTick::Idle);
+            assert!(matches!(fetch.tick(at(start, 4000)), RankingTick::Fail(_)));
+        }
+    }
+
+    #[test]
+    fn a_reply_after_the_failure_is_ignored() {
+        let start = Instant::now();
+        let mut fetch = FishRankingFetch::default();
+        fetch.start(&list_request(), start);
+        for millis in [4000, 7501, 11501, 15002] {
+            fetch.tick(at(start, millis));
+        }
+        let late = fragment(
+            (1, 1, 77, 36, 0, 36, 1),
+            &entry("Me", 0, 0),
+            &entry("Alpha", 1, 500),
+        );
+        assert_eq!(
+            fetch.on_fragment(&late, at(start, 16000)),
+            RankingFragmentOutcome::Ignored
+        );
+    }
+
+    #[test]
+    fn an_accepted_fragment_restarts_both_clocks() {
+        let start = Instant::now();
+        let mut fetch = FishRankingFetch::default();
+        fetch.start(&list_request(), start);
+        let row = entry("Alpha", 1, 500);
+        let first = fragment((1, 1, 77, 72, 0, 36, 2), &entry("Me", 0, 0), &row);
+        let RankingFragmentOutcome::Request(next) = fetch.on_fragment(&first, at(start, 7000))
+        else {
+            panic!("no continuation");
+        };
+        assert_eq!(fetch.tick(at(start, 10999)), RankingTick::Idle);
+        assert_eq!(fetch.tick(at(start, 11000)), RankingTick::Send(next));
+        let second = fragment((2, 1, 77, 72, 36, 36, 0), &[0; ENTRY], &row);
+        assert!(matches!(
+            fetch.on_fragment(&second, at(start, 12000)),
+            RankingFragmentOutcome::Complete(_)
+        ));
+        assert_eq!(fetch.tick(at(start, 30000)), RankingTick::Idle);
+    }
+
+    /// The stock server answered the repeated first request while the reference
+    /// was paging, and the reference then printed the refusal line.
+    #[test]
+    fn a_second_first_fragment_fails_the_transfer() {
+        let start = Instant::now();
+        let mut fetch = FishRankingFetch::default();
+        fetch.start(&list_request(), start);
+        let own = entry("Me", 0, 0);
+        let row = entry("Alpha", 1, 500);
+        let first = fragment((1, 1, 77, 72, 0, 36, 2), &own, &row);
+        fetch.on_fragment(&first, start);
+        let second_answer = fragment((1, 1, 80, 72, 0, 36, 2), &own, &row);
+        let RankingFragmentOutcome::Complete(reply) =
+            fetch.on_fragment(&second_answer, at(start, 100))
+        else {
+            panic!("a second answer did not fail the transfer");
+        };
+        assert_eq!(reply.status, -1);
+        assert!(reply.rows.is_empty());
     }
 }

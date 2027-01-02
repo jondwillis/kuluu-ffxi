@@ -309,6 +309,17 @@ mod tests {
     }
 
     #[test]
+    fn the_action_context_ends_when_the_last_called_routine_has_waited_its_records() {
+        let mut routines = ActiveSchedulers::one(parent_with_call());
+        // Past the caller's own last record, the called routine still waits.
+        let last = CALL_FRAME + CHILD_STAGE_FRAME - 4;
+        routines.routines[0].elapsed = (last as f32 - 0.5) / ROUTINE_FPS;
+        assert!(routines.holds_action_context());
+        routines.routines[0].elapsed = (last as f32 + 0.5) / ROUTINE_FPS;
+        assert!(!routines.holds_action_context());
+    }
+
+    #[test]
     fn a_stopped_routine_ends_when_it_leaves_its_actor() {
         let mut app = census_app();
         let actor = app
