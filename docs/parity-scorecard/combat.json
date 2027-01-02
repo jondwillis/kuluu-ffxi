@@ -3216,6 +3216,26 @@
    "bead": "kuluu-next-f6s0.67.86.14",
    "evidence": "docs/own-engage-busy-hold-paired-implement-ae58-w2-20270102.json; artifacts/implement-ae58-w2/engage/",
    "identity": "implement-ae58-w2-a38d70d99"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill finish on several targets with two results on a later target: log lines and damage numbers (synthetic 0x028)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic. The reference keeps the first result of each target. Kuluu prints every result and shows the extra number.",
+   "bead": "kuluu-next-dwfc.4.84",
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
+   "identity": "implement-ae58-w29-9df2669e4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill finish on two targets, effect file with one damage callback: when the second target's number shows (synthetic 0x028)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic. The reference shows the second number about 0.4 to 0.6 s after the first, Kuluu about 1.8 s after it. Measured on a loaded host.",
+   "bead": "kuluu-next-dwfc.4.85",
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
+   "identity": "implement-ae58-w29-9df2669e4"
   }
  ]
 }
