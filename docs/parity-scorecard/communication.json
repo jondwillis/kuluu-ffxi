@@ -2215,6 +2215,24 @@
    "bead": "kuluu-next-dwfc.6.5",
    "evidence": "artifacts/implement-2d89/s81/renamecut/sheet.png; artifacts/implement-2d89/s81/renamecut/result.txt; artifacts/implement-2d89/s81/rename/sheet.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List and its deeper lists open on the row where each last stood",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g506: rows 47, 22 and 3 (job list) are kept in both clients.",
+   "bead": "kuluu-next-dwfc.6.32",
+   "evidence": "artifacts/implement-2d89/s87/emotelist-row/sheet.png; artifacts/implement-2d89/s87/emotelist-row/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List: first and last rows",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g621: both clients start at /aim and end at /jump after 50 Down; the first and last twelve rows are equal.",
+   "bead": "kuluu-next-dwfc.6.32",
+   "evidence": "artifacts/implement-2d89/s87/emotelist/sheet.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

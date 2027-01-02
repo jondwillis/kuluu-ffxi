@@ -2192,14 +2192,17 @@
    "family": "npc",
    "scenario": "Event opcode 0xCC case 0x20 opens a window during an event",
    "feature_id": "npc.event-opcode-0xcc-case-0x20-opens-a-wind-144713",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": "2",
    "owner_bead": "kuluu-next-dwfc.3.34",
    "basis": "Static read by implement-2d89-w275 of game 30261102_0 and a static event scan; no client ran",
    "reachability": "!zone 130 then !cs 80 (block 0x10821b7)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event opcode 0xCC case 0x20 opens the key item page during an event"
+   ]
   },
   {
    "family": "npc",

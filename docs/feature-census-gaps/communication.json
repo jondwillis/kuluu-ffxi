@@ -1169,13 +1169,16 @@
    "family": "communication",
    "scenario": "Emote List and its deeper lists open on the row where each last stood",
    "feature_id": "communication.emote-list-and-its-deeper-lists-open-on-39e469",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 3,
    "basis": "Static read of the window (0x10226A70, 0x10226F70, 0x10226980, 0x10222F10). Built, uncompiled.",
    "reachability": "Shared server; close and open the list.",
    "chart": "docs/charts/chat-client-side-lines.md#refusals-of-other-menus",
    "owner_bead": "kuluu-next-dwfc.6.32",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "scorecard_rows": [
+    "communication: Emote List and its deeper lists open on the row where each last stood"
+   ]
   }
  ]
 }

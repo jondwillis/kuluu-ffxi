@@ -1908,6 +1908,15 @@
    "bead": "kuluu-next-0v2r.11",
    "evidence": "artifacts/implement-2d89/s81/chattab/g356_atnames/sheet.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log frame fades out after the last row leaves and fades in with the next line",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g568: out 0.21 s in Kuluu and 0.17 s in the reference, in 0.14 and 0.17 s (between fixed shares of the full strength).",
+   "bead": "kuluu-next-dwfc.6.47",
+   "evidence": "artifacts/implement-2d89/s87/hudtiming3/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

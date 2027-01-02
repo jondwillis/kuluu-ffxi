@@ -197,14 +197,17 @@
    "family": "equipment",
    "scenario": "Equipment set editor: row of the cursor when a slot list opens a second time",
    "feature_id": "equipment.equipment-set-editor-row-of-the-cursor-w-1c93fb",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 3,
    "basis": "Static read of Enter on a slot (0x10136EB0): the page goes to the top and the cursor line stays. Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
    "reachability": "Shared server; open a slot list, move, leave it and open another.",
    "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
    "chart_kuluu": "same",
    "owner_bead": "kuluu-next-dwfc.6.36",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "scorecard_rows": [
+    "equipment: Equipment set editor: row of the cursor when a slot list opens a second time"
+   ]
   },
   {
    "family": "equipment",

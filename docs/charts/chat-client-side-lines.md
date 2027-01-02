@@ -235,7 +235,8 @@ below the maximum and 0x20 at zero, so Kuluu compares the charge count with the 
 - Not read: the two client-side sale steps that also print 109, and "an item in a trade slot".
 
 Emote List rows (file 96, `ROM/327/122.DAT`; texts in file 55676): 32-byte records with the row id, two text entries, the
-id of the row that opens its list, the command word and its argument. `/bell`, `/jobemote` and `/sitchair` have no word
+id of the row that opens its list, the command word and its argument. Record 0 is blank and no list shows it: the
+first list starts at `/aim`. `/bell`, `/jobemote` and `/sitchair` have no word
 and open a list of 25, 22 and 13 rows. Escape returns to the row that opened the list. A row whose 0x11A bit is clear is
 dim. Enter on such a job emote sends it at once, without the target cursor, and with the error sound. Errors 176 and 194
 also play the error sound.

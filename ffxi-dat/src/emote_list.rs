@@ -28,7 +28,8 @@ pub struct EmoteListRow {
     pub argument: String,
 }
 
-/// The rows that a list shows, in file order. A short file ends the rows.
+/// The rows that a list shows, in file order. Record 0 is a blank placeholder that no list shows:
+/// its id stands for the first list. A short file ends the rows.
 pub fn parse_emote_rows(bytes: &[u8]) -> Vec<EmoteListRow> {
     let Some((count, records)) = bytes.split_at_checked(HEADER_LEN) else {
         return Vec::new();
@@ -46,8 +47,9 @@ pub fn parse_emote_rows(bytes: &[u8]) -> Vec<EmoteListRow> {
                 String::from_utf8_lossy(&field[..end]).into_owned()
             };
             let parent = Some(half(6)).filter(|&parent| parent != NO_LIST)?;
+            let id = u8::try_from(half(0)).ok().filter(|&id| id != 0)?;
             Some(EmoteListRow {
-                id: u8::try_from(half(0)).ok()?,
+                id,
                 name: half(2),
                 help: half(4),
                 parent: u8::try_from(parent).ok()?,
@@ -83,9 +85,10 @@ mod tests {
     }
 
     #[test]
-    fn rows_name_their_list_and_command_and_skip_the_unlisted_record() {
-        let mut bytes = 3u32.to_le_bytes().to_vec();
-        bytes.extend(record(0, NO_LIST, "", ""));
+    fn rows_name_their_list_and_command_and_skip_the_records_no_list_shows() {
+        let mut bytes = 4u32.to_le_bytes().to_vec();
+        bytes.extend(record(0, 0, "", ""));
+        bytes.extend(record(5, NO_LIST, "", ""));
         bytes.extend(record(38, 0, "", ""));
         bytes.extend(record(99, 38, "sitchair", "1"));
         bytes.extend(record(1, 0, "past the count", ""));

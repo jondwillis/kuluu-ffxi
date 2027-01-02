@@ -183,7 +183,7 @@
    "family": "effects",
    "scenario": "Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage",
    "feature_id": "effects.routine-colour-stage-clor-on-a-monster-c-a47d6c",
-   "state": "charted 2026-12-27",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 4,
    "basis": "Player caster in dim cave ambient shows no tint in either client (2026-12-27). The reference writes RGB/128 into material ambient, so strong ambient is the case that could show.",
    "reachability": "build/implement-2d89/checks/g577_clor_outdoor.py (--timing pair, own server, synmob 268 in zone 100, Vana 12:00, synthetic provider).",
@@ -200,7 +200,10 @@
     "Server target list and file mapping of mob skill 1456",
     "Measured screen colour"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "effects: Routine colour stage clor on a monster caster outdoors by day: the caster keeps its colour"
+   ]
   },
   {
    "family": "effects",

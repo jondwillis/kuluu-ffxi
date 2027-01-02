@@ -1818,6 +1818,33 @@
    "bead": "kuluu-next-f6s0.24.51",
    "evidence": "artifacts/implement-2d89/s60/f6s0.24.51/sheet.png",
    "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "The Moogle speaks the /bank and /layout lines and the server lines 47, 53 and 57",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g381: the same text, colour and place in both clients; no line at the Delivery Box row and /garden. The script word DIFFERENT comes from its text decoding.",
+   "bead": "kuluu-next-dwfc.3.57",
+   "evidence": "artifacts/implement-2d89/s87/mooglelines/A_bank_kuluu.png; artifacts/implement-2d89/s87/mooglelines/A_bank_ref.png; artifacts/implement-2d89/s87/mooglelines/server_lines.png; artifacts/implement-2d89/s87/mooglelines/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g381: the same line, then the Mog Menu, in both clients. The row of its cursor has its own gap.",
+   "bead": "kuluu-next-dwfc.3.57",
+   "evidence": "artifacts/implement-2d89/s87/mooglelines/B_no_pot_kuluu.png; artifacts/implement-2d89/s87/mooglelines/B_no_pot_ref.png",
+   "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g391: lines 98 and 99 print in both clients and the list stays open; with nine flowerpots placed the chosen one goes to the hand with no line. The script word DIFFERENT comes from its text decoding.",
+   "bead": "kuluu-next-dwfc.3.59",
+   "evidence": "artifacts/implement-2d89/s87/layoutlimit2/A_chosen_kuluu.png; artifacts/implement-2d89/s87/layoutlimit2/A_chosen_ref.png; artifacts/implement-2d89/s87/layoutlimit2/B_chosen_kuluu.png; artifacts/implement-2d89/s87/layoutlimit2/B_chosen_ref.png; artifacts/implement-2d89/s87/layoutlimit2/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

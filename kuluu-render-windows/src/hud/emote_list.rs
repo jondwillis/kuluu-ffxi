@@ -802,6 +802,12 @@ mod tests {
                 .filter(|entry| entry.list == opener.emote_id)
                 .collect::<Vec<_>>()
         };
+        let first: Vec<&str> = entries
+            .iter()
+            .filter(|entry| entry.list == FIRST_LIST)
+            .map(|entry| entry.name.as_str())
+            .collect();
+        assert_eq!((first.len(), first[0]), (51, "/aim"));
         assert_eq!(members("/bell").len(), 25);
         let jobs = members("/jobemote");
         assert_eq!(jobs.len(), 22);

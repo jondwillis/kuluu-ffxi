@@ -233,6 +233,15 @@
    "bead": "kuluu-next-fk50.251",
    "evidence": "artifacts/implement-2d89/s82/childcolour/fit.txt; artifacts/implement-2d89/s82/childcolour/result.txt",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "effects",
+   "scenario": "Routine colour stage clor on a monster caster outdoors by day: the caster keeps its colour",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g615: mob skill 1456 of model 268 in zone 100 at 12:55, film of 0.2 s steps. The fur keeps its colour through the stage in both; ball, rim, ring and burst are the same.",
+   "bead": "kuluu-next-dwfc.33.3",
+   "evidence": "artifacts/implement-2d89/s87/finalheaven/caster.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

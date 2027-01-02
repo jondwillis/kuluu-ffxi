@@ -3417,7 +3417,7 @@
    "family": "content",
    "scenario": "Battlefield time-limit box: shape of the warning pulse inside one second",
    "feature_id": "content.battlefield-time-limit-box-shape-of-the-44b86d",
-   "state": "charted 2026-12-31",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.47",
    "chart": "docs/charts/hud-animation-timing.md#time-limit-warning",
@@ -3425,7 +3425,10 @@
    "chart_kuluu": "same",
    "basis": "Static reading by implement-2d89-w335. Kuluu fell through the whole second; fixed, uncompiled.",
    "reachability": "Injected s2c 0x075 with less than 60 s left; g568_hud_timing.py part A.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "content: Battlefield time-limit box: the digits dip once a second in the warning time"
+   ]
   },
   {
    "family": "content",

@@ -2,14 +2,16 @@
 
 mod area_light;
 pub mod body_anchor;
-mod body_size;
 mod model_ready;
 mod npc;
 mod prop;
 use model_ready::is_fixture_look;
 pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
 use npc::load_mount_file;
-pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
+pub use npc::{
+    load_initialized_npc, load_npc, load_npc_init_look, load_npc_kept_values,
+    load_npc_model_redirect,
+};
 pub use prop::{
     colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors, PropActor,
     PropActorArrives, PropActorColour, PropActorLoad,
@@ -509,10 +511,6 @@ pub struct LoadedActor {
     /// The skeleton reference id the nameplate hangs on: the model's `init` routine sets it with a
     /// [`ffxi_dat::scheduler::StageKind::PlateReference`] stage, else the above-head reference.
     pub plate_reference: u8,
-
-    /// The size that the model's `init` routine sets with a 0x99 stage. It replaces the size
-    /// class of the actor.
-    pub routine_size: Option<f32>,
 
     /// The skeleton's collision spheres, which cloth meshes push their particles out of.
     pub collision_spheres: Vec<ffxi_dat::skel::CollisionSphere>,
@@ -1480,7 +1478,6 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
-        routine_size: None,
         collision_spheres: Vec::new(),
     })
 }
@@ -2132,7 +2129,6 @@ pub fn load_pc_with_sub_model(
             false,
         ),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
-        routine_size: None,
         collision_spheres: Vec::new(),
     })
 }
@@ -5350,7 +5346,6 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
-        routine_size: None,
         collision_spheres: Vec::new(),
     }
 }
@@ -8497,8 +8492,7 @@ pub fn kick_load_actor_tasks(
                     loaded
                 }),
             }?;
-            let scale = body_size::sized_by_routine(&scale_subject, loaded.routine_size)
-                .unwrap_or_else(|| prepared_model_scale(&root, &scale_subject, loaded.cib, rider));
+            let scale = prepared_model_scale(&root, &scale_subject, loaded.cib, rider);
             // The parts read which texture is the environment one, so they come before the take.
             let mut parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, scale);
             let (texture_names, images) =
@@ -12232,7 +12226,6 @@ mod actor_texture_tests {
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
-            routine_size: None,
             collision_spheres: Vec::new(),
         }
     }
@@ -12947,7 +12940,6 @@ mod mesh_dedup_tests {
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
-            routine_size: None,
             collision_spheres: Vec::new(),
         };
         let skel_built = (0..n_parts)
