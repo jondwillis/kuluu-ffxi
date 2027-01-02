@@ -615,9 +615,14 @@ impl LobbyHandle {
     }
 
     /// Sends the 0x28 rename of a rename-required character. On success the
-    /// slot takes the new name here; the reference asks for no roster again
-    /// and logs in next (docs/charts/lobby-rename-required.md).
-    pub async fn rename_character(mut self, char_id: u32, new_name: &str) -> Result<RenameOutcome> {
+    /// slot takes the new name here, and Kuluu asks for no roster again. A
+    /// PlayOnline sign-in reloads its content ID list before this returns.
+    pub async fn rename_character(
+        mut self,
+        auth: &AuthSession,
+        char_id: u32,
+        new_name: &str,
+    ) -> Result<RenameOutcome> {
         let request = build_view_rename(char_id, 0, new_name, &mut self.wire);
         self.view.write_all(&request).await?;
         self.view.flush().await?;
@@ -640,6 +645,9 @@ impl LobbyHandle {
             });
         }
         self.wire.on_key_advancing_reply();
+        if let Some(pol) = &auth.playonline {
+            pol.reload_content_links().await;
+        }
         if let Some(slot) = self.chars.iter_mut().find(|slot| slot.char_id == char_id) {
             slot.name = new_name.to_owned();
             slot.rename_required = false;
@@ -665,6 +673,11 @@ impl LobbyHandle {
             .await
             .context("reading 0x14 delete-char ack on view socket")?;
         self.wire.on_key_advancing_reply();
+        if ack[8] != VIEW_REPLY_ERROR_RESULT {
+            if let Some(pol) = &auth.playonline {
+                pol.reload_content_links().await;
+            }
+        }
 
         let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
         self.data.write_all(&req_a1).await?;
@@ -2122,7 +2135,7 @@ mod tests {
             .unwrap();
         assert!(handle.chars()[0].rename_required);
         let handle = match handle
-            .rename_character(ROSTER_CHAR_ID, "Taken")
+            .rename_character(&auth, ROSTER_CHAR_ID, "Taken")
             .await
             .unwrap()
         {
@@ -2133,7 +2146,7 @@ mod tests {
             RenameOutcome::Renamed(_) => panic!("the taken name must be refused"),
         };
         match handle
-            .rename_character(ROSTER_CHAR_ID, "Newname")
+            .rename_character(&auth, ROSTER_CHAR_ID, "Newname")
             .await
             .unwrap()
         {

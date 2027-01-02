@@ -563,10 +563,17 @@
    "family": "lobby",
    "scenario": "PlayOnline content ID list reload after the rename and race change operations",
    "feature_id": "lobby.playonline-content-id-list-reload-after-e77afc",
-   "state": "open",
+   "state": "charted 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-7m8.27.34",
-   "basis": "Static reading only: the game reloads the list after lobby operations 5 and 6; not observed. Kuluu sends no reload there."
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md: the game reloads after delete, registration, rename (operation 5) and world transfer (operation 6); race change is not a lobby operation. Kuluu adds the reload after rename and delete (kuluu-next-7m8.27.34, uncompiled). Differences read from code, not run: after a failed reload Kuluu keeps the old links and continues, where the game ends the operation with FFXI-3115; Kuluu has no world transfer, which has no trigger in this build.",
+   "chart": "docs/charts/lobby-content-list-reload.md#reload-after-a-roster-operation",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial recorded the reload after a delete, a rename or a transfer.",
+    "The condition that skips stage 20 in operation 3 was not followed."
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

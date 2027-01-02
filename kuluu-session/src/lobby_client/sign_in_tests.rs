@@ -482,6 +482,72 @@ async fn only_a_created_character_reloads_the_content_list() {
 }
 
 #[tokio::test]
+async fn an_accepted_rename_and_a_delete_each_reload_the_content_list() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    )
+    .with_file_sum(Some(0x74F0_058F));
+    let (auth, bodies) = playonline_auth();
+
+    let server_bodies = Arc::clone(&bodies);
+    let server = tokio::spawn(async move {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        serve_playonline_sign_in(&mut view, &mut data).await;
+        let mut rename = [0u8; RENAME_PACKET_SIZE as usize];
+        view.read_exact(&mut rename).await.unwrap();
+        view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
+            .await
+            .unwrap();
+        view.read_exact(&mut rename).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut delete = [0u8; DELETE_CHAR_PACKET_SIZE as usize];
+        view.read_exact(&mut delete).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut char_list = [0u8; IXFF_HEADER_SIZE];
+        data.read_exact(&mut char_list).await.unwrap();
+        // The reload has ended before the character list request.
+        assert_eq!(content_lists(&server_bodies), 3);
+        data.write_all(&charlist_packet(1)).await.unwrap();
+        view.write_all(&chr_info2_packet(&[slot(7, "Other")]))
+            .await
+            .unwrap();
+        (view, data)
+    });
+
+    let handle = client.open(&auth).await.unwrap();
+    assert_eq!(content_lists(&bodies), 1, "the sign-in load");
+    let handle = match handle
+        .rename_character(&auth, ROSTER_CHAR_ID, "Taken")
+        .await
+        .unwrap()
+    {
+        RenameOutcome::Refused { handle, .. } => handle,
+        RenameOutcome::Renamed(_) => panic!("the taken name must be refused"),
+    };
+    assert_eq!(content_lists(&bodies), 1);
+    let handle = match handle
+        .rename_character(&auth, ROSTER_CHAR_ID, "Newname")
+        .await
+        .unwrap()
+    {
+        RenameOutcome::Renamed(handle) => handle,
+        RenameOutcome::Refused { .. } => panic!("the second name must be accepted"),
+    };
+    assert_eq!(content_lists(&bodies), 2);
+    handle
+        .delete_character(&auth, ROSTER_CHAR_ID)
+        .await
+        .unwrap();
+    assert_eq!(content_lists(&bodies), 3);
+    server.await.unwrap();
+}
+
+#[tokio::test]
 async fn a_refused_registration_sends_no_content_list() {
     let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let data = TcpListener::bind("127.0.0.1:0").await.unwrap();

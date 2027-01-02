@@ -338,7 +338,8 @@ enum Job {
     /// The character-select status request, for a content ID linked to a
     /// handle.
     CharacterSelected { content_id: u32 },
-    /// Load the content ID list again, after a new character is registered.
+    /// Load the content ID list again, after a lobby operation that changes the
+    /// roster.
     ReloadContentList(mpsc::Sender<()>),
     /// List the member's messages and take each one into the store.
     ReceiveMessages {
@@ -468,9 +469,9 @@ impl PolSession {
         session
     }
 
-    /// The reload the game makes after it registers a new character, before it
-    /// asks for the character list
-    /// (`docs/playonline-message-rows-implement-ae58-w19-20270102.md`). The reply
+    /// The reload the game makes after it registers, deletes or renames a
+    /// character, before it asks for the character list
+    /// (`docs/charts/lobby-content-list-reload.md`). The reply
     /// replaces the links; a refused or failed reload keeps them. Returns once
     /// the request has ended, so the caller's next request follows it.
     pub async fn reload_content_links(&self) {
