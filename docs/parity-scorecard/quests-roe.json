@@ -786,6 +786,15 @@
    "bead": "kuluu-next-dwfc.6.43",
    "evidence": "artifacts/implement-2d89/s87/bouthold/sheet.png; artifacts/implement-2d89/s87/bouthold/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Missions menu: lit row when it opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g624: closed on Promathia, the menu opens on Promathia again in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

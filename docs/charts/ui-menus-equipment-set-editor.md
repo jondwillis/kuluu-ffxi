@@ -1,6 +1,6 @@
 # Equipment set editor
 
-Static reading of the game build 2026-11-02. No client run.
+Static reading of the game build 2026-11-02. No client run, except where a part says "Observed".
 
 ## Page save, names, Escape, and command errors
 
@@ -25,6 +25,19 @@ Rules:
   A macro-issued line prints only the second.
 - Contents editor help header: `Equipment Sets` (table 13, entry 0xAC).
 
+Observed in both clients (game 30261102_0, zone 230, set 1, rename line opened on `Set001`, then `ABC` typed):
+
+- Escape closes the rename line and the row shows `Set001ABC`. The name is still there after the list is closed and opened again.
+- The help bar title shows the stored name. It reads `Set001` while the line is open and `Set001ABC` after Escape. A name wider than the title box scrolls.
+- The help bar text of the list is `Equipment Set (#1)`.
+- `/equipset`, `/equipset 201`, `/equipset 150` and a second use all print the typed line and `...A command error occurred.` in both clients, here with no page file.
+
+The macro book list does the same (observed in both clients, book 20, `ABC` typed after `Book20`):
+
+- Escape stores `Book20ABC`, which still stands there after the list is closed and opened again.
+- The help bar title keeps `Book20` while the line is open. It takes the new name when the list opens again.
+  Kuluu shows the new name there as soon as it is stored.
+
 Inputs: list page and row, rename text, command argument 1 (number) and argument 2 (`echo`).
 
 Read from:
@@ -37,10 +50,8 @@ Read from:
 
 Unknowns:
 
-- Which key sends the list's cancel message while the rename line has focus, and whether the text-input engine restores the old text on Escape.
 - The characters the text-input engine accepts in its mode 3.
 - Whether a missing `es` file is created before first use.
-- The help header of the set list itself.
 - Whether a forced close (zone change, death, quit) loses the unsaved page; the close method 0x101A82D0 holds no write.
 
 ## Choosing a piece

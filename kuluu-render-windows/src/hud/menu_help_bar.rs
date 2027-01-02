@@ -1197,6 +1197,7 @@ pub fn update_menu_help_bar(
                             l.kind,
                             l.cursor,
                             sources.macro_library.as_deref(),
+                            sources.equipment_sets.as_deref(),
                         ),
                     ) {
                         (Some(content), _) => content,
@@ -1628,14 +1629,6 @@ pub fn update_menu_help_bar(
         ),
         _ => (None, false),
     };
-    let has_line = |bar: &BarContent| !bar.title.is_empty() || !bar.hint.is_empty();
-    if let Some(fade) = empty_fade
-        .as_mut()
-        .filter(|_| content.as_ref().is_some_and(has_line))
-    {
-        fade.end_after_menu();
-    }
-
     let handle = match presented {
         InputMode::Menu(stack)
             if stack
@@ -1650,6 +1643,16 @@ pub fn update_menu_help_bar(
         _ => None,
     };
 
+    let mut content = content;
+    if let Some(fade) = empty_fade.as_mut() {
+        let blank = content
+            .as_ref()
+            .map(|bar| bar.title.is_empty() && bar.hint.is_empty() && handle.is_none());
+        if fade.blank_gone() && blank == Some(true) {
+            content = None;
+        }
+        fade.set_blank(blank);
+    }
     let Some(mut content) = content else {
         if node.display != Display::None {
             node.display = Display::None;
@@ -1777,6 +1780,7 @@ pub struct HelpSources<'w> {
     emote_list: Option<Res<'w, crate::hud::emote_list::EmoteListState>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
     macro_library: Option<Res<'w, crate::hud::macro_bar::MacroLibrary>>,
+    equipment_sets: Option<Res<'w, crate::hud::equip_set::EquipmentSets>>,
     config_page: Option<Res<'w, crate::hud::config_page::ConfigPageHelp>>,
     config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,

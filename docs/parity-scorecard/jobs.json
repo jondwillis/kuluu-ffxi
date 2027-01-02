@@ -807,22 +807,20 @@
   {
    "family": "jobs",
    "scenario": "Blue Magic Set Spells list: colours of (Remove All) and of a set spell",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g586, core colours: (Remove All) (255,255,181) in the reference and (250,205,76) in Kuluu; a set spell (201,255,223) and (114,227,139). A fix is written, not built.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g586 on stage 88: (Remove All) is yellow and the set Venom Shell is green in both clients, also after the list opens again. Under the cursor the reference name looks paler, because its pink cursor bar lies over the text; Kuluu draws the bar behind it. That is within tolerance.",
    "bead": "kuluu-next-dwfc.6.53",
-   "evidence": "artifacts/implement-2d89/s87/bluespells/list-colours.png",
-   "identity": "implement-2d89-a3af4d0f1"
+   "evidence": "artifacts/implement-2d89/s88/bluespells/sheet.png; artifacts/implement-2d89/s88/bluespells/result.txt",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "jobs",
    "scenario": "Blue Magic list: the Options box opens on the row where it last stood",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g586, visits 3 and 4: the reference's box opens on Manual and then on Set Spells, the rows last used; Kuluu's opens on Auto each time.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g625 on stage 88: the box opens on Set Spells, left there by the check before; closed on Auto, it opens on Auto again, in both clients.",
    "bead": "kuluu-next-dwfc.6.54",
-   "evidence": "artifacts/implement-2d89/s87/bluespells3/sheet.png; artifacts/implement-2d89/s87/bluespells3/result.txt",
-   "identity": "implement-2d89-a3af4d0f1"
+   "evidence": "artifacts/implement-2d89/s88/menurows2/sheet.png; artifacts/implement-2d89/s88/menurows2/result.txt",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "jobs",
@@ -832,6 +830,15 @@
    "bead": "kuluu-next-dwfc.6.53",
    "evidence": "artifacts/implement-2d89/s87/bluespells3/sheet.png; artifacts/implement-2d89/s87/bluespells3/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Spell lists except Blue Magic: the Options box opens on the row where it last stood, in any of these lists",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g625 on stage 88: closed on Manual in White Magic, the box opens on Manual in White Magic and in Black Magic, in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows2/sheet.png; artifacts/implement-2d89/s88/menurows2/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

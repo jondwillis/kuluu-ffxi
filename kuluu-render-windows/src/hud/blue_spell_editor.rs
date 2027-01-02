@@ -21,6 +21,7 @@ use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
 use crate::hud::catalogue_menu::spawn_prepared;
 use crate::hud::chrome::{menu_frame, spawn_title_row, TitlePlace};
 use crate::hud::item_screen::DETAIL_LINE_PX;
+use crate::hud::item_ui::{EQUIPPED, REMOVE_ALL};
 use crate::hud::list_view::{self, row_label_layout, ScrollGripKey};
 use crate::hud::menu_cell_art::MenuCellArtPlugin;
 use crate::hud::menu_field::{self, MenuFieldPlugin};
@@ -686,9 +687,9 @@ fn choice_rows(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons, act
                 menu_field::spawn_cursor_row_parts(entry, lit);
                 icons.spawn(entry, line.icon);
                 let color = if row == REMOVE_ALL_ROW {
-                    theme::WARN
+                    REMOVE_ALL
                 } else if line.set {
-                    theme::GOOD
+                    EQUIPPED
                 } else if line.above_level {
                     theme::MUTED
                 } else if !line.enabled {
@@ -1033,7 +1034,7 @@ mod tests {
             .collect();
         let types = texts.iter().filter(|(text, _)| text.starts_with("Type"));
         assert_eq!(types.count(), 1);
-        assert!(texts.contains(&("(Remove All)".to_owned(), theme::WARN)));
+        assert!(texts.contains(&("(Remove All)".to_owned(), REMOVE_ALL)));
         let spells = texts.iter().filter(|(text, _)| text == "Venom Shell");
         assert_eq!(
             spells.count(),

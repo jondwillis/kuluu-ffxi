@@ -667,15 +667,6 @@ pub(super) fn publish_magic_sort_pages(
             let cursor = selected_cursor(mode, MenuRoute::Magic, page);
             let (title, rows) = match kind {
                 MagicSortPage::Options => {
-                    let last_option = if category == MagicCategory::Blue {
-                        2
-                    } else {
-                        1
-                    };
-                    if matches!(mode, Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == MenuKind::Provided {route:MenuRoute::Magic,page}))
-                    {
-                        state.sort.option = cursor.min(last_option);
-                    }
                     let mut options = vec![
                         row(
                             1,

@@ -446,12 +446,31 @@
   {
    "family": "macros",
    "scenario": "Macro book name line: Escape stores the typed name, and the title box keeps the old name while typing",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g617: the reference keeps Book20ABC after Escape and after the list opens again; Kuluu drops the text, and its title follows the typing. A fix is written, not built.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g617 on stage 88: the title box keeps Book20 while ABC is typed, and Escape stores Book20ABC, which stays when the list opens again, in both clients. The title box right after Escape has its own row.",
    "bead": "kuluu-next-f6s0.103",
-   "evidence": "artifacts/implement-2d89/s87/bookname/names.png; artifacts/implement-2d89/s87/bookname/result.txt",
-   "identity": "implement-2d89-a3af4d0f1"
+   "evidence": "artifacts/implement-2d89/s88/bookname/sheet.png; artifacts/implement-2d89/s88/bookname/result.txt",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macros menu: lit row when it opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g624: closed from Edit Equip. Set, the menu opens on Edit Equip. Set after two zone changes in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro book name line: title box right after Escape stores a new name",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. After Escape the book row shows Book20ABC in both. The reference title box still shows Book20 until the list opens again (g617, two runs); its equipment set list updates the title at once (g316). Kuluu updates both titles at once and does not copy the stale text.",
+   "bead": "kuluu-next-f6s0.103",
+   "evidence": "artifacts/implement-2d89/s88/bookname/sheet.png; artifacts/implement-2d89/s88/bookname/result.txt; artifacts/implement-2d89/s87/bookname/after_escape_ref.png",
+   "identity": "implement-2d89-4073231b1",
+   "intent": "reference-defect"
   }
  ]
 }

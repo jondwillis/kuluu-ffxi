@@ -43,6 +43,7 @@ impl Plugin for MagicMenuPlugin {
         // exist even when the feedback presenter is omitted.
         app.add_message::<crate::view_native::command_feedback::CommandFeedbackEmitted>();
         add_sort_navigation(app);
+        MenuRowMemoryPlugin::ensure(app);
         app.world_mut()
             .resource_mut::<MenuProviders>()
             .register(MenuRoute::Magic, MAGIC)

@@ -1526,6 +1526,15 @@ impl MenuStack {
             .then(|| self.equipment_item_cursor())
     }
 
+    /// Puts the storage list page at the top and keeps the cursor on its line of the window.
+    pub fn top_equipment_items(&mut self) {
+        let line = self
+            .equipment_item_cursor()
+            .saturating_sub(self.equipment_viewport.start);
+        self.equipment_viewport.start = 0;
+        self.set_equipment_item_cursor(line);
+    }
+
     /// Shows the storage list page at `start` with the cursor on `cursor`, as a held scroll grip
     /// asks.
     pub fn drag_equipment_items(&mut self, start: usize, cursor: usize) {

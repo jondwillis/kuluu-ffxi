@@ -577,22 +577,21 @@ fn nav_step(key: &Key, bindings: &Bindings) -> (i32, i32) {
 }
 
 /// Typing into a set row, after its old name as the reference showed it.
-/// Enter keeps the text, or the numbered name when it is empty; Escape keeps
-/// the old name (unobserved).
+/// Enter and Escape both store the text, or the numbered name when it is empty
+/// (docs/charts/ui-menus-equipment-set-editor.md).
 fn name_key(key: &Key, bindings: &Bindings, sets: &mut EquipmentSets) {
     let Some((set, mut text)) = sets.naming.take() else {
         return;
     };
-    if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
+    if bindings.matches_logical_outside_text(Action::NavConfirm, key)
+        || bindings.matches_logical_outside_text(Action::NavCancel, key)
+    {
         let name = if text.is_empty() {
             default_name(usize::from(set))
         } else {
             text
         };
         sets.rename(set, name);
-        return;
-    }
-    if bindings.matches_logical_outside_text(Action::NavCancel, key) {
         return;
     }
     match key {
@@ -968,6 +967,19 @@ mod tests {
         tap(&mut app, Key::Enter);
         assert_eq!(sets(&app).get(0).unwrap().name, "Set001Heal and ");
         assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+    }
+
+    #[test]
+    fn escape_stores_the_typed_set_name() {
+        let mut app = app_at(MenuKind::EquipSets { page: 0 });
+        for (typed, stored) in [("Set001ABC", "Set001ABC"), ("", "Set001")] {
+            app.world_mut().resource_mut::<EquipmentSets>().naming = Some((0, typed.into()));
+            tap(&mut app, Key::Escape);
+            let sets = app.world().resource::<EquipmentSets>();
+            assert_eq!(sets.naming, None);
+            assert_eq!(sets.get(0).unwrap().name, stored);
+            assert_eq!(top(&app).0, MenuKind::EquipSets { page: 0 });
+        }
     }
 
     #[test]

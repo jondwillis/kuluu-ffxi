@@ -1179,6 +1179,30 @@
    "scorecard_rows": [
     "communication: Emote List and its deeper lists open on the row where each last stood"
    ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Communication menu: lit row when it opens again after a close on another row",
+   "feature_id": "communication.communication-menu-lit-row-when-it-opens-e40b15",
+   "state": "scored 2027-01-02 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition commenu has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
+   "scorecard_rows": [
+    "communication: Communication menu: lit row when it opens again"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List rows (To List, Messages, Online Stat): lit row when they open again after a close on another row",
+   "feature_id": "communication.friend-list-rows-to-list-messages-online-296fa5",
+   "state": "scored 2027-01-02 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition flistmai has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
+   "scorecard_rows": [
+    "communication: Friend List rows: lit row when they open again"
+   ]
   }
  ]
 }

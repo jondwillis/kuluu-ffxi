@@ -126,12 +126,17 @@ const SELECT_STORAGE: &str = "Select a form of storage.";
 const EQUIP_SETS_EDITOR_TITLE: &str = "Equipment Sets";
 
 /// Settled reference help-bar (title, text) for the macro kinds. `library`
-/// supplies the book names; without it the rows show "BookNN".
+/// supplies the book names; without it the rows show "BookNN". `sets` supplies the stored set names.
 pub fn macro_help(
     kind: MenuKind,
     cursor: usize,
     library: Option<&crate::hud::macro_bar::MacroLibrary>,
+    sets: Option<&super::equip_set::EquipmentSets>,
 ) -> Option<(String, String)> {
+    let set_name = |set: u8| {
+        sets.and_then(|sets| sets.get(set))
+            .map_or_else(|| set_label(set), |stored| stored.name.clone())
+    };
     let label = macro_entries(kind)
         .and_then(|rows| rows.get(cursor))
         .copied()
@@ -146,19 +151,18 @@ pub fn macro_help(
                 _ => "",
             },
         ),
+        // A name that is being typed shows here only once it is stored
+        // (docs/charts/ui-menus-equipment-set-editor.md).
         MenuKind::MacroBooks { page } => {
             let book = list_index(page, cursor);
             let title = match library {
-                Some(lib) => match &lib.naming {
-                    Some((named, text)) if *named == book => ffxi_proto::text::display(text),
-                    _ => lib.book_label(book),
-                },
+                Some(lib) => lib.book_label(book),
                 None => label.to_string(),
             };
             Some((title, format!("Macro Book (#{})", usize::from(book) + 1)))
         }
         MenuKind::EquipSets { page } => Some((
-            label.to_string(),
+            set_name(list_index(page, cursor)),
             format!(
                 "Equipment Set (#{})",
                 page as usize * PAGE_ROWS + cursor + 1
@@ -176,7 +180,7 @@ pub fn macro_help(
             },
         ),
         MenuKind::EquipSetOptions { set } => titled(
-            &set_label(set),
+            &set_name(set),
             match label {
                 "Edit" => "Edit this equipment set.",
                 "Change Name" => "Name this equipment set.",
@@ -208,7 +212,7 @@ pub fn macro_help(
                 EquipSetAsk::Delete => equip_set_option::DELETE,
                 EquipSetAsk::UseCurrent => equip_set_option::USE_CURRENT,
             };
-            macro_help(MenuKind::EquipSetOptions { set }, row, library)
+            macro_help(MenuKind::EquipSetOptions { set }, row, library, sets)
         }
         MenuKind::MacroBookConfirm { book, ask } => {
             use super::macro_editor::MacroBookAsk;
@@ -216,7 +220,7 @@ pub fn macro_help(
                 MacroBookAsk::Paste => 3,
                 MacroBookAsk::Delete => 4,
             };
-            macro_help(MenuKind::MacroBookOptions { book }, row, library)
+            macro_help(MenuKind::MacroBookOptions { book }, row, library, sets)
         }
         _ => None,
     }
@@ -333,31 +337,58 @@ mod tests {
     }
 
     #[test]
+    fn a_renamed_set_heads_the_help_bar() {
+        use crate::hud::equip_set::EquipmentSets;
+        let mut sets = EquipmentSets::default();
+        sets.rename(21, "Set022ABC".into());
+        sets.naming = Some((21, "typing".into()));
+        let title = |kind, row| macro_help(kind, row, None, Some(&sets)).unwrap().0;
+        assert_eq!(title(MenuKind::EquipSets { page: 1 }, 1), "Set022ABC");
+        assert_eq!(title(MenuKind::EquipSetOptions { set: 21 }, 0), "Set022ABC");
+        assert_eq!(title(MenuKind::EquipSets { page: 1 }, 2), "Set023");
+    }
+
+    #[test]
+    fn a_book_name_heads_the_help_bar_only_once_it_is_stored() {
+        let mut library = crate::hud::macro_bar::MacroLibrary {
+            naming: Some((19, "Book20ABC".into())),
+            ..Default::default()
+        };
+        let title = |library: &_| {
+            let books = MenuKind::MacroBooks { page: 0 };
+            macro_help(books, 19, Some(library), None).unwrap().0
+        };
+        assert_eq!(title(&library), "Book20");
+        library.rename_book(19, "Book20ABC".into());
+        assert_eq!(title(&library), "Book20ABC");
+    }
+
+    #[test]
     fn help_matches_the_settled_reference_bar() {
         assert_eq!(
-            macro_help(MenuKind::MacroBooks { page: 0 }, 19, None),
+            macro_help(MenuKind::MacroBooks { page: 0 }, 19, None, None),
             Some(("Book20".into(), "Macro Book (#20)".into()))
         );
         assert_eq!(
-            macro_help(MenuKind::EquipSets { page: 9 }, 19, None),
+            macro_help(MenuKind::EquipSets { page: 9 }, 19, None, None),
             Some(("Set200".into(), "Equipment Set (#200)".into()))
         );
         assert_eq!(
-            macro_help(MenuKind::EquipSetOptions { set: 199 }, 5, None),
+            macro_help(MenuKind::EquipSetOptions { set: 199 }, 5, None, None),
             Some((
                 "Set200".into(),
                 "Overwrite this set with the equipment you are currently wearing.".into()
             ))
         );
         assert_eq!(
-            macro_help(MenuKind::Macros, 1, None),
+            macro_help(MenuKind::Macros, 1, None, None),
             Some((MACRO_HELP_TITLE.into(), "Edit equipment sets.".into()))
         );
     }
 
     #[test]
     fn the_piece_list_asks_for_an_item_and_the_grid_names_its_slot() {
-        let help = |kind| macro_help(kind, 0, None).unwrap().1;
+        let help = |kind| macro_help(kind, 0, None, None).unwrap().1;
         assert_eq!(
             help(MenuKind::EquipSetPiece { set: 0, slot: 0 }),
             "Select an item."
@@ -376,7 +407,7 @@ mod tests {
 
     #[test]
     fn the_set_editor_levels_are_titled_equipment_sets_and_options_keeps_the_set() {
-        let title = |kind| macro_help(kind, 0, None).unwrap().0;
+        let title = |kind| macro_help(kind, 0, None, None).unwrap().0;
         for kind in [
             MenuKind::EquipSetEdit { set: 0 },
             MenuKind::EquipSetPiece { set: 0, slot: 0 },

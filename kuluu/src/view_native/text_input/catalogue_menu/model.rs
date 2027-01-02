@@ -271,7 +271,6 @@ impl MagicState {
 
 #[derive(Default, Clone, PartialEq)]
 pub(super) struct MagicSortState {
-    pub(super) option: usize,
     pub(super) picked: Option<u16>,
     // Placement retains cached Cost; row changes and browse activation refresh it.
     pub(super) cost: Option<u16>,

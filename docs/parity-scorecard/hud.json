@@ -950,6 +950,15 @@
    "bead": "kuluu-next-4sugy",
    "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/w_sheet.png",
    "identity": "implement-ae58-w5-9df2669e4"
+  },
+  {
+   "family": "hud",
+   "scenario": "Region Info menu: lit row when it opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g624: closed on Campaign, the menu opens on Campaign again in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

@@ -1,6 +1,7 @@
-//! The empty bar over a party member pick, over the full-screen log, and after
-//! a menu closes to the world. It holds, then fades out with the frames that
-//! follow the help bar, and does not return while the same view stays open.
+//! The bar while it has no text: under a question, over a party member pick, over
+//! the full-screen log, and after a menu closes to the world. It holds, then fades
+//! out with the frames that follow the help bar, and does not return while the same
+//! view stays open.
 //! It fades back in when that view ends.
 //! In the pick, a cursor move during the hold starts the fade at once
 //! (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
@@ -41,6 +42,8 @@ enum EmptyView {
     /// The world or an event line, just after a menu with a bar closed. An event map
     /// counts as closed when its close starts.
     LeftMenu,
+    /// Any other view whose bar has no text, such as a side-by-side question.
+    Blank,
 }
 
 impl EmptyView {
@@ -76,6 +79,8 @@ pub struct EmptyBarFade {
     /// A key handler can close that menu later in the same frame, before the bar updates.
     in_menu: bool,
     bar_shown: bool,
+    /// Whether the last content of the bar had no text.
+    blank: bool,
 }
 
 impl EmptyBarFade {
@@ -92,7 +97,11 @@ impl EmptyBarFade {
             return;
         };
         let same_kind = |clock: &&mut EmptyClock| {
-            std::mem::discriminant(&clock.view) == std::mem::discriminant(&view)
+            // A bar that stays blank keeps its clock. The flag is from the last frame, so a
+            // line that this frame brings still finds the level to come back from.
+            view == EmptyView::Blank
+                || (clock.view, view) == (EmptyView::Blank, EmptyView::LeftMenu)
+                || std::mem::discriminant(&clock.view) == std::mem::discriminant(&view)
         };
         let Some(clock) = self.clock.as_mut().filter(same_kind) else {
             self.returning = None;
@@ -150,11 +159,23 @@ impl EmptyBarFade {
         self.in_menu && self.bar_shown || self.holds_after_menu()
     }
 
-    /// Ends the hold after a menu, because the bar has a line to show again.
-    pub fn end_after_menu(&mut self) {
-        if self.left_menu() {
+    /// Takes whether the bar stands blank, or `None` when the view has no bar. Text ends the hold
+    /// after a menu and the clock of a blank bar.
+    pub fn set_blank(&mut self, blank: Option<bool>) {
+        self.blank = blank == Some(true);
+        let clock = self.clock.as_ref().map(|clock| clock.view);
+        if blank == Some(false) && matches!(clock, Some(EmptyView::LeftMenu | EmptyView::Blank)) {
             self.end_view();
         }
+    }
+
+    /// Whether a blank bar outside the other empty views has faded out.
+    pub fn blank_gone(&self) -> bool {
+        let blank = self
+            .clock
+            .as_ref()
+            .is_some_and(|clock| clock.view == EmptyView::Blank);
+        blank && self.gone()
     }
 
     pub fn gone(&self) -> bool {
@@ -194,7 +215,9 @@ pub(super) fn advance_empty_fade(
         };
         stands.then_some(EmptyView::LeftMenu)
     };
-    let view = EmptyView::of(&mode).or_else(left_menu);
+    let view = EmptyView::of(&mode)
+        .or_else(left_menu)
+        .or_else(|| fade.blank.then_some(EmptyView::Blank));
     fade.advance(view, time.delta_secs());
 }
 

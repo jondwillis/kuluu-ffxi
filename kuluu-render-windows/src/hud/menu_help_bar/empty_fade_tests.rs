@@ -7,7 +7,9 @@ use std::time::Duration;
 
 use bevy::prelude::*;
 use kuluu_render_ui::input_mode::{InputMode, MenuStack, PassiveCursorState};
-use kuluu_render_ui::menu_nav::{PartyMemberPick, PartyPickAction};
+use kuluu_render_ui::menu_nav::{
+    LevelSyncQuestion, LevelSyncState, PartyMemberPick, PartyPickAction,
+};
 
 use super::tests::{help_texts, ordinary_help_fixture};
 use super::{MenuHelpBar, MenuHelpCaption};
@@ -142,6 +144,32 @@ fn a_closed_menu_leaves_the_empty_bar_over_the_world_for_the_hold() {
         tick(&mut app, 0.4);
         assert!(!shown(&mut app));
     }
+}
+
+/// A side-by-side question blanks the bar, which then fades as over the log
+/// (docs/charts/hud-animation-timing.md#empty-help-bar).
+#[test]
+fn a_question_with_no_help_fades_the_bar_and_text_brings_it_back() {
+    let mut app = ordinary_help_fixture();
+    let mut stack = MenuStack::root();
+    stack.level_sync = Some(Box::new(LevelSyncState {
+        cursor: 0,
+        question: Some(LevelSyncQuestion::new("Member".into(), true)),
+        submit: false,
+        zone_generation: 0,
+    }));
+    app.insert_resource(InputMode::Menu(stack));
+    tick(&mut app, 0.0);
+    tick(&mut app, 0.0);
+    tick(&mut app, 3.0);
+    assert!(shown(&mut app));
+    tick(&mut app, 0.4);
+    assert!(!shown(&mut app));
+    tick(&mut app, 5.0);
+    assert!(!shown(&mut app), "it does not return by itself");
+    app.insert_resource(InputMode::Menu(MenuStack::root()));
+    tick(&mut app, 0.0);
+    assert!(shown(&mut app));
 }
 
 /// The key handler runs between the clock and the bar update of one frame.

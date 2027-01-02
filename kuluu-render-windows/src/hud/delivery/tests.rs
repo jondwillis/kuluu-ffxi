@@ -1219,6 +1219,22 @@ fn every_receive_focus_has_its_help() {
     assert_eq!(screen.parcel_prompt, None);
 }
 
+#[test]
+fn a_parcel_question_leaves_only_the_parcels_cell_tinted() {
+    let mut screen = DeliveryScreenState::default();
+    screen.open(DeliveryBoxNo::Incoming);
+    screen.last_in_slot = 2;
+    screen.focus = DeliveryFocus::RejectBtn;
+    let tinted = |screen: &DeliveryScreenState, id| {
+        frame_state(id, false, tinted_focus(screen), false, None).1
+    };
+    let button = FrameId::Button(BtnId::Reject);
+    assert!(tinted(&screen, button));
+    screen.ask_return();
+    assert!(!tinted(&screen, button));
+    assert!(tinted(&screen, FrameId::Cell(2)));
+}
+
 /// Return dims for an auction-house parcel while the cursor is on the
 /// buttons, keeps its cursor and help, and draws plain from the grid and
 /// for any other sender.

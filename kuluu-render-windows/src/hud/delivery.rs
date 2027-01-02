@@ -1758,7 +1758,7 @@ pub(crate) fn update_delivery_screen(
         let (visible, mut focused) = frame_state(
             tag.0,
             outgoing,
-            focus,
+            tinted_focus(&screen),
             screen
                 .selector
                 .as_ref()
@@ -1910,6 +1910,15 @@ fn focused_slot(screen: &DeliveryScreenState) -> Option<usize> {
             Some(screen.last_in_slot)
         }
         _ => None,
+    }
+}
+
+/// The focus that the cells show. Under a Return or Drop question the button is plain again and
+/// only the parcel's cell stays tinted (docs/charts/delivery-parcel-question.md).
+fn tinted_focus(screen: &DeliveryScreenState) -> DeliveryFocus {
+    match screen.parcel_prompt {
+        Some(_) => DeliveryFocus::Slot(screen.last_in_slot),
+        None => screen.focus,
     }
 }
 

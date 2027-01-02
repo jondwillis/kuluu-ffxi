@@ -362,6 +362,9 @@ fn extdata_text(
 /// Equipped items' list rows and detail titles (glyph core).
 pub const EQUIPPED: Color = Color::srgb_u8(150, 245, 170);
 
+/// A "(Remove All)" row (docs/stage41-check-implement-d433-w250-20261227.json).
+pub const REMOVE_ALL: Color = Color::srgb_u8(255, 255, 177);
+
 /// Temporary items' list rows: a light salmon glyph core, about
 /// (255, 205, 172) in the reference Items window (docs/items-window-observations.md).
 pub const TEMPORARY: Color = Color::srgb_u8(255, 205, 172);
