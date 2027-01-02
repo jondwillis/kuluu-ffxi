@@ -3461,6 +3461,17 @@ impl EventVm {
         self.for_each_child_vm(&mut land);
     }
 
+    /// Whether the cancel input is dead because the event waits for a server
+    /// answer: a pending tag, or a World Pass reply (scorecard npc "Event wait
+    /// with no server reply: World Pass request (0x87, 0x88)"). The 0x8C and
+    /// 0xB3 reply holds are not included: neither an observation nor a
+    /// reference gate decides what Escape does there.
+    pub fn held_for_server_reply(&self) -> bool {
+        self.pending_tag().is_some()
+            || self.world_pass_reply_held()
+            || self.any_child_vm(EventVm::world_pass_reply_held)
+    }
+
     /// Snapshot a pending server tag without retaining a queued task.
     /// The host owns transport submission and acknowledgement.
     pub fn pending_tag(&self) -> Option<PendingTag> {
@@ -3564,12 +3575,13 @@ impl EventVm {
 
     /// A fresh press of the event cancel input, logical binding 15.
     /// The next owner [`Self::step`] reads it after the actor pass and drops it.
-    /// While a server tag holds the event, the press is dropped at once: the
-    /// reference ignores Escape until the update is acknowledged
+    /// While the event is [held for a server
+    /// reply](Self::held_for_server_reply), the press is dropped at once: the
+    /// reference ignores Escape until the answer arrives
     /// (`docs/parity-scorecard/npc.json` "NPC event with an unacknowledged
     /// update: Escape").
     pub fn press_cancel_input(&mut self) {
-        if self.pending_tag().is_some() {
+        if self.held_for_server_reply() {
             return;
         }
         if !self.dismiss_ranking_window() {
@@ -3590,21 +3602,22 @@ impl EventVm {
 
     /// The late input branch after the actor pass.
     /// It reads the input only for an active event with cancellation enabled,
-    /// bootstrap ready, no message open and no pending server tag. A press
+    /// bootstrap ready, no message open and no
+    /// [server reply hold](Self::held_for_server_reply). A press
     /// cancels from any phase and consumes a stored server cancellation.
-    /// Without a press nothing changes. A pending tag drops the press.
+    /// Without a press nothing changes. A reply hold drops the press.
     /// Specification: `docs/event-external-provider-observations.json`,
     /// `late_input_cancellation`.
     fn apply_cancel_input(&mut self) {
         let pressed = std::mem::take(&mut self.cancel_input);
         let staged = self.staged_bootstrap.is_some() || self.dispatch_gate == DispatchGate::Held;
-        let pending_tag = self.pending_tag().is_some();
+        let reply_held = self.held_for_server_reply();
         let mut signals = self.event_signals.lock().unwrap();
         let queried = signals.completion.active
             && signals.cancel_enable.allows_late_query()
             && signals.message_open == MESSAGE_OPEN_NONE
             && !staged
-            && !pending_tag;
+            && !reply_held;
         if pressed {
             tracing::debug!(
                 queried,
@@ -3613,7 +3626,7 @@ impl EventVm {
                 bootstrap_ready = signals.cancel_enable.bootstrap_ready(),
                 message_open = signals.message_open,
                 staged,
-                pending_tag,
+                reply_held,
                 "event cancel input read after the actor pass"
             );
         }

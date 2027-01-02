@@ -2642,6 +2642,17 @@
    "reachability": "LSB trial/private",
    "confidence": "exists",
    "feature_id": "npc.event-reply-lost"
+  },
+  {
+   "family": "npc",
+   "scenario": "Escape during a recipe or Fish Ranking reply wait: ignored or cancels",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-zdd.172",
+   "basis": "kuluu-next-zdd.170; static read of the reference late cancel branch reads no reply flag",
+   "reachability": "LSB trial/private",
+   "confidence": "exists",
+   "feature_id": "npc.event-reply-lost"
   }
  ]
 }

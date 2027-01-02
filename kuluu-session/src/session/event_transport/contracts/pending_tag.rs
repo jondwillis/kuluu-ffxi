@@ -1,9 +1,8 @@
 use super::*;
 
-/// Both cancel drives wait and send no EVENT_END while a tag is held.
-fn assert_cancel_held(host: &mut Host) {
+/// Both cancel drives wait and send no EVENT_END.
+fn assert_cancel_ignored(host: &mut Host) {
     for drive in [Drive::Cancel, Drive::BackCancel] {
-        assert!(host.dialog.has_pending_tag());
         let step = host.step(drive);
         assert!(matches!(step.advance, Advance::Waiting));
         assert!(step.completion.is_none());
@@ -28,7 +27,9 @@ async fn cancel_waits_for_the_pending_tag() {
         FARE,
     )
     .await;
-    assert_cancel_held(&mut host);
+    assert!(host.dialog.has_pending_tag());
+    assert_cancel_ignored(&mut host);
+    assert!(host.dialog.has_pending_tag());
     let body = map::event_position_wire::EVENT_RECV_PENDING.to_le_bytes();
     let release = framing::SubPacket {
         opcode: map::s2c::EVENTUCOFF,
@@ -94,4 +95,39 @@ async fn cancel_input_waits_for_the_pending_tag() {
         }
     }
     assert!(ended, "Escape cancels after the ack");
+}
+
+/// A World Pass poll has no pending tag. Escape leaves it held, and the late
+/// s2c 0x059 reply resumes the event.
+#[tokio::test]
+async fn cancel_waits_for_the_world_pass_reply() {
+    const OP_FRIENDPASS: u8 = 0x87;
+    const RESUME_TICKS: usize = 4;
+    let mut program = vec![OP_FRIENDPASS, 0, OP_FRIENDPASS, 1];
+    message(&mut program, 0);
+    program.push(OP_EXECEND);
+    let mut host = Host::new(
+        EventDat {
+            blocks: vec![block(program, vec![0])],
+        },
+        FARE,
+    )
+    .await;
+    assert!(!host.dialog.has_pending_tag());
+    assert_cancel_ignored(&mut host);
+    assert!(host.dialog.press_cancel_input());
+    for _ in 0..RESUME_TICKS {
+        assert!(matches!(
+            host.step(Drive::Tick(0.0)).advance,
+            Advance::Waiting
+        ));
+    }
+    assert!(host.dialog.active_end().is_some());
+    host.dialog
+        .apply_world_pass_reply(&ffxi_event::WorldPassReply::default());
+    let mut shown = false;
+    for _ in 0..RESUME_TICKS {
+        shown = shown || matches!(host.step(Drive::Tick(0.0)).advance, Advance::Frame(_));
+    }
+    assert!(shown, "the late reply resumes the dialog");
 }

@@ -968,11 +968,11 @@ impl DialogSession {
     ) -> Advance {
         use crate::session::event_transport::Drive;
         match drive {
-            // With an event update sent and not yet released, the reference
-            // ignores Escape and shows its menu again when the reply arrives
+            // While the event waits for a server answer, the reference ignores
+            // Escape and runs on when the reply arrives
             // (kuluu-session/src/session/event_transport/contracts/pending_tag.rs
             // `cancel_waits_for_the_pending_tag`). The cancel is not latched.
-            Drive::BackCancel | Drive::Cancel if self.has_pending_tag() => Advance::Waiting,
+            Drive::BackCancel | Drive::Cancel if self.held_for_server_reply() => Advance::Waiting,
             // 0x42 locks the event, not its list window: the reference leaves
             // event 6100's list on Escape
             // (docs/linkshell-concierge-listing-paired-observations-20261206-w275.json).
@@ -1554,6 +1554,12 @@ impl DialogSession {
         self.runner
             .as_ref()
             .is_some_and(|r| r.pending_tag().is_some())
+    }
+
+    fn held_for_server_reply(&self) -> bool {
+        self.runner
+            .as_ref()
+            .is_some_and(DialogRunner::held_for_server_reply)
     }
 
     /// The pending tag held by any VM in the event, if one: a clone, so the
@@ -10287,6 +10293,22 @@ pub(crate) mod tests {
             assert!(matches!(session.tick(0.5), Advance::Waiting));
             assert!(session.has_pending_tag());
         }
+    }
+
+    /// A dropped cancel press does not stop the stall clock: a lost World Pass
+    /// reply still frees the player.
+    #[test]
+    fn world_pass_wait_drops_the_press_and_still_stalls() {
+        let mut session = tag_session(vec![0x87, 0x00, 0x87, 0x01, 0x21]);
+        assert!(session.press_cancel_input());
+        assert!(matches!(session.tick(0.5), Advance::Waiting));
+        assert!(message_sounds(&session).is_empty());
+        session.age_liveness_for_test(REQUEST_ANSWER_LIMIT);
+        let Advance::Ended { error, .. } = session.tick(0.5) else {
+            panic!("the stalled event must end");
+        };
+        let line = error.expect("the stall carries the cancel line");
+        assert!(line.contains("server did not answer"), "{line}");
     }
 
     /// A displayed menu frame is never stale: a minute of ticks parked on it
