@@ -67,8 +67,11 @@ fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::
 /// during marker placement, where with no key held a moved pointer drags the cursor to itself.
 /// A held Alt in placement leaves the cursor where it is and the keys pan the map at twice the
 /// cursor's speed (`FFXiMain.dll` 30261102_0 VA 0x101EF0C0).
-/// The left stick pans as the keys do, at a rate that follows its deflection, and a held key
-/// wins on its axis. It does nothing during placement, where the reference is unobserved.
+/// The left stick does what the keys do, at a rate that follows its deflection, and a held key
+/// wins on its axis. In placement it moves the cursor at [`MAP_CURSOR_STICK_SCALE`] of the key
+/// speed; with Alt held it does nothing there, as the reference is unobserved.
+///
+/// [`MAP_CURSOR_STICK_SCALE`]: kuluu_render::hud::map_screen::MAP_CURSOR_STICK_SCALE
 /// The map owns these keys and both pad sticks while it is open:
 /// the movement dispatcher reads neither then, so the character stays put. Panning moves the
 /// focus the view update clamps to the image.
@@ -87,8 +90,8 @@ pub fn map_pan_hold_system(
     stick: Option<Res<PadStickIntent>>,
 ) {
     use kuluu_render::hud::map_screen::{
-        map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_CURSOR_WINDOW_PER_FRAME,
-        MAP_FOCUS_ANCHOR, MAP_PAN_WINDOW_PER_FRAME,
+        map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_CURSOR_STICK_SCALE,
+        MAP_CURSOR_WINDOW_PER_FRAME, MAP_FOCUS_ANCHOR, MAP_PAN_WINDOW_PER_FRAME,
     };
     // The pointer as a share of the map window from its top left, followed only in placement.
     let pointer = map_state.map_cursor.and(
@@ -121,9 +124,12 @@ pub fn map_pan_hold_system(
     } else {
         map_pan_direction(&bindings, &keys)
     };
-    let stick = stick
-        .filter(|_| map_state.map_cursor.is_none())
-        .map_or(bevy::math::Vec2::ZERO, |stick| stick.movement);
+    let stick_scale = match map_state.map_cursor {
+        None => 1.0,
+        Some(_) if fast => 0.0,
+        Some(_) => MAP_CURSOR_STICK_SCALE,
+    };
+    let stick = stick.map_or(bevy::math::Vec2::ZERO, |stick| stick.movement * stick_scale);
     let dir = bevy::math::Vec2::new(key_or_stick(dir.x, stick.x), key_or_stick(dir.y, stick.y));
     let dragged = dragged.filter(|_| !fast && dir == bevy::math::Vec2::ZERO);
     let Some(window) = map_view
@@ -1010,15 +1016,6 @@ mod tests {
     }
 
     #[test]
-    fn the_left_stick_leaves_the_placement_cursor_and_the_map() {
-        use bevy::math::Vec2;
-        let start = kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR;
-        let mut app = stick_app(Vec2::X, &[]);
-        app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(start);
-        assert_eq!(cursor_and_focus(app), (start, Vec2::new(100.0, 70.0)));
-    }
-
-    #[test]
     fn the_right_stick_zooms_the_open_map_up_in_and_down_out() {
         use bevy::math::Vec2;
         let zoom_after = |open: bool, camera: Vec2| {
@@ -1065,6 +1062,30 @@ mod tests {
         assert_eq!(focus, Vec2::new(100.0, 70.0));
         let (cursor, _) = cursor_and_focus(placing_app(start, KeyCode::Numpad2));
         assert!((cursor - start - Vec2::new(0.0, 24.0 / 720.0)).length() < 1e-5);
+    }
+
+    #[test]
+    fn the_left_stick_moves_the_placement_cursor_by_its_deflection_and_not_the_map() {
+        use bevy::math::Vec2;
+        let start = kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR;
+        let travel = |movement: Vec2, keys: &[KeyCode]| {
+            let mut app = stick_app(movement, keys);
+            app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(start);
+            let (cursor, focus) = cursor_and_focus(app);
+            assert_eq!(focus, Vec2::new(100.0, 70.0));
+            cursor - start
+        };
+        let scale = kuluu_render::hud::map_screen::MAP_CURSOR_STICK_SCALE;
+        // Three reference frames of a held key on a 1280x720 window.
+        let key = Vec2::new(24.0 / 1280.0, 24.0 / 720.0);
+        let full = travel(Vec2::X, &[]);
+        assert!((full - Vec2::new(key.x * scale, 0.0)).length() < 1e-5);
+        assert!((travel(Vec2::X * 0.5, &[]) - full * 0.5).length() < 1e-5);
+        let diagonal = travel(Vec2::ONE, &[]);
+        assert!((diagonal - Vec2::new(key.x, -key.y) * scale).length() < 1e-5);
+        let with_key = travel(Vec2::new(-1.0, 1.0), &[KeyCode::KeyD]);
+        assert!((with_key - Vec2::new(key.x, -key.y * scale)).length() < 1e-5);
+        assert_eq!(travel(Vec2::X, &[KeyCode::AltLeft]), Vec2::ZERO);
     }
 
     #[test]

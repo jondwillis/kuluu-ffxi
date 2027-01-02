@@ -556,6 +556,10 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// reference frame: 8 px on a 1280-wide window (`FFXiMain.dll` 30261102_0 VA 0x101F0670).
 pub const MAP_CURSOR_WINDOW_PER_FRAME: f32 = 8.0 / 1280.0;
 
+/// Placement cursor speed at a full pad stick as a share of the movement-key speed, measured
+/// on the reference (`docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json`).
+pub const MAP_CURSOR_STICK_SCALE: f32 = 0.87;
+
 /// The box the placement cursor stays in, as shares of the window from its top left
 /// (`FFXiMain.dll` 30261102_0 VA 0x101FA010).
 pub const MAP_CURSOR_MIN_UV: Vec2 = Vec2::new(40.0 / 512.0, 65.0 / 448.0);
