@@ -99,15 +99,7 @@ impl CheckTarget {
             self.on_wares = wares_focusable;
             return;
         }
-        let row = EQUIP_GRID
-            .iter()
-            .find(|row| row.iter().any(|&slot| slot as u8 == self.slot));
-        self.slot = match row {
-            Some(row) if dy == 0 => {
-                crate::hud::equipment_screen::step_among(&row.map(|slot| slot as u8), self.slot, dx)
-            }
-            _ => crate::hud::equipment_screen::grid_move(self.slot, dx, dy),
-        };
+        self.slot = crate::hud::equipment_screen::grid_move(self.slot, dx, dy);
     }
 }
 

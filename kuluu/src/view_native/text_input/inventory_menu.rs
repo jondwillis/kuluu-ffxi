@@ -183,15 +183,18 @@ impl Plugin for InventoryMenuPlugin {
             .init_resource::<kuluu_render::hud::item_detail::EquipmentDetailPage>()
             .init_resource::<DropData>()
             .add_message::<MenuRowActivated>()
+            // Outside the game phase too: the DAT root changes once, at the launcher, and a
+            // change condition sees that change even when the phase holds its system back.
             .add_systems(
                 Update,
-                (
-                    load_drop_data
-                        .run_if(resource_exists_and_changed::<crate::view_native::DatRootRes>),
-                    publish_drop_question
-                        .after(inventory_menu_input_system)
-                        .after(super::text_input_system),
-                )
+                load_drop_data
+                    .run_if(resource_exists_and_changed::<crate::view_native::DatRootRes>),
+            )
+            .add_systems(
+                Update,
+                publish_drop_question
+                    .after(inventory_menu_input_system)
+                    .after(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(
@@ -1248,6 +1251,23 @@ mod tests {
         let keys = [&keys[..], &YES_AGAIN].concat();
         let (sent, top, _) = drop_keys(LINKSHELL_ITEM, &data, None, &keys);
         assert_eq!((sent, top), (vec![3], MenuKind::Items));
+    }
+
+    /// The only change of the DAT root comes from the launcher.
+    #[test]
+    fn the_drop_data_loads_before_the_game_phase() {
+        use crate::view_native::{AppPhase, DatRootRes};
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .add_plugins(InventoryMenuPlugin)
+            .init_resource::<DatRootRes>()
+            .insert_resource(drop_data(0, 1));
+        app.update();
+        assert!(
+            app.world().resource::<DropData>().protected.is_none(),
+            "a root without an install resets the texts"
+        );
     }
 
     #[test]
