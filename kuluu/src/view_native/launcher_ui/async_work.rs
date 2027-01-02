@@ -10,7 +10,7 @@ use kuluu_session::lobby_client::{
 use kuluu_session::session::InitialState;
 use tokio::sync::{oneshot, watch};
 
-use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
+use crate::launcher::Selection;
 
 use super::flow::{FlowPoll, FlowReply, LauncherFlow};
 use super::lobby_reopen::{self, LobbyReopenWanted, ResumeKeptSignIn};
@@ -522,12 +522,8 @@ async fn select_with_existing_handle(
     slot: &kuluu_session::lobby_client::CharSlot,
     auth_session: kuluu_session::auth_client::AuthSession,
 ) -> std::result::Result<ConnectOk, ConnectErr> {
-    let mut key3 = [0u8; 20];
-    for (i, b) in key3.iter_mut().enumerate() {
-        *b = ((i as u8).wrapping_mul(KEY3_MUL)) ^ KEY3_XOR;
-    }
     let handoff = handle
-        .select(slot.char_id, &slot.name, key3)
+        .select(slot.char_id, &slot.name)
         .await
         .map_err(|e| ConnectErr {
             refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
@@ -587,12 +583,8 @@ async fn reopen_and_select(
     })?;
     session.resolve_playonline();
     handle.keep_login(user);
-    let mut key3 = [0u8; 20];
-    for (i, b) in key3.iter_mut().enumerate() {
-        *b = ((i as u8).wrapping_mul(KEY3_MUL)) ^ KEY3_XOR;
-    }
     let handoff = handle
-        .select(slot.char_id, &slot.name, key3)
+        .select(slot.char_id, &slot.name)
         .await
         .map_err(|e| ConnectErr {
             refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
@@ -1542,11 +1534,16 @@ pub(super) fn despawn_char_delete_ui(
     }
 }
 
+/// A saved account's secret-store entries: its own, and the Square Enix one
+/// that only a PlayOnline account has.
+type StoredPasswords = (Option<String>, Option<String>);
+
 #[derive(Resource)]
 pub(super) struct KeyringPrefillChan {
-    /// The saved account the password belongs to.
+    /// The saved account the passwords belong to.
     username: String,
-    rx: oneshot::Receiver<Option<String>>,
+    playonline: bool,
+    rx: oneshot::Receiver<StoredPasswords>,
 }
 
 // Keychain reads block for seconds on macOS (measured ~2.4s per call,
@@ -1557,15 +1554,21 @@ pub(super) fn spawn_keyring_prefill(
     rt: &RuntimeHandle,
     server_name: String,
     username: String,
+    playonline: bool,
 ) {
     let (tx, rx) = oneshot::channel();
     let account = username.clone();
     rt.0.spawn_blocking(move || {
-        let key = keyring_account_key(&server_name, &username);
-        let _ = tx.send(SecretStore::get(KEYRING_SERVICE, &key));
+        let read = |key: String| SecretStore::get(KEYRING_SERVICE, &key);
+        let own = read(keyring_account_key(&server_name, &username));
+        let square_enix = playonline
+            .then(|| read(keyring_square_enix_key(&server_name, &username)))
+            .flatten();
+        let _ = tx.send((own, square_enix));
     });
     commands.insert_resource(KeyringPrefillChan {
         username: account,
+        playonline,
         rx,
     });
 }
@@ -1580,15 +1583,19 @@ pub(super) fn poll_keyring_prefill(
         return;
     };
     match chan.rx.try_recv() {
-        Ok(Some(pw)) => {
-            // The player can pick another saved account while the read runs.
-            if form.pass.is_empty() && form.user == chan.username {
-                form.pass = pw;
+        Ok((own, square_enix)) => {
+            // The player can pick another saved account, or type, while the
+            // read runs.
+            if (own.is_some() || square_enix.is_some())
+                && form.pass.is_empty()
+                && form.pol_pass.is_empty()
+                && form.account_key(chan.playonline) == chan.username
+            {
+                form.fill_passwords(chan.playonline, own, square_enix);
                 dirty.0 = true;
             }
             commands.remove_resource::<KeyringPrefillChan>();
         }
-        Ok(None) => commands.remove_resource::<KeyringPrefillChan>(),
         Err(oneshot::error::TryRecvError::Empty) => {}
         Err(oneshot::error::TryRecvError::Closed) => {
             commands.remove_resource::<KeyringPrefillChan>();
@@ -2039,7 +2046,7 @@ mod stale_reply_tests {
     fn a_saved_password_fills_only_the_account_it_belongs_to() {
         for (shown, filled) in [("first", true), ("second", false)] {
             let (tx, rx) = oneshot::channel();
-            assert!(tx.send(Some("x".to_owned())).is_ok());
+            assert!(tx.send((Some("x".to_owned()), None)).is_ok());
             let mut app = App::new();
             app.init_resource::<LoginUiDirty>()
                 .insert_resource(LoginForm {
@@ -2048,6 +2055,7 @@ mod stale_reply_tests {
                 })
                 .insert_resource(KeyringPrefillChan {
                     username: "first".into(),
+                    playonline: false,
                     rx,
                 })
                 .add_systems(Update, poll_keyring_prefill);
@@ -2059,5 +2067,30 @@ mod stale_reply_tests {
             );
             assert!(!app.world().contains_resource::<KeyringPrefillChan>());
         }
+    }
+
+    #[test]
+    fn saved_playonline_passwords_fill_their_own_fields() {
+        let (tx, rx) = oneshot::channel();
+        assert!(tx
+            .send((Some("account".to_owned()), Some("member".to_owned())))
+            .is_ok());
+        let mut app = App::new();
+        app.init_resource::<LoginUiDirty>()
+            .insert_resource(LoginForm {
+                pol_id: "first".into(),
+                user: "examplemember".into(),
+                ..default()
+            })
+            .insert_resource(KeyringPrefillChan {
+                username: "first".into(),
+                playonline: true,
+                rx,
+            })
+            .add_systems(Update, poll_keyring_prefill);
+        app.update();
+        let form = app.world().resource::<LoginForm>();
+        assert_eq!(form.pol_pass, "account");
+        assert_eq!(form.pass, "member");
     }
 }

@@ -1141,9 +1141,9 @@
    "scenario": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The trigger differs. Reference (stub, w19): the request came only after a new character was registered; lobby sign-ins without that sent none. Kuluu on local slot 1, 2027-01-02: one request with no body at sign-in, right after the lobby status, and the reply gave the character-select link. From code, Kuluu sends none after character creation; creation was not run. The service is synthetic (scripts/pol_fake_service.py), so acceptance by the real service is not shown.",
+   "reason": "The reference game sent the request (stub, w19) only after a new character was registered, and none at lobby sign-in. Kuluu run kuluu-batch3 sent one at sign-in; a reload after creation is now written, uncompiled and not run. Kuluu keeps the sign-in request: its character-select status needs the handle and position, which the reference game finds already in the PlayOnline core's content table. Whether the Viewer sends it at its own sign-in is unknown. From code, the game also reloads after lobby operations 5 and 6 (likely rename and race change); Kuluu does not. The service is synthetic (scripts/pol_fake_service.py).",
    "bead": "kuluu-next-7m8.27.23",
-   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
+   "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
    "identity": "implement-ae58-w22-31471b42"
   },
   {
@@ -1359,7 +1359,7 @@
    "scenario": "PlayOnline sign-in form filled from a remembered account",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu launcher form, which has no reference counterpart in the game: a remembered account leaves PlayOnline ID empty and puts the PlayOnline ID in the Square Enix ID field.",
+   "reason": "Kuluu launcher form, which has no reference counterpart in the game: a remembered account leaves PlayOnline ID empty and puts the PlayOnline ID in the Square Enix ID field. A fix is written and uncompiled; it needs a fresh Kuluu frame of the form.",
    "bead": "kuluu-next-7m8.27.32",
    "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/kuluu-signin-form.png",
    "identity": "implement-ae58-w22-31471b42"

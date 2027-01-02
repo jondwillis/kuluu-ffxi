@@ -23,6 +23,7 @@ SIGNIN = {'playonline_id': 'EFKAOYMJ', 'playonline_password': 'polpass', 'square
 KEY = bytes(range(8))
 IV = (0x0BADC0DE, 0xFEEDFACE)
 HASH = bytes(range(0x41, 0x51))
+VALUE = hashlib.md5(HASH).digest()
 ACCOUNT = 1004
 
 
@@ -155,7 +156,7 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(chat, ['300', '422'])
         self.assertEqual(login, (0, b''))
         self.assertEqual((select[0], len(select[1])), (0, 0x80))
-        self.assertEqual((lobby[0], len(lobby[1]), lobby[1][:16]), (0, 0x20, HASH))
+        self.assertEqual((lobby[0], len(lobby[1]), lobby[1][:16]), (0, 0x20, VALUE))
         self.assertEqual(character, lobby)
         status, body = contents
         self.assertEqual((status, body[0], len(body)), (0, 1, 8 + 0x68))
@@ -178,7 +179,7 @@ class ServiceTests(unittest.TestCase):
             await client.transact(pf.STATUS, status_body(0))
 
         self.run_service(scenario)
-        for secret in (HASH.hex(), 'polpass', 'hunter2', 'secret', login_body()[0x20:0x34].hex()):
+        for secret in (HASH.hex(), VALUE.hex(), 'polpass', 'hunter2', 'secret', login_body()[0x20:0x34].hex()):
             self.assertNotIn(secret, self.log_text)
 
     def test_wrong_credentials_are_refused(self):
@@ -219,7 +220,7 @@ class ServiceTests(unittest.TestCase):
             await client.sign_in()
             await client.transact(pf.STATUS, status_body(0))
             replies = []
-            listing = bytes([lp.DATA_CHAR_LIST_REQ]) + bytes(11) + HASH
+            listing = bytes([lp.DATA_CHAR_LIST_REQ]) + bytes(11) + VALUE
             for port, packet in ((client.view_port, lp.seal(lp.build(lp.C2S_LOGIN, 0x98))), (client.data_port, listing)):
                 reader, writer = await asyncio.open_connection(pf.LOOPBACK, port)
                 writer.write(bytes(packet))

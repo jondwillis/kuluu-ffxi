@@ -363,6 +363,12 @@ pub struct LoginPrefill<'a> {
     pub profile: Option<&'a ServerProfile>,
 }
 
+impl LoginPrefill<'_> {
+    pub fn is_playonline(&self) -> bool {
+        self.profile.is_some_and(ServerProfile::is_playonline)
+    }
+}
+
 pub fn keyring_account_key(server_name: &str, username: &str) -> String {
     format!("{server_name}:{username}")
 }

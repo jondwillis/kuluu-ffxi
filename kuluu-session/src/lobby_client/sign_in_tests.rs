@@ -5,8 +5,8 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
 use super::tests::{
-    charlist_packet, chr_info2_packet, key_packet, slot, view_error_packet, FAKE_EXCODE_SERVER,
-    ROSTER_CHAR_ID, ROSTER_CHAR_NAME, ROSTER_WORLD, SESSION_HASH,
+    charlist_packet, chr_info2_packet, key_packet, slot, view_error_packet, view_ok_packet,
+    FAKE_EXCODE_SERVER, ROSTER_CHAR_ID, ROSTER_CHAR_NAME, ROSTER_WORLD, SESSION_HASH,
 };
 use super::*;
 use crate::auth_client::LobbyAuthCode;
@@ -303,16 +303,8 @@ impl ffxi_pol::transport::ByteChannel for StatusChannel {
     }
 }
 
-#[tokio::test]
-async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() {
-    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let client = LobbyClient::new(
-        "127.0.0.1",
-        data.local_addr().unwrap().port(),
-        view.local_addr().unwrap().port(),
-    )
-    .with_file_sum(Some(0x74F0_058F));
+/// A PlayOnline sign-in over [`StatusMock`], and the request bodies it sent.
+fn playonline_auth() -> (AuthSession, Arc<std::sync::Mutex<Vec<Vec<u8>>>>) {
     let bodies = Arc::new(std::sync::Mutex::new(Vec::new()));
     let retained = ffxi_pol::transport::RetainedSession::new(
         ffxi_pol::crypto::PolBlowfish::new(&STATUS_KEY, STATUS_IV),
@@ -329,52 +321,70 @@ async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() 
         retained,
         Box::new(StatusMock(Arc::clone(&bodies))),
     );
-    let mut auth = AuthSession {
+    let auth = AuthSession {
         account_id: 42,
         session_hash: SESSION_HASH,
         auth_code: LobbyAuthCode::NONE,
         playonline: Some(pol),
     };
+    (auth, bodies)
+}
+
+/// The server's side of a PlayOnline sign-in, from the data hello to the 0x23.
+async fn serve_playonline_sign_in(view: &mut TcpStream, data: &mut TcpStream) {
+    // The data hello carries the status reply's lobby value, so the
+    // status request answered after the TCP connects and before the 0x26.
+    let mut hello = [0u8; IXFF_HEADER_SIZE];
+    data.read_exact(&mut hello).await.unwrap();
+    assert_eq!(hello[0], DATA_CMD_HELLO);
+    assert_eq!(&hello[12..28], &STATUS_VALUE);
+    let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
+    view.read_exact(&mut login).await.unwrap();
+    assert_eq!(&login[8..12], &VIEW_CMD_LOBBY_LOGIN.to_le_bytes());
+    let expected = ffxi_auth_code();
+    assert_eq!(
+        &login[LOBBY_LOGIN_AUTH_CODE_OFFSET..LOBBY_LOGIN_AUTH_CODE_OFFSET + LOBBY_AUTH_CODE_LEN],
+        &expected[..]
+    );
+    view.write_all(&key_packet(FAKE_EXCODE_SERVER))
+        .await
+        .unwrap();
+    let mut player_data = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
+    view.read_exact(&mut player_data).await.unwrap();
+    assert_eq!(&player_data[8..12], &VIEW_CMD_PLAYER_DATA.to_le_bytes());
+    data.write_all(&[DATA_REQ_CHAR_LIST, 0, 0, 0, 0])
+        .await
+        .unwrap();
+    let mut char_list = [0u8; IXFF_HEADER_SIZE];
+    data.read_exact(&mut char_list).await.unwrap();
+    assert_eq!(char_list[0], DATA_CMD_CHAR_LIST);
+    assert_eq!(&char_list[12..28], &STATUS_VALUE);
+    data.write_all(&charlist_packet(1)).await.unwrap();
+    view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)]))
+        .await
+        .unwrap();
+    let mut world_list = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
+    view.read_exact(&mut world_list).await.unwrap();
+    assert_eq!(&world_list[8..12], &VIEW_CMD_WORLD_LIST.to_le_bytes());
+    view.write_all(&world_list_packet()).await.unwrap();
+}
+
+#[tokio::test]
+async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    )
+    .with_file_sum(Some(0x74F0_058F));
+    let (mut auth, bodies) = playonline_auth();
 
     let server = async {
         let (mut view, _) = view.accept().await.unwrap();
         let (mut data, _) = data.accept().await.unwrap();
-        // The data hello carries the status reply's lobby value, so the
-        // status request answered after the TCP connects and before the 0x26.
-        let mut hello = [0u8; IXFF_HEADER_SIZE];
-        data.read_exact(&mut hello).await.unwrap();
-        assert_eq!(hello[0], DATA_CMD_HELLO);
-        assert_eq!(&hello[12..28], &STATUS_VALUE);
-        let mut login = [0u8; LOBBY_LOGIN_PACKET_SIZE];
-        view.read_exact(&mut login).await.unwrap();
-        assert_eq!(&login[8..12], &VIEW_CMD_LOBBY_LOGIN.to_le_bytes());
-        let expected = ffxi_auth_code();
-        assert_eq!(
-            &login
-                [LOBBY_LOGIN_AUTH_CODE_OFFSET..LOBBY_LOGIN_AUTH_CODE_OFFSET + LOBBY_AUTH_CODE_LEN],
-            &expected[..]
-        );
-        view.write_all(&key_packet(FAKE_EXCODE_SERVER))
-            .await
-            .unwrap();
-        let mut player_data = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
-        view.read_exact(&mut player_data).await.unwrap();
-        assert_eq!(&player_data[8..12], &VIEW_CMD_PLAYER_DATA.to_le_bytes());
-        data.write_all(&[DATA_REQ_CHAR_LIST, 0, 0, 0, 0])
-            .await
-            .unwrap();
-        let mut char_list = [0u8; IXFF_HEADER_SIZE];
-        data.read_exact(&mut char_list).await.unwrap();
-        assert_eq!(char_list[0], DATA_CMD_CHAR_LIST);
-        assert_eq!(&char_list[12..28], &STATUS_VALUE);
-        data.write_all(&charlist_packet(1)).await.unwrap();
-        view.write_all(&chr_info2_packet(&[slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME)]))
-            .await
-            .unwrap();
-        let mut world_list = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
-        view.read_exact(&mut world_list).await.unwrap();
-        assert_eq!(&world_list[8..12], &VIEW_CMD_WORLD_LIST.to_le_bytes());
-        view.write_all(&world_list_packet()).await.unwrap();
+        serve_playonline_sign_in(&mut view, &mut data).await;
         (view, data)
     };
     let (opened, ()) = tokio::join!(client.open(&auth), async {
@@ -389,6 +399,130 @@ async fn the_lobby_status_answers_after_the_lobby_connect_and_before_the_0x26() 
     assert_eq!(seen.len(), 2);
     assert_eq!(&seen[0][0x10..0x1A], &[0, 0, 0, 1, 1, 0, 1, 0, 1, 1]);
     assert!(seen[1].is_empty());
+}
+
+/// The content list requests among the bodies: the ones with no body.
+fn content_lists(bodies: &std::sync::Mutex<Vec<Vec<u8>>>) -> usize {
+    bodies
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|b| b.is_empty())
+        .count()
+}
+
+#[tokio::test]
+async fn only_a_created_character_reloads_the_content_list() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    )
+    .with_file_sum(Some(0x74F0_058F));
+    let (auth, bodies) = playonline_auth();
+    let spec = |name: &str| CharCreateSpec {
+        name: name.to_owned(),
+        race: 1,
+        job: 1,
+        nation: 0,
+        size: 0,
+        face: 0,
+        world_name: ROSTER_WORLD.to_owned(),
+        gold_world_pass: String::new(),
+        skip_intro_cs: 0,
+    };
+
+    let server_bodies = Arc::clone(&bodies);
+    let server = tokio::spawn(async move {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        serve_playonline_sign_in(&mut view, &mut data).await;
+        let mut check = [0u8; NAME_CHECK_PACKET_SIZE as usize];
+        view.read_exact(&mut check).await.unwrap();
+        view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
+            .await
+            .unwrap();
+        view.read_exact(&mut check).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut register = [0u8; REGISTER_CHAR_PACKET_SIZE as usize];
+        view.read_exact(&mut register).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut char_list = [0u8; IXFF_HEADER_SIZE];
+        data.read_exact(&mut char_list).await.unwrap();
+        // The reload has ended before the character list request.
+        assert_eq!(content_lists(&server_bodies), 2);
+        let grown = vec![slot(ROSTER_CHAR_ID, ROSTER_CHAR_NAME), slot(7, "Newname")];
+        data.write_all(&charlist_packet(2)).await.unwrap();
+        view.write_all(&chr_info2_packet(&grown)).await.unwrap();
+    });
+
+    let handle = client.open(&auth).await.unwrap();
+    assert_eq!(content_lists(&bodies), 1, "the sign-in load");
+    let handle = match handle
+        .create_character(&auth, &spec("Taken"))
+        .await
+        .unwrap()
+    {
+        CharCreateOutcome::NameRefused { handle, .. } => handle,
+        CharCreateOutcome::Created(_) => panic!("the taken name must be refused"),
+    };
+    assert_eq!(content_lists(&bodies), 1);
+    match handle
+        .create_character(&auth, &spec("Newname"))
+        .await
+        .unwrap()
+    {
+        CharCreateOutcome::Created(handle) => assert_eq!(handle.chars().len(), 2),
+        CharCreateOutcome::NameRefused { .. } => panic!("the second name must register"),
+    }
+    assert_eq!(content_lists(&bodies), 2);
+    server.await.unwrap();
+}
+
+#[tokio::test]
+async fn a_refused_registration_sends_no_content_list() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    )
+    .with_file_sum(Some(0x74F0_058F));
+    let (auth, bodies) = playonline_auth();
+    let spec = CharCreateSpec {
+        name: "Newname".to_owned(),
+        race: 1,
+        job: 1,
+        nation: 0,
+        size: 0,
+        face: 0,
+        world_name: ROSTER_WORLD.to_owned(),
+        gold_world_pass: String::new(),
+        skip_intro_cs: 0,
+    };
+
+    let server = tokio::spawn(async move {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        serve_playonline_sign_in(&mut view, &mut data).await;
+        let mut check = [0u8; NAME_CHECK_PACKET_SIZE as usize];
+        view.read_exact(&mut check).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut register = [0u8; REGISTER_CHAR_PACKET_SIZE as usize];
+        view.read_exact(&mut register).await.unwrap();
+        view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
+            .await
+            .unwrap();
+        (view, data)
+    });
+
+    let handle = client.open(&auth).await.unwrap();
+    assert!(handle.create_character(&auth, &spec).await.is_err());
+    assert_eq!(content_lists(&bodies), 1, "only the sign-in load");
+    server.await.unwrap();
 }
 
 fn ffxi_auth_code() -> [u8; LOBBY_AUTH_CODE_LEN] {

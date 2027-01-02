@@ -104,7 +104,7 @@ mod tests {
     use super::super::sign_in_tests::{read_data_hello, serve_character_list};
     use super::super::tests::{
         key_packet, next_login_packet, slot, view_error_packet, DATA_ACK_SELECT, EXPECTED_MAP_SEED,
-        FAKE_EXCODE_SERVER, KEY3, ROSTER_CHAR_ID, ROSTER_CHAR_NAME, SESSION_HASH,
+        FAKE_EXCODE_SERVER, ROSTER_CHAR_ID, ROSTER_CHAR_NAME, SESSION_HASH,
     };
     use super::super::*;
     use crate::auth_client::LobbyAuthCode;
@@ -174,7 +174,7 @@ mod tests {
             if let Some(account) = keep {
                 handle.keep_login(account);
             }
-            handle.select_by_id(ROSTER_CHAR_ID, KEY3).await.unwrap();
+            handle.select_by_id(ROSTER_CHAR_ID).await.unwrap();
         };
         tokio::join!(server, client).0
     }
@@ -200,7 +200,7 @@ mod tests {
                 let (auth, handle) = client.resume(ACCOUNT).await.expect("kept sign-in");
                 assert_eq!(auth.session_hash, SESSION_HASH);
                 assert_eq!(handle.chars().len(), 1);
-                handle.select_by_id(ROSTER_CHAR_ID, KEY3).await.unwrap();
+                handle.select_by_id(ROSTER_CHAR_ID).await.unwrap();
             };
             tokio::join!(serve_entry(&view, &mut server_data), again);
         }

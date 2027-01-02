@@ -106,6 +106,29 @@ Tests:
 - `ffxi-pol --lib transport`: `content_list_sends_cmd_1_sub_3_with_no_body_and_parses_64_records` and `a_refused_content_list_returns_the_status_and_names_the_step`.
 - `kuluu-session --lib pol_inhouse`: the lobby status now sends cmd 1 sub 3 after cmd 4 sub 5; `content_list_fills_the_character_select_link` shows the select status carrying handle 2, position 5 from the reply; `a_refused_content_list_keeps_the_old_links` shows a 0x70 refusal keeping handle 1, position 3.
 
+## Reload after creation, and why the sign-in request stays
+
+Added for `kuluu-next-7m8.27.23`. Kuluu now also sends the request after the server accepts a new character,
+before the character list request, which is the order in the w19 record. This change is not run against a client.
+
+The sign-in request stays, because the character-select status needs a handle and a position for the content ID.
+
+- The game reads both from the PlayOnline core's content table (slot 177). It does not build them from the lobby.
+- In the reference run, the table was filled before the game started: the launcher gave it to the port.
+  So the game's character-select status was correct with no `contentlist` request.
+- The pinned port has a fallback with no table. It builds records from the lobby list and registers each to handle 0.
+  That handle is a port assumption, and the lobby list carries no handle. Kuluu does not copy it.
+- Static reading of `polcore.dll` `f5af5837` (1.18.00): the content list routine `0x100217a0` has two direct callers.
+  Both are small wrappers whose addresses appear in data tables (`0x1006dea8`, `0x1006ec24`). No login routine calls it directly.
+  A call through those tables is not excluded. The Viewer's `app.dll` was not read.
+
+So Kuluu has no other source, and it has no Viewer to fill the table. One difference remains:
+Kuluu sends the request during its lobby sign-in, and the reference game sends none there.
+Whether the Viewer sends it at its own sign-in is not known.
+
+From code only (w19 record): the game also reloads after lobby operations 5 and 6, likely rename and race change.
+Kuluu does not reload after a rename.
+
 ## Next check
 
 Later result: `playonline-message-rows-implement-ae58-w19-20270102.md` shows the request after character creation, not at sign-in.
