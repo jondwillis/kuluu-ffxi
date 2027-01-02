@@ -1937,6 +1937,15 @@
    "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/y7s.png; artifacts/implement-ae58-w10/y8_ref.png",
    "identity": "implement-ae58-w10-9df2669e4",
    "intent": "reference-defect"
+  },
+  {
+   "family": "chat",
+   "scenario": "Super Kupowers zone-entry notice with one or no selected power, and the no-notice control (synthetic provider)",
+   "status": "matched",
+   "reason": "Zone 103, injected 0x02A message 37, selectors (1,2,3), (1,0,0), (0,0,0): same three mode-161 lines on both, blank quotes for selector 0. With no packet neither client prints a notice.",
+   "bead": "kuluu-next-f6s0.27.39",
+   "evidence": "artifacts/implement-ae58-w14/kupower/; docs/trial-goldens/super-kupower-notice-103.json (synthetic provider, not LSB-produced behaviour); Kuluu 9df2669e4 baseline",
+   "identity": "november"
   }
  ]
 }
