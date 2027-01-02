@@ -1393,7 +1393,7 @@ pub(super) fn despawn_change_password_ui(
 
 struct CharDeleteOk {
     outcome: DeleteOutcome,
-    auth: AuthSession,
+    auth: kuluu_session::auth_client::AuthSession,
 }
 
 #[derive(Resource)]

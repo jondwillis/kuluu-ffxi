@@ -39,7 +39,7 @@ impl RosterCursor {
 
     /// Up and Down move within a column and wrap; Left and Right change
     /// column on the same row. Unverified lead: the reference wrap rule.
-    pub(crate) fn apply(&mut self, key: LobbyKey) -> Option<RosterAction> {
+    pub(super) fn apply(&mut self, key: LobbyKey) -> Option<RosterAction> {
         let column = self.0 / SLOTS_PER_COLUMN;
         let row = self.0 % SLOTS_PER_COLUMN;
         let columns = SLOT_COUNT / SLOTS_PER_COLUMN;
