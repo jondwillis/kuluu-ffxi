@@ -5566,12 +5566,11 @@
   {
    "family": "npc",
    "scenario": "Event that loaded a scene map is cancelled by the server: the map drawn afterwards (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps drawing the event's room 3, 8 and 20 s after s2c 0x052 case 2. Kuluu draws the street at once. The player position is the same in both and does not move.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g407, g408 and g409 on stage 88: both clients keep the event's room after the cancel and show the street again after a zone-in.",
    "bead": "kuluu-next-dwfc.6.21",
-   "evidence": "docs/charts/npc-event-scene-map-at-end.md; artifacts/implement-2d89/s81/cancelplace/sheet.png; artifacts/implement-2d89/s81/cancelplace/result.txt",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/cancelplace/sheet.png; artifacts/implement-2d89/s88/renamecut/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
@@ -5585,12 +5584,11 @@
   {
    "family": "npc",
    "scenario": "Event cancelled by the server while the script holds the camera: the camera when the player walks afterwards",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Adoulin event 185 cancelled by s2c 0x052 case 2, and events 230/75, 230/523 and 246/10010 released by the server, then a walk. Reference: the camera does not follow (0.0 yalms while the player walks 17.5 to 20.3). Kuluu: the camera follows. Rule: docs/charts/npc-event-scene-map-at-end.md.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g440 release on stage 88: after events 230/75, 230/523 and 246/10010 are released by the server, the camera stays in place while the player walks away, in both clients. The same after the cancel of event 256/185 (g409).",
    "bead": "kuluu-next-dwfc.6.21",
-   "evidence": "artifacts/implement-2d89/s81/eventcamera/release/result.txt; artifacts/implement-2d89/s81/eventcamera/release/sheet.png; artifacts/implement-2d89/s81/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/eventcamera/release/result.txt; artifacts/implement-2d89/s88/eventcamera/release/sheet.png; artifacts/implement-2d89/s88/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
@@ -5728,6 +5726,26 @@
    "bead": "kuluu-next-dwfc.6.6",
    "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/e1_ref.png; artifacts/implement-ae58-w5/dwfc66/e1_kuluu.png",
    "identity": "implement-ae58-w5-9df2669e4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event script opens a door of the scene map (zone 256 event 185)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. The double door of the room stands open in the reference behind the player's body. It is shut in Kuluu.",
+   "bead": "kuluu-next-dwfc.3.64",
+   "evidence": "artifacts/implement-2d89/s88/cancelwalk/page_kuluu.png; artifacts/implement-2d89/s88/cancelwalk/page_ref.png",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event cancelled by the server: body that the script gave an NPC (zone 256 event 185)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g408: 3, 8 and 20 s after s2c 0x052 case 2 the reference draws Chalvava with the event's Tarutaru body at the NPC's own place. Kuluu draws Logan's own body there.",
+   "bead": "kuluu-next-dwfc.3.65",
+   "evidence": "artifacts/implement-2d89/s88/cancelplace/sheet.png; artifacts/implement-2d89/s88/cancelplace/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }
