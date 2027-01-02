@@ -188,12 +188,19 @@ fn despawn_backdrop_camera(mut commands: Commands, q: Query<Entity, With<Backdro
     despawn_backdrop_core(&mut commands, &q);
 }
 
+/// The title and roster scenes are filtered; the creation movie's field is not.
 fn sync_filter(
     roster: Option<Res<CharCursor>>,
+    movie: Res<creation_movie::CreationRace>,
     mut cameras: Query<&mut LauncherFilter, With<BackdropCamera>>,
 ) {
+    let wanted = if movie.0.is_some() {
+        LauncherFilter::off()
+    } else {
+        LauncherFilter::for_roster(roster.is_some())
+    };
     for mut filter in &mut cameras {
-        filter.set_if_neq(LauncherFilter::for_roster(roster.is_some()));
+        filter.set_if_neq(wanted);
     }
 }
 
@@ -234,11 +241,15 @@ mod tests {
             .spawn((BackdropCamera, LauncherFilter::default()))
             .id();
         world.insert_resource(CharCursor(0));
+        world.init_resource::<creation_movie::CreationRace>();
         world.run_system_once(sync_filter).unwrap();
         assert!(world.get::<LauncherFilter>(camera) == Some(&LauncherFilter::for_roster(true)));
         world.remove_resource::<CharCursor>();
         world.run_system_once(sync_filter).unwrap();
         assert!(world.get::<LauncherFilter>(camera) == Some(&LauncherFilter::default()));
+        world.insert_resource(creation_movie::CreationRace(Some(1)));
+        world.run_system_once(sync_filter).unwrap();
+        assert!(world.get::<LauncherFilter>(camera) == Some(&LauncherFilter::off()));
     }
 
     #[test]

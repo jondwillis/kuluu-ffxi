@@ -1127,6 +1127,13 @@ impl ActiveScheduler {
         self
     }
 
+    /// Marks the routine as a mob skill finish whose busy stages hold its caster and targets
+    /// ([`RoutineBusy::SkillStages`]).
+    pub fn holding_busy_by_skill_stages(mut self) -> Self {
+        self.busy = RoutineBusy::SkillStages;
+        self
+    }
+
     /// Whether this routine keeps the actor that runs it busy now. The time a finished routine
     /// lingers for its post-finish TTL does not count.
     pub fn holds_actor_busy(&self) -> bool {
@@ -1145,7 +1152,9 @@ impl ActiveScheduler {
                 !self.finished() || self.current_frame() < self.end_frame()
             }
             RoutineBusy::Stages => in_busy_stage(self),
-            RoutineBusy::FinishStages => self.elapsed == 0.0 || in_busy_stage(self),
+            RoutineBusy::FinishStages | RoutineBusy::SkillStages => {
+                self.elapsed == 0.0 || in_busy_stage(self)
+            }
         }
     }
 
@@ -1621,6 +1630,11 @@ pub enum RoutineBusy {
     /// moment it is queued to its first update, as the reference does from the action packet to
     /// the start of the routine.
     FinishStages,
+    /// [`Self::FinishStages`] for a mob skill finish, which plays no spell motion. The hold
+    /// includes the stages of the routines it calls: a Forest Hare Dust Cloud lets go of its
+    /// target after its called reaction's stage, 3.8 s, not after its own 0x56
+    /// (docs/mob-skill-busy-hold-paired-implement-ae58-w17-20270102.json).
+    SkillStages,
 }
 
 /// The routines an entity is running right now - one entry per routine. Retail's

@@ -1072,7 +1072,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "chat: Auto-translate: names from a received item token and an obtained-item line complete on Tab, and stay after a logout and relogin in one process"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "chat",
@@ -1168,7 +1169,8 @@
    "chart_kuluu": "missing",
    "scorecard_rows": [
     "chat: Chat Tab: a typed word that only player names match"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "chat",
@@ -1238,7 +1240,10 @@
    "reachability": "Zone 230: !exec player:messageSpecial(10376) (mode 15); zone 246: messageSpecial(9187) (mode 124); events: zone 50 !cs 859, 5050 or 9",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "1F 97: mode 151 also goes to two other outputs; whether a message window opens for it was not read."
+   ]
   },
   {
    "family": "chat",
@@ -1251,7 +1256,10 @@
    "reachability": "Zone 230 !cs 1009 (entry 7323); zone 238 !cs 249 (entry 7881, n tilde); zone 45 !cs 323",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "Glyph trails 81 to 9E lead to later cells that were not looked at; no scanned string uses them."
+   ]
   },
   {
    "family": "chat",
@@ -1264,7 +1272,10 @@
    "reachability": "Zone 246 !cs 416 (entries 9405 to 9410) and !cs 426 (9431, 9441, 9442)",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "chat",
@@ -1298,7 +1309,8 @@
    "confidence": "likely",
    "scorecard_rows": [
     "chat: Chat log frame fades out after the last row leaves and fades in with the next line"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "chat",

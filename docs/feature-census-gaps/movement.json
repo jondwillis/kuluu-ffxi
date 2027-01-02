@@ -504,7 +504,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "movement: Another player seen moving at half the base speed or less: walk clip rate, and the change between walk and run at half speed"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "movement",
@@ -664,7 +665,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "movement: Map refused in a Metalworks lift shaft with the deck at the bottom, in motion and at the top: /map and Commands > Map"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "movement",
@@ -783,7 +785,8 @@
    },
    "scorecard_rows": [
     "movement: Mount clip playback rate while standing: raptor (100), moogle (50) and dhalmel (150)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "movement",
@@ -821,7 +824,8 @@
    "evidence": "artifacts/implement-2d89/s81/dropcamera/result.txt",
    "scorecard_rows": [
     "movement: Lift: a player in the lift box but far from the deck stands on the deck (Fort Ghelsba)"
-   ]
+   ],
+   "chart_held": true
   }
  ]
 }

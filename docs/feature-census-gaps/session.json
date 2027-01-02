@@ -280,7 +280,10 @@
    "reachability": "Shared server, outbound tap in both clients.",
    "chart": "docs/charts/packet-request-bytes.md#send-interval",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No client ran for the refusal table of this chart."
+   ]
   }
  ]
 }

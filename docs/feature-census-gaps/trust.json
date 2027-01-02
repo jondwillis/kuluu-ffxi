@@ -225,7 +225,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "trust: /hidetrust on while an effect runs on the other player's alter ego: the effect ends with the body"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "trust",
@@ -238,7 +239,10 @@
    "reachability": "Zone 1 or any zone with entry 7030: !exec player:messageSpecial(7030, 0, 896). A Trust cipher trade prints the line in play",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "trust",

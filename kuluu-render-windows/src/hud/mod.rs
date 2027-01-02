@@ -124,6 +124,7 @@ pub mod macro_menu;
 pub mod maze_monger;
 mod menu_field;
 mod menu_list;
+mod name_face;
 mod pixel_shape;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 #[cfg(not(target_arch = "wasm32"))]

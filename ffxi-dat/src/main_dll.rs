@@ -59,6 +59,13 @@ pub const EQUIPMENT_HINT: u32 = 0xA81B_0000;
 // in the retail-2026-11 DLL; docs/fishing-rod-observations.json records the table.
 pub const FISHING_ROD_HINT: u32 = 0x8B99_8B99;
 
+/// The creation movie's body scale table: one f32 for each head of each race, in lobby race
+/// order. The client scales the movie body by it, whatever size is chosen
+/// (docs/creation-actor-body-scale-implement-ae58-w16-20270102.json).
+const CREATION_SCALE_RACES: usize = 8;
+const CREATION_SCALE_HEADS: usize = 8;
+const CREATION_SCALE_VALUES: [f32; 3] = [0.96, 1.0, 1.04];
+
 /// Per-race stride of the equipment lookup table, and the per-slot stride within
 /// one race's block. research/xim resource/table/EquipmentModelTable.kt,
 /// parseRaceGenderTable.
@@ -408,6 +415,7 @@ pub struct MainDll {
     equipment_base: Option<usize>,
     fishing_rod_base: Option<usize>,
     command_table_base: Option<usize>,
+    creation_scale_base: Option<usize>,
 }
 
 impl MainDll {
@@ -440,6 +448,7 @@ impl MainDll {
         let equipment_base = find_offset(&bytes, &window, EQUIPMENT_HINT);
         let fishing_rod_base = find_offset(&bytes, &window, FISHING_ROD_HINT);
         let command_table_base = find_command_table(&bytes, &window);
+        let creation_scale_base = find_creation_scales(&bytes, &window);
         Ok(Self {
             bytes,
             weapon_skill_base,
@@ -458,7 +467,20 @@ impl MainDll {
             equipment_base,
             fishing_rod_base,
             command_table_base,
+            creation_scale_base,
         })
+    }
+
+    /// The scale of the creation movie's body for `race`, numbered from 1 as in the
+    /// lobby, wearing `head`, numbered from 0. `None` when the table is not found.
+    pub fn creation_actor_scale(&self, race: u8, head: u8) -> Option<f32> {
+        let row = usize::from(race).checked_sub(1)?;
+        let head = usize::from(head);
+        if row >= CREATION_SCALE_RACES || head >= CREATION_SCALE_HEADS {
+            return None;
+        }
+        let at = self.creation_scale_base? + (row * CREATION_SCALE_HEADS + head) * 4;
+        read_f32(&self.bytes, at)
     }
 
     /// The Odyssean Passage zone table in the table's order. Empty when it
@@ -805,6 +827,38 @@ fn find_offset(bytes: &[u8], window: &Range<usize>, hint: u32) -> Option<usize> 
     })
 }
 
+fn read_f32(bytes: &[u8], at: usize) -> Option<f32> {
+    let word = bytes.get(at..at + 4)?;
+    Some(f32::from_le_bytes(word.try_into().ok()?))
+}
+
+/// The table has no marker word of its own: it is the one run of exactly 64 floats that
+/// are all scale values and not all 1.0.
+fn find_creation_scales(bytes: &[u8], window: &Range<usize>) -> Option<usize> {
+    let mut start = window.start;
+    let mut run = 0;
+    let mut scaled = false;
+    for pos in window.clone().step_by(SCAN_STRIDE) {
+        match read_f32(bytes, pos).filter(|value| CREATION_SCALE_VALUES.contains(value)) {
+            Some(value) => {
+                if run == 0 {
+                    start = pos;
+                }
+                run += 1;
+                scaled |= value != 1.0;
+            }
+            None => {
+                if scaled && run == CREATION_SCALE_RACES * CREATION_SCALE_HEADS {
+                    return Some(start);
+                }
+                run = 0;
+                scaled = false;
+            }
+        }
+    }
+    None
+}
+
 fn find_offset_u64(bytes: &[u8], window: &Range<usize>, hint: u64) -> Option<usize> {
     window.clone().step_by(SCAN_STRIDE).find(|&pos| {
         bytes.get(pos..pos + 8).is_some_and(|b| {
@@ -971,6 +1025,32 @@ mod tests {
     };
 
     const FALLBACK_WINDOW: Range<usize> = SCAN_START..SCAN_START + SCAN_WORDS * SCAN_STRIDE;
+
+    #[test]
+    fn the_creation_scales_are_the_one_run_of_64_scale_values() {
+        let mut values = vec![1.0_f32; 40];
+        values.push(7.0);
+        let base = values.len() * 4;
+        values.extend([1.0; 64]);
+        values[base / 4 + 3] = 0.96;
+        values.push(0.25);
+        let bytes: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+        assert_eq!(find_creation_scales(&bytes, &(0..bytes.len())), Some(base));
+        assert_eq!(find_creation_scales(&bytes, &(0..base)), None);
+    }
+
+    #[test]
+    fn the_installed_client_scales_creation_bodies_by_race_and_head() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let dll = MainDll::load(root.root()).unwrap();
+        assert_eq!(dll.creation_actor_scale(1, 0), Some(1.0));
+        assert_eq!(dll.creation_actor_scale(1, 3), Some(0.96));
+        assert_eq!(dll.creation_actor_scale(2, 0), Some(0.96));
+        assert_eq!(dll.creation_actor_scale(8, 7), Some(1.0));
+        assert_eq!(dll.creation_actor_scale(9, 0), None);
+    }
 
     #[test]
     fn a_zone_takes_the_key_item_of_its_first_list_row() {
@@ -1339,6 +1419,7 @@ mod tests {
             equipment_base: None,
             fishing_rod_base: None,
             command_table_base: None,
+            creation_scale_base: None,
         }
     }
 

@@ -100,7 +100,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#automaton-equipment",
    "chart_kuluu": "same",
    "basis": "Static read (0x10209490, 0x1020A610). Built under kuluu-next-dwfc.6.38, not yet compiled. No trial.",
-   "reachability": "Shared server; a Puppetmaster with one attachment, Equipment, Automaton, with a sound log."
+   "reachability": "Shared server; a Puppetmaster with one attachment, Equipment, Automaton, with a sound log.",
+   "chart_unknowns": [
+    "The reference refuses at the slot while the automaton is out; Kuluu refuses at the part.",
+    "The reference gives the waiting part a colour of its own; Kuluu keeps the row lit."
+   ]
   },
   {
    "family": "ui-menus",
@@ -113,7 +117,10 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#monster-instincts",
    "chart_kuluu": "same",
    "basis": "Static read (0x101450D0, 0x101445B0). Built under kuluu-next-dwfc.6.38, not yet compiled. No trial.",
-   "reachability": "Shared server; a monipulator in the Feretory, Customization, Faculties, with a sound log."
+   "reachability": "Shared server; a monipulator in the Feretory, Customization, Faculties, with a sound log.",
+   "chart_unknowns": [
+    "Whether the generic window rule adds 2 to the silent Enter on a slot."
+   ]
   },
   {
    "family": "ui-menus",
@@ -126,7 +133,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#mount-list",
    "chart_kuluu": "same",
    "basis": "Static read (0x10227FB0, 0x10225300). Built under kuluu-next-dwfc.6.38, not yet compiled. No trial.",
-   "reachability": "Shared server; two mount key items, Abilities, Mount, with a sound log."
+   "reachability": "Shared server; two mount key items, Abilities, Mount, with a sound log.",
+   "chart_unknowns": [
+    "Help line entries 998 and 999 were not read.",
+    "Whether the generic window rule adds 3 to a Cancel in the Manual box was not read."
+   ]
   },
   {
    "family": "ui-menus",
@@ -139,7 +150,12 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#synthesis-history-options",
    "chart_kuluu": "missing",
    "basis": "Static read (0x101E4280, 0x101E4870, 0x101E3110). Built under kuluu-next-dwfc.6.38, uncompiled. No trial.",
-   "reachability": "Shared server; one synthesis, then Synthesis, History, with a sound log. Eleven recipes for the limit."
+   "reachability": "Shared server; one synthesis, then Synthesis, History, with a sound log. Eleven recipes for the limit.",
+   "chart_unknowns": [
+    "Whether Up and Down wrap in the Options box.",
+    "The icon of the mark was not seen.",
+    "Which events send the read and write notices of the history files."
+   ]
   },
   {
    "family": "ui-menus",
@@ -152,7 +168,10 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#trade-with-a-player",
    "chart_kuluu": "missing",
    "basis": "Static read (0x10152BB0, 0x1013A650). Built under kuluu-next-dwfc.6.38, uncompiled. No trial.",
-   "reachability": "Shared server; the two clients trade with each other, with a sound log."
+   "reachability": "Shared server; the two clients trade with each other, with a sound log.",
+   "chart_unknowns": [
+    "No paired frame shows the cursor in the partner's offer."
+   ]
   },
   {
    "family": "ui-menus",
@@ -165,7 +184,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#treasure-pool",
    "chart_kuluu": "missing",
    "basis": "Static read (0x1013FC80, 0x101406E0, 0x10140860). Built under kuluu-next-dwfc.6.38, uncompiled. No trial.",
-   "reachability": "Shared server; a party of two and !addtreasure, with a sound log."
+   "reachability": "Shared server; a party of two and !addtreasure, with a sound log.",
+   "chart_unknowns": [
+    "Whether the server answers each pass with its own line was not compared.",
+    "A click on Done was not read."
+   ]
   },
   {
    "family": "ui-menus",
@@ -194,7 +217,10 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "chart_kuluu": "same",
    "basis": "Static read (0x10210510). Built under kuluu-next-dwfc.6.39, not yet compiled. No trial.",
-   "reachability": "Shared server; Search, Area, the window key twice and once in the zones of a region, with a sound log. Script g542_search_area_window_key.py."
+   "reachability": "Shared server; Search, Area, the window key twice and once in the zones of a region, with a sound log. Script g542_search_area_window_key.py.",
+   "chart_unknowns": [
+    "No trial drew a zone list of an event with the window key."
+   ]
   },
   {
    "family": "ui-menus",
@@ -207,7 +233,10 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#character-selection",
    "chart_kuluu": "same",
    "basis": "Static read (0x10243670, 0x102464D0). Built under kuluu-next-dwfc.6.39, not yet compiled. No trial of the sounds or of Up and Down in the box.",
-   "reachability": "Lobby provider with proxy-only characters, with a sound log. Script g543_charselect.sh."
+   "reachability": "Lobby provider with proxy-only characters, with a sound log. Script g543_charselect.sh.",
+   "chart_unknowns": [
+    "The lobby of the reference took Numpad + in a trial; its other keyboard layouts were not tried there."
+   ]
   },
   {
    "family": "ui-menus",
@@ -220,7 +249,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "basis": "Static read (0x100B9D90, 0x102107E0, 0x10210200, 0x10210510). Both lists open from 0xCC case 0x10; its mode operand is carried as AreaPickList.belligerency. Built under kuluu-next-dwfc.6.41, not yet compiled. No trial.",
    "reachability": "An event that opens the zone list, for example a Campaign teleport, with a sound log.",
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "No trial drew a zone list of an event with the window key.",
+    "The list of 12 rows was taken for Unity from its callers; no trial named it."
+   ]
   },
   {
    "family": "ui-menus",
@@ -233,7 +266,10 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "basis": "Static read (0x1020BC90, 0x1020FD60): the count takes every zone of the region, visited or not. Built under kuluu-next-dwfc.6.41, not yet compiled. No trial.",
    "reachability": "Shared server; Search, Area in a zone whose region has one zone.",
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "No trial drew a Search list without Current Region."
+   ]
   },
   {
    "family": "ui-menus",
@@ -246,7 +282,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#character-selection",
    "basis": "Static read (0x10242E30, 0x10246610, 0x101196F0). Built under kuluu-next-dwfc.6.41, not yet compiled. No trial.",
    "reachability": "Lobby provider with proxy-only characters, with a sound log.",
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "Which row of the box the pointer lights before the next pointer movement was not read.",
+    "The sounds of the question box and the notice of the File Slot flow were not read."
+   ]
   },
   {
    "family": "ui-menus",
@@ -258,7 +298,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#search-area-list",
    "chart_game": "30261102_0",
    "basis": "Built, not compiled. Static read (0x10210200, 0x10210040, 0x1020FD60, 0x1020FE30): scope rows, then visited passage-table zones with a Belligerency cap, noted ~Lv cap. No trial drew the Kuluu rows.",
-   "reachability": "Shared server; Search, Monstrosity on a character that visited a zone with a Belligerency cap."
+   "reachability": "Shared server; Search, Monstrosity on a character that visited a zone with a Belligerency cap.",
+   "chart_unknowns": [
+    "No trial drew the zone rows of the Monstrosity list in Kuluu."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "ui-menus",
@@ -270,7 +314,11 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#event-windows",
    "chart_game": "30261102_0",
    "basis": "Built, not compiled. Static read (0x10210510 plays the confirm; 0x101196F0 plays move and cancel). No sound log taken.",
-   "reachability": "Feretory Odyssean Passage, with a sound log."
+   "reachability": "Feretory Odyssean Passage, with a sound log.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "ui-menus",
@@ -282,7 +330,11 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#trade-with-a-player",
    "chart_game": "30261102_0",
    "basis": "Static read of 0x10152BB0, 0x10152E80, 0x1013A650 and the menus trade and gift. Down on OK and Up on Cancel move; other arrows do nothing; Up from the partner's cells goes to OK; the partner's gil field takes no cursor. Built, not compiled.",
-   "reachability": "Two characters on the shared server; offer an item, press OK."
+   "reachability": "Two characters on the shared server; offer an item, press OK.",
+   "chart_unknowns": [
+    "The pointer rule was read from code; no trial drew it."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "ui-menus",
@@ -294,7 +346,11 @@
    "basis": "Built, not compiled. Static read (0x1011A140, 0x101267F0, 0x10152E80, 0x10152BB0): a pointer on a locked cell leaves the cursor on OK or Cancel, and Cancel stays pressable. No trial.",
    "reachability": "Two characters on the shared server.",
    "chart": "docs/charts/ui-menus-window-key-panes.md#trade-with-a-player",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The pointer rule was read from the hit test, the focus move and the drawing; no trial drew it."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "ui-menus",

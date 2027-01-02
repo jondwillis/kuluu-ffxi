@@ -17,9 +17,7 @@ fn routine_table(routines: Vec<Scheduler>) -> HashMap<ffxi_dat::datid::DatId, Sc
         .collect()
 }
 
-/// Whether one swing result, arriving while `finish` runs, armed a swing and whether its results
-/// are due at once.
-fn swing_during(finish: ActiveScheduler) -> (bool, bool) {
+fn swing_app() -> App {
     let mut app = App::new();
     app.init_resource::<EventLog>()
         .init_resource::<Time>()
@@ -30,7 +28,17 @@ fn swing_during(finish: ActiveScheduler) -> (bool, bool) {
         .init_resource::<follow_up_swing::FollowUpSwings>()
         .init_resource::<SwinglessRounds>()
         .add_systems(Update, dispatch_melee_action_started);
-    let attacker = app.world_mut().spawn(ActiveSchedulers::one(finish)).id();
+    app
+}
+
+/// A tracked attacker with its voice and swing routines, running `finish` if given.
+fn spawn_attacker(app: &mut App, finish: Option<ActiveScheduler>) -> Entity {
+    let attacker = app.world_mut().spawn_empty().id();
+    if let Some(finish) = finish {
+        app.world_mut()
+            .entity_mut(attacker)
+            .insert(ActiveSchedulers::one(finish));
+    }
     app.world_mut().spawn((
         ChildOf(attacker),
         render_actor_with_routines_for_test(
@@ -55,6 +63,10 @@ fn swing_during(finish: ActiveScheduler) -> (bool, bool) {
         .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
         .by_id
         .insert(ATTACKER, attacker);
+    attacker
+}
+
+fn push_swing(app: &mut App) {
     app.world_mut()
         .resource_mut::<EventLog>()
         .push(kuluu_snapshot::ViewerEvent::ActionStarted {
@@ -68,6 +80,14 @@ fn swing_during(finish: ActiveScheduler) -> (bool, bool) {
             first_value: Some(1),
             first_resolution: None,
         });
+}
+
+/// Whether one swing result, arriving while `finish` runs, armed a swing and whether its results
+/// are due at once.
+fn swing_during(finish: ActiveScheduler) -> (bool, bool) {
+    let mut app = swing_app();
+    let attacker = spawn_attacker(&mut app, Some(finish));
+    push_swing(&mut app);
     app.update();
     let armed = app.world().get::<PendingHitReaction>(attacker).is_some();
     assert_eq!(
@@ -156,4 +176,43 @@ fn only_weapon_skill_dance_and_rune_finishes_block_the_swing() {
             "category {category}"
         );
     }
+}
+
+/// Whether the own first swing armed a swing, left a running routine, and was dropped, with the
+/// player's 0x037 status at `status` on the frame before the swing arrives.
+fn own_swing_at(status: u8) -> (bool, bool, bool) {
+    use kuluu_render_actors::self_battle_status::{update_self_battle_status, SelfBattleStatus};
+    use kuluu_render_core::snapshot::SceneState;
+
+    let mut app = swing_app();
+    app.init_resource::<SceneState>()
+        .init_resource::<SelfBattleStatus>()
+        .add_systems(
+            Update,
+            update_self_battle_status.after(dispatch_melee_action_started),
+        );
+    let attacker = spawn_attacker(&mut app, None);
+    let snap = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+    snap.self_char_id = Some(ATTACKER);
+    snap.self_server_status = status;
+    app.update();
+    push_swing(&mut app);
+    app.update();
+    let dropped = app
+        .world()
+        .resource::<SwinglessRounds>()
+        .discarded(0.0)
+        .any(|id| id == ATTACKER);
+    (
+        app.world().get::<PendingHitReaction>(attacker).is_some(),
+        app.world().get::<ActiveSchedulers>(attacker).is_some(),
+        dropped,
+    )
+}
+
+#[test]
+fn the_own_swing_before_the_draw_status_is_dropped_whole() {
+    use ffxi_proto::decode::animation::{ATTACK, NONE};
+    assert_eq!(own_swing_at(NONE), (false, false, true));
+    assert_eq!(own_swing_at(ATTACK), (true, true, false));
 }

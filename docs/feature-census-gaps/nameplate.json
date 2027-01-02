@@ -605,7 +605,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "nameplate: Name mark of a mentor under Level Sync: the Level Sync mark replaces the mentor mark"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "nameplate",

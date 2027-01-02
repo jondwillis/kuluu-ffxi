@@ -412,7 +412,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "slash-commands: /jump typed in an event: refusal line and no own motion"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "slash-commands",
@@ -430,7 +431,7 @@
     "whether the text is one word or the rest of the line",
     "what the reference prints for the s2c 0x0CC result form"
    ],
-   "chart_kuluu": "matches"
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -444,8 +445,10 @@
    "reachability": "Outbound tap in both clients; checks g402 and g403.",
    "chart": "docs/charts/packet-requests-not-sent.md#typed-numbers",
    "chart_game": "30261102_0",
-   "chart_unknowns": [],
-   "chart_kuluu": "matches"
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -459,7 +462,10 @@
    "reachability": "Shared server, outbound tap; check g454.",
    "chart": "docs/charts/packet-request-bytes.md#polls",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "slash-commands",
@@ -473,7 +479,10 @@
    "reachability": "Shared server, outbound tap; check g453.",
    "chart": "docs/charts/packet-request-bytes.md#emotes",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "slash-commands",
@@ -487,7 +496,10 @@
    "reachability": "Shared server, outbound tap; check g455.",
    "chart": "docs/charts/packet-request-bytes.md#logout",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The message numbers of the mount, fishing and costume refusals were not compared."
+   ]
   },
   {
    "family": "slash-commands",
@@ -499,7 +511,11 @@
    "basis": "Static read of the Emote List pick (0x102271A0, 0x10080DC0). Built, uncompiled.",
    "reachability": "Shared server; two picks inside 1 s.",
    "chart": "docs/charts/packet-request-bytes.md#emotes",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -511,7 +527,11 @@
    "chart": "docs/charts/packet-requests-not-sent.md#search-comment-types",
    "chart_game": "30261102_0",
    "basis": "Static read of the command (0x1007F020, 0x101DF150; words 0x10380118). Built, uncompiled. The Japanese genre words are not built.",
-   "reachability": "Shared server; typed lines and an outbound tap."
+   "reachability": "Shared server; typed lines and an outbound tap.",
+   "chart_unknowns": [
+    "The words drawn on the Item and Linkshell subtype rows were not observed."
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "slash-commands",
@@ -526,7 +546,8 @@
    "chart_game": "30261102_0",
    "scorecard_rows": [
     "slash-commands: Typed /mount during a synthesis and inside a Mog House: the refusal comes before the name is read"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "slash-commands",
@@ -538,7 +559,11 @@
    "chart": "docs/charts/slash-commands-mog-house-words.md",
    "chart_game": "30261102_0",
    "basis": "Static read of the three handlers. Built, uncompiled: another house (Errors 188 and the command error), synthesis (78), costume (177), the hold after a job choice, away from home (71), second floor, open house, and /remodel, whose list closes to the field.",
-   "reachability": "Own Mog House with and without the second floor, an away city, a costume, and a second account as visitor."
+   "reachability": "Own Mog House with and without the second floor, an away city, a costume, and a second account as visitor.",
+   "chart_unknowns": [
+    "Whether 2 of the typed line or 4 of the refusal is heard first."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -551,7 +576,10 @@
    "chart_game": "30261102_0",
    "basis": "Static read of the three handlers (0x1007E630, 0x1007E7A0, 0x1007E8D0). The window test is the Emote List and the Mount list, not a storage window. Built in Kuluu, uncompiled. No trial.",
    "reachability": "Own Mog House; a macro with /layout pressed over the Emote List, and typed lines with an argument.",
-   "chart_kuluu": "missing"
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "slash-commands",
@@ -563,7 +591,11 @@
    "chart": "docs/charts/slash-commands-mog-house-words.md",
    "chart_game": "30261102_0",
    "basis": "Static read of 0x100F97C0 and 0x100F9760. In zones 230-232, 234-236 and 238-241 the three words give the command error until the own s2c 0x067 type 2 record of the zone arrives. Built, not compiled: SceneSnapshot::self_house_record_pending.",
-   "reachability": "Own Mog House with a delayed s2c 0x067."
+   "reachability": "Own Mog House with a delayed s2c 0x067.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -575,7 +607,11 @@
    "basis": "Built, not compiled. Static read (0x1007E490, 0x1007E560, 0x100F97C0): command error before the record. No trial.",
    "reachability": "Own Mog House in a starting city with a delayed s2c 0x067.",
    "chart": "docs/charts/slash-commands-mog-house-words.md#order-of-the-tests",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether 2 of the typed line or 4 of the refusal is heard first."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -587,7 +623,11 @@
    "chart": "docs/charts/slash-commands-mog-house-words.md#the-record-test-elsewhere",
    "chart_game": "30261102_0",
    "basis": "Built, not compiled. Static read (0x101DC3E0, 0x100F97C0, 0x101CD670, 0x1014FD80): command error before the record; a locker without a lease and /bank2 without the second floor are answered first. No trial.",
-   "reachability": "Own Mog House in a starting city with a delayed s2c 0x067."
+   "reachability": "Own Mog House in a starting city with a delayed s2c 0x067.",
+   "chart_unknowns": [
+    "Whether 2 of the typed line or 4 of the refusal is heard first."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "slash-commands",
@@ -600,7 +640,10 @@
    "chart_game": "30261102_0",
    "basis": "Static read of game 30261102_0 (0x101D7610, 0x101D77F0, 0x101D7880, 0x10097D20): before the record the house counts as not the player's own. The first floor lists Leave Mog House. and a dim Change floors. when the login's exit bit is set, else it asks the question; the second floor asks the question. Upstairs the own house lists the districts of the home nation, whatever the exit bit is, and a pick sends the login's exit bit. Kuluu follows it, uncompiled.",
    "reachability": "No trial can hold the record back: the server sends it with the zone-in. Check build/implement-2d89/checks/g614_mog_door_list.py compares the lists and the question for the own house after the record, also upstairs with exit bit 0.",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "Whether the question upstairs before the record has the same words."
+   ]
   }
  ]
 }

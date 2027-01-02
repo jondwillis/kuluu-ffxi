@@ -1163,7 +1163,7 @@
    "chart_unknowns": [
     "the words drawn on the Item and Linkshell subtype rows"
    ],
-   "chart_kuluu": "matches"
+   "chart_kuluu": "differs"
   },
   {
    "family": "communication",
@@ -1178,7 +1178,8 @@
    "chart_game": "30261102_0",
    "scorecard_rows": [
     "communication: Emote List and its deeper lists open on the row where each last stood"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "communication",

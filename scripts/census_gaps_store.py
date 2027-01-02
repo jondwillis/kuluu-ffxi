@@ -35,6 +35,7 @@ META_NAME = store.META_NAME
 HISTORY_DIR = 'history'
 SPLIT_BYTES = store.SPLIT_BYTES
 MAX_BYTES = 2_000_000  # scripts/hub_push.py limit per file
+CHART_KULUU = ('same', 'differs', 'missing', 'unknown')
 
 # Top-level fields that carry a date in their name, and the owner history, are history.
 _HISTORY_FIELD = re.compile(r'.*_\d{4}_\d{2}_\d{2}(_.*)?$')
@@ -46,6 +47,30 @@ _TRIAGE_KEEP = re.compile(r'^(fixture_group|provider|reachable_on_xi_trial|stagi
 
 def key_of(gap):
     return f"{gap['family']}: {gap['scenario']}"
+
+
+def missing_chart_fields(gap):
+    """Return the chart fields that a charted gap, or a scored gap with a chart, lacks."""
+    words = str(gap.get('state') or '').split(maxsplit=1)
+    disposition = words[0].rstrip(':;') if words else ''
+    if disposition == 'charted':
+        unknowns = gap.get('chart_unknowns')
+        missing = []
+        if not (isinstance(unknowns, list) and unknowns
+                and all(isinstance(item, str) and item.strip() for item in unknowns)):
+            missing.append('chart_unknowns')
+        if gap.get('chart_kuluu') not in CHART_KULUU:
+            missing.append('chart_kuluu')
+        return missing
+    if disposition == 'scored' and gap.get('chart') and not isinstance(gap.get('chart_held'), bool):
+        return ['chart_held']
+    return []
+
+
+def _require_chart_fields(gap):
+    missing = missing_chart_fields(gap)
+    if missing:
+        raise ValueError(f'gap {key_of(gap)!r} needs {", ".join(missing)}')
 
 
 def is_history_field(name):
@@ -365,6 +390,7 @@ def set_fields(gap_key, assignments, docs=None, root=None):
                         dropped.append({'scenario': gap['scenario'], 'field': field, 'value': None, 'deleted': True})
                 else:
                     gap[field] = value
+            _require_chart_fields(gap)
             changed = save(doc, docs)
             if dropped:
                 changed.extend(f'{HISTORY_DIR}/{n}' for n in
@@ -402,6 +428,7 @@ def add_gap(gap_key, assignments, docs=None, root=None):
     if any(key_of(gap) == gap_key for gap in doc['gaps']):
         raise ValueError(f'gap {gap_key!r} exists; use set')
     new_gap = {'family': family, 'scenario': scenario, 'state': 'open', 'priority': 3, **assignments}
+    _require_chart_fields(new_gap)
     doc['gaps'].append(new_gap)
     if not new_gap.get('feature_id'):
         fid = _feature_id_for(new_gap, doc, docs)
@@ -438,7 +465,11 @@ def resolve_merge(root=None, take=None):
 
 
 def _value(text):
-    return json.loads(text[len('json:'):]) if text.startswith('json:') else text
+    if text.startswith('json:'):
+        return json.loads(text[len('json:'):])
+    if text.startswith(('["', '{"')):
+        raise SystemExit(f'census_gaps_store: write a list or object as json:{text[:40]}')
+    return text
 
 
 def main(argv=None):

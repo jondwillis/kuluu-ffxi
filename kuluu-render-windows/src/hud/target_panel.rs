@@ -6,6 +6,7 @@ use kuluu_snapshot::{Entity as WireEntity, EntityKind};
 
 use crate::hud::gauge::{Gauge, GaugeKind};
 use crate::hud::layout::{HudPlace, HudRegion};
+use crate::hud::name_face::name_advance;
 use crate::hud::style::{self, theme};
 use kuluu_render_core::lock_on::LockOn;
 use kuluu_render_core::snapshot::SceneState;
@@ -784,7 +785,7 @@ pub fn update_target_panel_system(
         }
         if let Ok((mut text, mut color)) = header_q.single_mut() {
             color.set_if_neq(TextColor(Color::WHITE));
-            let want = shown.text();
+            let want = wrap_gauge_name(&shown.text());
             if **text != want {
                 **text = want;
             }
@@ -896,6 +897,71 @@ fn header_font_size(header: &str) -> f32 {
     }
     let fit = (HEADER_TEXT_WIDTH_PX / chars as f32 - HEADER_LETTER_SPACING_PX) / HEADER_ADVANCE_EM;
     fit.clamp(HEADER_MIN_FONT_PX, HEADER_FONT_PX)
+}
+
+/// The reference breaks an event gauge name after one of these. It drops a
+/// space at the break and keeps the others on the first line.
+const GAUGE_BREAK_CHARS: [char; 5] = [' ', '-', '@', '\'', ':'];
+
+/// Indents the second line of a wrapped gauge name, as the reference does.
+const GAUGE_CONTINUATION_INDENT: char = ' ';
+
+/// Width of the first line of the gauge name, and what the second line loses to
+/// its indent, in the units of the reference name face. The reference window is
+/// as wide as the panel column and keeps 13 of it for its edges.
+const GAUGE_NAME_WIDTH: f32 = style::space::PANEL_WIDTH.pt() - 13.0;
+const GAUGE_INDENT_WIDTH: f32 = 4.0;
+
+/// How many characters of `chars` the reference name face draws within `width`.
+fn gauge_fit(chars: &[char], width: f32) -> usize {
+    let mut used = 0.0;
+    chars
+        .iter()
+        .take_while(|&&c| {
+            used += name_advance(c);
+            used <= width
+        })
+        .count()
+}
+
+/// Splits a name from the event gauge (opcode 0xB4 case 2) where the reference
+/// window does (docs/event-gauge-name-wrap-paired-implement-ae58-w13-20270102.json).
+/// The width is the reference's, not that of the face Kuluu draws, so a line
+/// that the reference keeps whole may shrink here.
+///
+/// The break follows the last space or hyphen that fits. A name with neither,
+/// or whose rest would not fit the second line, breaks inside the word.
+/// A colon breaks the name even when it fits.
+fn wrap_gauge_name(name: &str) -> String {
+    let chars: Vec<char> = name.chars().collect();
+    let fit = gauge_fit(&chars, GAUGE_NAME_WIDTH);
+    let colon = chars
+        .iter()
+        .take(fit)
+        .position(|&c| c == ':')
+        .map(|at| at + 1)
+        .filter(|&end| end != fit);
+    if colon.is_none() && fit == chars.len() {
+        return name.to_string();
+    }
+    let word_break = || {
+        (fit / 4..=fit + 1)
+            .rev()
+            .find(|&at| chars.get(at).is_some_and(|c| GAUGE_BREAK_CHARS.contains(c)))
+            .map(|at| (at + 1).min(fit + 1))
+            .filter(|&end| {
+                let rest = &chars[end..];
+                gauge_fit(rest, GAUGE_NAME_WIDTH - GAUGE_INDENT_WIDTH) == rest.len()
+            })
+    };
+    let end = colon.or_else(word_break).unwrap_or(fit);
+    let first: String = chars[..end].iter().collect();
+    let rest: String = chars[end..].iter().collect();
+    format!(
+        "{}\n{GAUGE_CONTINUATION_INDENT}{}",
+        first.trim_end(),
+        rest.trim_start()
+    )
 }
 
 /// A door name wraps after its colon; every other line stays whole, so glyph
@@ -1015,6 +1081,42 @@ mod header_tests {
             assert!(width <= HEADER_TEXT_WIDTH_PX + 0.01, "{name}: {width}");
         }
         assert_eq!(header_font_size(&"a".repeat(60)), HEADER_MIN_FONT_PX);
+    }
+
+    #[test]
+    fn a_gauge_name_within_the_reference_width_stays_on_one_line() {
+        for name in [
+            "Mandy",
+            "Goblin Smithy",
+            "Sealed-Coffer",
+            "Mandragora Sap",
+            "Supercalifragil",
+        ] {
+            assert_eq!(wrap_gauge_name(name), name);
+        }
+    }
+
+    #[test]
+    fn a_wide_gauge_name_breaks_at_a_space_or_after_a_hyphen() {
+        assert_eq!(wrap_gauge_name("Goblin Smithyyy"), "Goblin\n Smithyyy");
+        assert_eq!(wrap_gauge_name("PENDING-BEFORE"), "PENDING-\n BEFORE");
+    }
+
+    #[test]
+    fn a_wide_gauge_name_with_no_break_point_breaks_inside_the_word() {
+        assert_eq!(wrap_gauge_name("WWWWWWWWWWWWWWW"), "WWWWWWWWWWWW\n WWW");
+    }
+
+    #[test]
+    fn a_colon_breaks_a_gauge_name_that_would_fit() {
+        assert_eq!(wrap_gauge_name("Illusion:Wall"), "Illusion:\n Wall");
+    }
+
+    #[test]
+    fn a_wrapped_gauge_name_keeps_the_full_size() {
+        for name in ["Goblin Smithyyy", "PENDING-BEFORE", "Illusion:Wall"] {
+            assert_eq!(header_font_size(&wrap_gauge_name(name)), HEADER_FONT_PX);
+        }
     }
 
     #[test]
