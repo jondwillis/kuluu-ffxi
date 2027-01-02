@@ -5858,6 +5858,9 @@ pub enum ViewerEvent {
         param: u16,
         mode: u8,
         event_actor: Option<CutsceneActor>,
+        /// Server ids of the alter egos a 0x05A names; 0 fills an unused entry.
+        #[serde(default)]
+        alter_egos: [u32; 5],
     },
 
     /// Server-started actor routine: run Scheduler routine `key` on `actor_id`, aimed

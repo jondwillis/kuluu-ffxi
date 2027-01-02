@@ -28,5 +28,5 @@ Refusal row: `/quarry with no argument, outdoors`.
 
 ### Unknowns
 
-- Whether Enter on the Quarry row of the self action list uses this same path. No packet for it was recorded.
+- Enter on the Quarry row of the self action list sends the same packet as `/quarry` (reference c2s tap, 2027-01-02).
 - What the server answers. LSB does not run a match.

@@ -40,6 +40,8 @@ The rule is unknown: it can alternate, or it can end when a list opens.
 
 ## Not observed
 
+Later result: `playonline-message-rows-implement-ae58-w19-20270102.md` gives the cause and the rows.
+
 - Message rows. The list stayed empty, although the message file was present. The cause is unknown.
   The game code lists the received folder and has no receiver filter on this path, so a receiver ID mismatch is not the likely cause.
 - Row order, type text, date form, the action menu, and the help text with rows.

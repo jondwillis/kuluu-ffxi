@@ -61,6 +61,12 @@ pub const AIM: u16 = 96;
 /// without ammunition. The reference prints a refusal and plays nothing
 /// (`docs/aim-observer-reference-observer-w1-paired-observations-20261203.json`).
 pub const AIM_WITHOUT_WEAPON: u16 = 65535;
+
+/// Whether an emote reaches the alter egos its packet names. The reference keeps /bell and /aim
+/// on the performer (`docs/charts/config-options-without-effect.md#alter-ego-emotes`).
+pub fn spreads_to_alter_egos(emote_id: u16) -> bool {
+    emote_id != BELL && emote_id != AIM
+}
 const AIM_FILE: u32 = 28;
 
 /// The job id of a /jobemote emote id.

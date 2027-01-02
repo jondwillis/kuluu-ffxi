@@ -4168,6 +4168,8 @@ pub enum AgentEvent {
         param: u16,
         mode: u8,
         event_actor: Option<CutsceneActor>,
+        /// Server ids of the alter egos a 0x05A names; 0 fills an unused entry.
+        alter_egos: [u32; 5],
     },
 
     /// The named character jumps once: the player's own `/jump`, or s2c 0x11E JUMP.

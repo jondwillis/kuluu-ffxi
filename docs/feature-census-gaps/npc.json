@@ -2539,6 +2539,22 @@
    "scorecard_rows": [
     "npc: Scene map left drawn after an event: a zone line of that map is walked onto"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Actor that an event keeps and scales: its size after the event end",
+   "feature_id": "npc.actor-that-an-event-keeps-and-scales-its-2da541",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.68",
+   "chart": "docs/charts/npc-event-scene-map-at-end.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "basis": "Static read, no client ran. The event cleanup 0x100AE3F0 leaves the scale of a kept actor; Kuluu drops it.",
+   "chart_unknowns": [
+    "No event that scales and keeps an actor was named"
+   ],
+   "reachability": "Find an event with opcode B6 case 0F and opcode AC case 2 on one actor"
   }
  ]
 }

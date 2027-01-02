@@ -478,6 +478,14 @@
    "bead": "kuluu-next-f6s0.27.12",
    "evidence": "docs/race-chocobet-brenner-paired-observations-survey-b64a-w66-20261227.json; artifacts/survey-b64a-w66/",
    "identity": "november"
+  },
+  {
+   "family": "instances",
+   "scenario": "/quarry in a Conflict match sends c2s 0x01A action 0x15 on the player and prints nothing (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Local slot 1, zone 104, !setallegiance 3, ballista-0x0e6-mode2-petra3. /quarry sends 0x01A action 0x15 on self in both clients with no chat line; Enter on the self list's Quarry row sends the same packet in both. The reference's Scout help line equals Kuluu's: 'Obtain information on the location of the nearest Rook.'",
+   "evidence": "artifacts/implement-ae58-w4/kuluu-c2s-0x01a.txt, quarry_row_ref.png, quarry_row2_kuluu.png, scout_row_ref.png; reference tap hex 1a0e47000f000000000415.. (/quarry) and 1a0eea000f000000000415.. (Enter)",
+   "identity": "implement-ae58-w4-100198ac7"
   }
  ]
 }

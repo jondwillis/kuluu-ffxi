@@ -3738,13 +3738,31 @@
   },
   {
    "family": "config",
-   "scenario": "Emote packet that names an alter ego with a fixed NPC model: the alter ego plays the emote (synthetic provider)",
+   "scenario": "/emotetrust effect: a 0x05A emote plays on the named alter ego while linked and only on the performer while unlinked (equipped-look alter ego, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Local slot 1, zone 100, injected s2c 0x05A naming two trusts and a second player, both clients. Linked: /bow and /cheer start bow0/che0 on the performer and the trust with an equipped look in both; the named player plays nothing in both. Unlinked (/emotetrust off): performer only in both. Shantotto given an equipped look by the fixture's sql_staging. The NPC-model trust row is separate.",
+   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json, fix1-ref.json, fix1-kuluu.json, fixoff12-ref.json, fixoff12-kuluu.json, fix12_ref.png, fix12_kuluu.png",
+   "identity": "implement-ae58-w4-100198ac7"
+  },
+  {
+   "family": "config",
+   "scenario": "Emote packet names an alter ego with an NPC model: it plays the emote motion while linked (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "An injected s2c 0x05A names two alter egos. The one with a standard NPC look (17188867) plays che0 and che1, extent 45, in the reference and only its idle in Kuluu. The other one plays them in both clients.",
+   "reason": "Zazarg (NPC model 3028) plays bow0, and che0 and che1 with extent 45, in the reference and only its idle in Kuluu: a standard look has no race, so no emote file is resolved. An alter ego with an equipped look plays them in both clients.",
    "bead": "kuluu-next-dwfc.40",
-   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json; artifacts/implement-ae58-w4/fix12-kuluu.json",
-   "identity": "implement-ae58-w4-9df2669e4-dirty"
+   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json",
+   "identity": "implement-ae58-w4-100198ac7"
+  },
+  {
+   "family": "config",
+   "scenario": "Emote by a body with a skirt: slot 2 plays the clip of the race's waist emote file (che2, bow2), own player and alter ego",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "An alter ego with waist byte above 0 plays che0, che1 and che2 in the reference; Kuluu plays che0 and che1 and keeps idl2. The reference also plays che2 and bow2 on the own player with waist byte 2 (Kuluu player not traced). Kuluu loads the emote file of the race without its waist file (docs/charts/trust-emote-race-files.md).",
+   "bead": "kuluu-next-dwfc.40",
+   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json; artifacts/implement-ae58-w20/race-emo12-ref.json, race-emo1-ref.json",
+   "identity": "implement-ae58-w4-100198ac7"
   }
  ]
 }

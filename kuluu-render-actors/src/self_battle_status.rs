@@ -147,11 +147,27 @@ pub fn step_seen_status(
     (!is_self && motion_from.is_none()).then(|| gate.step(wire, busy_count, dead, dt))
 }
 
+/// The own status byte that the weapon draw follows. The 0x058 accept publishes ATTACK 2 to 3 s
+/// before the 0x037 reports it on a loaded host, and the reference draws on the 0x037
+/// (docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json). With no 0x037 received,
+/// the published byte stands.
+pub fn reported_status(published: u8, received: Option<u8>) -> u8 {
+    let attack = ffxi_proto::decode::animation::ATTACK;
+    match received {
+        Some(status) if published == attack => status,
+        _ => published,
+    }
+}
+
 /// The local player's applied status, stepped once per frame before the pose pass and the
 /// music selector read it.
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct SelfBattleStatus {
     gate: ActorStatusGate,
+    /// The same gate over [`reported_status`]. An action that holds the player when the 0x037
+    /// arrives, such as a monster's swing, delays the draw until its busy stage ends. The accept
+    /// comes too early for `gate` to see that action.
+    draw: ActorStatusGate,
     zone_generation: u64,
 }
 
@@ -164,6 +180,11 @@ impl SelfBattleStatus {
     /// The applied status byte, or `None` before the first step.
     pub fn status(&self) -> Option<u8> {
         self.gate.applied()
+    }
+
+    /// Whether the applied status is engaged for the own weapon draw and battle stance.
+    pub fn draw_engaged(&self) -> bool {
+        self.engaged() && self.draw.applied() == Some(ffxi_proto::decode::animation::ATTACK)
     }
 
     /// Whether an action routine that names the player still runs. The engage machine does not
@@ -283,6 +304,16 @@ pub fn update_self_battle_status(
         cancel,
         time.delta_secs(),
     );
+    let draw_was = status.draw.applied();
+    let draw_now = status.draw.step(
+        reported_status(snap.self_server_status, snap.received_self_server_status),
+        busy_count,
+        cancel,
+        time.delta_secs(),
+    );
+    if draw_was != Some(draw_now) {
+        debug!(target: "self_battle_status", draw_now, busy_count, "self draw status applied");
+    }
     if was != Some(now) {
         info!(
             target: "self_battle_status",
@@ -626,6 +657,81 @@ pub(crate) mod tests {
             assert_eq!(gate.step(to, 1, false, FRAME), from, "{from} to {to}");
             assert_eq!(gate.step(to, 0, false, FRAME), to);
         }
+    }
+
+    /// The mob's swing and the 0x037 share a frame, 2.5 s after the accept. The reference starts
+    /// the draw 0.62 to 0.71 s after such a 0x037, and 0.09 to 0.11 s after one with no swing
+    /// (docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json).
+    #[test]
+    fn the_own_draw_waits_for_a_swing_that_lands_with_the_reported_status() {
+        use ffxi_dat::scheduler::StageKind;
+        use ffxi_proto::decode::animation::{ATTACK, NONE};
+        /// The 0x20 stage of the Forest Hare's `ati0`, in routine frames.
+        const HOLD_FRAMES: i16 = 36;
+        let draw_after = |swing: bool| {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<kuluu_render_core::snapshot::SceneState>()
+                .init_resource::<crate::scene::TrackedEntities>()
+                .init_resource::<SelfBattleStatus>()
+                .add_systems(Update, update_self_battle_status);
+            let player = app.world_mut().spawn_empty().id();
+            app.world_mut()
+                .resource_mut::<crate::scene::TrackedEntities>()
+                .by_id
+                .insert(7, player);
+            let report = |app: &mut App, published, received| {
+                let mut scene = app
+                    .world_mut()
+                    .resource_mut::<kuluu_render_core::snapshot::SceneState>();
+                scene.snapshot.self_char_id = Some(7);
+                scene.snapshot.self_server_status = published;
+                scene.snapshot.received_self_server_status = Some(received);
+            };
+            let frame = |app: &mut App| {
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(std::time::Duration::from_secs_f32(FRAME));
+                app.update();
+                *app.world().resource::<SelfBattleStatus>()
+            };
+            report(&mut app, NONE, NONE);
+            frame(&mut app);
+            report(&mut app, ATTACK, NONE);
+            for _ in 0..75 {
+                let status = frame(&mut app);
+                assert!(status.engaged() && !status.draw_engaged());
+            }
+            report(&mut app, ATTACK, ATTACK);
+            let mob = swing.then(|| {
+                let swing = routine_of(&[
+                    (0, StageKind::TargetBusyFor, 0x20, HOLD_FRAMES),
+                    (80, StageKind::SubRoutine, 0x00, 0),
+                ])
+                .with_target(Some(player))
+                .holding_busy_by_stages();
+                app.world_mut()
+                    .spawn(crate::routine_timeline::ActiveSchedulers::one(swing))
+                    .id()
+            });
+            let mut frames = 0;
+            while !frame(&mut app).draw_engaged() {
+                frames += 1;
+                assert!(frames < 90, "the draw never started");
+                if let Some(mob) = mob {
+                    let mut scheds = app
+                        .world_mut()
+                        .get_mut::<crate::routine_timeline::ActiveSchedulers>(mob)
+                        .expect("the swing runs");
+                    scheds.routines[0].elapsed += FRAME;
+                }
+            }
+            frames as f32 * FRAME
+        };
+        assert_eq!(draw_after(false), 0.0);
+        let hold = f32::from(HOLD_FRAMES) / kuluu_render_core::frame_clock::ROUTINE_FPS;
+        let waited = draw_after(true);
+        assert!((waited - hold).abs() <= FRAME * 1.5, "{waited}");
     }
 
     #[test]

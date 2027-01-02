@@ -22,7 +22,7 @@ use kuluu_render::hud::selected_party_icons::PartyIconDisplay;
 use kuluu_render::hud::status_ribbon::StatusTimerDisplay;
 use kuluu_render::mog_layout_view::LayoutControl;
 use kuluu_render::nameplate_billboard::OverheadNames;
-use kuluu_render::scheduler_runtime::BellSounds;
+use kuluu_render::scheduler_runtime::{AlterEgoEmoteLink, BellSounds};
 use kuluu_render::snapshot::ChatTimestamp;
 use kuluu_render::target_strobe::TargetExpressions;
 use kuluu_render::SceneState;
@@ -402,6 +402,7 @@ pub struct OptionConsumers<'w> {
     area_effect: Option<ResMut<'w, AreaEffectDisplay>>,
     target_expressions: Option<ResMut<'w, TargetExpressions>>,
     bell: Option<ResMut<'w, BellSounds>>,
+    alter_ego_emotes: Option<ResMut<'w, AlterEgoEmoteLink>>,
     battle_music: Option<ResMut<'w, BattleMusicSelfOnly>>,
 }
 
@@ -446,6 +447,10 @@ impl OptionConsumers<'_> {
                 .target_expressions
                 .as_mut()
                 .map(|applied| &mut applied.bypass_change_detection().0),
+            Switch::AlterEgoEmotes => self
+                .alter_ego_emotes
+                .as_mut()
+                .map(|link| &mut link.bypass_change_detection().0),
             Switch::BellSounds => self
                 .bell
                 .as_mut()
@@ -1339,6 +1344,7 @@ mod tests {
             Switch::PartyTp => &mut held::<PartyFrameSettings>(world).show_tp,
             Switch::AreaEffect => &mut held::<AreaEffectDisplay>(world).0,
             Switch::TargetEffects => &mut held::<TargetExpressions>(world).0,
+            Switch::AlterEgoEmotes => &mut held::<AlterEgoEmoteLink>(world).0,
             Switch::BellSounds => &mut held::<BellSounds>(world).0,
             Switch::BattleMusicSelfOnly => &mut held::<BattleMusicSelfOnly>(world).0,
             Switch::IgnorePets => &mut held::<SceneState>(world).cursor_ignores.other_pets,
@@ -1348,8 +1354,7 @@ mod tests {
             Switch::HideAlterEgos => {
                 &mut held::<SceneState>(world).cursor_ignores.hidden_alter_egos
             }
-            Switch::AlterEgoEmotes
-            | Switch::FurnishingCameraCollision
+            Switch::FurnishingCameraCollision
             | Switch::YellFilter
             | Switch::AssistJFilter
             | Switch::AssistEFilter

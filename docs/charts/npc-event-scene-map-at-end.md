@@ -80,6 +80,7 @@ Of the events that load a scene map, 30 reach no opcode `35`. Many of them load 
 - Server look: the s2c `0x00E` handler `0x1009B550` writes the same fields, from its branch on the look kind at `0x1009C907`.
   It has no test for a running event. It leaves at `0x1009C8F7` for an actor that an event keeps.
 - Map teardown: `0x1018CBF0`. The event cleanup is not among its callers.
+- Actor scale at the event end: the actor loop of `0x100AE3F0` resets the scale `+0x204` to -1, except for an actor that the event keeps.
 
 ## Unknowns
 

@@ -2098,6 +2098,17 @@ fn drop_camera_stages(active: &mut ActiveScheduler) {
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct BellSounds(pub bool);
 
+/// Whether the alter egos an emote packet names play the emote too (`/emotetrust`). The client
+/// options own the value.
+#[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AlterEgoEmoteLink(pub bool);
+
+impl Default for AlterEgoEmoteLink {
+    fn default() -> Self {
+        Self(true)
+    }
+}
+
 /// Ends the voices of the generator that a dampen stage names. The particle consumer ends the
 /// generator itself, so a composition without particles still ends the sound.
 #[cfg(not(target_arch = "wasm32"))]
@@ -6348,6 +6359,33 @@ impl EmoteRoutines {
     }
 }
 
+/// The alter egos named by an emote packet that play its emote. The reference passes over an actor
+/// that is no alter ego, and an alter ego that is absent, not drawn or defeated
+/// (`docs/charts/config-options-without-effect.md#alter-ego-emotes`).
+#[cfg(not(target_arch = "wasm32"))]
+fn linked_alter_egos<'a>(
+    emote_id: u16,
+    named: [u32; 5],
+    linked: bool,
+    state: Option<&'a kuluu_render_core::snapshot::SceneState>,
+) -> impl Iterator<Item = u32> + 'a {
+    let spreads = linked && ffxi_vocab::emote_anim::spreads_to_alter_egos(emote_id);
+    state
+        .filter(|_| spreads)
+        .into_iter()
+        .flat_map(move |state| {
+            named.into_iter().filter(move |&id| {
+                id != 0
+                    && !state.cursor_ignores.hides(Some(id), &state.snapshot)
+                    && state
+                        .snapshot
+                        .entities
+                        .iter()
+                        .any(|e| e.id == id && e.char_flags.trust && !matches!(e.animation, 2 | 3))
+            })
+        })
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_entity_emoted(
     events: Res<kuluu_render_core::snapshot::EventLog>,
@@ -6362,6 +6400,8 @@ pub fn dispatch_entity_emoted(
     mut commands: Commands,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
     mut last_seen: Local<u64>,
+    link: Option<Res<AlterEgoEmoteLink>>,
+    state: Option<Res<kuluu_render_core::snapshot::SceneState>>,
 ) {
     use ffxi_proto::map::emote;
 
@@ -6379,6 +6419,7 @@ pub fn dispatch_entity_emoted(
             param,
             mode,
             event_actor,
+            alter_egos,
         } = *ev
         else {
             continue;
@@ -6389,89 +6430,95 @@ pub fn dispatch_entity_emoted(
         // An untargeted emote targets its performer. The White Mage job emote attaches its
         // bandage generators to the target actor.
         let target_id = if target_id == 0 { actor_id } else { target_id };
-        let actor_entity = tracked.by_id.get(&actor_id).copied();
-        let weapons = actor_entity.map_or_else(Default::default, |entity| {
-            ffxi_vocab::emote_anim::PerformerWeapons {
-                main_motion: main_weapon_motion_index(entity, &q_look, &q_children, &q_actors),
-                ranged_range_byte: ranged_range_byte(entity, &q_children, &q_actors),
-            }
-        });
-        let Some(EmoteRoutines {
-            file_offset,
-            routine,
-            motion_key,
-        }) = EmoteRoutines::resolve(emote_id, param, weapons)
-        else {
-            continue;
-        };
-        // An event emote's ANIMWAIT holds until this end report. A routine that
-        // cannot run reports at once, so the event does not wait out its deadline.
-        let report_now = |motion_done: &mut MessageWriter<CutsceneMotionDone>| {
-            if let Some(actor) = event_actor {
-                motion_done.write(CutsceneMotionDone {
-                    actor,
-                    key: motion_key,
-                });
-            }
-        };
-        let Some(actor_entity) = actor_entity else {
-            report_now(&mut motion_done);
-            continue;
-        };
-        let race = q_look.get(actor_entity).ok().and_then(|l| look_race(&l.0));
+        let linked = link.as_ref().is_none_or(|link| link.0);
+        let named = linked_alter_egos(emote_id, alter_egos, linked, state.as_deref());
+        for (actor_id, event_actor) in
+            std::iter::once((actor_id, event_actor)).chain(named.map(|id| (id, None)))
+        {
+            let actor_entity = tracked.by_id.get(&actor_id).copied();
+            let weapons = actor_entity.map_or_else(Default::default, |entity| {
+                ffxi_vocab::emote_anim::PerformerWeapons {
+                    main_motion: main_weapon_motion_index(entity, &q_look, &q_children, &q_actors),
+                    ranged_range_byte: ranged_range_byte(entity, &q_children, &q_actors),
+                }
+            });
+            let Some(EmoteRoutines {
+                file_offset,
+                routine,
+                motion_key,
+            }) = EmoteRoutines::resolve(emote_id, param, weapons)
+            else {
+                continue;
+            };
+            // An event emote's ANIMWAIT holds until this end report. A routine that
+            // cannot run reports at once, so the event does not wait out its deadline.
+            let report_now = |motion_done: &mut MessageWriter<CutsceneMotionDone>| {
+                if let Some(actor) = event_actor {
+                    motion_done.write(CutsceneMotionDone {
+                        actor,
+                        key: motion_key,
+                    });
+                }
+            };
+            let Some(actor_entity) = actor_entity else {
+                report_now(&mut motion_done);
+                continue;
+            };
+            let race = q_look.get(actor_entity).ok().and_then(|l| look_race(&l.0));
 
-        if let Some(race) = race {
-            let base = dll
-                .as_ref()
-                .and_then(|d| d.0.as_deref())
-                .and_then(|d| d.base_emote_index(race));
-            if let Some(base) = base {
-                let file_id = base as u32 + file_offset;
-                let file_id = match ffxi_vocab::emote_anim::job_of_emote(emote_id) {
-                    Some(job) => job_emote_key(file_id, job),
-                    None => file_id,
-                };
-                match cache.lru.get_and_promote(file_id) {
-                    Some(parsed) => {
-                        if apply_routine_dispatch(
-                            &parsed,
-                            &routine,
-                            actor_entity,
-                            tracked.by_id.get(&target_id).copied(),
-                            event_actor,
-                            motion_key,
-                            &mut q_scheds,
-                            &mut pending_inserts,
-                            &mut commands,
-                        ) {
+            if let Some(race) = race {
+                let base = dll
+                    .as_ref()
+                    .and_then(|d| d.0.as_deref())
+                    .and_then(|d| d.base_emote_index(race));
+                if let Some(base) = base {
+                    let file_id = base as u32 + file_offset;
+                    let file_id = match ffxi_vocab::emote_anim::job_of_emote(emote_id) {
+                        Some(job) => job_emote_key(file_id, job),
+                        None => file_id,
+                    };
+                    match cache.lru.get_and_promote(file_id) {
+                        Some(parsed) => {
+                            if apply_routine_dispatch(
+                                &parsed,
+                                &routine,
+                                actor_entity,
+                                tracked.by_id.get(&target_id).copied(),
+                                event_actor,
+                                motion_key,
+                                &mut q_scheds,
+                                &mut pending_inserts,
+                                &mut commands,
+                            ) {
+                                continue;
+                            }
+                        }
+                        // The DAT-vs-local-clip decision needs the parse, so it is deferred with it.
+                        None => {
+                            cache.defer(
+                                file_id,
+                                PendingActionDispatch::Routine {
+                                    actor_id,
+                                    target_id,
+                                    routine,
+                                    duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                                    cutscene_actor: event_actor,
+                                    fit_motion: true,
+                                    motion_key: Some(motion_key),
+                                    no_action_request: false,
+                                    event_hidden_at_start: None,
+                                },
+                            );
                             continue;
                         }
                     }
-                    // The DAT-vs-local-clip decision needs the parse, so it is deferred with it.
-                    None => {
-                        cache.defer(
-                            file_id,
-                            PendingActionDispatch::Routine {
-                                actor_id,
-                                target_id,
-                                routine,
-                                duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
-                                cutscene_actor: event_actor,
-                                fit_motion: true,
-                                motion_key: Some(motion_key),
-                                no_action_request: false,
-                                event_hidden_at_start: None,
-                            },
-                        );
-                        continue;
-                    }
                 }
             }
-        }
 
-        // The local clip has no end the scheduler can see.
-        play_local_emote_clip(&routine, actor_entity, &q_children, &mut q_actors);
-        report_now(&mut motion_done);
+            // The local clip has no end the scheduler can see.
+            play_local_emote_clip(&routine, actor_entity, &q_children, &mut q_actors);
+            report_now(&mut motion_done);
+        }
     }
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
@@ -6643,6 +6690,7 @@ impl Plugin for SchedulerRuntimePlugin {
         {
             app.add_plugins(crate::particle_sim::position_proxy::PositionProxyPlugin);
             app.init_resource::<ActionDatCache>();
+            app.init_resource::<AlterEgoEmoteLink>();
             app.init_resource::<kuluu_render_actors::defeat_latch::DeathHolds>();
             app.init_resource::<VfxTrace>();
             // The running cutscene camera route and the frame it hands the free camera; the
@@ -8601,8 +8649,60 @@ mod tests {
         );
     }
 
+    /// A 0x05A emote reaches each named alter ego that is present, drawn and alive, unless
+    /// `/emotetrust` unlinked them; /bell and /aim stay on the performer.
+    #[test]
+    fn an_emote_reaches_the_named_alter_egos_while_linked() {
+        const WAVE: u16 = 8;
+        let mut state = kuluu_render_core::snapshot::SceneState::default();
+        for (id, animation) in [(1, 0), (2, 3), (3, 1)] {
+            state.snapshot.entities.push(alter_ego(id, animation));
+        }
+        let mut player = alter_ego(4, 0);
+        player.char_flags.trust = false;
+        state.snapshot.entities.push(player);
+        let named = |emote_id, linked| {
+            linked_alter_egos(emote_id, [1, 2, 3, 4, 0], linked, Some(&state)).collect::<Vec<_>>()
+        };
+        assert_eq!(named(WAVE, true), [1, 3]);
+        assert!(named(WAVE, false).is_empty());
+        assert!(named(ffxi_vocab::emote_anim::BELL, true).is_empty());
+        assert!(named(ffxi_vocab::emote_anim::AIM, true).is_empty());
+    }
+
     #[derive(Resource, Default)]
     struct CapturedMotionDone(Vec<CutsceneMotionDone>);
+
+    fn alter_ego(id: u32, animation: u8) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pet,
+            name: None,
+            pos: Default::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: kuluu_snapshot::CharFlags {
+                trust: true,
+                ..Default::default()
+            },
+            monstrosity: false,
+            monster_name: None,
+            costume: None,
+        }
+    }
 
     fn capture_motion_done(
         mut reader: MessageReader<CutsceneMotionDone>,
@@ -8641,6 +8741,7 @@ mod tests {
                 param: 0,
                 mode: ffxi_proto::map::emote::mode::MOTION,
                 event_actor,
+                alter_egos: [0; 5],
             });
     }
 
