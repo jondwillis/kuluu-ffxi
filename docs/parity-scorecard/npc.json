@@ -5804,15 +5804,13 @@
   {
    "family": "npc",
    "scenario": "Event wait with no server reply: World Pass request (0x87, 0x88)",
-   "needs": [
-    "kuluu-next-zdd.170"
-   ],
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reply lost because the injected event has no server event, so LSB rejects c2s 0x01B. Reference: 0x87 held more than 150 s and 0x88 more than 140 s, no movement, no menu; Enter, Escape and the menu key did nothing; a late s2c 0x059 resumed the event. Kuluu (0x87 only; 0x88 not run, same handler): movement and menu also held; Escape ends the event at once (needs-fix, kuluu-next-zdd.170); with no key it cancels with an error after 90 s (intentional part, reference-defect: the reference holds without limit); a late 0x059 then does nothing. Control with the reply delivered: both print the same line.",
+   "reason_class": "intentional",
+   "reason": "Lost reply, as observed on the reference (held over 140 s, Enter, Escape and the menu key ignored, a late s2c 0x059 resumes). Kuluu e5d73fd58 (0x87; 0x88 not run, same handler): Escape twice, Enter and the menu key did nothing and sent no c2s 0x05B; no movement; a late 0x059 resumed the event. The one remaining difference is intended: Kuluu cancels with an error 90 s after the request, and the reference holds without limit. Escape at a normal choice menu of the same event still cancels it.",
    "bead": "kuluu-next-zdd.170",
-   "evidence": "artifacts/implement-ae58-w58/ (h88_ref, late88_ref, wp7_ref, kcancel_kuluu, klate_kuluu, ctl_ref, ctl_kuluu, map-invalid.log, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage2, private local server, Port San d'Oria event 710, implement-ae58-w58 2027-01-02",
-   "identity": "november"
+   "evidence": "artifacts/implement-ae58-w58/ (reference half); artifacts/implement-ae58-w70/ (wp2..wp10 frames, kuluu-1.log, map-invalid-1.log); game 30261102_0, private local server, Port San d'Oria event 710",
+   "identity": "implement-ae58-w70-e5d73fd58",
+   "intent": "reference-defect"
   },
   {
    "family": "npc",
@@ -5826,15 +5824,13 @@
   {
    "family": "npc",
    "scenario": "Event wait with no server reply: recipe request (0x8C)",
-   "needs": [
-    "kuluu-next-zdd.170"
-   ],
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reply lost: the injected level 200 is outside LSB's 0..110, so LSB rejects c2s 0x058. Both clients held with no movement and no menu; Enter did nothing; a late s2c 0x031 resumed the event. Reference: Escape at about 3 s and 50 s did nothing. Kuluu: Escape ended the event at once (needs-fix, shared rule EventVm::held_for_server_reply). Kuluu's 90 s cancel is intentional (reference-defect) and was not waited out here.",
+   "reason_class": "intentional",
+   "reason": "Lost reply. Reference: Escape at about 3 s and 50 s did nothing and a late s2c 0x031 resumed the event. Kuluu e5d73fd58: Escape at once and at about 44 s did nothing, sent no c2s 0x05B, and a late 0x031 resumed the event. The one remaining difference is intended: Kuluu cancels with an error 90 s after the request. The reference was watched to about 50 s only.",
    "bead": "kuluu-next-zdd.170",
-   "evidence": "artifacts/implement-ae58-w65/ (rc-control_*, rc-esc1_*, rc-esc2_*, rc-walk_*, rc-late_ref, rck-held_kuluu, rck-late_kuluu, map-invalid.log, kuluu.log, mk.py); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage3, private local server, Northern San d'Oria event 625, implement-ae58-w65 2027-01-02",
-   "identity": "november"
+   "evidence": "artifacts/implement-ae58-w65/ (reference half); artifacts/implement-ae58-w70/ (rc0..rc7 frames, kuluu-1.log, map-invalid-1.log); game 30261102_0, private local server, Northern San d'Oria event 625",
+   "identity": "implement-ae58-w70-e5d73fd58",
+   "intent": "reference-defect"
   },
   {
    "family": "npc",
@@ -5851,10 +5847,10 @@
    "family": "npc",
    "scenario": "Fish Ranking: Escape while the ranking request is unanswered",
    "status": "matched",
-   "reason": "Map server paused at the Yes key. Escape at about 1.7 s (before the repeat) and 5 s (during the retry) did nothing in either client: no movement and the event stayed. The reference printed its refusal line by 21 s. This row does not score the Kuluu timeout: kuluu-stage3 lacks the zdd.167 code.",
+   "reason": "Map server paused at the Yes key. Escape did nothing in either client: no movement and the event stayed. Reference printed its refusal line by 21 s. Kuluu e5d73fd58: Escape at about 1 s and 4 s did nothing and the same refusal line printed 14.9 s after Yes, then the menu returned; with the server resumed the next request opened the board.",
    "bead": "kuluu-next-zdd.172",
-   "evidence": "artifacts/implement-ae58-w65/ (rk-hold1_*, rk-hold2_*, rk-hold3_*, rk-before-*.json, rk-during-*.json, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage3, private local server with the map container paused, Selbina event 10006, implement-ae58-w65 2027-01-02",
-   "identity": "november"
+   "evidence": "artifacts/implement-ae58-w65/ (rk-hold*; reference half); artifacts/implement-ae58-w70/ (rk5..rk16 frames, kuluu-2.log, rk.py); game 30261102_0, private local server, Selbina event 10006",
+   "identity": "implement-ae58-w70-e5d73fd58"
   }
  ]
 }

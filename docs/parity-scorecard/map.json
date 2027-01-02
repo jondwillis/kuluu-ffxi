@@ -1153,12 +1153,11 @@
   {
    "family": "map",
    "scenario": "Map: during marker placement the pad left stick moves the cursor and the right stick up and down zooms",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference moves whole pixels per 30 Hz frame per axis: right and down floor(byte/16), left and up ceil(byte/16). Kuluu 24cf7e073 is linear at 0.87 of the keys: half stick 0.86 similar, outside 0.9. Fix written ahead, not compiled.",
+   "status": "matched",
+   "reason": "Cursor px per 30 Hz frame, reference rule then Kuluu e5d73fd58 (two holds each): full right 7 / 7.15, 7.16; half right 3 / 3.06, 3.03; half left 4 / 4.15, 4.07; half up 4 / 4.09, 4.00; numpad6 8 / 8.19, 8.16; full up-left 8 per axis / 8.2, 8.0. The map does not pan inside the box. Right stick up zooms in.",
    "bead": "kuluu-next-rvly.73",
-   "evidence": "docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json; docs/map-pad-placement-cursor-kuluu-check-implement-ae58-w64-20270102.json; artifacts/implement-ae58-w64/",
-   "identity": "implement-ae58-w64-24cf7e073-vpad"
+   "evidence": "docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json (reference half); artifacts/implement-ae58-w70/ (m1.log, m1b.log, m3.log, frames); game 30261102_0, zone 100, --timing",
+   "identity": "implement-ae58-w70-e5d73fd58"
   },
   {
    "family": "map",
@@ -1172,12 +1171,11 @@
   {
    "family": "map",
    "scenario": "Map: absolute zoom rate of the zoom keys and the full pad right stick",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "From fit zoom over 30 counted frames the reference zooms 0.032 of fit per 30 Hz frame with PageUp and 0.0315 with the full right stick; Kuluu 24cf7e073 zooms 0.040 with both (1.25 times as fast, outside 0.9). Fix written ahead, not compiled.",
+   "status": "matched",
+   "reason": "From fit zoom over about 30 counted frames, fraction of fit per 30 Hz frame: reference 0.032 with PageUp and 0.0315 with the full right stick; Kuluu e5d73fd58 0.0328, 0.0328 with PageUp and 0.0325, 0.0315 with the stick (two holds each).",
    "bead": "kuluu-next-rvly.73",
-   "evidence": "docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json; docs/map-pad-placement-cursor-kuluu-check-implement-ae58-w64-20270102.json; artifacts/implement-ae58-w64/",
-   "identity": "implement-ae58-w64-24cf7e073-vpad"
+   "evidence": "docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json (reference half); artifacts/implement-ae58-w70/ (m3.log, z_*.png); game 30261102_0, zone 100, --timing",
+   "identity": "implement-ae58-w70-e5d73fd58"
   }
  ]
 }
