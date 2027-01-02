@@ -1786,7 +1786,9 @@
    "reachability": "Any monster TP move on the player.",
    "evidence": "docs/mob-skill-busy-hold-paired-implement-ae58-w17-20270102.json",
    "scored": "2027-01-02 implement-ae58-w17: paired, matched",
-   "scorecard_rows": "[\"combat: Own busy hold of a monster TP move: how long the player's status waits\"]"
+   "scorecard_rows": [
+    "combat: Own busy hold of a monster TP move: how long the player's status waits"
+   ]
   }
  ]
 }
