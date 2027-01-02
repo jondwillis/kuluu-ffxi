@@ -845,6 +845,10 @@ pub fn update_target_panel_system(
         }
     }
 
+    let hp_shown = !(ent.target_hp_hidden_by_flags()
+        || ent.is_door()
+        || kuluu_render_core::nameplate_locator::model_suppresses_name(ent.look.as_ref()));
+
     if let Ok((mut text, mut color)) = header_q.single_mut() {
         use kuluu_render_ui::nameplate_color::NameColorResolve;
         let want_color = kuluu_render_ui::nameplate_color::name_color_choice(
@@ -861,17 +865,13 @@ pub fn update_target_panel_system(
             color.0 = want_color;
         }
         let event_name = event_names.as_deref().and_then(|names| names.get(ent.id));
-        let want = format_header(ent, event_name, master_name(snap, ent));
+        let want = format_header(ent, event_name, master_name(snap, ent), hp_shown);
         if **text != want {
             **text = want;
         }
     }
 
-    let pct = ent.hp_pct.unwrap_or(0);
-    let hidden = ent.target_hp_hidden_by_flags()
-        || ent.is_door()
-        || kuluu_render_core::nameplate_locator::model_suppresses_name(ent.look.as_ref());
-    gauge.apply(!hidden, pct);
+    gauge.apply(hp_shown, ent.hp_pct.unwrap_or(0));
 }
 
 const HEADER_FONT_PX: f32 = 11.0;
@@ -924,17 +924,15 @@ fn gauge_fit(chars: &[char], width: f32) -> usize {
         .count()
 }
 
-/// Splits a name from the event gauge (opcode 0xB4 case 2) where the reference
-/// window does (docs/event-gauge-name-wrap-paired-implement-ae58-w13-20270102.json).
-/// The width is the reference's, not that of the face Kuluu draws, so a line
-/// that the reference keeps whole may shrink here.
+/// Where the reference window ends the first line of `chars` in a line `width`
+/// wide, or `None` when the name is drawn whole.
 ///
-/// The break follows the last space or hyphen that fits. A name with neither,
-/// or whose rest would not fit the second line, breaks inside the word.
-/// A colon breaks the name even when it fits.
-fn wrap_gauge_name(name: &str) -> String {
-    let chars: Vec<char> = name.chars().collect();
-    let fit = gauge_fit(&chars, GAUGE_NAME_WIDTH);
+/// The break follows the last break character that fits, and falls inside the
+/// word when there is none. A colon breaks the name even when it fits. With
+/// `rest_must_fit`, a break that leaves too much for the second line falls
+/// inside the word instead.
+fn name_break(chars: &[char], width: f32, rest_must_fit: bool) -> Option<usize> {
+    let fit = gauge_fit(chars, width);
     let colon = chars
         .iter()
         .take(fit)
@@ -942,7 +940,7 @@ fn wrap_gauge_name(name: &str) -> String {
         .map(|at| at + 1)
         .filter(|&end| end != fit);
     if colon.is_none() && fit == chars.len() {
-        return name.to_string();
+        return None;
     }
     let word_break = || {
         (fit / 4..=fit + 1)
@@ -951,17 +949,56 @@ fn wrap_gauge_name(name: &str) -> String {
             .map(|at| (at + 1).min(fit + 1))
             .filter(|&end| {
                 let rest = &chars[end..];
-                gauge_fit(rest, GAUGE_NAME_WIDTH - GAUGE_INDENT_WIDTH) == rest.len()
+                !rest_must_fit || gauge_fit(rest, width - GAUGE_INDENT_WIDTH) == rest.len()
             })
     };
-    let end = colon.or_else(word_break).unwrap_or(fit);
-    let first: String = chars[..end].iter().collect();
-    let rest: String = chars[end..].iter().collect();
-    format!(
-        "{}\n{GAUGE_CONTINUATION_INDENT}{}",
-        first.trim_end(),
-        rest.trim_start()
-    )
+    Some(colon.or_else(word_break).unwrap_or(fit))
+}
+
+fn join_name_lines(first: &[char], rest: &str) -> String {
+    let first: String = first.iter().collect();
+    // Each further line is indented one step more than the line above it.
+    let rest = rest
+        .trim_start()
+        .replace('\n', &format!("\n{GAUGE_CONTINUATION_INDENT}"));
+    format!("{}\n{GAUGE_CONTINUATION_INDENT}{rest}", first.trim_end())
+}
+
+/// Splits a name where the reference window does when an HP gauge is under it,
+/// as for the event gauge (opcode 0xB4 case 2) and a target whose HP shows: two
+/// lines at most. The rule is in
+/// docs/event-gauge-name-wrap-paired-implement-ae58-w13-20270102.json.
+/// The width is the reference's, not that of the face Kuluu draws, so a line
+/// that the reference keeps whole may shrink here.
+fn wrap_gauge_name(name: &str) -> String {
+    wrap_name_within(name, GAUGE_NAME_WIDTH)
+}
+
+fn wrap_name_within(name: &str, width: f32) -> String {
+    let chars: Vec<char> = name.chars().collect();
+    match name_break(&chars, width, true) {
+        Some(end) => {
+            let rest: String = chars[end..].iter().collect();
+            join_name_lines(&chars[..end], &rest)
+        }
+        None => name.to_string(),
+    }
+}
+
+/// Splits a target name with no HP gauge under it. The reference first breaks
+/// it without looking at the rest, and then wraps the rest as a name of its
+/// own, so a third line is possible
+/// (docs/target-name-wrap-paired-implement-ae58-w31-20270102.json).
+fn wrap_bare_name(name: &str) -> String {
+    let chars: Vec<char> = name.chars().collect();
+    match name_break(&chars, GAUGE_NAME_WIDTH, false) {
+        Some(end) => {
+            let rest: String = chars[end..].iter().collect();
+            let rest = wrap_name_within(rest.trim_start(), GAUGE_NAME_WIDTH - GAUGE_INDENT_WIDTH);
+            join_name_lines(&chars[..end], &rest)
+        }
+        None => name.to_string(),
+    }
 }
 
 /// A door name wraps after its colon; every other line stays whole, so glyph
@@ -1001,17 +1038,31 @@ fn fit_target_name_system(
 
 /// The header is the name, as on the reference, with the master's name in
 /// parentheses on a second line for a pet, Trust or charmed monster. A name that
-/// an event gave the actor replaces its own.
-fn format_header(ent: &WireEntity, event_name: Option<&str>, master: Option<&str>) -> String {
+/// an event gave the actor replaces its own. A door name and a name above its
+/// master keep their own lines; any other wraps at the reference width.
+fn format_header(
+    ent: &WireEntity,
+    event_name: Option<&str>,
+    master: Option<&str>,
+    hp_shown: bool,
+) -> String {
     let raw = event_name.or(ent.name.as_deref()).unwrap_or("?");
-    let name = if ent.is_door() {
+    if let Some(master) = master {
+        let name = if ent.is_door() {
+            door_name_lines(raw)
+        } else {
+            break_after_colon(raw)
+        };
+        return format!("{name}\n({master})");
+    }
+    if ent.is_door() {
         door_name_lines(raw)
-    } else {
+    } else if raw.contains(':') {
         break_after_colon(raw)
-    };
-    match master {
-        Some(master) => format!("{name}\n({master})"),
-        None => name.to_string(),
+    } else if hp_shown {
+        wrap_gauge_name(raw)
+    } else {
+        wrap_bare_name(raw)
     }
 }
 
@@ -1117,6 +1168,22 @@ mod header_tests {
         for name in ["Goblin Smithyyy", "PENDING-BEFORE", "Illusion:Wall"] {
             assert_eq!(header_font_size(&wrap_gauge_name(name)), HEADER_FONT_PX);
         }
+    }
+
+    #[test]
+    fn a_target_name_without_a_gauge_wraps_at_the_reference_width() {
+        assert_eq!(wrap_bare_name("A.M.A.N. Liaison"), "A.M.A.N. Liaison");
+        assert_eq!(
+            wrap_bare_name("Maze Mongers Shopfront"),
+            "Maze Mongers\n Shopfront"
+        );
+    }
+
+    #[test]
+    fn a_rest_too_wide_for_the_second_line_wraps_again_only_without_a_gauge() {
+        let name = "Mog Bonanza Marble Vendors";
+        assert_eq!(wrap_gauge_name(name), "Mog Bonanza Ma\n rble Vendors");
+        assert_eq!(wrap_bare_name(name), "Mog Bonanza\n Marble\n  Vendors");
     }
 
     #[test]
@@ -2029,7 +2096,12 @@ mod tests {
     #[test]
     fn header_is_the_name_alone() {
         assert_eq!(
-            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None, None),
+            format_header(
+                &ent("Mandy", EntityKind::Mob, Some(50), 0.0),
+                None,
+                None,
+                true
+            ),
             "Mandy"
         );
         assert_eq!(EntityKind::Npc.tag(), "npc");
@@ -2087,7 +2159,7 @@ mod tests {
         });
         let master = master_name(&snap, &hare);
         assert_eq!(
-            format_header(&hare, None, master),
+            format_header(&hare, None, master, true),
             "Forest Hare\n(Surveyref)"
         );
 
