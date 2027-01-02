@@ -1231,7 +1231,7 @@
    "feature_id": "communication.emote-packet-while-the-performer-rests-r-293945",
    "state": "charted 2027-01-02; resting and mounted scored 2027-01-02 (implement-ae58-w63)",
    "priority": 4,
-   "owner_bead": "kuluu-next-dwfc.41",
+   "owner_bead": "kuluu-next-dwfc.45",
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
