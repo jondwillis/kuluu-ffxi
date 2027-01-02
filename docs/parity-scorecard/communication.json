@@ -2323,6 +2323,15 @@
    "bead": "kuluu-next-dwfc.43",
    "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet while the performer fishes, crafts, lies defeated or wears a costume: no motion, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073. Fishing and crafting are statuses 56 and 44 set by GM command, with no cast or synthesis. Alter egos stay still except when defeated, where they are gone.",
+   "bead": "kuluu-next-dwfc.45",
+   "evidence": "docs/emote-blocking-states-untried-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/dwfc45/",
+   "identity": "november"
   }
  ]
 }

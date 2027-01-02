@@ -1229,20 +1229,22 @@
    "family": "communication",
    "scenario": "Emote packet while the performer rests, rides, fishes, crafts or lies defeated, or wears a costume: no motion on the performer or its named alter egos",
    "feature_id": "communication.emote-packet-while-the-performer-rests-r-293945",
-   "state": "charted 2027-01-02; resting and mounted scored 2027-01-02 (implement-ae58-w63)",
+   "state": "scored 2027-01-02 (implement-ae58-w63)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.45",
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "unknown",
+   "chart_kuluu": "same",
    "chart_unknowns": [
-    "Fishing, crafting, defeated and costume performers were not run in either client"
+    "When a real synthesis or fishing cast is running, whether entity +0x128 mask 0x4 is set (not run)"
    ],
-   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json",
+   "evidence": "docs/emote-blocking-states-untried-paired-implement-ae58-w63-20270102.json",
    "scorecard_rows": [
-    "communication: Emote packet while the performer rests or rides a mount: no motion on the performer, the chat line prints (synthetic provider, not LSB-produced behaviour)"
-   ]
+    "communication: Emote packet while the performer rests or rides a mount: no motion on the performer, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+    "communication: Emote packet while the performer fishes, crafts, lies defeated or wears a costume: no motion, the chat line prints (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "chart_held": true
   },
   {
    "family": "communication",
