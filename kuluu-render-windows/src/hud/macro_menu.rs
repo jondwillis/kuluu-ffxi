@@ -202,7 +202,11 @@ pub fn macro_help(
         ),
         MenuKind::EquipSetPiece { .. } => titled(
             EQUIP_SETS_EDITOR_TITLE,
-            kuluu_snapshot::prompt_text::SELECT_AN_ITEM,
+            if super::equip_set::is_piece_action_row(cursor) {
+                ""
+            } else {
+                kuluu_snapshot::prompt_text::SELECT_AN_ITEM
+            },
         ),
         MenuKind::EquipSetStorage { .. } => titled(EQUIP_SETS_EDITOR_TITLE, SELECT_STORAGE),
         MenuKind::EquipSetConfirm { set, ask } => {
@@ -384,6 +388,21 @@ mod tests {
             macro_help(MenuKind::Macros, 1, None, None),
             Some((MACRO_HELP_TITLE.into(), "Edit equipment sets.".into()))
         );
+    }
+
+    #[test]
+    fn the_piece_list_help_is_empty_on_remove_and_keep_only() {
+        let piece = MenuKind::EquipSetPiece { set: 0, slot: 0 };
+        let help = |row| macro_help(piece, row, None, None).unwrap();
+        for (row, text) in [
+            (0, "Select an item."),
+            (1, ""),
+            (2, ""),
+            (3, "Select an item."),
+            (12, "Select an item."),
+        ] {
+            assert_eq!(help(row), ("Equipment Sets".into(), text.into()), "{row}");
+        }
     }
 
     #[test]

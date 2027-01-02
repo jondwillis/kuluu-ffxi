@@ -571,7 +571,7 @@
    "family": "items",
    "scenario": "Drop of a Rare, Ex, augmented or linkshell item: second question",
    "feature_id": "items.drop-of-a-rare-ex-augmented-or-linkshell-16470b",
-   "state": "charted 2026-12-31",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.22",
    "basis": "Static read of game 30261102_0; no client ran. Kuluu asks the second question (uncompiled, unseen). Rule in Second drop question.",
@@ -581,13 +581,16 @@
    "reachability": "!zone 230, !additem 4096, !additem 89. Check: build/implement-2d89/checks/g470_drop_twice.py",
    "chart_unknowns": [
     "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "scorecard_rows": [
+    "items: Items > Drop of an Ex item: a second question on No, and only its Yes drops the item"
    ]
   },
   {
    "family": "items",
    "scenario": "Items > Drop: No or Escape on 'Dispose of item?' leaves the Use and Drop box open",
    "feature_id": "items.items-drop-no-or-escape-on-dispose-of-it-bef39d",
-   "state": "scored 2026-12-30 (implement-2d89)",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.22",
    "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#second-drop-question: the first question closes alone. Kuluu returns to the item list. No client ran; g470_drop_twice.py reads both.",

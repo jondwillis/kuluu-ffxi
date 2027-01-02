@@ -3480,7 +3480,7 @@ impl CutsceneScope {
                     });
                 }
                 // Another actor has no server mount state to hold the write, so
-                // the session keeps it with the event looks.
+                // the session keeps it until the event ends.
                 if let CutsceneCue::Mount {
                     target: CutsceneActor::Entity { server_id },
                     status_event,
@@ -9866,9 +9866,9 @@ pub(crate) mod tests {
     }
 
     /// 0xB6 case 0x0A changes the ranged word and no other, a second word keeps the first, and the
-    /// event end drops both.
+    /// event end keeps both.
     #[test]
-    fn a_look_word_opcode_replaces_only_its_word_until_the_event_ends() {
+    fn a_look_word_opcode_replaces_only_its_word_past_the_event_end() {
         use ffxi_proto::decode::LookData;
         let look = |sub, ranged| LookData::Equipped {
             face: 5,
@@ -9886,11 +9886,11 @@ pub(crate) mod tests {
         let ranged_only = vec![0xB6, 0x0A, 0, 0x80, 0x26];
         assert_eq!(
             event_looks_of_script(look(0, 0), ranged_only, vec![0x1F]),
-            [Some(look(0, 0x1F)), None]
+            [Some(look(0, 0x1F)); 2]
         );
         assert_eq!(
             event_looks_of_script(look(0, 0), script, vec![0x1F, 0x13D]),
-            [Some(look(0x13D, 0x1F)), None]
+            [Some(look(0x13D, 0x1F)); 2]
         );
     }
 

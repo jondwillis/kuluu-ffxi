@@ -2569,6 +2569,24 @@
   },
   {
    "family": "npc",
+   "scenario": "A server update of an actor that an ended event keeps changes only its position",
+   "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
+   "state": "charted 2027-01-02",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.3.66",
+   "basis": "Static read, docs/charts/npc-kept-event-actor-update.md. No client ran.",
+   "reachability": "Event that keeps an NPC (find one with the opcode of handler 0x100BB180), then an injected s2c 0x00E with mask 0x07 and a new look on a local server.",
+   "chart": "docs/charts/npc-kept-event-actor-update.md#what-an-update-changes-on-a-kept-actor",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the player sees; no trial was run and no event was named",
+    "Whether a server sends such an update in normal play",
+    "How the mark ends when the script does not release the actor"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
    "scenario": "Event 245/20089: time from Enter on a line to the next line, through a fade to black",
    "feature_id": "npc.event-245-20089-time-from-enter-on-a-lin-185730",
    "state": "open",
@@ -2588,24 +2606,6 @@
    "scorecard_rows": [
     "npc: Scene map left drawn after an event: a zone line of that map is walked onto"
    ]
-  },
-  {
-   "family": "npc",
-   "scenario": "A server update of an actor that an ended event keeps changes only its position",
-   "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
-   "state": "charted 2027-01-02",
-   "priority": "4",
-   "owner_bead": "kuluu-next-dwfc.3.66",
-   "basis": "Static read, docs/charts/npc-kept-event-actor-update.md. No client ran.",
-   "reachability": "Event that keeps an NPC (find one with the opcode of handler 0x100BB180), then an injected s2c 0x00E with mask 0x07 and a new look on a local server.",
-   "chart": "docs/charts/npc-kept-event-actor-update.md#what-an-update-changes-on-a-kept-actor",
-   "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "What the player sees; no trial was run and no event was named",
-    "Whether a server sends such an update in normal play",
-    "How the mark ends when the script does not release the actor"
-   ],
-   "chart_kuluu": "differs"
   },
   {
    "family": "npc",

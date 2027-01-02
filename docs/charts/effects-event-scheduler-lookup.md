@@ -17,7 +17,9 @@ A server packet or an event starts a routine by name on an actor. Where does the
 - Look types 0 and 1 (standard and equipped models): the actor's own resources first, then the global Scheduler tree in system DAT 0.
 - Look types 2 to 4 (doors, transports and similar): the actor's own resources only.
 - A miss plays nothing and prints nothing.
-- The zone model DAT is never searched on this path.
+- A door has no model file. Its own resources are the DAT of the map that is drawn, so its search covers that whole DAT
+  ([doors of a scene map](npc-event-scene-map-doors.md)).
+- For the other classes the map DAT is not searched on this path.
 
 ### Where it was read
 

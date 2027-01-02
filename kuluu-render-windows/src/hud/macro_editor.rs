@@ -106,13 +106,11 @@ pub struct MacroOptionsFocus {
     pub line_last: usize,
 }
 
-/// One Options cursor move; the row clamps at both ends (unobserved).
+/// One Options cursor move. The row wraps at both ends
+/// (docs/charts/ui-menus-cursor-ends.md).
 pub fn option_step(row: usize, down: bool) -> usize {
-    if down {
-        (row + 1).min(OPTION_DELETE)
-    } else {
-        row.saturating_sub(1)
-    }
+    let count = OPTION_DELETE + 1;
+    (row + if down { 1 } else { count - 1 }) % count
 }
 
 /// The macro being edited and the field text under edit, if any.
@@ -1141,6 +1139,13 @@ mod tests {
     use super::*;
     use crate::hud::chrome::PanelChrome;
     use kuluu_render_ui::input_mode::MenuStack;
+
+    #[test]
+    fn the_options_row_wraps_at_both_ends() {
+        assert_eq!(option_step(OPTION_COPY, true), OPTION_PASTE);
+        assert_eq!(option_step(OPTION_DELETE, true), OPTION_COPY);
+        assert_eq!(option_step(OPTION_COPY, false), OPTION_DELETE);
+    }
 
     /// The reference keeps "Nomin" and cuts "LeftAns" to "LeftA" and "Right..."
     /// to "Right" in a set grid cell.

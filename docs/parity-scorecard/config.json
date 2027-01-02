@@ -3761,6 +3761,15 @@
    "bead": "kuluu-next-dwfc.40",
    "evidence": "artifacts/implement-ae58-w20/race-emo12-ref.json, race-emo1-ref.json; artifacts/implement-ae58-w44/k-emo12.json, k-emo1.json, k-dance1.json, r-dance1.json, k-jobemote.json, r-jobemote.json",
    "identity": "implement-ae58-w44-1404ed96f"
+  },
+  {
+   "family": "config",
+   "scenario": "Edit Macros, Options box of the grid: Up on Copy goes to Delete and back",
+   "status": "matched",
+   "reason": "g632 on Kuluu 9fcd8fa9d and the reference: the help line goes from Copy to Delete with Up and back to Copy with Down, in both clients.",
+   "bead": "kuluu-next-dwfc.6.55",
+   "evidence": "artifacts/implement-2d89/s89/cursorends/grids.png; docs/charts/ui-menus-cursor-ends.md",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }

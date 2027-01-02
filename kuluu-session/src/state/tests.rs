@@ -4784,6 +4784,8 @@ fn an_event_model_keeps_the_server_look_in_the_snapshot() {
     });
     assert_eq!(server_look(&s), sent);
     s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(server_look(&s), sent);
+    s.apply_event(&upsert);
     assert_eq!(server_look(&s), None);
 }
 
@@ -5352,9 +5354,10 @@ fn a_scene_map_load_spends_the_zone_in_sub_area() {
 }
 
 /// The Ancestry Moogle preview look and size name the local player, and the
-/// ghost's look names an event NPC. Both hold until the event ends.
+/// ghost's look names an event NPC. Both looks outlast the event; of the scales, only the
+/// local player's does.
 #[test]
-fn event_actor_looks_and_scales_hold_until_the_event_ends() {
+fn event_actor_looks_outlast_the_event_and_only_the_own_scale_does() {
     const PLAYER: u32 = 0x0001_0203;
     const GHOST: u32 = 17_727_689;
     let preview = ffxi_proto::decode::LookData::Equipped {
@@ -5396,10 +5399,110 @@ fn event_actor_looks_and_scales_hold_until_the_event_ends() {
     assert_eq!(s.event_looks.get(&GHOST), Some(&preview));
     assert_eq!(s.event_scales.get(&PLAYER), Some(&93));
 
+    s.apply_event(&AgentEvent::EventActorScale {
+        actor: CutsceneActor::Entity { server_id: GHOST },
+        percent: 90,
+    });
+
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
-    assert_eq!(s.event_looks.get(&GHOST), None);
+    assert_eq!(s.event_looks.get(&GHOST), Some(&preview));
+    assert_eq!(s.event_scales.get(&GHOST), None);
     assert_eq!(s.event_looks.get(&PLAYER), Some(&preview));
     assert_eq!(s.event_scales.get(&PLAYER), Some(&93));
+}
+
+/// Western Adoulin event 185 draws the NPC Logan as a Tarutaru and can be cancelled by the
+/// server on any page. The body stays until the server names a look for the NPC again.
+#[test]
+fn an_event_body_of_an_npc_stays_until_a_server_look_a_removal_or_a_zone_change() {
+    use ffxi_proto::decode::LookData;
+    const LOGAN: u32 = 17_825_989;
+    let worn = |race, face, body| LookData::Equipped {
+        face,
+        race,
+        head: 0,
+        body,
+        hands: 0,
+        legs: 0,
+        feet: 0,
+        main: 0,
+        sub: 0,
+        ranged: 0,
+    };
+    let (own, tarutaru) = (worn(1, 3, 105), worn(5, 8, 143));
+    let update = |look| {
+        let mut entity = make_test_entity(LOGAN, Some("Logan"), EntityKind::Npc);
+        entity.look = look;
+        AgentEvent::EntityUpserted {
+            entity,
+            pos_present: true,
+        }
+    };
+    let drawn = |s: &SessionState| {
+        crate::wire_translate::state_to_snapshot(s)
+            .entities
+            .into_iter()
+            .find(|e| e.id == LOGAN)
+            .and_then(|e| e.look)
+    };
+    let body = |look| Some(crate::wire_translate::look_to_wire(look));
+    let cancelled = || {
+        let mut s = SessionState::default();
+        s.apply_event(&update(Some(own)));
+        s.apply_event(&AgentEvent::EventActorLook {
+            actor: CutsceneActor::Entity { server_id: LOGAN },
+            look: tarutaru,
+        });
+        s.apply_event(&AgentEvent::CutsceneEnded);
+        assert_eq!(drawn(&s), body(tarutaru), "after the event end");
+        s
+    };
+
+    let mut s = cancelled();
+    s.apply_event(&update(None));
+    assert_eq!(drawn(&s), body(tarutaru), "an update without a look");
+    assert!(s.apply_event(&update(Some(own))));
+    assert_eq!(drawn(&s), body(own), "the server's look");
+
+    let mut s = cancelled();
+    s.apply_event(&AgentEvent::EntityRemoved { id: LOGAN });
+    assert!(s.event_looks.is_empty());
+
+    let mut s = cancelled();
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(256),
+        to: 230,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(s.event_looks.is_empty());
+}
+
+/// A script that gives the NPC its own look again before it ends leaves that look.
+#[test]
+fn a_script_that_restores_a_look_before_the_end_leaves_the_restored_one() {
+    use ffxi_proto::decode::LookData;
+    const NPC: u32 = 7;
+    let own = LookData::Standard { modelid: 52 };
+    let mut npc = make_test_entity(NPC, Some("Logan"), EntityKind::Npc);
+    npc.look = Some(own);
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: npc,
+        pos_present: true,
+    });
+    for look in [LookData::Standard { modelid: 82 }, own] {
+        s.apply_event(&AgentEvent::EventActorLook {
+            actor: CutsceneActor::Entity { server_id: NPC },
+            look,
+        });
+    }
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    let snapshot = crate::wire_translate::state_to_snapshot(&s);
+    assert_eq!(
+        snapshot.entities[0].look,
+        Some(kuluu_snapshot::EntityLook::Standard { modelid: 52 })
+    );
 }
 
 /// A session whose event has ended with a preview held on the local player.

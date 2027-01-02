@@ -6,6 +6,7 @@ use super::*;
 use kuluu_render::hud::gm_tell::{
     GmTellChoiceActivated, GmTellPlugin, GmTellQueue, GmTellReply, GmTellSystems,
 };
+use kuluu_render::hud::list_view::step_cursor;
 
 /// Adds the prompt queue and its window, and routes their input. Without it no
 /// part of the client shows or answers an s2c 0x017 kind 0x0C prompt.
@@ -80,9 +81,9 @@ fn gm_tell_input_system(
         }
         let key = &ev.logical_key;
         if bindings.matches_logical(Action::NavUp, key) {
-            cursor = (cursor + rows - 1) % rows;
+            cursor = step_cursor(cursor, rows, false);
         } else if bindings.matches_logical(Action::NavDown, key) {
-            cursor = (cursor + 1) % rows;
+            cursor = step_cursor(cursor, rows, true);
         } else if !ev.repeat && bindings.matches_logical(Action::NavConfirm, key) {
             answer = Some(Some(cursor));
         } else if !ev.repeat && bindings.matches_logical(Action::NavCancel, key) {

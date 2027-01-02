@@ -1562,6 +1562,15 @@
    "bead": "kuluu-next-dwfc.6.54",
    "evidence": "artifacts/implement-2d89/s88/meritlayout/sheet.png; artifacts/implement-2d89/s88/meritlayout/result.txt",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points menu: Down on the last row goes to the first row",
+   "status": "matched",
+   "reason": "g627 on Kuluu 9fcd8fa9d and the reference: Down on Mode Switch goes to Categories, and the next Down goes back to Mode Switch, in both clients.",
+   "bead": "kuluu-next-dwfc.6.55",
+   "evidence": "artifacts/implement-2d89/s89/meritends/result.txt; docs/charts/ui-menus-cursor-ends.md",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }

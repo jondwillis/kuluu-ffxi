@@ -4660,6 +4660,17 @@
    "host": "laptop, heavily loaded; no timing scored",
    "date": "2027-01-02"
   },
+  "implement-2d89-9fcd8fa9d": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "9fcd8fa9d",
+   "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage89",
+   "server": "private local slot 0",
+   "host": "mini, one pair, no builds",
+    "date": "2027-01-02"
+   },
   "implement-ae58-w22-31471b42": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
