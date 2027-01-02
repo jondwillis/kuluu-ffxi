@@ -715,7 +715,7 @@
    "feature_id": "map.gamepad-sticks-while-a-map-marker-is-bei-6cc953",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-rvly",
+   "owner_bead": "kuluu-next-rvly.73",
    "basis": "Not observed in the reference (kuluu-next-rvly.72). Kuluu: the left stick does nothing during placement, the right stick zooms wherever the zoom keys do, and the rate follows the deflection.",
    "reachability": "Reference virtual-gamepad build (build/reference-vpad-4cb22de1), zone 100, Map > Markers > place a marker; half and full deflection of the right stick."
   }
