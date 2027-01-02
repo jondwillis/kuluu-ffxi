@@ -1,0 +1,51 @@
+{
+ "title": "Create Character: the reflections on the movie actor's skin, clothes and eyes",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w54",
+ "beads": [
+  "kuluu-next-7m8.27.1.10"
+ ],
+ "identities": {
+  "reference": "The logged run of docs/creation-hair-highlight-implement-ae58-w37-20270102.json: pin 4cb22de1, game 30261102_0. No new capture.",
+  "evidence": "artifacts/implement-ae58-w54/: posemodel.py and envfit.py pose and render the install's models in the logged frames; fit_free_turn.log, shade_variants.log, medians.jsonl, eyes_taru_f.png, gloss_axes_taru_m.log"
+ },
+ "rule": {
+  "all": "A mesh with a reflection map is drawn again. In stored bytes, pixel = min(base pixel + map * mask, 1). No light reaches the map. r is the sight line from the eye, mirrored at the normal.",
+  "skin_and_cloth": "Take r on axes whose third axis points toward the key light. Coordinate = (1 + spread * r.xy) / 2, clamped at the edge. Nothing is added where r.z is below 0. spread = 1.3 - the material's f32 at 0x80 (cloth) or 0x15c (skin).",
+  "eyes": "Coordinate = (1 + r.xy) / 2 with r on the axes of the world, +Y up, not of the camera. There is no gate and no spread.",
+  "mask": "The alpha of the base texture. A cloth material with a second map at 0x5c replaces that alpha with the alpha of this map. The map is a grey image without alpha, so the mask is 1."
+ },
+ "material_slots": {
+  "cloth_0xf0001": "0x50 eye map, 0x58 cloth map, 0x5c mask map, 0x80 spread, 0xa0 flags (value 2: the cloth map takes the mask, value 4: the eye map takes it)",
+  "skin_0xf0002": "0x54 map, 0x15c spread, 0x160 strength (a value up to 0.001 draws no map; two materials have 0), 0x164 flags (value 2: takes the mask)",
+  "survey": "All bodies and heads of the eight races. Every map takes the mask. No material has both an eye map and a cloth map. Slot 0x64 is empty everywhere."
+ },
+ "observed": {
+  "passes": "Logged in all eight races. Cloth and skin maps: source factor destination alpha, destination factor one, depth not written. Eye maps: the same factors, texture colour alone. The mask pass writes alpha only and was logged in Hume F, Hume M and Galka. The logged material power equals 1 - the file's spread value wherever it is below 1.",
+  "axes": "A free turn of the axes was fitted to the residual of the screenshot over the base pass in Elvaan M and Tarutaru F, from random starts. Each of the eight best fits puts the third axis on the key light: (0, 0, 1) within 0.15. The turn about that axis changes the error by 2 percent or less, because the maps are round spots.",
+  "gate_and_light": "Residual against the computed map, slope per mesh, 1 is exact. Unlit with the gate: Galka skin 1.08, cloth 1.02, belt 0.95; Tarutaru F face 1.03, body 1.01; Elvaan M face 1.00, legs 0.82. Lit without the gate: cloth 0.64, body 0.29, legs 0.35.",
+  "mask_of_0x5c": "Galka belt: slope 0.95 with mask 1, and about 5 with the grey level as the mask.",
+  "eyes": "Tarutaru F and M. The lit spot of the eye has the place and colour of the computed one. World axes give a mean error of 1.6 levels in the clearest frame (Tarutaru M, 12.6 s), camera axes 2.2, no map 4.3."
+ },
+ "read": "The choice of the key light's axes, the constants 1.3 and 0.5, the gate and the world axes of the eyes were also read in the executable. The maps are drawn without normals, so the lights add nothing.",
+ "computed_medians": {
+  "method": "Median over each mesh in the logged frame of each race: screenshot, base pass alone, base with map.",
+  "must_rise": "Hume F hands: reference 98 83 75, before 81 67 56, after 99 84 76. Hume F legs: 69 62 69, 55 47 47, 69 62 63. Galka belt: 48 42 37, 43 37 33, 48 42 38.",
+  "small_changes": "Tarutaru F face 204 147 116, 201 144 114, 203 146 116. Tarutaru M hips 67 65 43, 65 64 41, 67 65 43.",
+  "must_not_move": "Every other skin and cloth median changes by 0 to 2 levels of 255."
+ },
+ "limits": [
+  "Hume F and Elvaan F were posed with the scale 0.96 about their place on the ground. The vertex error is then 0.012 and 0.025 units, against 0.004 to 0.006 in the other races.",
+  "Only Face 1 was logged. Other heads follow from their material slots.",
+  "The turn about the key light is not measured. Kuluu keeps the first axis level.",
+  "The reference computes the coordinate and the gate at each vertex. Kuluu computes them at each pixel.",
+  "Some base colours differ by more than the map adds, for example the face of Mithra and Tarutaru M and the hands of Tarutaru F. They were not examined.",
+  "The Kuluu code of this rule was not compiled or run when this record was written."
+ ],
+ "kuluu_before": {
+  "method": "pair_sheen.py on the eight matched frames of the hair walk (Kuluu a70618135, no reflection maps). Logs in base_walk/. Menus and the help bar are left out of the measurement.",
+  "out_of_tolerance_as_predicted": "Ratio Kuluu / reference. Hume F hands 0.83 0.81 0.76 and legs 0.90 0.90 0.87; Galka belt 0.92 0.90 0.89; one eye of Tarutaru F 0.84 0.83 0.89.",
+  "out_of_tolerance_for_another_reason": "Mithra body, hips, sleeve and face, Tarutaru M cloth and face, Hume M buckle (448 pixels), Elvaan F skin (479 pixels). The map does not explain them. The frames of the two clients can differ by 0.1 s in a moving pose; the cause was not examined.",
+  "in_tolerance": "All other skin and cloth meshes, 0.96 to 1.08."
+ }
+}

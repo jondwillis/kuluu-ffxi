@@ -16,7 +16,7 @@ use ffxi_dat::creation_model::ModelTexture;
 use ffxi_dat::creation_movie::{CreationMovie, CreationMovieError};
 use kuluu_render::scheduler_runtime::main_dll_for_root;
 
-use super::studio::{CreationActorMaterial, Shine};
+use super::studio::{CreationActorMaterial, Gloss, Mirror, Shine};
 use super::{CharCreatePreviewParent, CharCreatePreviewRoot, PreviewStyle};
 use crate::view_native::launcher_backdrop::creation_movie::{CreationView, MovieFlight};
 use crate::view_native::launcher_backdrop::PREVIEW_RENDER_LAYER;
@@ -280,15 +280,26 @@ fn mesh(part: &ActorPart) -> Mesh {
 }
 
 fn surface(part: &ActorPart, images: &mut Assets<Image>) -> CreationActorMaterial {
+    let gloss = if let Some(shine) = part.shine {
+        Some(Gloss::Hair(Shine {
+            highlight: images.add(image(shine.highlight, ImageAddressMode::ClampToEdge)),
+            axis: shine.axis,
+            glow: shine.glow,
+        }))
+    } else {
+        part.sheen.map(|sheen| {
+            Gloss::Reflection(Mirror {
+                map: images.add(image(sheen.map, ImageAddressMode::ClampToEdge)),
+                axes: sheen.axes,
+                masked: sheen.masked,
+            })
+        })
+    };
     CreationActorMaterial::new(
         part.material,
         part.texture
             .map(|texture| images.add(image(texture, ImageAddressMode::Repeat))),
-        part.shine.map(|shine| Shine {
-            highlight: images.add(image(shine.highlight, ImageAddressMode::ClampToEdge)),
-            axis: shine.axis,
-            glow: shine.glow,
-        }),
+        gloss,
         part.mesh.blended.then_some(HAIR_CUT),
     )
 }
