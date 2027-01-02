@@ -420,7 +420,6 @@ fn send_pc_extras(
     }
 }
 
-/// Whether this update gives an NPC the status `CUTSCENE_ONLY`.
 /// A wire name stays verbatim: the reference draws the synthetic
 /// 'Synth_Soldier' with its underscore. Only a zone-table name goes through
 /// the display conversion
@@ -444,6 +443,7 @@ fn select_name(
     }
 }
 
+/// Whether this update gives an NPC the status `CUTSCENE_ONLY`.
 fn spawned_cutscene_only(op: u16, body: &[u8]) -> bool {
     op == s2c::CHAR_NPC
         && decode::NpcState::decode_char_npc_status(body)
