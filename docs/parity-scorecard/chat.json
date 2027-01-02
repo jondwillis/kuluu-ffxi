@@ -1931,11 +1931,12 @@
    "family": "chat",
    "scenario": "Auto-translate: Tab on the name of an item looked up since the phrase list was last opened with no word",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "The reference gives no match until the list is opened with no word again; Kuluu completes the item at once.",
+   "reason_class": "intentional",
+   "reason": "The reference rebuilds its item list only when the list is opened with no word, so it gives no match until then. Kuluu completes the item at once. Same cause and decision as the first-open row of kuluu-next-0x8c.9.1.",
    "bead": "kuluu-next-0x8c.25",
    "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/y7s.png; artifacts/implement-ae58-w10/y8_ref.png",
-   "identity": "implement-ae58-w10-9df2669e4"
+   "identity": "implement-ae58-w10-9df2669e4",
+   "intent": "reference-defect"
   }
  ]
 }
