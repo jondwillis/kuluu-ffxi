@@ -267,5 +267,13 @@ class ChartFieldsTest(unittest.TestCase):
         self.assertEqual(snapshot(self.docs), before)
 
 
+class ValueTest(unittest.TestCase):
+    def test_a_list_needs_the_json_prefix(self):
+        self.assertEqual(cgs._value('json:["a"]'), ['a'])
+        self.assertEqual(cgs._value('[observe] text'), '[observe] text')
+        with self.assertRaisesRegex(SystemExit, 'json:'):
+            cgs._value('["a"]')
+
+
 if __name__ == '__main__':
     unittest.main()

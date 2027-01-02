@@ -465,7 +465,11 @@ def resolve_merge(root=None, take=None):
 
 
 def _value(text):
-    return json.loads(text[len('json:'):]) if text.startswith('json:') else text
+    if text.startswith('json:'):
+        return json.loads(text[len('json:'):])
+    if text.startswith(('["', '{"')):
+        raise SystemExit(f'census_gaps_store: write a list or object as json:{text[:40]}')
+    return text
 
 
 def main(argv=None):
