@@ -3053,6 +3053,25 @@
    "host": "laptop",
    "date": "2026-12-27"
   },
+  "implement-ae58-w15-9df2669e4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored: survey-b64a-w111, run-reference.py --timing",
+   "kuluu_commit": "9df2669e4",
+   "kuluu_profile": "baseline, run-client.py --timing, local synthetic server behind fault_proxy.py"
+  },
+  "implement-ae58-w15-9df2669e4-vpad": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, run-reference.py --timing --virtual-gamepad --controller-trial-seed (build/reference-vpad-4cb22de1)",
+   "kuluu_commit": "9df2669e4",
+   "kuluu_profile": "baseline, run-client.py --timing, key-drive synthetic gamepad",
+   "server": "shared xi-trial, zone 100",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
   "b64a-w111-29fae3e3a": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

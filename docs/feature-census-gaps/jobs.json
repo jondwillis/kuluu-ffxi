@@ -198,7 +198,7 @@
    "owner_bead": "kuluu-next-xfr0.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2027-01-02 (implement-ae58-w15)",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
