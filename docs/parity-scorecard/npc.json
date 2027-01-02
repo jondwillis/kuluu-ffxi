@@ -5733,8 +5733,18 @@
    "family": "npc",
    "scenario": "Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards",
    "status": "matched",
-   "reason": "Ru'Lude Gardens event 10008 played to its own end (last map op 34 150, no 35): both keep the scene map (zone 150) drawn, with nothing around the event position, and the player cannot walk there. After !pos onto that map both walk it, stop at its walls and the camera follows. Walk distances are not compared: the camera yaw differs after the first step.",
+   "reason": "Ru'Lude Gardens event 10008 played to its own end (last map op 34 150, no 35): both keep the scene map (zone 150) drawn in two frames about 12 s apart, with nothing around the event position, where neither can walk. After !pos onto that map both walk on its ground and stop at its walls, and the camera follows. Walk distances are not compared: the camera yaw differs after the first step, and the reference's first step ended at a zone line (own row).",
    "evidence": "artifacts/survey-29e5-w1/l1/m_end.png artifacts/survey-29e5-w1/l1/e10008c artifacts/survey-29e5-w1/l1/walk10008 artifacts/survey-29e5-w1/l1/w150 artifacts/survey-29e5-w1/l1/end_state.json artifacts/survey-29e5-w1/l1/scene150_state.json",
+   "identity": "survey-29e5-w1-9df2669e4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Scene map left drawn after an event: a zone line of that map is walked onto",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Event 243/10008 left the zone 150 map drawn. Both players walked into its trigger box z460 (north 18.94 to 20.94). Reference: 'You could not enter the next area.' and a stop at north 20.94. Kuluu: no line, and it walks through to north 18.0.",
+   "bead": "kuluu-next-dwfc.6.56",
+   "evidence": "artifacts/survey-29e5-w1/l1/w150; artifacts/survey-29e5-w1/l1/scene150_state.json; docs/charts/npc-event-scene-map-at-end.md",
    "identity": "survey-29e5-w1-9df2669e4"
   }
  ]

@@ -504,7 +504,7 @@
    "family": "hud",
    "scenario": "Compass and clock while the fishing ranking board is open",
    "feature_id": "hud.compass-and-clock-while-the-fishing-rank-f0211e",
-   "state": "scored",
+   "state": "scored 2027-01-02 (survey-29e5-w1)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.39",
    "basis": "docs/charts/hud-compass-cover.md: the menu ranking has no hiding flag, read and not observed; split from the four-window gap, whose other windows were compared on 2026-12-30",
