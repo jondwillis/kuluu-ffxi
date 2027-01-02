@@ -1090,6 +1090,9 @@ mod tests {
             content_status: 0,
             content_tail: Vec::new(),
             profile_cipher: None,
+            message_request: Vec::new(),
+            message_reply: Vec::new(),
+            message_status: 0,
         }));
         let mut connector = MockConnector(Rc::clone(&mock));
         let mut channel = connector
@@ -1157,6 +1160,9 @@ mod tests {
             content_status: 0,
             content_tail: Vec::new(),
             profile_cipher: None,
+            message_request: Vec::new(),
+            message_reply: Vec::new(),
+            message_status: 0,
         }));
         let mut connector = MockConnector(Rc::clone(&mock));
         let mut rng = SeqRng(0x1234_5678);
