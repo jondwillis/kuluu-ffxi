@@ -326,7 +326,8 @@ const FLINCH_STRENGTH_OFFSET: usize = 8;
 const FLINCH_BLEND_IN_OFFSET: usize = 20;
 const DEFEND_LOOP_OFFSET: usize = 12;
 const FLINCH_ANIMATION_DURATION_OFFSET: usize = 24;
-const FLINCH_PAYLOAD_LEN: usize = FLINCH_ANIMATION_DURATION_OFFSET + 4;
+const FLINCH_SIDE_OFFSET: usize = 28;
+const FLINCH_PAYLOAD_LEN: usize = FLINCH_SIDE_OFFSET + 4;
 
 // The defend-pose handlers (RVA 0x5A778 and 0x5A7FB) test the word at +14: zero plays the guard pose (RVA
 // 0xCDE70), nonzero the parry pose (RVA 0xCDF00). They pass the dword at +20 to the pose player where the flinch
@@ -793,14 +794,37 @@ pub struct AuthoredShove {
     pub timer: f32,
 }
 
+/// The side of its victim that a flinch stage plays
+/// (docs/charts/combat-flinch-clip-family.md).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum HitSide {
+    /// The stage names no side; the other actor of the stage decides.
+    #[default]
+    BySource,
+    Front,
+    Back,
+}
+
+impl HitSide {
+    fn from_wire(value: u32) -> Self {
+        match value {
+            1 => Self::Front,
+            2 => Self::Back,
+            _ => Self::BySource,
+        }
+    }
+}
+
 /// How strongly and how fast the clip of a flinch stage blends in
-/// (docs/melee-reaction-motion-20261217.json `strength`).
+/// (docs/melee-reaction-motion-20261217.json `strength`), and the side it plays.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FlinchBlend {
     /// The f32 at +8, a factor on the strength of the reaction level.
     pub strength: f32,
     /// The f32 at +20, in routine units.
     pub blend_in: f32,
+    /// The u32 at +28.
+    pub side: HitSide,
 }
 
 /// The payload of a defend-pose stage.
@@ -2301,6 +2325,7 @@ fn parse_stage_fields(
         .then(|| FlinchBlend {
             strength: f32::from_bits(read_u32(FLINCH_STRENGTH_OFFSET)),
             blend_in: f32::from_bits(read_u32(FLINCH_BLEND_IN_OFFSET)),
+            side: HitSide::from_wire(read_u32(FLINCH_SIDE_OFFSET)),
         });
     let record = &body[cursor..cursor + stage_bytes];
     let knockback = knockback_payload(kind, record);
@@ -2835,10 +2860,64 @@ mod tests {
                 st.flinch_blend,
                 Some(FlinchBlend {
                     strength: 0.75,
-                    blend_in: 3.0
+                    blend_in: 3.0,
+                    side: HitSide::BySource,
                 })
             );
             assert_eq!(&st.id, &[0; 4]);
+        }
+    }
+
+    #[test]
+    fn a_flinch_stage_reads_its_authored_side() {
+        for (wire, side) in [
+            (0u32, HitSide::BySource),
+            (1, HitSide::Front),
+            (2, HitSide::Back),
+        ] {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend(timed_stage_bytes(
+                FLINCH_TARGET_OPCODE,
+                FLINCH_STAGE_WORDS,
+                2,
+                0,
+            ));
+            body.extend_from_slice(&1.0f32.to_le_bytes());
+            body.extend_from_slice(&1.0f32.to_le_bytes());
+            body.extend_from_slice(&1u32.to_le_bytes());
+            body.extend_from_slice(&3.0f32.to_le_bytes());
+            body.extend_from_slice(&10.0f32.to_le_bytes());
+            body.extend_from_slice(&wire.to_le_bytes());
+            body.extend_from_slice(&0u32.to_le_bytes());
+
+            let stage = Scheduler::parse(*b"damg", &body).unwrap().stages[0].stage;
+            assert_eq!(stage.flinch_blend.map(|blend| blend.side), Some(side));
+        }
+    }
+
+    /// Stone III authors the front on its target and Aspir the back.
+    #[test]
+    fn installed_spells_author_their_flinch_side() {
+        const STONE_III_FILE: u32 = 2961;
+        const ASPIR_FILE: u32 = 3047;
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        for (file, routine, side) in [
+            (STONE_III_FILE, b"main", HitSide::Front),
+            (ASPIR_FILE, b"tgt0", HitSide::Back),
+        ] {
+            let loc = root.resolve(file).expect("the spell file resolves");
+            let bytes = std::fs::read(loc.path_under(&root)).expect("the spell file reads");
+            let sides: Vec<HitSide> = crate::resource_dir::ResourceDir::from_bytes(bytes)
+                .collect_schedulers()
+                .iter()
+                .filter(|s| &s.name == routine)
+                .flat_map(|s| &s.stages)
+                .filter_map(|t| t.stage.flinch_blend.map(|blend| blend.side))
+                .collect();
+            assert!(!sides.is_empty(), "file {file}");
+            assert!(sides.iter().all(|s| *s == side), "file {file}: {sides:?}");
         }
     }
 
@@ -3948,7 +4027,8 @@ mod tests {
     // research/xim EffectRoutineParser.kt parseSection2 AnimationLockEffect — an argument-less opcode,
     // so the stage is 8 bytes and carries only delay/duration.
     const ARGLESS_STAGE_WORDS: u8 = (STAGE_HEADER_LEN / 4) as u8;
-    const FLINCH_STAGE_WORDS: u8 = ((STAGE_HEADER_LEN + FLINCH_PAYLOAD_LEN) / 4) as u8;
+    /// The shipped flinch stage is nine words.
+    const FLINCH_STAGE_WORDS: u8 = 9;
     const KNOCKBACK_PAYLOAD_LEN: usize = 16;
     const KNOCKBACK_STAGE_WORDS: u8 = ((STAGE_HEADER_LEN + KNOCKBACK_PAYLOAD_LEN) / 4) as u8;
 
@@ -4495,7 +4575,10 @@ mod tests {
             0,
             0,
         ));
-        body.extend(std::iter::repeat_n(0u8, FLINCH_PAYLOAD_LEN));
+        body.extend(std::iter::repeat_n(
+            0u8,
+            usize::from(FLINCH_STAGE_WORDS) * 4 - STAGE_HEADER_LEN,
+        ));
         body.extend(timed_stage_bytes(
             KNOCKBACK_OPCODE,
             KNOCKBACK_STAGE_WORDS,

@@ -3483,9 +3483,10 @@ impl FfxiRenderActor {
         })
     }
 
-    /// The flinch clip this model plays: dfm? for PCs, dfi? otherwise (XIM's `model is PcModel`
-    /// test), falling back to the other family when only one ships - HumeM carries no dfi?, and
-    /// a mob hit by a PC must still flinch. None when the model carries neither.
+    /// The flinch clip of the native motion producer, which only the enhanced profile uses:
+    /// dfm? for PCs, dfi? otherwise (XIM's `model is PcModel` test), falling back to the other
+    /// family when only one ships. None when the model carries neither. The baseline producer
+    /// picks by movement and authored side ([`Self::request_reaction`]).
     pub fn flinch_clip(&self, pc: bool) -> Option<DatId> {
         self.reaction_clip(if pc { ["dfm", "dfi"] } else { ["dfi", "dfm"] })
     }
@@ -23441,7 +23442,7 @@ mod base_replay;
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;
 #[cfg(not(target_arch = "wasm32"))]
-pub use baseline_motion::ReactionMotion;
+pub use baseline_motion::{ReactionHit, ReactionMotion};
 #[path = "ffxi_actor_render/eye_blink.rs"]
 mod eye_blink;
 #[path = "ffxi_actor_render/mouth_talk.rs"]

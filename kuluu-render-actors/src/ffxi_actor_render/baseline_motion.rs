@@ -430,11 +430,59 @@ pub(super) fn request_baseline_motion(
 #[cfg(not(target_arch = "wasm32"))]
 const FLINCH_LEVEL_STRENGTH: [f32; 4] = [0.0, 0.25, 0.5, 1.0];
 
+/// What the victim of a reaction does when the hit lands. With the reaction kind it names one
+/// clip family, and there is no fallback between families
+/// (docs/charts/combat-flinch-clip-family.md).
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ReactionHit {
+    /// Whether the victim's last update moved it.
+    pub moving: bool,
+    /// Whether the other actor of the stage is behind the victim's heading. A guard or parry
+    /// does not read it.
+    pub source_behind: bool,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum ReactionKind {
+    Flinch(ffxi_dat::scheduler::HitSide),
+    Defend(ffxi_dat::scheduler::DefendMotion),
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl ReactionKind {
+    fn family(self, hit: ReactionHit) -> &'static str {
+        use ffxi_dat::scheduler::{DefendMotion, HitSide};
+        match self {
+            // A moving victim plays the front clip unless the stage itself authors the back.
+            Self::Flinch(HitSide::Back) if hit.moving => "dbm?",
+            Self::Flinch(_) if hit.moving => "dfm?",
+            Self::Flinch(HitSide::Back) => "dbi?",
+            Self::Flinch(HitSide::BySource) if hit.source_behind => "dbi?",
+            Self::Flinch(_) => "dfi?",
+            Self::Defend(DefendMotion::Guard) if hit.moving => "gdm?",
+            Self::Defend(DefendMotion::Guard) => "gdi?",
+            Self::Defend(DefendMotion::Parry) if hit.moving => "pym?",
+            Self::Defend(DefendMotion::Parry) => "pyi?",
+        }
+    }
+
+    /// The role the request overrides the clip's own with. A still guard or parry keeps the role
+    /// of its clip's final digit.
+    fn role(self, hit: ReactionHit) -> i32 {
+        match self {
+            Self::Defend(_) if !hit.moving => 0,
+            _ => 5,
+        }
+    }
+}
+
 /// The clip family of a hit reaction and how it blends over the body.
 #[cfg(not(target_arch = "wasm32"))]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ReactionMotion {
-    guard: bool,
+    kind: ReactionKind,
     loops: u16,
     /// How far the clip moves the body pose, 0 to 1.
     strength: f32,
@@ -456,7 +504,7 @@ impl ReactionMotion {
         let authored = blend.map_or(1.0, |blend| blend.strength);
         let level = usize::from(level).min(FLINCH_LEVEL_STRENGTH.len() - 1);
         Self {
-            guard: false,
+            kind: ReactionKind::Flinch(blend.map_or_else(Default::default, |blend| blend.side)),
             loops,
             strength: (FLINCH_LEVEL_STRENGTH[level] * authored).clamp(0.0, 1.0),
             blend_in: blend.map_or(0.0, |blend| blend.blend_in.max(0.0)),
@@ -464,10 +512,10 @@ impl ReactionMotion {
         }
     }
 
-    /// A guard pose. It does not read the reaction level.
-    pub fn guard(loops: u16, pose: ffxi_dat::scheduler::DefendPose) -> Self {
+    /// A guard or parry pose. It does not read the reaction level.
+    pub fn defend(loops: u16, pose: ffxi_dat::scheduler::DefendPose) -> Self {
         Self {
-            guard: true,
+            kind: ReactionKind::Defend(pose.motion),
             loops,
             strength: 1.0,
             blend_in: pose.blend_in.max(0.0),
@@ -480,20 +528,13 @@ impl FfxiRenderActor {
     /// Reaction nodes retire on their own roles while the body selection continues.
     /// See docs/melee-reaction-motion-20261217.json.
     #[cfg(not(target_arch = "wasm32"))]
-    pub fn request_reaction(&mut self, rear: bool, motion: ReactionMotion) -> bool {
+    pub fn request_reaction(&mut self, hit: ReactionHit, motion: ReactionMotion) -> bool {
         let battle_open = !(self.server_search.npc_default_motion && !self.weapons_drawn());
         let Some(prepared) = self.prepared_motion.as_mut() else {
             return false;
         };
-        let family = if motion.guard {
-            "gdi?"
-        } else if rear {
-            "dbi?"
-        } else {
-            "dfi?"
-        };
-        let mut request = NamedMotionRequest::new(DatId::from_str(family));
-        request.role = if motion.guard { 6 } else { 5 };
+        let mut request = NamedMotionRequest::new(DatId::from_str(motion.kind.family(hit)));
+        request.role = motion.kind.role(hit);
         request.loops = i32::from(motion.loops.max(1));
         request.influence = motion.strength;
         // The prepared queue advances in half frames, the same units as the stage duration.
@@ -502,13 +543,14 @@ impl FfxiRenderActor {
         let state = &mut self.baseline_motion;
         ResourceSet::refresh(&mut state.own, &self.animations);
         ResourceSet::refresh(&mut state.battle, &self.battle_clips);
-        let directories =
-            [(&state.battle, battle_open), (&state.own, true)].map(|(set, open)| MotionDirectory {
-                resources: set
-                    .as_ref()
-                    .filter(|_| open)
-                    .map_or(&[][..], |set| &set.resources[..]),
-            });
+        // A player-race actor without its battle files does not search its base file either,
+        // although that file holds `dfm1` and `dbm1`.
+        let directories = [&state.battle, &state.own].map(|set| MotionDirectory {
+            resources: set
+                .as_ref()
+                .filter(|_| battle_open)
+                .map_or(&[][..], |set| &set.resources[..]),
+        });
         let sources = NamedMotionSources {
             primary: None,
             locals: &[],
