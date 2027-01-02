@@ -1892,22 +1892,20 @@
   {
    "family": "chat",
    "scenario": "Chat Tab: a typed word that only player names match",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference lists every category and then the names. Kuluu lists only the names and the typed word.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g356 on stage 88: with zzq typed, both clients list every category and then the names Zzqa and Zzqb as the last rows, and Enter puts the name in the line. Kuluu counts 46 rows and the reference 44; the two extra categories have their own row.",
    "bead": "kuluu-next-0v2r.11",
-   "evidence": "artifacts/implement-2d89/s81/chattab/g356_atnames/sheet.png; artifacts/implement-2d89/s81/chattab/g313_chatname/sheet.png",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/atnames/sheet.png; artifacts/implement-2d89/s88/atnames/result.txt",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "chat",
    "scenario": "Chat Tab: order of phrases, typed word and player names, and the preview of the typed word",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference puts the names after the typed word and previews that word as typed. Kuluu puts them before it and previews it with a capital.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g356 on stage 88: with thank typed, both clients list two phrases, the typed word, then the name Thankzz. The typed word is previewed in small letters, as typed.",
    "bead": "kuluu-next-0v2r.11",
-   "evidence": "artifacts/implement-2d89/s81/chattab/g356_atnames/sheet.png",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/atnames/sheet.png; artifacts/implement-2d89/s88/atnames/result.txt",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "chat",
