@@ -2591,9 +2591,9 @@
    "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 30935b64b live 2026-12-27: idle PC from behind plays dbi6 on 87 to 207 point hits and none on 0 and 1 point hits, as the reference rule. Not tried in this build: the monster side, a PC hit from the front, casting and swinging.",
+   "reason": "Still victims, casting and the swing tail are matched in their own rows. Open: Kuluu read from code 2027-01-02 ignores the moving byte and the authored side, so a moving victim asks dfi? or dbi? where the reference plays dfm? or dbm?, and the whole-pose path keeps an other-family fallback. See docs/charts/combat-flinch-clip-family.md.",
    "bead": "kuluu-next-dwfc.7.4",
-   "evidence": "artifacts/implement-084c-w828/case2.3/, artifacts/implement-084c-w775/rear_ref2.json, docs/knockback-self-heading-paired-observations-20261226.json",
+   "evidence": "docs/charts/combat-flinch-clip-family.md, artifacts/implement-ae58-w6/self_move.json, artifacts/implement-ae58-w6/mob_chase.json, docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
    "identity": "november"
   },
   {
