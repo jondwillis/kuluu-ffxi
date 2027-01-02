@@ -307,7 +307,8 @@ enum State {
 }
 
 /// A mode 3 with no intuition value: an early reel or a force-exit
-/// (`docs/fishing-packet-state-observations.md`, Release after a give-up).
+/// (`docs/fishing-packet-state-observations.md`, Release after a give-up). Historical source:
+/// XiPackets 0x0110.
 fn end_request(para: i32) -> FishingOut {
     FishingOut::Request {
         mode: FishingMode::EndMiniGame,
