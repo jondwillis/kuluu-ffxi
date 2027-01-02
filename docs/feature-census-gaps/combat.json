@@ -1764,7 +1764,7 @@
    "family": "combat",
    "scenario": "Flinch clip of a moving player or monster, and of a victim whose model lacks the picked clip",
    "feature_id": "combat.flinch-clip-of-a-moving-player-or-monste-fabed6",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.4",
    "basis": "Static rule and a short reference run: a moving victim plays dfm? (dfm1 own player, dfm0 hare); Kuluu asks dfi? or dbi?. Kuluu read from code, not run.",
@@ -1775,7 +1775,7 @@
     "whether a walking player-race NPC with default motion files reaches its base file"
    ],
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
+   "chart_kuluu": "matches",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
@@ -1786,7 +1786,7 @@
    "family": "combat",
    "scenario": "Flinch clip of a spell or skill that authors the hit side (Stone III front, Aspir back)",
    "feature_id": "combat.flinch-clip-of-a-spell-or-skill-that-aut-f1cf62",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.4",
    "basis": "Static rule: the damage stage word at +0x1C forces front (1) or back (2); 2000 shipped stages use it. Kuluu does not parse it; read from code, not run.",
@@ -1796,7 +1796,7 @@
     "no authored 1 or 2 stage was run"
    ],
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
+   "chart_kuluu": "matches",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
@@ -1807,7 +1807,7 @@
    "family": "combat",
    "scenario": "Guard and parry clip while the defender moves",
    "feature_id": "combat.guard-and-parry-clip-while-the-defender-e59384",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.7.4",
    "basis": "Static rule: moving picks gdm? or pym? on slot 5, still picks gdi? or pyi?, with no fallback. Kuluu always asks gdi? and picks the rest by actor kind; read from code, not run.",
@@ -1817,12 +1817,21 @@
     "no moving guard or parry was seen"
    ],
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
+   "chart_kuluu": "matches",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
    "confidence": "exists"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of a running other player that is hit, and of a victim whose model lacks the picked clip",
+   "feature_id": "combat.flinch-clip-of-a-running-other-player-th-3de68b",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.7.20",
+   "basis": "Rule implemented and unit tested in Kuluu 3b650958c; no paired trial. A level 1 hare hit 0-2 damage on WAR99 set no flinch in either client."
   }
  ]
 }
