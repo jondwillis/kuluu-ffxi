@@ -1139,12 +1139,12 @@
   {
    "family": "lobby",
    "scenario": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
-   "status": "missing",
+   "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now sends cmd 1 sub 3 on the retained PlayOnline session after the lobby status, parses the counted 0x68-byte record reply into ContentLink, and keeps the old links on refusal (ffxi-pol and kuluu-session mock-connector tests, build kuluu-5a224ad8e). No paired trial yet: the recorded reference run (artifacts/implement-5f9d-w22/pol-reference.jsonl) reached lobby status, msglist and character-select status but not the slot 175 contentlist path, and no automated run reaches the PlayOnline account hosts. Row stays open.",
+   "reason": "The trigger differs. Reference (stub, w19): the request came only after a new character was registered; lobby sign-ins without that sent none. Kuluu on local slot 1, 2027-01-02: one request with no body at sign-in, right after the lobby status, and the reply gave the character-select link. From code, Kuluu sends none after character creation; creation was not run. The service is synthetic (scripts/pol_fake_service.py), so acceptance by the real service is not shown.",
    "bead": "kuluu-next-7m8.27.23",
-   "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; artifacts/implement-5f9d-w39/test-ffxi-pol-transport.log; artifacts/implement-5f9d-w39/test-pol-inhouse.log; artifacts/implement-5f9d-w22/pol-reference.jsonl",
-   "identity": "implement-5f9d-w39-5a224ad8e"
+   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
+   "identity": "implement-ae58-w22-31471b42"
   },
   {
    "family": "lobby",
@@ -1354,6 +1354,16 @@
    "bead": "kuluu-next-7m8.27.33",
    "evidence": "artifacts/implement-ae58-w32/patches.json; artifacts/implement-ae58-w32/sheet_grass_15_80.jpg",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "PlayOnline sign-in form filled from a remembered account",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu launcher form, which has no reference counterpart in the game: a remembered account leaves PlayOnline ID empty and puts the PlayOnline ID in the Square Enix ID field.",
+   "bead": "kuluu-next-7m8.27.32",
+   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/kuluu-signin-form.png",
+   "identity": "implement-ae58-w22-31471b42"
   }
  ]
 }
