@@ -1532,12 +1532,20 @@
   {
    "family": "craft",
    "scenario": "Fishing: a move off the water while the client waits for the bite data gives up",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference sent mode 3 (200) 318 frames after mode 2 when moved to a dry spot with 0x115 withheld, and nothing on a wet move. Kuluu ed1642174 sent nothing. Fix written, not compiled.",
+   "status": "matched",
+   "reason": "With 0x115 withheld, both clients sent mode 3 (200) within 64 frames of a dry move (Kuluu 1.17 s) and nothing on a wet move. Kuluu 0adc25f33 against the stored reference half.",
    "bead": "kuluu-next-dwfc.2.28",
-   "evidence": "artifacts/implement-ae58-w55/dry.log; artifacts/implement-ae58-w55/dry-ref-tap.json; artifacts/implement-ae58-w55/wet.log; artifacts/implement-ae58-w55/wet-ref-tap.json",
-   "identity": "implement-ae58-w55-ed1642174"
+   "evidence": "artifacts/implement-ae58-w68/dry.log; artifacts/implement-ae58-w68/wet.log; artifacts/implement-ae58-w55/dry-ref-tap.json; artifacts/implement-ae58-w55/wet-ref-tap.json",
+   "identity": "implement-ae58-w68-0adc25f33"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release after a mode 3 that the server does not answer",
+   "status": "matched",
+   "reason": "Both clients sent mode 4 with no server status. Bite-wait lost water: reference 24 frames, Kuluu 0.80 s. Early reel before mode 2: reference 29 frames, Kuluu 0.51 s. Both within 64 frames.",
+   "bead": "kuluu-next-dwfc.2.29",
+   "evidence": "artifacts/implement-ae58-w68/dry.log; artifacts/implement-ae58-w68/early-ref.log; artifacts/implement-ae58-w68/early-noanswer-ref-tap.json; artifacts/implement-ae58-w68/early-kuluu-noanswer.log; artifacts/implement-ae58-w55/dry-ref-tap.json",
+   "identity": "implement-ae58-w68-0adc25f33"
   }
  ]
 }

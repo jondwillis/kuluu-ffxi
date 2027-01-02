@@ -91,8 +91,11 @@ Phase bits 8 to 10 of the actor word at `0x13C`: 0 wait, 1 fight with the bite-d
 - The result wait moves to release on statuses 58 to 62, and on any status other than 57.
 - Observed: lost water in the bite wait with no server answer, mode 4 24 frames after mode 3.
   Lost water in the fight with an answer, mode 4 108 frames after mode 3 (`artifacts/implement-ae58-w18/s3c-ref-tap.json`).
-- Not decided: why the send was 24 frames and not 2. Kuluu uses 24 frames as the delay.
-  A trial of an early reel or a fight give-up with no server answer must read the frames from mode 3 to mode 4.
+- Early reel before mode 2 with no server answer, 2027-01-02: mode 4 29 frames after mode 3. Evidence: `artifacts/implement-ae58-w68/`.
+  The tap recorded each packet twice, 12 to 15 frames apart, with identical bytes; the server logged one line for each packet.
+  By inference, `packet_out` fires when a datagram is built and resends unacknowledged packets.
+  So these frame counts are datagram times, in steps of 12 to 15 frames, not the time the client queued mode 4.
+- Kuluu uses 24 frames as the delay. Not observed: a fight give-up with no server answer.
 
 ## Kuluu check of the fixes
 
@@ -137,3 +140,11 @@ Static read:
   It does this when the packet arrives. Kuluu starts the cue with the fight, which differs only for an early 0x115.
 
 Unknown: whether the server also sets slot 7.
+
+Stage 4 check, 2027-01-02, Kuluu `0adc25f33`, baseline menu profile, `--timing`, local server with `--why fishing`.
+Evidence: `artifacts/implement-ae58-w68/`. Kuluu logs a request when it builds the datagram.
+
+- Dry spot in the bite wait: mode 3 (200) 1.17 s after the move, then mode 4 0.80 s later. Wet control: only mode 2.
+- Early reel with no server answer: mode 3 (201), then mode 4 0.51 s later. No mode 2.
+- Early reel with a server answer: mode 3 (201), status 62, mode 4 3.69 s later. Not compared with the reference here.
+- Fight run to the time limit: mode 2, mode 5 (6), mode 3 (300), mode 4 3.64 s after mode 3.

@@ -1392,17 +1392,21 @@
    "scorecard_rows": [
     "craft: Fishing: a move off the water while the client waits for the bite data gives up"
    ],
-   "evidence": "artifacts/implement-ae58-w55/; both clients run with s2c 0x115 withheld."
+   "evidence": "artifacts/implement-ae58-w55/ (reference half); artifacts/implement-ae58-w68/dry.log and wet.log (Kuluu 0adc25f33)."
   },
   {
    "family": "craft",
    "scenario": "Fishing: Release after a mode 3 that the server does not answer",
    "feature_id": "craft.fishing-release-after-a-mode-3-that-the-25c667",
-   "state": "open",
+   "state": "scored 2027-01-02",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.2.29",
    "basis": "Static read and one reference trace, docs/fishing-packet-state-observations.md#release-after-a-give-up",
-   "reachability": "Local server with FISHING_ENABLE = false; artifacts/implement-ae58-w55/trial.py dry"
+   "reachability": "Local server with FISHING_ENABLE = false; artifacts/implement-ae58-w55/trial.py dry",
+   "scorecard_rows": [
+    "craft: Fishing: Release after a mode 3 that the server does not answer"
+   ],
+   "evidence": "artifacts/implement-ae58-w68/; Kuluu 0adc25f33 dry and early-reel runs, reference early reel with 0x115 withheld."
   }
  ]
 }
