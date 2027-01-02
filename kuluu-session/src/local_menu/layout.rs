@@ -250,10 +250,11 @@ impl LocalMenuSession {
         }
     }
 
-    /// The new cells of the furnishings standing on one that moves from
-    /// `from` to `cell`: each keeps its place on it.
+    /// The new cells of the furnishings standing on `surface` as it moves from
+    /// `from` to `cell`: each keeps its place on it and turns with it.
     pub(super) fn rider_placements(
         &self,
+        surface: u16,
         from: Option<LayoutCell>,
         cell: LayoutCell,
         riders: &[(u8, u8)],
@@ -261,11 +262,6 @@ impl LocalMenuSession {
         let Some(from) = from else {
             return Vec::new();
         };
-        // The agent's cell is not range-checked here, so an extreme one must not overflow.
-        let (dc, dr) = (
-            cell.column.saturating_sub(from.column),
-            cell.row.saturating_sub(from.row),
-        );
         let standing = self.furniture.placed(self.layout_floor);
         riders
             .iter()
@@ -274,15 +270,19 @@ impl LocalMenuSession {
                     .iter()
                     .find(|placed| (placed.container, placed.slot) == rider)
             })
-            .map(|placed| LayoutPlacement {
-                floor: self.layout_floor,
-                container: placed.container,
-                slot: placed.slot,
-                item: placed.item,
-                column: placed.column.saturating_add(dc),
-                level: placed.level,
-                row: placed.row.saturating_add(dr),
-                rotation: placed.rotation,
+            .map(|placed| {
+                let (column, row, rotation) =
+                    self.furniture.carried_cell(surface, from, cell, placed);
+                LayoutPlacement {
+                    floor: self.layout_floor,
+                    container: placed.container,
+                    slot: placed.slot,
+                    item: placed.item,
+                    column,
+                    level: placed.level,
+                    row,
+                    rotation,
+                }
             })
             .collect()
     }

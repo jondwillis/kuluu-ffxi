@@ -4791,6 +4791,28 @@
    "server": "reference: shared xi-trial zone 100; Kuluu: private local slot 2",
    "host": "laptop",
    "date": "2027-01-02"
+  },
+  "implement-ae58-w60-4f942a321": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 15 FPS, build/reference-november",
+   "kuluu_commit": "4f942a321",
+   "kuluu_profile": "run-client.py baseline; stage 3 build",
+   "server": "shared xi-trial, Mog House 1F",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
+  "implement-ae58-w60-f837e8401": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored: implement-ae58-w60 reference observations",
+   "kuluu_commit": "f837e8401",
+   "kuluu_profile": "run-client.py baseline; cargo.py build with native-window",
+   "server": "private local slot 4, --why db --from trial, Mog House 1F",
+   "host": "laptop",
+   "date": "2027-01-02"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

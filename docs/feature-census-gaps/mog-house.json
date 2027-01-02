@@ -868,13 +868,15 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: furnishings standing on a turned surface turn with it",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-ae58-w60)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.155",
    "confidence": "static read",
    "basis": "Static read of game 30261102_0 (docs/ffximain-november-changes-implement-0e8f-w4-20261224.json, layout-piece-keys). Kuluu turns the surface but not its riders. No trial.",
    "reachability": "Own Mog House 1F with a table and a flowerpot on it; Rearrange the table, numpad minus, Enter; compare the stored column, row and rotation of both",
-   "feature_id": "mog-house.mog-house-layout-furnishings-standing-on-8f9c49"
+   "scorecard_rows": [
+    "mog-house: Mog House Layout: furnishings standing on a turned surface turn with it"
+   ]
   }
  ]
 }

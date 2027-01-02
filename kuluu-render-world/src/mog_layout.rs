@@ -228,6 +228,9 @@ pub struct MogLayoutCursor {
     pub stackable: bool,
     /// The furnishings standing on the surface being moved, where they stood.
     pub riders: Vec<FurnishingPlacement>,
+    /// The cells along the column and row axes of each rider, in the order of
+    /// `riders`. A rider without an entry takes one cell.
+    pub rider_sizes: Vec<(i8, i8)>,
     pub floor: u8,
     /// The wall slot cursor, which a wall furnishing takes in place of a
     /// floor footprint.
@@ -358,17 +361,43 @@ impl MogLayoutCursor {
             .collect()
     }
 
-    /// The riders where the cursor's cell takes them: each keeps its place on
-    /// the moved surface.
+    /// The riders where the cursor's cell and facing take them: each keeps
+    /// its place on the moved surface and turns with it.
     fn moved_riders(&self) -> impl Iterator<Item = FurnishingPlacement> + '_ {
         let from = self.edit.and_then(|edit| edit.from);
-        let moved = from.zip(self.footprint).map_or((0, 0), |(from, to)| {
-            (to.column - from.column, to.row - from.row)
+        let moved = from.zip(self.footprint).map(|(from, to)| {
+            let quarters = (from.rotation - self.rotation()).rem_euclid(4);
+            let (width, depth) = if quarters & 1 == 0 {
+                (to.width, to.depth)
+            } else {
+                (to.depth, to.width)
+            };
+            let surface = Footprint {
+                column: from.column,
+                row: from.row,
+                width,
+                depth,
+            };
+            (surface, (to.column, to.row), quarters)
         });
-        self.riders.iter().map(move |rider| FurnishingPlacement {
-            column: rider.column.saturating_add(moved.0),
-            row: rider.row.saturating_add(moved.1),
-            ..*rider
+        self.riders.iter().enumerate().map(move |(index, rider)| {
+            let Some((surface, origin, quarters)) = moved else {
+                return *rider;
+            };
+            let (width, depth) = self.rider_sizes.get(index).copied().unwrap_or((1, 1));
+            let cells = Footprint {
+                column: rider.column,
+                row: rider.row,
+                width,
+                depth,
+            };
+            let cells = ffxi_dat::furnishing::carried_footprint(surface, origin, quarters, cells);
+            FurnishingPlacement {
+                column: cells.column,
+                row: cells.row,
+                rotation: (rider.rotation - quarters).rem_euclid(4),
+                ..*rider
+            }
         })
     }
 
@@ -562,6 +591,15 @@ fn sync_layout_cursor(
             riders_on(&table, snapshot, surface)
         })
         .unwrap_or_default();
+    let rider_sizes = riders
+        .iter()
+        .map(|rider| {
+            table.record(rider.item).map_or((1, 1), |record| {
+                let cells = record.footprint_at(rider.column, rider.row, rider.rotation);
+                (cells.width, cells.depth)
+            })
+        })
+        .collect();
     let rides = |placed: &FurnishingPlacement| {
         riders
             .iter()
@@ -582,6 +620,7 @@ fn sync_layout_cursor(
         others,
         stackable: record.is_stackable(),
         riders,
+        rider_sizes,
         floor,
         object: cursor.object,
         ..Default::default()
@@ -1707,6 +1746,46 @@ mod tests {
                     ..bed
                 })
             );
+        }
+    }
+
+    #[test]
+    fn a_turned_surface_turns_the_furnishing_on_it() {
+        let rider = FurnishingPlacement {
+            column: 1,
+            row: 11,
+            level: 10,
+            rotation: 0,
+            ..placed_mannequin()
+        };
+        let mut cursor = MogLayoutCursor {
+            edit: Some(LayoutEdit {
+                container: 1,
+                slot: 3,
+                item: 23,
+                from: Some(LayoutCell {
+                    column: 1,
+                    row: 7,
+                    rotation: 0,
+                }),
+                mannequin: None,
+            }),
+            footprint: Some(Footprint {
+                column: 1,
+                row: 7,
+                width: 3,
+                depth: 5,
+            }),
+            riders: vec![rider],
+            ..Default::default()
+        };
+        for (column, row, rotation) in [(1, 7, 3), (3, 7, 2), (5, 9, 1), (1, 11, 0)] {
+            cursor.turn(-1);
+            let moved: Vec<_> = cursor
+                .moved_riders()
+                .map(|rider| (rider.column, rider.row, rider.level, rider.rotation))
+                .collect();
+            assert_eq!(moved, [(column, row, 10, rotation)]);
         }
     }
 

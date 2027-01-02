@@ -1867,12 +1867,20 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: numpad minus turns the floor furnishing being placed by a quarter turn, and the stored rotation follows",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on xi-trial, 2027-01-02. On the reference each numpad minus lowers the rotation (0, 3, 2, 1, 0) and a wall furnishing ignores it; Enter stores the turned byte. Kuluu ed1642174 does not turn the preview. The fix is committed uncompiled and not yet checked.",
+   "status": "matched",
+   "reason": "Game 30261102_0, 2027-01-02. Kuluu f837e8401 against the stored reference halves. Numpad minus turns the bed preview as the reference does and opens no menu. A new placement stores 00000803, and two turns plus a move store 00000501, as on the reference. Escape after a turn leaves the stored bytes. The wall clock does not turn and stores 00000001.",
    "bead": "kuluu-next-f6s0.154",
-   "evidence": "artifacts/implement-ae58-w60/frames/p0_ref.png; artifacts/implement-ae58-w60/frames/p1_ref.png; artifacts/implement-ae58-w60/frames/p1_kuluu.png; docs/mog-house-layout-rotate-observations-implement-ae58-w60-20270102.json",
-   "identity": "implement-ae58-w60-ed1642174"
+   "evidence": "artifacts/implement-ae58-w60/frames/p1_ref.png; artifacts/implement-ae58-w60/check/kuluu/p1_kuluu.png; artifacts/implement-ae58-w60/frames/w1_ref.png; artifacts/implement-ae58-w60/check/kuluu/w5_kuluu.png; docs/mog-house-layout-rotate-observations-implement-ae58-w60-20270102.json",
+   "identity": "implement-ae58-w60-f837e8401"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: furnishings standing on a turned surface turn with it",
+   "status": "matched",
+   "reason": "Game 30261102_0, 2027-01-02. Kuluu f837e8401 against the stored reference halves. A flowerpot on the Maple Table turns with it in the preview. Enter stores table 01000702 with pot 030A0702, then 01000701 with pot 050A0901, as on the reference. The east wall cases store the reference bytes. Escape after a turn restores the table and the pot.",
+   "bead": "kuluu-next-f6s0.155",
+   "evidence": "artifacts/implement-ae58-w60/r155/a2_ref.png; artifacts/implement-ae58-w60/r155/a3_ref.png; artifacts/implement-ae58-w60/check/kuluu/t1_kuluu.png; artifacts/implement-ae58-w60/check/kuluu/c1_kuluu.png; docs/mog-house-layout-rider-turn-observations-implement-ae58-w60-20270102.json",
+   "identity": "implement-ae58-w60-f837e8401"
   }
  ]
 }

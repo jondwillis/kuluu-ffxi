@@ -624,7 +624,7 @@ impl LocalMenuSession {
             row: cell.row,
             rotation: cell.rotation,
         };
-        let mut placements = self.rider_placements(edit.from, cell, riders);
+        let mut placements = self.rider_placements(edit.item, edit.from, cell, riders);
         placements.push(placement);
         Some((placements, self.object_select()))
     }
