@@ -3754,6 +3754,16 @@
    "bead": "kuluu-next-dwfc.40",
    "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json",
    "identity": "implement-ae58-w4-100198ac7"
+  },
+  {
+   "family": "config",
+   "scenario": "Emote by a body with a skirt: slot 2 plays the clip of the race's waist emote file (che2, bow2), own player and alter ego",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "An alter ego with waist byte above 0 plays che0, che1 and che2 in the reference; Kuluu plays che0 and che1 and keeps idl2. The reference also plays che2 and bow2 on the own player with waist byte 2 (Kuluu player not traced). Kuluu loads the emote file of the race without its waist file (docs/charts/trust-emote-race-files.md).",
+   "bead": "kuluu-next-dwfc.40",
+   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json; artifacts/implement-ae58-w20/race-emo12-ref.json, race-emo1-ref.json",
+   "identity": "implement-ae58-w4-100198ac7"
   }
  ]
 }

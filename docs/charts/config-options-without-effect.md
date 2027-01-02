@@ -83,8 +83,8 @@ To see it: a peer in armour of other models changes one piece while the viewer i
 
 - An emote packet can name up to five alter egos. While emotions are linked, the client starts the motion on each one too.
 - Only an actor with the alter ego flag (`+0x12c` bit 22) takes part. A named player plays nothing (paired trial).
-- An alter ego must be present, drawn and not defeated (status 2 or 3). A model field at `+0x8c4` that was not
-  identified must also be 0.
+- An alter ego must be present, drawn and not defeated (status 2 or 3), and its call-in routine must have started.
+- The file that each alter ego uses, and those with no emote: [emote files](trust-emote-race-files.md).
 - `/aim` and `/bell` never spread. The handler tests motion numbers 0x7A and 0x7C, which its table at `0x1035c880`
   gives for emote ids 96 and 73.
 - `/emotetrust` unlinks them, and then only the player moves.
