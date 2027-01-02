@@ -2649,6 +2649,10 @@
    "related_rows": [
     "npc: Event wait with no server reply: recipe request (0x8C)",
     "npc: Fish Ranking: Escape while the ranking request is unanswered"
+   ],
+   "scorecard_rows": [
+    "npc: Event wait with no server reply: recipe request (0x8C)",
+    "npc: Fish Ranking: Escape while the ranking request is unanswered"
    ]
   },
   {

@@ -101,7 +101,7 @@ async fn cancel_input_waits_for_the_pending_tag() {
 /// resumes the event.
 async fn assert_cancel_waits_for_the_reply(
     mut program: Vec<u8>,
-    reply: impl FnOnce(&mut crate::event_dialog::EventDialogSession),
+    reply: impl FnOnce(&mut crate::event_dialog::DialogSession),
 ) {
     const RESUME_TICKS: usize = 4;
     message(&mut program, 0);
