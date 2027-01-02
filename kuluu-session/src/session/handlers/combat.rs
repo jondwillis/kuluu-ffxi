@@ -93,7 +93,9 @@ pub(super) fn handle(
             if let Some((actor_id, targets)) = decode_battle2_targets(sub.data) {
                 let _ = event_tx.send(AgentEvent::ActionTargets { actor_id, targets });
             }
-            if let Some(h) = decode_battle2_header(sub.data) {
+            let header = decode_battle2_header(sub.data);
+            let category = header.as_ref().map(|h| h.action_kind);
+            if let Some(h) = header {
                 tracing::debug!(target: "combat", header = ?h, "BATTLE2");
                 let _ = event_tx.send(AgentEvent::ActionStarted {
                     actor_id: h.actor_id,
@@ -114,7 +116,7 @@ pub(super) fn handle(
                     std::time::Instant::now(),
                 );
             }
-            let lines = own_monster.with_line_names(self_char_id, name_cache, |names| {
+            let mut lines = own_monster.with_line_names(self_char_id, name_cache, |names| {
                 decode_battle2_action(
                     sub.data,
                     names,
@@ -123,6 +125,11 @@ pub(super) fn handle(
                     self_char_id,
                     chat_receipts.party(),
                 )
+            });
+            // Asked in packet order: a target that leaves after this packet still shows.
+            lines.retain(|line| {
+                line.battle
+                    .is_none_or(|meta| shows_target(category, meta.target_id, kind_cache))
             });
             chat_receipts.defeat_tags_mut().note_action(&lines);
             let now = std::time::Instant::now();
@@ -145,14 +152,17 @@ pub(super) fn handle(
             if let Some(effect) = decode_battle2_additional_effect(sub.data) {
                 let _ = event_tx.send(AgentEvent::AdditionalEffect(effect));
             }
-            if let Some((actor_id, action_kind, results)) =
+            if let Some((actor_id, action_kind, mut results)) =
                 combat_popups::decode_battle2_popups(sub.data)
             {
-                let _ = event_tx.send(AgentEvent::CombatPopups {
-                    actor_id,
-                    action_kind,
-                    results,
-                });
+                results.retain(|r| shows_target(category, r.battle.target_id, kind_cache));
+                if !results.is_empty() {
+                    let _ = event_tx.send(AgentEvent::CombatPopups {
+                        actor_id,
+                        action_kind,
+                        results,
+                    });
+                }
             }
         }
         s2c::JOB_INFO => {
@@ -210,4 +220,36 @@ pub(super) fn handle(
         _ => return false,
     }
     true
+}
+
+/// Whether an action of `category` shows a line and a number for `target_id`. The finishes that
+/// need every target ([`ffxi_proto::melee::finish_needs_every_target`]) show none for a target
+/// the server has not spawned, or has removed.
+fn shows_target(
+    category: Option<u8>,
+    target_id: u32,
+    known: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> bool {
+    !category.is_some_and(ffxi_proto::melee::finish_needs_every_target)
+        || known.contains_key(&target_id)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_finish_that_needs_every_target_hides_an_absent_one() {
+        use ffxi_proto::melee::{CATEGORY_MAGIC_FINISH, CATEGORY_SKILL_FINISH};
+        const HELD: u32 = 7;
+        const ABSENT: u32 = 8;
+        let known = std::collections::HashMap::from([(
+            HELD,
+            CachedEntityKind::from(crate::state::EntityKind::Mob),
+        )]);
+        assert!(shows_target(Some(CATEGORY_SKILL_FINISH), HELD, &known));
+        assert!(!shows_target(Some(CATEGORY_SKILL_FINISH), ABSENT, &known));
+        assert!(shows_target(Some(CATEGORY_MAGIC_FINISH), ABSENT, &known));
+        assert!(shows_target(None, ABSENT, &known));
+    }
 }

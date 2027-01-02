@@ -556,6 +556,17 @@ pub(super) fn decode_battle2_targets(
 pub(super) const BATTLE2_MAX_TARGETS: usize = 63;
 /// The results per target that the 0x028 walks read, at most.
 pub(super) const BATTLE2_MAX_RESULTS: usize = 8;
+
+/// The results of each target that show, in an action with `target_count` targets. With several
+/// targets the pinned reference makes one entry per target from its first result and drops the
+/// rest (docs/action-result-loop-implement-d433-w218-20261227.json, "Entries").
+pub(super) const fn battle2_results_shown(target_count: usize) -> usize {
+    if target_count > 1 {
+        1
+    } else {
+        BATTLE2_MAX_RESULTS
+    }
+}
 // Field widths of one result block, its optional proc block and its optional
 // react block, in write order
 // (vendor/server/src/map/packets/s2c/0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack).
@@ -651,7 +662,7 @@ pub(super) fn decode_battle2_action(
         let cas_plural = is_plural(actor_id, kind_cache);
         let tar_plural = is_plural(target_id as u32, kind_cache);
 
-        for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
+        for r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
             let _kind = br.read(2);
             let _sub_kind = br.read(12);
@@ -679,6 +690,9 @@ pub(super) fn decode_battle2_action(
                 let _react_info = br.read(4);
                 react_value = br.read(14).unwrap_or(0) as u32;
                 react_message = br.read(10).unwrap_or(0) as u16;
+            }
+            if r >= battle2_results_shown(trg_sum) {
+                continue;
             }
 
             // One parameter array per result, so an entry reads whichever
@@ -813,7 +827,7 @@ pub(super) fn decode_battle2_knockbacks(
     for _t in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let target_id = br.read(32)? as u32;
         let result_sum = br.read(4)? as usize;
-        for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
+        for r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let resolution = br.read(3)? as u8;
             let _kind = br.read(2)?;
             let _animation = br.read(12)?;
@@ -839,7 +853,7 @@ pub(super) fn decode_battle2_knockbacks(
                 ActionResolution::from_wire(resolution),
                 Some(ActionResolution::Miss) | None
             );
-            if landed && level > 0 {
+            if r < battle2_results_shown(trg_sum) && landed && level > 0 {
                 hits.push(crate::state::KnockbackHit { target_id, level });
             }
         }

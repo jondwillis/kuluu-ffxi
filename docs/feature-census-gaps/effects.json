@@ -668,6 +668,15 @@
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Category 3, 14 or 15 finish when a further target exists but its model is not loaded: effect routine, lines and numbers",
+   "feature_id": "effects.category-3-14-or-15-finish-when-a-furthe-448ce0",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4",
+   "basis": "Static reading (docs/action-result-loop-implement-d433-w218-20261227.json, Ready state) says main is dropped. Not trialled: only an absent target was injected (docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json). Kuluu starts main when any one target is ready."
   }
  ]
 }

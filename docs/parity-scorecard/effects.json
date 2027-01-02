@@ -242,6 +242,26 @@
    "bead": "kuluu-next-dwfc.33.3",
    "evidence": "artifacts/implement-2d89/s87/finalheaven/caster.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "effects",
+   "scenario": "Weapon skill finish whose only target is absent from the client: effect routine and action line (synthetic 0x028)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic. The reference starts no main and prints nothing. Kuluu plays the full effect and prints a line for the absent target.",
+   "bead": "kuluu-next-dwfc.4.83",
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
+   "identity": "implement-ae58-w29-9df2669e4"
+  },
+  {
+   "family": "effects",
+   "scenario": "Weapon skill finish with one present and one absent target: effect routine, lines and numbers (synthetic 0x028)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic. The reference starts no main and releases the present target's line and number at once. Kuluu plays the effect and also prints a line for the absent target.",
+   "bead": "kuluu-next-dwfc.4.83",
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
+   "identity": "implement-ae58-w29-9df2669e4"
   }
  ]
 }

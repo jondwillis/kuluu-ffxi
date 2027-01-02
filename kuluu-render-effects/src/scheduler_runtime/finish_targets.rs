@@ -71,11 +71,21 @@ impl FinishTargets<'_, '_> {
         let Some(start) = start else {
             return FinishStart::Main;
         };
+        self.mark_unplayed(caster_id);
+        start
+    }
+
+    /// The finish of `caster_id` starts no routine, so its held results show now.
+    pub(super) fn release(&mut self, caster_id: u32) -> FinishStart {
+        self.mark_unplayed(caster_id);
+        FinishStart::Nothing
+    }
+
+    fn mark_unplayed(&mut self, caster_id: u32) {
         if let Some(unplayed) = self.unplayed.as_deref_mut() {
             let now = self.time.as_deref().map_or(0.0, Time::elapsed_secs);
             unplayed.mark_finish(caster_id, now);
         }
-        start
     }
 
     /// An actor that never took a look has no model to wait for. A busy actor keeps its old

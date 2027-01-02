@@ -3250,6 +3250,26 @@
    "bead": "kuluu-next-dwfc.7.4",
    "evidence": "artifacts/implement-ae58-w11/guard-run-kul-kuluu.json, artifacts/implement-ae58-w11/guard-run-ref-ref.json, artifacts/implement-ae58-w11/guard-still-ref-ref.json, artifacts/implement-ae58-w11/parry-run-kul-kuluu.json, artifacts/implement-ae58-w11/parry-run-ref-ref.json, artifacts/implement-ae58-w11/parry-still-ref-ref.json, artifacts/implement-ae58-w11/parry-still-kul2-kuluu.json",
    "identity": "implement-ae58-w11-3b650958c"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill finish on several targets with two results on a later target: log lines and damage numbers (synthetic 0x028)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic. The reference keeps the first result of each target. Kuluu prints every result and shows the extra number.",
+   "bead": "kuluu-next-dwfc.4.84",
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
+   "identity": "implement-ae58-w29-9df2669e4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Weapon skill finish on two targets, effect file with one damage callback: when the second target's number shows (synthetic 0x028)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Synthetic. The reference shows the second number about 0.4 to 0.6 s after the first, Kuluu about 1.8 s after it. Measured on a loaded host.",
+   "bead": "kuluu-next-dwfc.4.85",
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
+   "identity": "implement-ae58-w29-9df2669e4"
   }
  ]
 }

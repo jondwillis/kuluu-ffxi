@@ -234,3 +234,17 @@ fn a_finish_without_a_model_starts_no_stage() {
 fn a_ready_finish_plays_all_of_main() {
     assert_eq!(dispatched(FinishStart::Main).len(), 4);
 }
+
+#[test]
+fn a_dropped_finish_releases_the_results_of_its_caster() {
+    fn drop_finish(mut targets: FinishTargets, mut admitted: ResMut<Admitted>) {
+        admitted.0 = Some(targets.release(CASTER_ID));
+    }
+    let mut app = App::new();
+    app.init_resource::<Time>()
+        .init_resource::<SwinglessRounds>()
+        .init_resource::<Admitted>()
+        .add_systems(Update, drop_finish);
+    assert_eq!(admitted(&mut app), FinishStart::Nothing);
+    assert!(results_due(&app));
+}
