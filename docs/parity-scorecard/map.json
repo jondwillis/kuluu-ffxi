@@ -1149,6 +1149,25 @@
    "bead": "kuluu-next-rvly.63",
    "evidence": "artifacts/implement-ae58-w15/pan/",
    "identity": "implement-ae58-w15-9df2669e4-vpad"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: during marker placement the pad left stick moves the cursor and the right stick up and down zooms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 1404ed96f: the left stick does nothing during placement; the reference moves the cursor toward the stick at a rate that follows the deflection. The right stick matches (up zooms in, down out, X nothing).",
+   "bead": "kuluu-next-rvly.73",
+   "evidence": "docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json; artifacts/implement-ae58-w49/",
+   "identity": "implement-ae58-w49-1404ed96f-vpad"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: the pad right stick zoom rate follows its deflection",
+   "status": "matched",
+   "reason": "Equal holds, two each: half deflection zooms 0.54 of full in the reference and 0.51 in Kuluu 1404ed96f. The absolute rate is not compared.",
+   "bead": "kuluu-next-rvly.73",
+   "evidence": "docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json; artifacts/implement-ae58-w49/",
+   "identity": "implement-ae58-w49-1404ed96f-vpad"
   }
  ]
 }

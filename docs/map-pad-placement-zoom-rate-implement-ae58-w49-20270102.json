@@ -1,0 +1,69 @@
+{
+ "bead": "kuluu-next-rvly.73",
+ "date": "2027-01-02",
+ "reference": {
+  "build": "build/reference-vpad-4cb22de1",
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "settings": "run-reference.py --timing, baseline, virtual gamepad, 1280x720"
+ },
+ "kuluu": {
+  "commit": "1404ed96f",
+  "binary": "build/implement-ae58/kuluu-stage1",
+  "settings": "run-client.py --timing, key-drive synthetic gamepad"
+ },
+ "server": "shared xi-trial, zone 100 at !pos -127.7 -62 272.5",
+ "host": "laptop, loaded",
+ "sign_convention": "SDL stick values: negative Y is up",
+ "placement": {
+  "reference": {
+   "left_stick": "moves the placement cursor on both axes toward the stick; map stays",
+   "right_x": "nothing",
+   "right_y": "up zooms in, down zooms out; cursor keeps its screen position"
+  },
+  "kuluu": {
+   "left_stick": "nothing",
+   "right_x": "nothing",
+   "right_y": "same as reference"
+  }
+ },
+ "reference_cursor_px": {
+  "method": "fully zoomed out, 18 client frames requested (22 counted with control-port latency), two identical repeats",
+  "stick_full": 126,
+  "stick_half": 54,
+  "numpad6": 145
+ },
+ "zoom_rate": {
+  "method": "scale of the after frame against the before frame (NCC 0.87 to 0.94), hold from full zoom out, two runs each; value is scale-1",
+  "reference_full": [
+   0.482,
+   0.564
+  ],
+  "reference_half": [
+   0.288,
+   0.28
+  ],
+  "kuluu_full": [
+   0.748,
+   0.82
+  ],
+  "kuluu_half": [
+   0.408,
+   0.388
+  ],
+  "half_over_full": {
+   "reference": 0.54,
+   "kuluu": 0.51
+  },
+  "hold": {
+   "reference": "18 client frames requested, about 0.75 s",
+   "kuluu": "0.6 s driver hold"
+  }
+ },
+ "limits": [
+  "Absolute stick zoom rate is not compared: Kuluu client frames during the hold were not counted, and no reference zoom-key control was run with the same method.",
+  "Diagonal cursor movement, Alt with a stick, and the cursor at the map edge were not observed."
+ ],
+ "markers": "No marker was placed; placement was always left with Escape.",
+ "evidence": "artifacts/implement-ae58-w49/"
+}
