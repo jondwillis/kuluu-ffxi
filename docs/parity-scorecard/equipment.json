@@ -301,12 +301,11 @@
   {
    "family": "equipment",
    "scenario": "Equipment set editor piece list: help line on Remove piece. and Keep same piece.",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g626 on stage 88: the reference shows Select an item. on Storage Options and on an item, and an empty line on Remove piece. and Keep same piece. Kuluu shows Select an item. on all four rows.",
+   "status": "matched",
+   "reason": "g626 on Kuluu 9fcd8fa9d and the reference in one launch: both show 'Select an item.' on Storage Options and on an item, and an empty help line on Remove piece. and Keep same piece.",
    "bead": "kuluu-next-f6s0.103",
-   "evidence": "artifacts/implement-2d89/s88/piecehelp/sheet.png; artifacts/implement-2d89/s88/piecehelp/result.txt",
-   "identity": "implement-2d89-4073231b1"
+   "evidence": "artifacts/implement-2d89/s89/piecehelp/sheet.png; docs/charts/ui-menus-equipment-set-editor.md",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }
