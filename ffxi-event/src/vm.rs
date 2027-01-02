@@ -3462,14 +3462,17 @@ impl EventVm {
     }
 
     /// Whether the cancel input is dead because the event waits for a server
-    /// answer: a pending tag, or a World Pass reply (scorecard npc "Event wait
-    /// with no server reply: World Pass request (0x87, 0x88)"). The 0x8C and
-    /// 0xB3 reply holds are not included: neither an observation nor a
-    /// reference gate decides what Escape does there.
+    /// answer: a pending tag, or a World Pass or recipe reply (scorecard npc
+    /// "Event wait with no server reply: World Pass request (0x87, 0x88)" and
+    /// "Event wait with no server reply: recipe request (0x8C)"). The 0xB3
+    /// ranking hold is not included: no trial shows Kuluu differing there
+    /// (scorecard npc "Fish Ranking: Escape while the ranking request is
+    /// unanswered").
     pub fn held_for_server_reply(&self) -> bool {
         self.pending_tag().is_some()
             || self.world_pass_reply_held()
-            || self.any_child_vm(EventVm::world_pass_reply_held)
+            || self.recipe_reply_held()
+            || self.any_child_vm(|vm| vm.world_pass_reply_held() || vm.recipe_reply_held())
     }
 
     /// Snapshot a pending server tag without retaining a queued task.

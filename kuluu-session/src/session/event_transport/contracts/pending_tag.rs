@@ -97,13 +97,13 @@ async fn cancel_input_waits_for_the_pending_tag() {
     assert!(ended, "Escape cancels after the ack");
 }
 
-/// A World Pass poll has no pending tag. Escape leaves it held, and the late
-/// s2c 0x059 reply resumes the event.
-#[tokio::test]
-async fn cancel_waits_for_the_world_pass_reply() {
-    const OP_FRIENDPASS: u8 = 0x87;
+/// A reply poll has no pending tag. Escape leaves it held, and the late reply
+/// resumes the event.
+async fn assert_cancel_waits_for_the_reply(
+    mut program: Vec<u8>,
+    reply: impl FnOnce(&mut crate::event_dialog::EventDialogSession),
+) {
     const RESUME_TICKS: usize = 4;
-    let mut program = vec![OP_FRIENDPASS, 0, OP_FRIENDPASS, 1];
     message(&mut program, 0);
     program.push(OP_EXECEND);
     let mut host = Host::new(
@@ -123,11 +123,33 @@ async fn cancel_waits_for_the_world_pass_reply() {
         ));
     }
     assert!(host.dialog.active_end().is_some());
-    host.dialog
-        .apply_world_pass_reply(&ffxi_event::WorldPassReply::default());
+    reply(&mut host.dialog);
     let mut shown = false;
     for _ in 0..RESUME_TICKS {
         shown = shown || matches!(host.step(Drive::Tick(0.0)).advance, Advance::Frame(_));
     }
     assert!(shown, "the late reply resumes the dialog");
+}
+
+/// The late reply is s2c 0x059.
+#[tokio::test]
+async fn cancel_waits_for_the_world_pass_reply() {
+    const OP_FRIENDPASS: u8 = 0x87;
+    assert_cancel_waits_for_the_reply(vec![OP_FRIENDPASS, 0, OP_FRIENDPASS, 1], |dialog| {
+        dialog.apply_world_pass_reply(&ffxi_event::WorldPassReply::default());
+    })
+    .await;
+}
+
+/// The late reply is s2c 0x031.
+#[tokio::test]
+async fn cancel_waits_for_the_recipe_reply() {
+    const OP_RECIPE: u8 = 0x8C;
+    let mut program = vec![OP_RECIPE, 0];
+    program.extend([0; 6]);
+    program.extend([OP_RECIPE, 1]);
+    assert_cancel_waits_for_the_reply(program, |dialog| {
+        dialog.apply_recipe_reply(&ffxi_event::RecipeReply::default());
+    })
+    .await;
 }

@@ -651,4 +651,22 @@ mod tests {
         assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(e.actor_state.lock().unwrap().work_local[40], 0);
     }
+
+    /// A ranking poll with no window open is not a
+    /// [server reply hold](EventVm::held_for_server_reply).
+    #[test]
+    fn cancel_input_is_still_latched_on_an_unanswered_poll() {
+        let mut data = vec![OP_RANKING, 0];
+        data.extend(operands(&[2]));
+        data.extend([OP_RANKING, 1]);
+        data.extend(operands(&[3, 4, 5, 6, 7, 8]));
+        data.push(OP_END);
+        let mut e = vm(data);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.park(), Park::ServerAck);
+        assert!(!e.held_for_server_reply());
+        e.press_cancel_input();
+        assert!(e.cancel_input_pending());
+    }
 }
