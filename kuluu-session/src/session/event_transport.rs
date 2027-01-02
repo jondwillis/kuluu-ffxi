@@ -666,18 +666,10 @@ fn encode_scene_actions(
                 Some(super::build_subpacket_world_pass(*sequence, &request))
             }
             SceneAction::RankingRequest(request) => {
-                dialog.start_fish_ranking(&request);
+                let first = dialog.start_fish_ranking(&request);
                 Some(super::codec::build_subpacket_fish_ranking_request(
                     *sequence,
-                    super::codec::FishRankingPacket {
-                        command: request.kind,
-                        selector: request.selector,
-                        argument: request.argument,
-                        timestamp: 0,
-                        size_total: 0,
-                        offset: 0,
-                        data_size: crate::fish_ranking::chunk_size(request.selector),
-                    },
+                    first.into(),
                 ))
             }
             SceneAction::ChocobetWindow(window) => {

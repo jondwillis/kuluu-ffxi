@@ -325,8 +325,8 @@ impl EventVm {
     }
 
     /// True while this VM sits on a 0xB3 poll whose descriptor is not ready.
-    /// The host treats it as a server wait, so its liveness check cancels a
-    /// lost reply. The reference waits without a limit.
+    /// The host treats it as a server wait. Its fetch lands a failed reply
+    /// when none arrives, as the reference's transfer object does.
     pub(super) fn ranking_reply_held(&self) -> bool {
         if self.current_opcode() != OP_RANKING {
             return false;

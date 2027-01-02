@@ -149,26 +149,37 @@ pub(super) async fn fish_ranking_fragment(
     match dialog.ranking_fragment(sub.data) {
         RankingFragmentOutcome::Ignored | RankingFragmentOutcome::Complete(_) => {}
         RankingFragmentOutcome::Request(next) => {
-            let payload = build_subpacket_fish_ranking_request(
-                *sub_seq,
-                FishRankingPacket {
-                    command: next.command,
-                    selector: next.selector,
-                    argument: next.argument,
-                    timestamp: next.timestamp,
-                    size_total: next.size_total,
-                    offset: next.offset,
-                    data_size: next.data_size,
-                },
-            );
-            *sub_seq = sub_seq.wrapping_add(1);
-            if let Err(e) = map
-                .send_encrypted(&payload, datagram_header_id(*sub_seq), server_last_seq)
-                .await
-            {
-                tracing::warn!(error = %e, "fish ranking request send failed");
-            }
+            send_fish_ranking_request(next, map, sub_seq, server_last_seq).await;
         }
+    }
+}
+
+/// Runs the reply clocks of the event's Fish Ranking fetch and repeats the
+/// request it asks for.
+pub(super) async fn fish_ranking_tick(
+    map: &mut MapClient,
+    sub_seq: &mut u16,
+    server_last_seq: u16,
+    dialog: &mut crate::event_dialog::DialogSession,
+) {
+    if let Some(request) = dialog.ranking_tick(std::time::Instant::now()) {
+        send_fish_ranking_request(request, map, sub_seq, server_last_seq).await;
+    }
+}
+
+async fn send_fish_ranking_request(
+    request: crate::fish_ranking::RankingNextRequest,
+    map: &mut MapClient,
+    sub_seq: &mut u16,
+    server_last_seq: u16,
+) {
+    let payload = build_subpacket_fish_ranking_request(*sub_seq, request.into());
+    *sub_seq = sub_seq.wrapping_add(1);
+    if let Err(e) = map
+        .send_encrypted(&payload, datagram_header_id(*sub_seq), server_last_seq)
+        .await
+    {
+        tracing::warn!(error = %e, "fish ranking request send failed");
     }
 }
 

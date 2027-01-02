@@ -1183,6 +1183,20 @@ pub struct FishRankingPacket {
     pub data_size: i32,
 }
 
+impl From<crate::fish_ranking::RankingNextRequest> for FishRankingPacket {
+    fn from(request: crate::fish_ranking::RankingNextRequest) -> Self {
+        Self {
+            command: request.command,
+            selector: request.selector,
+            argument: request.argument,
+            timestamp: request.timestamp,
+            size_total: request.size_total,
+            offset: request.offset,
+            data_size: request.data_size,
+        }
+    }
+}
+
 pub fn build_subpacket_fish_ranking_request(sync: u16, packet: FishRankingPacket) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(

@@ -1450,15 +1450,38 @@ impl DialogSession {
         self.event_strings[1][0] = 0;
     }
 
-    /// Begin the Fish Ranking fetch for a 0xB3 request case.
-    pub fn start_fish_ranking(&mut self, request: &ffxi_event::RankingRequest) {
-        self.fish_ranking.start(request);
+    /// Begin the Fish Ranking fetch for a 0xB3 request case and return its
+    /// first request.
+    pub fn start_fish_ranking(
+        &mut self,
+        request: &ffxi_event::RankingRequest,
+    ) -> crate::fish_ranking::RankingNextRequest {
+        self.fish_ranking.start(request, std::time::Instant::now())
+    }
+
+    /// Runs the fetch's reply clocks and returns the request to send again. A
+    /// fetch that got no reply lands its failed result in the VM descriptor.
+    pub fn ranking_tick(
+        &mut self,
+        now: std::time::Instant,
+    ) -> Option<crate::fish_ranking::RankingNextRequest> {
+        match self.fish_ranking.tick(now) {
+            crate::fish_ranking::RankingTick::Idle => None,
+            crate::fish_ranking::RankingTick::Send(request) => Some(request),
+            crate::fish_ranking::RankingTick::Fail(reply) => {
+                tracing::warn!("fish ranking request got no reply");
+                self.apply_ranking_reply(&reply);
+                None
+            }
+        }
     }
 
     /// Feed one s2c 0x04D body to the Fish Ranking fetch. A completed list
     /// lands in the VM descriptor before the next step.
     pub fn ranking_fragment(&mut self, data: &[u8]) -> crate::fish_ranking::RankingFragmentOutcome {
-        let outcome = self.fish_ranking.on_fragment(data);
+        let outcome = self
+            .fish_ranking
+            .on_fragment(data, std::time::Instant::now());
         if let crate::fish_ranking::RankingFragmentOutcome::Complete(reply) = &outcome {
             self.apply_ranking_reply(reply);
         }
