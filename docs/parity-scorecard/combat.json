@@ -2589,7 +2589,7 @@
    "family": "combat",
    "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
    "status": "matched",
-   "reason": "Still victims, casting and the swing tail are matched in their own rows. Moving victim, authored side and guard or parry are matched 2027-01-02. A running other player is an open census gap.",
+   "reason": "Still victims, casting and the swing tail are matched in their own rows. Moving victim, authored side, guard or parry, a running other player and a model without the picked clip are matched 2027-01-02.",
    "bead": "kuluu-next-dwfc.7.4",
    "evidence": "artifacts/implement-ae58-w11/self-run-kuluu.json, artifacts/implement-ae58-w11/hare-still-kuluu.json, artifacts/implement-ae58-w11/authored-back-kuluu.json, docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
    "identity": "implement-ae58-w11-3b650958c"
@@ -3270,6 +3270,24 @@
    "bead": "kuluu-next-dwfc.4.85",
    "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
    "identity": "implement-ae58-w29-9df2669e4"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of a running other player that is hit",
+   "status": "matched",
+   "reason": "Synthetic 0x028 hit, distortion 3, from behind. Each client watched the other one's character run. Both play dfm1 or dbi6 in the same run: reference 17 dfm1 and 12 dbi6 in 29 hits, Kuluu 23 and 7 in 30. Reference picks dfm1 on the updates that move the report position. Standing control: dbi6 3 of 3 in both. The runners differ by client.",
+   "bead": "kuluu-next-dwfc.7.20",
+   "evidence": "artifacts/implement-ae58-w39/kv1-ref.json, artifacts/implement-ae58-w39/kv2-ref.json, artifacts/implement-ae58-w39/kv3-ref.json, artifacts/implement-ae58-w39/kv4-ref.json, artifacts/implement-ae58-w39/kv5-ref.json, artifacts/implement-ae58-w39/kv6-ref.json, artifacts/implement-ae58-w39/rv1-kuluu.json, artifacts/implement-ae58-w39/rv2-kuluu.json, artifacts/implement-ae58-w39/rv3-kuluu.json, artifacts/implement-ae58-w39/rv4-kuluu.json, artifacts/implement-ae58-w39/rv5-kuluu.json, artifacts/implement-ae58-w39/rv6-kuluu.json, artifacts/implement-ae58-w39/still3-ref.json, artifacts/implement-ae58-w39/still3-kuluu.json, artifacts/implement-ae58-w39/run.py, artifacts/implement-ae58-w39/mk.py",
+   "identity": "implement-ae58-w11-3b650958c"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of a victim whose model lacks the picked clip family",
+   "status": "matched",
+   "reason": "Synthetic 0x028 hit, distortion 3, mob attacker, held mobs. Model 1106 holds dbi0 and no dfi0: hit from ahead plays no clip in both clients, 3 of 3. Same model from behind plays dbi0 3 of 3 in both. Forest Hare 268 from ahead plays dfi0 3 of 3 in both.",
+   "bead": "kuluu-next-dwfc.7.20",
+   "evidence": "artifacts/implement-ae58-w39/lack-front-ref.json, artifacts/implement-ae58-w39/lack-front-kuluu.json, artifacts/implement-ae58-w39/lack-back-ref.json, artifacts/implement-ae58-w39/lack-back-kuluu.json, artifacts/implement-ae58-w39/has-front-ref.json, artifacts/implement-ae58-w39/has-front-kuluu.json, artifacts/implement-ae58-w39/clip2.py, artifacts/implement-ae58-w39/clips.py",
+   "identity": "implement-ae58-w11-3b650958c"
   }
  ]
 }

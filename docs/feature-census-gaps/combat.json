@@ -1801,7 +1801,6 @@
    "reachability": "Own player runs while a mob hits it; hare 268 chases a running player and is hit.",
    "chart": "docs/charts/combat-flinch-clip-family.md#flinch-clip-by-movement-and-authored-side",
    "chart_unknowns": [
-    "clip of a running other player that is hit",
     "whether a walking player-race NPC with default motion files reaches its base file"
    ],
    "chart_game": "30261102_0",
@@ -1858,10 +1857,15 @@
    "family": "combat",
    "scenario": "Flinch clip of a running other player that is hit, and of a victim whose model lacks the picked clip",
    "feature_id": "combat.flinch-clip-of-a-running-other-player-th-3de68b",
-   "state": "open",
+   "state": "scored 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.20",
-   "basis": "Rule implemented and unit tested in Kuluu 3b650958c; no paired trial. A level 1 hare hit 0-2 damage on WAR99 set no flinch in either client."
+   "basis": "Paired with a synthetic 0x028 hit of distortion 3: a running other player plays dfm1 or dbi6 in both clients; a model without the picked clip plays nothing in both.",
+   "evidence": "artifacts/implement-ae58-w39/",
+   "scorecard_rows": [
+    "combat: Flinch clip of a running other player that is hit",
+    "combat: Flinch clip of a victim whose model lacks the picked clip family"
+   ]
   }
  ]
 }

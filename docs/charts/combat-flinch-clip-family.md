@@ -59,6 +59,15 @@ Trigger: s2c `0x038` with routine `damg` on the victim, source equal to the vict
 | Forest Hare, model 268 | still, `btl?` | `dbi0`, 4 of 4 |
 | Forest Hare, model 268 | running, `run?` | `dfm0`, 1 of 1 |
 
+A paired run of 2027-01-02 added these cases, with a synthetic s2c `0x028` hit of distortion 3. Traces: `artifacts/implement-ae58-w39/`.
+
+| Victim | State | Clip |
+| --- | --- | --- |
+| Other player, source behind | running, `run?`, report position moving | `dfm1`, 17 hits |
+| Other player, source behind | running, `run?`, report position resting | `dbi6`, 12 hits |
+| Model 1106 (no `dfi?`), source ahead | still | no clip, 3 of 3 |
+| Model 1106, source behind | still | `dbi0`, 3 of 3 |
+
 Earlier records give `dfi6` and `dfi0` for a still victim with the source ahead
 (`docs/reaction-motion-observable-rule-implement-5f9d-w16-20261228.json`).
 
@@ -103,7 +112,6 @@ Spells that author only 2 include Aspir, Poisonga and Stonega IV.
 
 ### Unknowns
 
-- No hit on a running other player was seen. Its clip follows from the byte pattern and the selector.
 - No authored 1 or 2 stage was run.
 - Whether a player-race NPC with the default motion files counts as having an attached motion file while it walks.
 - A single update that moves an actor by 0.02 yalm or less reads as still. At a high frame rate, a slow walk could do that.
