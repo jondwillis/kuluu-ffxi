@@ -5822,6 +5822,39 @@
    "bead": "kuluu-next-dwfc.44",
    "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event wait with no server reply: recipe request (0x8C)",
+   "needs": [
+    "kuluu-next-zdd.170"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reply lost: the injected level 200 is outside LSB's 0..110, so LSB rejects c2s 0x058. Both clients held with no movement and no menu; Enter did nothing; a late s2c 0x031 resumed the event. Reference: Escape at about 3 s and 50 s did nothing. Kuluu: Escape ended the event at once (needs-fix, shared rule EventVm::held_for_server_reply). Kuluu's 90 s cancel is intentional (reference-defect) and was not waited out here.",
+   "bead": "kuluu-next-zdd.170",
+   "evidence": "artifacts/implement-ae58-w65/ (rc-control_*, rc-esc1_*, rc-esc2_*, rc-walk_*, rc-late_ref, rck-held_kuluu, rck-late_kuluu, map-invalid.log, kuluu.log, mk.py); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage3, private local server, Northern San d'Oria event 625, implement-ae58-w65 2027-01-02",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event wait with no server reply: event update (0xA7)",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Reply lost: LSB rejects c2s 0x05B for an injected event. Both clients held with no movement and no menu; Enter, Escape and the menu key did nothing. The only difference: Kuluu cancelled with an error at 89 s, and the reference was still held after 168 s. A late s2c 0x052 mode 1, alone or after an all-zero 0x05C, released neither client.",
+   "bead": "kuluu-next-zdd.171",
+   "evidence": "artifacts/implement-ae58-w65/ (a7-menu_ref, a7-esc1_*, a7-esc2_*, a7-walk_*, a7-late_ref, a7-200s_ref, a7-late2_ref, map-invalid.log, kuluu.log, mk.py); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage3, private local server, Walk of Echoes event 111, implement-ae58-w65 2027-01-02",
+   "identity": "november",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "npc",
+   "scenario": "Fish Ranking: Escape while the ranking request is unanswered",
+   "status": "matched",
+   "reason": "Map server paused at the Yes key. Escape at about 1.7 s (before the repeat) and 5 s (during the retry) did nothing in either client: no movement and the event stayed. The reference printed its refusal line by 21 s. This row does not score the Kuluu timeout: kuluu-stage3 lacks the zdd.167 code.",
+   "bead": "kuluu-next-zdd.172",
+   "evidence": "artifacts/implement-ae58-w65/ (rk-hold1_*, rk-hold2_*, rk-hold3_*, rk-before-*.json, rk-during-*.json, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage3, private local server with the map container paused, Selbina event 10006, implement-ae58-w65 2027-01-02",
+   "identity": "november"
   }
  ]
 }

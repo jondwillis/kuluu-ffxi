@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::vm::{
-    CompletionPhase, MESSAGE_OPEN_AWAITING, MESSAGE_OPEN_NONE, OP_END, OP_FRIENDPASS_87,
+    CompletionPhase, MESSAGE_OPEN_AWAITING, MESSAGE_OPEN_NONE, OP_END, OP_FRIENDPASS_87, OP_RECIPE,
     OP_SENDTAG, OP_YIELD_FOREVER,
 };
 use crate::EVENT_CANCELLED_END_PARA;
@@ -73,24 +73,36 @@ fn press_cancels_after_the_actor_pass() {
 }
 
 #[test]
-fn a_world_pass_reply_hold_in_any_task_drops_the_press() {
-    let request = vec![OP_FRIENDPASS_87, 0, OP_FRIENDPASS_87, 1, OP_END];
-    let idle = vec![OP_YIELD_FOREVER, OP_YIELD_FOREVER, OP_END];
-    for (first, second) in [(request.clone(), idle), (vec![OP_YIELD_FOREVER], request)] {
-        let mut vm = controller(first, second);
-        for _ in 0..3 {
+fn a_reply_hold_in_any_task_drops_the_press() {
+    let world_pass = vec![OP_FRIENDPASS_87, 0, OP_FRIENDPASS_87, 1, OP_END];
+    let mut recipe = vec![OP_RECIPE, 0];
+    recipe.extend([0; 6]);
+    recipe.extend([OP_RECIPE, 1, OP_END]);
+    let world_pass_reply: fn(&mut EventVm) =
+        |vm| vm.apply_world_pass_reply(&crate::vm::WorldPassReply::default());
+    let recipe_reply: fn(&mut EventVm) =
+        |vm| vm.apply_recipe_reply(&crate::vm::RecipeReply::default());
+    for (request, reply) in [(world_pass, world_pass_reply), (recipe, recipe_reply)] {
+        let idle = vec![OP_YIELD_FOREVER, OP_YIELD_FOREVER, OP_END];
+        for (first, second) in [
+            (request.clone(), idle),
+            (vec![OP_YIELD_FOREVER], request.clone()),
+        ] {
+            let mut vm = controller(first, second);
+            for _ in 0..3 {
+                assert_eq!(vm.step(), StepResult::Waiting);
+            }
+            assert!(vm.held_for_server_reply(), "{request:02X?}");
+            vm.press_cancel_input();
+            assert!(!vm.cancel_input_pending(), "dropped at once");
             assert_eq!(vm.step(), StepResult::Waiting);
-        }
-        assert!(vm.held_for_server_reply());
-        vm.press_cancel_input();
-        assert!(!vm.cancel_input_pending(), "dropped at once");
-        assert_eq!(vm.step(), StepResult::Waiting);
-        assert_eq!(phase(&vm), CompletionPhase::Running);
+            assert_eq!(phase(&vm), CompletionPhase::Running);
 
-        vm.apply_world_pass_reply(&crate::vm::WorldPassReply::default());
-        assert!(!vm.held_for_server_reply());
-        vm.press_cancel_input();
-        assert!(vm.cancel_input_pending(), "a later press is read");
+            reply(&mut vm);
+            assert!(!vm.held_for_server_reply());
+            vm.press_cancel_input();
+            assert!(vm.cancel_input_pending(), "a later press is read");
+        }
     }
 }
 
