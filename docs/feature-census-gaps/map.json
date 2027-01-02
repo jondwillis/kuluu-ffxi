@@ -722,17 +722,21 @@
     "map: Map: during marker placement the pad left stick moves the cursor and the right stick up and down zooms",
     "map: Map: the pad right stick zoom rate follows its deflection"
    ],
-   "evidence": "docs/map-pad-placement-cursor-kuluu-check-implement-ae58-w64-20270102.json; docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json; artifacts/implement-ae58-w64/"
+   "evidence": "docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json; docs/map-pad-placement-cursor-kuluu-check-implement-ae58-w64-20270102.json; docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json; artifacts/implement-ae58-w64/"
   },
   {
    "family": "map",
    "scenario": "Absolute map zoom rate of the zoom keys and the full right stick against the reference",
    "feature_id": "map.absolute-map-zoom-rate-of-the-zoom-keys-d41741",
-   "state": "open",
+   "state": "scored 2027-01-02 implement-ae58-w64: different (needs-fix, kuluu-next-rvly.73); fix written ahead, uncompiled",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.73",
    "basis": "Kuluu 24cf7e073 zooms 0.040 per 30 Hz frame with key and stick alike. The reference stick runs read 0.027 to 0.031 if 18 frames were held. No reference zoom-key control was run.",
-   "reachability": "Reference virtual-gamepad build, zone 100, fit zoom; hold right_y full, then the zoom-in key, for the same counted client frames (30+), and compare (scale-1) per frame."
+   "reachability": "Reference virtual-gamepad build, zone 100, fit zoom; hold right_y full, then the zoom-in key, for the same counted client frames (30+), and compare (scale-1) per frame.",
+   "evidence": "docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json; artifacts/implement-ae58-w64/",
+   "scorecard_rows": [
+    "map: Map: absolute zoom rate of the zoom keys and the full pad right stick"
+   ]
   }
  ]
 }

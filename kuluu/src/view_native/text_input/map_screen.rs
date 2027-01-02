@@ -3,8 +3,8 @@ use crate::view_native::{gamepad_input::PadStickIntent, input::key_or_stick};
 
 /// Zoom the open map while a camera-zoom or page key is held, as the chase
 /// camera reads the same keys. The reference zooms its map with PgUp/PgDn and
-/// Period/Comma at one rate, and with the right stick, up to zoom in. A held key
-/// wins over the stick. That the rate follows the deflection is unverified.
+/// Period/Comma at one rate, and with the right stick, up to zoom in, at a rate
+/// that follows its deflection. A held key wins over the stick.
 pub fn map_zoom_hold_system(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
@@ -68,10 +68,10 @@ fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::
 /// A held Alt in placement leaves the cursor where it is and the keys pan the map at twice the
 /// cursor's speed (`FFXiMain.dll` 30261102_0 VA 0x101EF0C0).
 /// The left stick does what the keys do, at a rate that follows its deflection, and a held key
-/// wins on its axis. In placement it moves the cursor at [`MAP_CURSOR_STICK_SCALE`] of the key
-/// speed; with Alt held it does nothing there, as the reference is unobserved.
+/// wins on its axis. In placement it moves the cursor in the steps of [`map_cursor_stick_dir`];
+/// with Alt held it does nothing there, as the reference is unobserved.
 ///
-/// [`MAP_CURSOR_STICK_SCALE`]: kuluu_render::hud::map_screen::MAP_CURSOR_STICK_SCALE
+/// [`map_cursor_stick_dir`]: kuluu_render::hud::map_screen::map_cursor_stick_dir
 /// The map owns these keys and both pad sticks while it is open:
 /// the movement dispatcher reads neither then, so the character stays put. Panning moves the
 /// focus the view update clamps to the image.
@@ -90,7 +90,7 @@ pub fn map_pan_hold_system(
     stick: Option<Res<PadStickIntent>>,
 ) {
     use kuluu_render::hud::map_screen::{
-        map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_CURSOR_STICK_SCALE,
+        map_cursor_drag, map_cursor_move, map_cursor_stick_dir, map_open, map_pan_offset,
         MAP_CURSOR_WINDOW_PER_FRAME, MAP_FOCUS_ANCHOR, MAP_PAN_WINDOW_PER_FRAME,
     };
     // The pointer as a share of the map window from its top left, followed only in placement.
@@ -124,12 +124,12 @@ pub fn map_pan_hold_system(
     } else {
         map_pan_direction(&bindings, &keys)
     };
-    let stick_scale = match map_state.map_cursor {
-        None => 1.0,
-        Some(_) if fast => 0.0,
-        Some(_) => MAP_CURSOR_STICK_SCALE,
+    let stick = stick.map_or(bevy::math::Vec2::ZERO, |stick| stick.movement);
+    let stick = match map_state.map_cursor {
+        None => stick,
+        Some(_) if fast => bevy::math::Vec2::ZERO,
+        Some(_) => map_cursor_stick_dir(stick),
     };
-    let stick = stick.map_or(bevy::math::Vec2::ZERO, |stick| stick.movement * stick_scale);
     let dir = bevy::math::Vec2::new(key_or_stick(dir.x, stick.x), key_or_stick(dir.y, stick.y));
     let dragged = dragged.filter(|_| !fast && dir == bevy::math::Vec2::ZERO);
     let Some(window) = map_view
@@ -1064,28 +1064,55 @@ mod tests {
         assert!((cursor - start - Vec2::new(0.0, 24.0 / 720.0)).length() < 1e-5);
     }
 
-    #[test]
-    fn the_left_stick_moves_the_placement_cursor_by_its_deflection_and_not_the_map() {
+    /// The placement cursor's travel in one update under a stick pushed to `raw` of its range, x
+    /// right and y up, as whole reference pixels per 30 Hz frame with y up. Three such frames pass.
+    fn stick_cursor_px(raw: bevy::math::Vec2, keys: &[KeyCode]) -> bevy::math::Vec2 {
         use bevy::math::Vec2;
         let start = kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR;
-        let travel = |movement: Vec2, keys: &[KeyCode]| {
-            let mut app = stick_app(movement, keys);
-            app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(start);
-            let (cursor, focus) = cursor_and_focus(app);
-            assert_eq!(focus, Vec2::new(100.0, 70.0));
-            cursor - start
-        };
-        let scale = kuluu_render::hud::map_screen::MAP_CURSOR_STICK_SCALE;
-        // Three reference frames of a held key on a 1280x720 window.
-        let key = Vec2::new(24.0 / 1280.0, 24.0 / 720.0);
-        let full = travel(Vec2::X, &[]);
-        assert!((full - Vec2::new(key.x * scale, 0.0)).length() < 1e-5);
-        assert!((travel(Vec2::X * 0.5, &[]) - full * 0.5).length() < 1e-5);
-        let diagonal = travel(Vec2::ONE, &[]);
-        assert!((diagonal - Vec2::new(key.x, -key.y) * scale).length() < 1e-5);
-        let with_key = travel(Vec2::new(-1.0, 1.0), &[KeyCode::KeyD]);
-        assert!((with_key - Vec2::new(key.x, -key.y * scale)).length() < 1e-5);
-        assert_eq!(travel(Vec2::X, &[KeyCode::AltLeft]), Vec2::ZERO);
+        let movement = kuluu_render::keybinds::pad::apply_axial_stick_deadzone(raw, 0.0);
+        let mut app = stick_app(movement, keys);
+        app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(start);
+        let (cursor, focus) = cursor_and_focus(app);
+        assert_eq!(focus, Vec2::new(100.0, 70.0));
+        (cursor - start) * Vec2::new(1280.0, -720.0) / 3.0
+    }
+
+    /// Each deflection was held on the reference over counted frames
+    /// (`docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json`).
+    #[test]
+    fn the_left_stick_moves_the_placement_cursor_whole_reference_pixels() {
+        use bevy::math::Vec2;
+        let quarter = 8192.0 / 32767.0;
+        let two_fifths = 13107.0 / 32767.0;
+        let three_quarters = 24575.0 / 32767.0;
+        let measured = [
+            (Vec2::new(quarter, 0.0), Vec2::ZERO),
+            (Vec2::new(two_fifths, 0.0), Vec2::new(3.0, 0.0)),
+            (Vec2::new(0.5, 0.0), Vec2::new(3.0, 0.0)),
+            (Vec2::new(three_quarters, 0.0), Vec2::new(5.0, 0.0)),
+            (Vec2::new(1.0, 0.0), Vec2::new(7.0, 0.0)),
+            (Vec2::new(-0.5, 0.0), Vec2::new(-4.0, 0.0)),
+            (Vec2::new(-1.0, 0.0), Vec2::new(-8.0, 0.0)),
+            (Vec2::new(0.0, 0.5), Vec2::new(0.0, 4.0)),
+            (Vec2::new(0.0, -three_quarters), Vec2::new(0.0, -5.0)),
+            (Vec2::new(three_quarters, 0.5), Vec2::new(5.0, 4.0)),
+            (Vec2::new(-0.5, -three_quarters), Vec2::new(-4.0, -5.0)),
+        ];
+        for (raw, px) in measured {
+            let travel = stick_cursor_px(raw, &[]);
+            assert!((travel - px).length() < 1e-2, "{raw:?} {travel:?}");
+        }
+    }
+
+    #[test]
+    fn a_held_key_wins_its_axis_over_the_stick_and_alt_stops_the_stick() {
+        use bevy::math::Vec2;
+        let with_key = stick_cursor_px(Vec2::new(-1.0, 0.5), &[KeyCode::KeyD]);
+        assert!(
+            (with_key - Vec2::new(8.0, 4.0)).length() < 1e-2,
+            "{with_key:?}"
+        );
+        assert_eq!(stick_cursor_px(Vec2::X, &[KeyCode::AltLeft]), Vec2::ZERO);
     }
 
     #[test]
