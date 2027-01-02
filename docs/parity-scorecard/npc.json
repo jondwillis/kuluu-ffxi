@@ -5745,6 +5745,17 @@
    "bead": "kuluu-next-dwfc.3.65",
    "evidence": "artifacts/implement-2d89/s88/cancelplace/sheet.png; artifacts/implement-2d89/s88/cancelplace/result.txt",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that holds the scene clock (opcode 0x77) ended by the server before its release (0x78): light afterwards",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02, stage 88. Event 230/75 holds the scene clock at 8:00 (0x77) and the server ends it before 0x78. The reference keeps its light at 8:00 through the following zone changes, until another event sets the clock; its HUD clock runs on. Kuluu lights the world by the server's time again. A light that stays wrong in every later zone is a defect, so Kuluu does not copy it.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "artifacts/implement-2d89/s88/compass/base_kuluu.png; artifacts/implement-2d89/s88/compass/base_ref.png; artifacts/implement-2d89/s88/compass/result.txt; artifacts/implement-2d89/s88/eventcamera/release/result.txt",
+   "identity": "implement-2d89-4073231b1",
+   "intent": "reference-defect"
   }
  ]
 }

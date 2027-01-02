@@ -13737,12 +13737,11 @@
   {
    "family": "world-render",
    "scenario": "Hood of the event NPC Kipopo (zone 94 event 174): side hair under the hood",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the hood with its ear flaps and no side hair. Kuluu draws two blonde locks over the flaps.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02, stage 88. g602: Kipopo's hood shows the red ear flaps and no side locks in both clients. Rabbit Cap (back, side, front) and Rarab Cap (side) on a Hume man also show the same hair in both. The brightness of the two rows of pictures is not comparable: the reference's scene clock was held by an earlier event.",
    "bead": "kuluu-next-fk50.276",
-   "evidence": "artifacts/implement-2d89/s82/turnrate/hood_hair.png",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s88/hoodhair/hood.png; artifacts/implement-2d89/s88/hoodhair/caps.png; artifacts/implement-2d89/s88/hoodhair/result.txt",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "world-render",
