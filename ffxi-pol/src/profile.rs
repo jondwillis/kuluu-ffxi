@@ -59,6 +59,10 @@ pub fn status_meaning(status: u8) -> Option<&'static str> {
     }
 }
 
+/// The message service's status for a message it does not have. That meaning
+/// is likely; the Viewer counts a delete with this status as a success.
+pub const STATUS_NO_MESSAGE: u8 = 0x7E;
+
 const STATUS_ADDRESS_BLOCKED: u8 = 0x6E;
 const STATUS_IDENTITY_REFUSED: u8 = 0x6F;
 const STATUS_ACCOUNT_STATE: u8 = 0x70;
@@ -85,6 +89,9 @@ impl Transaction {
             SELECT_SERVICE => "the world select",
             ENTER_COMMUNITY => "entering the community service",
             CONTENT_LIST => "the content ID list",
+            MESSAGE_LIST => "the message list",
+            MESSAGE_READ => "the message read",
+            MESSAGE_DELETE => "the message delete",
             _ => "a request",
         }
     }
@@ -96,6 +103,12 @@ pub const MEMBER_LOGIN: Transaction = Transaction::new(4, 7);
 /// The game asks for it after the lobby status, with no request body, and
 /// gets a counted reply of 0x68-byte records (`crate::content`).
 pub const CONTENT_LIST: Transaction = Transaction::new(1, 3);
+/// List the member's PlayOnline messages (`crate::message`).
+pub const MESSAGE_LIST: Transaction = Transaction::new(3, 3);
+/// Read the body of one message.
+pub const MESSAGE_READ: Transaction = Transaction::new(3, 0);
+/// Delete one message from the service.
+pub const MESSAGE_DELETE: Transaction = Transaction::new(3, 2);
 /// polcore `0x100237f0`: fetch the friend and ignore lists. app.dll builds
 /// its friend records from the reply, so despite its position in the
 /// transaction catalogue this is a social feature, not part of a login.

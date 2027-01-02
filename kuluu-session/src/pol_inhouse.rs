@@ -22,7 +22,10 @@ use std::time::{Duration, Instant};
 use anyhow::{anyhow, bail, Context, Result};
 use rand::SeedableRng as _;
 
+use ffxi_pol::message::MessageHeader;
 use ffxi_pol::transport::{ByteChannel, Connector, LobbySession, RetainedSession};
+
+use crate::message_store::MessageStore;
 
 /// The account the player signs in with. A PlayOnline account carries two
 /// identities and the handshake uses both: the PlayOnline pair authenticates
@@ -335,8 +338,71 @@ enum Job {
     /// The character-select status request, for a content ID linked to a
     /// handle.
     CharacterSelected { content_id: u32 },
+    /// List the member's messages and take each one into the store.
+    ReceiveMessages {
+        store: MessageStore,
+        reply: mpsc::Sender<Result<MessageReceipt>>,
+    },
     #[cfg(test)]
     Flush(mpsc::Sender<()>),
+}
+
+/// What one pass over the member's messages did.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MessageReceipt {
+    /// Messages saved that the store did not hold.
+    pub new: usize,
+    /// Messages left on the service because a step failed.
+    pub failed: usize,
+}
+
+/// Read one message, save it, and only then delete it from the service, so a
+/// failed read or save leaves the service's copy. Returns whether the message
+/// is new to the store.
+fn receive_message(
+    retained: &mut RetainedSession,
+    connector: &mut dyn Connector,
+    store: &MessageStore,
+    header: &MessageHeader,
+) -> Result<bool> {
+    let body = match retained.read_message(connector, header) {
+        Ok(body) => body,
+        // The game ends such a message's job without an error.
+        Err(ffxi_pol::Error::Status {
+            status: ffxi_pol::profile::STATUS_NO_MESSAGE,
+            ..
+        }) => return Ok(false),
+        Err(e) => return Err(e.into()),
+    };
+    let new = store.save_received(header, &body)?;
+    // The message is saved, so a failed delete only means that the next list
+    // names it again.
+    if let Err(e) = retained.delete_message(connector, header) {
+        tracing::warn!("PlayOnline message delete failed: {e}");
+    }
+    Ok(new)
+}
+
+/// One list, then one message at a time, the last listed first, as the
+/// reference did (`docs/playonline-message-rows-implement-ae58-w19-20270102.md`).
+/// A message that fails does not stop the others.
+fn receive_messages(
+    retained: &mut RetainedSession,
+    connector: &mut dyn Connector,
+    store: &MessageStore,
+) -> Result<MessageReceipt> {
+    let headers = retained.list_messages(connector, ffxi_pol::message::LIST_CAP)?;
+    let mut receipt = MessageReceipt::default();
+    for header in headers.iter().rev() {
+        match receive_message(retained, connector, store, header) {
+            Ok(new) => receipt.new += usize::from(new),
+            Err(e) => {
+                tracing::warn!("PlayOnline message not received: {e:#}");
+                receipt.failed += 1;
+            }
+        }
+    }
+    Ok(receipt)
 }
 
 /// The PlayOnline sign-in kept for the game's life. A worker thread owns the
@@ -412,6 +478,21 @@ impl PolSession {
         let _ = self.jobs.send(Job::CharacterSelected { content_id });
     }
 
+    /// Take the member's new messages into `store` and delete them from the
+    /// service. Nothing in Kuluu calls this, so a sign-in sends no message
+    /// request: these requests have only met a mock, and the first live use
+    /// needs the user's approval.
+    pub async fn receive_messages(&self, store: MessageStore) -> Result<MessageReceipt> {
+        let (reply, wait) = mpsc::channel();
+        self.jobs
+            .send(Job::ReceiveMessages { store, reply })
+            .map_err(|_| anyhow!("the PlayOnline status worker has stopped"))?;
+        tokio::task::spawn_blocking(move || wait.recv())
+            .await
+            .map_err(|e| anyhow!("PlayOnline message wait: {e}"))?
+            .map_err(|_| anyhow!("the PlayOnline status worker has stopped"))?
+    }
+
     #[cfg(test)]
     fn flush(&self) {
         let (done, wait) = mpsc::channel();
@@ -475,6 +556,9 @@ fn worker(
                         tracing::warn!("PlayOnline character-select status failed: {e}");
                     }
                 }
+            }
+            Job::ReceiveMessages { store, reply } => {
+                let _ = reply.send(receive_messages(&mut retained, connector.as_mut(), &store));
             }
             #[cfg(test)]
             Job::Flush(done) => {
@@ -762,6 +846,13 @@ mod tests {
         bodies: Vec<(u8, u8, Vec<u8>)>,
         content_status: Option<u8>,
         content_table: Option<Vec<u8>>,
+        /// The headers the list names, and each one's body.
+        messages: Vec<(MessageHeader, Vec<u8>)>,
+        /// Refuse the read of this header with this status.
+        refused_read: Option<(MessageHeader, u8)>,
+        /// The folder whose file count each delete request records.
+        watched_dir: Option<std::path::PathBuf>,
+        files_at_delete: Vec<usize>,
     }
 
     struct MockConnector(Arc<Mutex<Recorder>>);
@@ -805,6 +896,43 @@ mod tests {
                 self.outbound.extend_from_slice(
                     &cipher.stream(&body, ffxi_pol::crypto::StreamReset::Continue),
                 );
+            }
+        }
+    }
+
+    impl MockChannel {
+        fn serve_message(&mut self, opcode: u8, request: &[u8]) {
+            if opcode == ffxi_pol::profile::MESSAGE_LIST.opcode {
+                let messages = self.recorder.lock().unwrap().messages.clone();
+                let mut body = vec![0u8; 8];
+                body[..4].copy_from_slice(&(messages.len() as u32).to_le_bytes());
+                for (header, _) in messages {
+                    let mut record = [0u8; ffxi_pol::message::RECORD_LEN];
+                    record[0x08..0x08 + ffxi_pol::message::NAME_LEN]
+                        .copy_from_slice(header.file_name().as_bytes());
+                    body.extend_from_slice(&record);
+                }
+                self.reply(ffxi_pol::profile::seal_body(&body));
+            } else if opcode == ffxi_pol::profile::MESSAGE_READ.opcode {
+                let named = MessageHeader::from_file_name(&request[0x14..]).unwrap();
+                let (refused, body) = {
+                    let r = self.recorder.lock().unwrap();
+                    let refused = r.refused_read.filter(|(h, _)| *h == named);
+                    let body = r.messages.iter().find(|(h, _)| *h == named).unwrap();
+                    (refused, body.1.clone())
+                };
+                match refused {
+                    Some((_, status)) => self.reply_status(status, Vec::new()),
+                    None => self.reply(ffxi_pol::profile::seal_body(&body)),
+                }
+            } else {
+                let mut r = self.recorder.lock().unwrap();
+                if let Some(dir) = r.watched_dir.clone() {
+                    let files = std::fs::read_dir(dir).map_or(0, |d| d.count());
+                    r.files_at_delete.push(files);
+                }
+                drop(r);
+                self.reply(Vec::new());
             }
         }
     }
@@ -862,9 +990,13 @@ mod tests {
                         .lock()
                         .unwrap()
                         .bodies
-                        .push((category, opcode, payload));
-                    let reply = ffxi_pol::profile::seal_body(&[0x33u8; 0x1c]);
-                    self.reply(reply);
+                        .push((category, opcode, payload.clone()));
+                    if category == ffxi_pol::profile::MESSAGE_LIST.category {
+                        self.serve_message(opcode, &payload);
+                    } else {
+                        let reply = ffxi_pol::profile::seal_body(&[0x33u8; 0x1c]);
+                        self.reply(reply);
+                    }
                 }
             }
             Ok(())
@@ -1006,5 +1138,117 @@ mod tests {
         session.character_selected(77);
         session.flush();
         assert!(recorder.lock().unwrap().dialled.is_empty());
+    }
+
+    /// A received message whose body is `body`, sent at `sent_at`.
+    fn message(sent_at: u32, body: &[u8]) -> (MessageHeader, Vec<u8>) {
+        let mut wire = [0u8; ffxi_pol::message::HEADER_LEN];
+        wire[0x34..0x38].copy_from_slice(&sent_at.to_le_bytes());
+        wire[0x38..0x3C].copy_from_slice(&(body.len() as u32).to_le_bytes());
+        wire[0x3E..0x40].copy_from_slice(&0x8000u16.to_le_bytes());
+        (MessageHeader::from_wire(wire), body.to_vec())
+    }
+
+    fn two_messages() -> Arc<Mutex<Recorder>> {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        recorder.lock().unwrap().messages =
+            vec![message(10, b"a\x07first\0"), message(20, b"b\x07second\0")];
+        recorder
+    }
+
+    fn session_over(recorder: &Arc<Mutex<Recorder>>) -> PolSession {
+        PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(recorder))))
+    }
+
+    /// The message requests as (opcode, send time of the named header).
+    fn message_requests(recorder: &Recorder) -> Vec<(u8, Option<u32>)> {
+        recorder
+            .bodies
+            .iter()
+            .filter(|body| body.0 == ffxi_pol::profile::MESSAGE_LIST.category)
+            .map(|(_, opcode, payload)| {
+                let named = MessageHeader::from_file_name(&payload[0x14..]);
+                (*opcode, named.ok().map(|header| header.sent_at()))
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn each_message_is_saved_before_it_is_deleted_last_listed_first() {
+        let root = tempfile::tempdir().unwrap();
+        let recorder = two_messages();
+        recorder.lock().unwrap().watched_dir = Some(root.path().join("r").join("b"));
+        let store = MessageStore::new(root.path());
+        let receipt = session_over(&recorder)
+            .receive_messages(store.clone())
+            .await
+            .unwrap();
+        assert_eq!(receipt, MessageReceipt { new: 2, failed: 0 });
+        let r = recorder.lock().unwrap();
+        assert_eq!(
+            message_requests(&r),
+            [
+                (3, None),
+                (0, Some(20)),
+                (2, Some(20)),
+                (0, Some(10)),
+                (2, Some(10))
+            ]
+        );
+        assert_eq!(r.files_at_delete, [1, 2]);
+        let saved: Vec<_> = r.messages.iter().map(|(header, _)| *header).collect();
+        assert_eq!(store.unread().unwrap(), saved);
+    }
+
+    #[tokio::test]
+    async fn a_failed_save_sends_no_delete() {
+        let root = tempfile::tempdir().unwrap();
+        // A file where the store's folder belongs makes every save fail.
+        let blocked = root.path().join("messages");
+        std::fs::write(&blocked, b"").unwrap();
+        let recorder = two_messages();
+        let receipt = session_over(&recorder)
+            .receive_messages(MessageStore::new(blocked))
+            .await
+            .unwrap();
+        assert_eq!(receipt, MessageReceipt { new: 0, failed: 2 });
+        assert_eq!(
+            message_requests(&recorder.lock().unwrap()),
+            [(3, None), (0, Some(20)), (0, Some(10))]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_failed_read_keeps_that_message_on_the_service() {
+        for (status, failed) in [(0x70, 1), (ffxi_pol::profile::STATUS_NO_MESSAGE, 0)] {
+            let root = tempfile::tempdir().unwrap();
+            let recorder = two_messages();
+            {
+                let mut r = recorder.lock().unwrap();
+                r.refused_read = Some((r.messages[1].0, status));
+            }
+            let receipt = session_over(&recorder)
+                .receive_messages(MessageStore::new(root.path()))
+                .await
+                .unwrap();
+            assert_eq!(receipt, MessageReceipt { new: 1, failed });
+            assert_eq!(
+                message_requests(&recorder.lock().unwrap()),
+                [(3, None), (0, Some(20)), (0, Some(10)), (2, Some(10))]
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_default_login_sends_no_message_request() {
+        let recorder = two_messages();
+        recorder.lock().unwrap().content_table = Some(content_table());
+        let session = session_over(&recorder);
+        session.lobby_status().await.unwrap();
+        session.character_selected(77);
+        session.flush();
+        let r = recorder.lock().unwrap();
+        assert_eq!(r.bodies.len(), 3);
+        assert!(message_requests(&r).is_empty());
     }
 }
