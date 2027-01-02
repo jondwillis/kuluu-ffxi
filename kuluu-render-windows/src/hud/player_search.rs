@@ -30,6 +30,7 @@
 //! `search_results` while the window is open. The player search owner sets
 //! and clears them; this module only draws.
 
+use super::name_face::name_advance;
 use bevy::ecs::system::SystemParam;
 use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
@@ -114,13 +115,6 @@ const DETAIL_GLYPHS: f32 = 16.0;
 /// The details column, as wide as its text in the monospaced face.
 pub(super) const DETAIL_WIDTH: Length = ROW_TEXT_SIZE.times(style::MONO_ADVANCE_EM * DETAIL_GLYPHS);
 const NAME_WIDTH: Length = Length::points(96.0);
-/// Advances of the reference name face, `font    fontshp ` in `ROM/119/51.DAT` of game
-/// 30261102_0, for ' ' to '~': each glyph's width less one.
-const NAME_ADVANCES: [u8; 95] = [
-    3, 5, 7, 9, 9, 9, 9, 4, 5, 5, 9, 7, 5, 7, 3, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 5, 7, 7, 7, 8,
-    8, 8, 8, 8, 8, 8, 8, 8, 8, 5, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 6, 8, 6, 7, 7,
-    4, 7, 8, 8, 8, 8, 6, 8, 8, 4, 7, 8, 5, 8, 8, 8, 8, 8, 6, 8, 5, 8, 8, 8, 8, 8, 8, 7, 3, 7, 9,
-];
 /// The part of the name column a name fills, in the units of [`NAME_ADVANCES`], one to a point.
 /// The reference drew a name of 79 units whole
 /// (docs/stage47-checks-implement-d433-w321-20261228.json) and cut one of 80
@@ -130,14 +124,6 @@ const NAME_TEXT_SHARE: f32 = 0.825;
 /// reference's cuts, a name of 64 units kept where 72 was not and one of 68 kept, put it
 /// between 7.2 and 11.2.
 const NAME_CUT_RESERVE: f32 = 9.0;
-
-/// The advance of `glyph` in the reference name face; the widest for a glyph the table lacks.
-fn name_advance(glyph: char) -> f32 {
-    let advance = u32::from(glyph)
-        .checked_sub(u32::from(' '))
-        .and_then(|index| NAME_ADVANCES.get(index as usize));
-    f32::from(advance.copied().unwrap_or(9))
-}
 
 /// `name` as a result row prints it in a name column `column` wide: whole if the reference
 /// draws it within the column's text width, else its longest start that leaves the reserve,
