@@ -3840,6 +3840,9 @@ pub fn dispatch_cutscene_motion(
             global.filter(|_| searches_global(actor_id))
         };
         match cue {
+            // `zone_doors` starts a door's routine from the map's door directories and reports it.
+            CutsceneCue::ActorMotion { actor, .. }
+                if resolve(actor).is_some_and(|id| is_door_actor(&table, id)) => {}
             // The SCHEDULOR cue (ffxi-event/src/cue.rs): the routine is in the actor's own
             // model DAT, then in the global Scheduler tree when the actor's model class
             // searches it (docs/s2c-038-routine-lookup-research-20261206.md). A model that is
@@ -3881,10 +3884,8 @@ pub fn dispatch_cutscene_motion(
                     continue;
                 };
                 active.cutscene_motion_actor = Some(actor);
-                active.event_hidden_at_start = Some(
-                    event_hidden_in_table(&table, actor_id)
-                        || event_hidden_in_table(&table, partner_id),
-                );
+                active.event_hidden_at_start =
+                    Some(starts_event_hidden(&table, actor_id, partner_id));
                 let target_entity = Some(partner_entity);
                 if queue_active_scheduler(
                     actor_entity,
@@ -3910,8 +3911,7 @@ pub fn dispatch_cutscene_motion(
                 let (Some(actor_id), Some(target_id)) = (resolve(actor), resolve(partner)) else {
                     continue;
                 };
-                let event_hidden_at_start = event_hidden_in_table(&table, actor_id)
-                    || event_hidden_in_table(&table, target_id);
+                let event_hidden_at_start = starts_event_hidden(&table, actor_id, target_id);
                 cache.defer(
                     dat_id,
                     PendingActionDispatch::Routine {
@@ -3968,10 +3968,8 @@ pub fn dispatch_cutscene_motion(
                         );
                         let target_entity = tracked.by_id.get(&target_id).copied();
                         active.cutscene_motion_actor = Some(actor);
-                        active.event_hidden_at_start = Some(
-                            event_hidden_in_table(&table, actor_id)
-                                || event_hidden_in_table(&table, target_id),
-                        );
+                        active.event_hidden_at_start =
+                            Some(starts_event_hidden(&table, actor_id, target_id));
                         if queue_active_scheduler(
                             actor_entity,
                             active.with_target(target_entity),
@@ -3997,8 +3995,8 @@ pub fn dispatch_cutscene_motion(
                             key = %fourcc(key),
                             "cutscene motion from event motion resource"
                         );
-                        let event_hidden_at_start = event_hidden_in_table(&table, actor_id)
-                            || event_hidden_in_table(&table, target_id);
+                        let event_hidden_at_start =
+                            starts_event_hidden(&table, actor_id, target_id);
                         cache.defer(
                             file_id,
                             PendingActionDispatch::Routine {
@@ -4067,8 +4065,7 @@ pub fn dispatch_cutscene_motion(
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 };
-                let event_hidden_at_start = event_hidden_in_table(&table, actor_id)
-                    || event_hidden_in_table(&table, target_id);
+                let event_hidden_at_start = starts_event_hidden(&table, actor_id, target_id);
                 cache.defer(
                     file_id,
                     PendingActionDispatch::Routine {
@@ -4134,6 +4131,27 @@ fn event_hidden_in_table(table: &kuluu_render_core::entity_table::EntityTable, i
         record.event_shown() == Some(false)
             || (record.entity.status == kuluu_snapshot::status_type::CUTSCENE_ONLY
                 && !record.is_revealed())
+    })
+}
+
+/// Whether the running event hides either actor of a routine that it starts.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn starts_event_hidden(
+    table: &kuluu_render_core::entity_table::EntityTable,
+    actor_id: u32,
+    partner_id: u32,
+) -> bool {
+    event_hidden_in_table(table, actor_id) || event_hidden_in_table(table, partner_id)
+}
+
+/// Whether the record is a door, whose routines are in the map and not in a model of its own.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn is_door_actor(table: &kuluu_render_core::entity_table::EntityTable, id: u32) -> bool {
+    table.get(id).is_some_and(|record| {
+        matches!(
+            record.entity.look,
+            Some(kuluu_snapshot::EntityLook::Door { .. })
+        )
     })
 }
 

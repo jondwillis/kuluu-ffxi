@@ -2495,6 +2495,18 @@
    "scorecard_rows": [
     "npc: Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "A server update of an actor that an ended event keeps changes only its position",
+   "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.66",
+   "chart": "docs/charts/npc-event-scene-map-at-end.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w355 of game 30261102_0; no client ran. The s2c 0x00E handler 0x1009B550 leaves before the general block and before the look for a kept actor. Kuluu applies both."
   }
  ]
 }
