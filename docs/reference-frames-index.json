@@ -379,7 +379,8 @@
    {"path": "artifacts/implement-b978-w39/ref/n-pass_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "World pass stage: text field"}
   ],
   "lobby/creation-race": [
-   {"path": "artifacts/implement-b978-w39/ref/race1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation race stage: left-aligned pills, selected orange with pointer"}
+   {"path": "artifacts/implement-b978-w39/ref/race1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation race stage: left-aligned pills, selected orange with pointer"},
+   {"path": "artifacts/implement-ae58-w33/cap/r1_1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720, control-port screenshot", "date": "2027-01-02", "record": "none", "note": "Race stage, movie field, Hume female (kuluu-next-7m8.27.33)"}
   ],
   "lobby/creation-race-elvaan-f": [
    {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000444.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Elvaan female profile close-up"}

@@ -1,4 +1,5 @@
 import os, sys, tempfile, unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import capture_windows
@@ -207,6 +208,13 @@ class ExitCodeTest(unittest.TestCase):
             with open(os.path.join(d, "capture.json")) as f:
                 return code, json.load(f), err.getvalue()
 
+
+class ColourSpaceTest(unittest.TestCase):
+    def test_window_stream_asks_for_srgb_buffers(self):
+        source = (Path(__file__).parent / "capture_windows_sck.swift").read_text()
+        window_stream = source[source.index("cfg.width = Int(w.frame.width)"):]
+        window_stream = window_stream[:window_stream.index("SCStream(filter:")]
+        self.assertIn("cfg.colorSpaceName = CGColorSpace.sRGB", window_stream)
 
 if __name__ == "__main__":
     unittest.main()
