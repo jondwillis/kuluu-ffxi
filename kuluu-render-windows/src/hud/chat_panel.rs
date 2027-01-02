@@ -1212,6 +1212,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             ChatPanel { kind },
             crate::hud::chrome::panel_frame(crate::hud::chrome::PanelChrome::CHAT_LOG),
             crate::hud::chrome::TopRuleGap::default(),
+            crate::hud::chrome::ChromeTopInset::default(),
             ChatPanelDecay::default(),
             super::speaker_panel::SpeakerPanel::default(),
             RelativeCursorPosition::default(),
@@ -5272,8 +5273,19 @@ mod tests {
     }
 
     #[test]
-    fn a_one_row_waited_message_in_a_filling_log_is_not_pinned() {
+    fn a_one_row_waited_message_that_is_the_first_row_is_not_pinned() {
         assert_eq!(pinning_row(0, 1, 13), None);
+    }
+
+    #[test]
+    fn a_one_row_waited_message_below_older_rows_of_a_part_filled_log_is_pinned() {
+        assert_eq!(pinning_row(1, 1, 13), Some(9));
+        assert_eq!(pinning_row(4, 1, 13), Some(9));
+    }
+
+    #[test]
+    fn a_two_row_waited_message_in_a_full_log_is_pinned() {
+        assert_eq!(pinning_row(20, 2, 13), Some(8));
     }
 
     #[test]

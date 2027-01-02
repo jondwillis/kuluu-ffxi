@@ -105,6 +105,7 @@ pub struct PanelChrome {
     fill: &'static [(Color, f32)],
     shape: ChromeShape,
     applied: Option<(ChromeState, WindowType)>,
+    applied_inset: f32,
 }
 
 impl PanelChrome {
@@ -114,6 +115,7 @@ impl PanelChrome {
         fill: &[(FILL_TOP, 0.0), (FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT)],
         shape: ChromeShape::Plain,
         applied: None,
+        applied_inset: 0.0,
     };
     /// The chat log windows.
     pub const CHAT_LOG: Self = Self {
@@ -680,10 +682,16 @@ fn gapped_rule(color: Color, [near, far]: [f32; 2]) -> BackgroundGradient {
     .into()
 }
 
+/// Starts a panel's chrome this far below its top, in UI pixels. The space above belongs
+/// to a window of its own that stands on the panel.
+#[derive(Component, Debug, Default, Clone, Copy, PartialEq)]
+pub struct ChromeTopInset(pub f32);
+
 /// Redraws the top rule of each panel with a [`TopRuleGap`] to match it. Runs
 /// after [`apply_panel_chrome`], which spawns that rule whole.
 pub(super) fn sync_top_rule_gap(
     panels: Query<(&PanelChrome, &TopRuleGap, &Children)>,
+    lowered: Query<&Children, With<ChromeLayer>>,
     mut rules: Query<&mut BackgroundGradient, With<TopRuleLayer>>,
 ) {
     for (chrome, gap, children) in &panels {
@@ -694,7 +702,11 @@ pub(super) fn sync_top_rule_gap(
         let want = gap
             .0
             .map_or_else(|| rule(color), |gap| gapped_rule(color, gap));
-        for &child in children {
+        let nested = children
+            .iter()
+            .filter_map(|child| lowered.get(child).ok())
+            .flat_map(|layers| layers.iter());
+        for child in children.iter().chain(nested) {
             if let Ok(mut gradient) = rules.get_mut(child) {
                 gradient.set_if_neq(want.clone());
             }
@@ -1059,6 +1071,7 @@ pub fn apply_panel_chrome(
         &mut BackgroundColor,
         &mut BorderColor,
         Option<&Children>,
+        Option<&ChromeTopInset>,
     )>,
     layers: Query<(), With<ChromeLayer>>,
     title_rows: Query<&Children, With<TitleRow>>,
@@ -1067,12 +1080,14 @@ pub fn apply_panel_chrome(
 ) {
     let help_visible = help.iter().any(|node| node.display != Display::None);
     let kind = pattern.map(|p| p.kind).unwrap_or_default();
-    for (entity, mut chrome, mut fill, mut border, children) in &mut panels {
+    for (entity, mut chrome, mut fill, mut border, children, inset) in &mut panels {
         let want = desired(&chrome, help_visible);
-        if chrome.applied == Some((want, kind)) {
+        let inset = inset.map_or(0.0, |inset| inset.0);
+        if chrome.applied == Some((want, kind)) && chrome.applied_inset == inset {
             continue;
         }
         chrome.applied = Some((want, kind));
+        chrome.applied_inset = inset;
         let mut titled = false;
         for child in children.into_iter().flatten() {
             if layers.contains(*child) {
@@ -1309,6 +1324,19 @@ pub fn apply_panel_chrome(
                         ))
                         .id();
                     added.insert(2, top);
+                }
+                if inset > 0.0 {
+                    let lowered = commands
+                        .spawn(layer(Node {
+                            left: px(0),
+                            right: px(0),
+                            top: pt(inset),
+                            bottom: px(0),
+                            ..covering_layer()
+                        }))
+                        .add_children(&added)
+                        .id();
+                    added = vec![lowered];
                 }
                 commands.entity(entity).insert_children(0, &added);
             }
