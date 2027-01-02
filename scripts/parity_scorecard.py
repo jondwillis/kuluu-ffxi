@@ -301,7 +301,7 @@ RETAIL_ONLY = 'retail-only'
 # Static reading of the pinned game settled what the reference does, and no trial compared the clients.
 # Such a gap is not survey work and is not resolved. A trial that reaches its fixture later turns it into `scored`.
 CHARTED = 'charted'
-CHART_KULUU = ('same', 'differs', 'missing', 'unknown')
+CHART_KULUU = census_gaps_store.CHART_KULUU
 # Kuluu needs a fix before a trial can match the gap, so a trial waits until the fix sets the verdict to `same`.
 CHART_FIX_FIRST = ('differs', 'missing')
 # The first word of a gap `state` names its disposition. Any other first word is a register defect and counts as open.

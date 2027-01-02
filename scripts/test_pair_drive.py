@@ -1711,7 +1711,7 @@ class SceneStateTest(unittest.TestCase):
         self.assertEqual(out["diffs"][0]["missing"], ["ref"])
 
     def test_golden_replays_on_kuluu_alone(self):
-        paths = ["entities[name=Funguar].anim", "chat[mode=20].text", "chat[mode=21].text"]
+        paths = ["entities[id=17].name", "entities[name=Funguar].anim", "chat[mode=20].text", "chat[mode=21].text"]
         pd.Pair(self.ref).golden("scene", paths, directory=self.tmp)
         alone = pd.Pair(None, FakeQueryKuluu(KULUU_REPLIES))
         self.assertTrue(alone.golden("scene", directory=self.tmp, require_match=True)["match"])

@@ -888,7 +888,10 @@
     "npc: Dremi vorseal purchase chain: quantity prices, receipt and pulse lines, reopened list with silt 197600 and count 2/11 (vsScen 7) (synthetic provider)",
     "npc: Dremi vsStatus reactivation: glow line and status icon return after the effect wanes (synthetic provider)"
    ],
-   "bundle": "kuluu-next-9mxi"
+   "bundle": "kuluu-next-9mxi",
+   "feature_id_aliases": [
+    "content.escha-affi-dremi-shiftrix-alternate-menu-a047fd"
+   ]
   },
   {
    "family": "content",
@@ -2499,7 +2502,11 @@
    "evidence": "docs/trove-chest-size-cue-static-implement-2d89-w184-20261229.json; docs/trove-venus-audio-paired-20261211.json",
    "chart": "docs/trove-chest-size-cue-static-implement-2d89-w184-20261229.json",
    "chart_game": "30261102_0",
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "The sound ids retail sends per tier.",
+    "The sound has not been heard in either client."
+   ]
   },
   {
    "family": "content",
@@ -3050,7 +3057,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "content: Einherjar event 4: length of the black screen and the first half second of the fade-in"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "content",
@@ -3359,7 +3367,7 @@
   {
    "family": "content",
    "scenario": "Escha Affi/Dremi/Shiftrix alternate menu 7560 with Elvorseal teleport and area blessing rows",
-   "feature_id": "content.escha-affi-dremi-shiftrix-alternate-menu-a047fd",
+   "feature_id": "content.domain-invasion-dremi-teleport-to-the-ta-2b9fea",
    "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",
@@ -3385,7 +3393,10 @@
    "reachability": "Zone 71: !cs 101 (entry 11550, name and family), !cs 105 (11561, feral skill), !cs 112 (11627 to 11632)",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "content",
@@ -3398,7 +3409,10 @@
    "reachability": "Zone 267 !cs 71 (entries 8799, 8800, 8803); !exec player:messageSpecial(8808, 7)",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "content",
@@ -3411,7 +3425,10 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#monster-species-and-instincts",
    "chart_kuluu": "same",
    "basis": "Static read of the species confirm (0x10143F80, 0x10143270). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Local server with a monipulator in the Feretory (zone 285)."
+   "reachability": "Local server with a monipulator in the Feretory (zone 285).",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "content",
@@ -3428,7 +3445,8 @@
    "confidence": "likely",
    "scorecard_rows": [
     "content: Battlefield time-limit box: the digits dip once a second in the warning time"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "content",
@@ -3442,7 +3460,10 @@
    "chart_kuluu": "same",
    "basis": "Static reading by implement-2d89-w335. Kuluu pulsed to 0.55 in 0.5 s; fixed, uncompiled.",
    "reachability": "Maze Mongers Shopfront order (event 20001); hold a rune over the board; film it.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "chart_unknowns": [
+    "Nothing was run in either client after the changes."
+   ]
   },
   {
    "family": "content",
@@ -3456,7 +3477,11 @@
    "chart_kuluu": "same",
    "basis": "Static reading by implement-2d89-w337. No paired run. 40 frames: 24 at rest at alpha 0x50, then two copies move 5 px out and fade in 16. Kuluu now draws the two copies; uncompiled.",
    "reachability": "Same scene; place a rune on a cell of its element.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "chart_unknowns": [
+    "The visible opacity of the frames; the texel alpha was not read.",
+    "Nothing was run in either client after the changes."
+   ]
   }
  ]
 }

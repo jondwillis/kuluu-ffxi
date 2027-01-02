@@ -1,0 +1,30 @@
+{
+ "name": "name-label-melee-lines-o90v",
+ "specs": [
+  "entities[id=17186876].name",
+  "chat[mode=20].mode",
+  "chat[mode=21].mode",
+  {
+   "name": "own hit line",
+   "path": "chat",
+   "contains": "hits the Forest Hare for"
+  },
+  {
+   "name": "own miss line",
+   "path": "chat",
+   "contains": "misses the Forest Hare."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-o90v. West Ronfaure, Forest Hare 17186876 pinned with pair_drive hold-mob at (-469.9,-49.7,366.8) and EVA +300; the character stands at (-469.9,-49.7,364.8), /attack <t> for about 30 s. Replay on Kuluu: same hare state and position, fight, then golden --require-match.",
+ "recorded_at": 1798894119,
+ "ref": {
+  "entities[id=17186876].name": "Forest Hare",
+  "chat[mode=20].mode": 20,
+  "chat[mode=21].mode": 21,
+  "own hit line": true,
+  "own miss line": true
+ },
+ "ref_missing": []
+}

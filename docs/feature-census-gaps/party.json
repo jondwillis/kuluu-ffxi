@@ -472,7 +472,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "party: Party Leader menu 'Alliance' row enabled ('Form an alliance with another party.')"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "party",
@@ -499,7 +500,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "party: Party menu Chg. Leader and Rmv. Member on a targeted member: start row, request, lines and party list"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "party",
@@ -526,7 +528,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "party: Party menu Autogroup row when solo: toggle, row label and flag"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "party",
@@ -575,7 +578,7 @@
    "chart_unknowns": [
     "which party line follows a quartermaster change"
    ],
-   "chart_kuluu": "matches"
+   "chart_kuluu": "same"
   },
   {
    "family": "party",
@@ -592,7 +595,7 @@
    "chart_unknowns": [
     "the line Distribution prints in a quartermaster party"
    ],
-   "chart_kuluu": "matches"
+   "chart_kuluu": "same"
   },
   {
    "family": "party",
@@ -621,7 +624,10 @@
    "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran. Built uncompiled; checks g460_request_to_join, g461_treasure_setting and g462_lsmes_answers.",
    "chart": "docs/charts/chat-client-side-lines.md#direct-prints",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "No client ran for this chart."
+   ]
   },
   {
    "family": "party",
@@ -634,25 +640,34 @@
    "reachability": "Shared server; check g481.",
    "chart": "docs/charts/packet-request-bytes.md#polls",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "party",
    "scenario": "Party > Alliance rows: lit row when they open again after a close on row 2",
    "feature_id": "party.party-alliance-rows-lit-row-when-they-op-2bd3e3",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
-   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition prty* has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial."
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition prty* has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
+   "scorecard_rows": [
+    "ui-menus: Party > Alliance: lit row when it opens again after a close on the second row"
+   ]
   },
   {
    "family": "party",
    "scenario": "Party > treasure method rows: lit row when they open again after a close on another row",
    "feature_id": "party.party-treasure-method-rows-lit-row-when-429d34",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
-   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition prty* has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial."
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition prty* has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
+   "scorecard_rows": [
+    "ui-menus: Party > Distribution: lit row when it opens again after a close on the second row"
+   ]
   }
  ]
 }

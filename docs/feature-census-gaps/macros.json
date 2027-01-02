@@ -364,7 +364,10 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#macro-options-boxes",
    "chart_kuluu": "same",
    "basis": "Static read of both Options boxes (0x101A7750, 0x101A7920). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Shared server; the button grid, the window key, Escape, with a sound log."
+   "reachability": "Shared server; the button grid, the window key, Escape, with a sound log.",
+   "chart_unknowns": [
+    "The order in which the 3 and the 13 of a cancelled Options box are heard."
+   ]
   },
   {
    "family": "macros",
@@ -375,7 +378,12 @@
    "owner_bead": "kuluu-next-dwfc.6.49",
    "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. An open text edit is cancelled first; the first and last button refuse. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Unknown: whether the reference keeps the text of the open edit, and the sound.",
    "chart": "docs/charts/input-window-gamepad.md#macro-windows",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the reference keeps the text of an open edit.",
+    "No paired trial covers this row."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "macros",

@@ -339,7 +339,10 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#blue-magic-set-spells",
    "chart_kuluu": "same",
    "basis": "Static read of the spell list confirm and the answer (0x101E1910, 0x101E1B30). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Shared server; a Blue Mage with no spell set."
+   "reachability": "Shared server; a Blue Mage with no spell set.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "jobs",
@@ -352,7 +355,10 @@
    "chart": "docs/charts/ui-menus-window-key-panes.md#blue-magic-set-spells",
    "chart_kuluu": "missing",
    "basis": "Static read. Built in Kuluu, uncompiled. No trial.",
-   "reachability": "Shared server; a Blue Mage, Set Spells, the window key in each list."
+   "reachability": "Shared server; a Blue Mage, Set Spells, the window key in each list.",
+   "chart_unknowns": [
+    "The reference gives the waiting spell a colour of its own; Kuluu keeps the row lit."
+   ]
   },
   {
    "family": "jobs",
