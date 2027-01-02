@@ -565,8 +565,8 @@
    "feature_id": "lobby.playonline-content-id-list-reload-after-e77afc",
    "state": "charted 2027-01-02",
    "priority": 3,
-   "owner_bead": "kuluu-next-7m8.27.34",
-   "basis": "Static read, docs/charts/lobby-content-list-reload.md: the game reloads after delete, registration, rename (operation 5) and world transfer (operation 6); race change is not a lobby operation. Kuluu adds the reload after rename and delete (kuluu-next-7m8.27.34, uncompiled). Differences read from code, not run: after a failed reload Kuluu keeps the old links and continues, where the game ends the operation with FFXI-3115; Kuluu has no world transfer, which has no trigger in this build.",
+   "owner_bead": "kuluu-next-7m8.27.37",
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md: the game reloads after delete, registration, rename and world transfer; race change is not a lobby operation. Kuluu run 2027-01-02 (0adc25f33, synthetic PlayOnline service and private local server, no reference run; artifacts/implement-ae58-w69/): one (1,3) after the accepted 0x28 and before the 0x1F, one after the accepted 0x14 and before the list request, none after a refused 0x14. Left, read from code: after a failed reload Kuluu keeps the old links and continues, where the game ends with FFXI-3115; Kuluu has no world transfer, which has no trigger in this build.",
    "chart": "docs/charts/lobby-content-list-reload.md#reload-after-a-roster-operation",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -581,8 +581,8 @@
    "feature_id": "lobby.lobby-rename-character-list-request-0x1f-a0ce50",
    "state": "charted 2027-01-02",
    "priority": 4,
-   "owner_bead": "kuluu-next-7m8.27.35",
-   "basis": "Static read, docs/charts/lobby-content-list-reload.md. Kuluu sent no list request; kuluu-next-7m8.27.35 adds it (uncompiled). Difference left, read from code: a failed list request ends in Kuluu's own error box, not the code box and FFXI-3115.",
+   "owner_bead": "kuluu-next-7m8.27.37",
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md. Kuluu run 2027-01-02 (0adc25f33, synthetic PlayOnline service and private local server, no reference run; artifacts/implement-ae58-w69/): 0x28, (1,3), one 0x1F, 0xA1, 0x07; the renamed character entered the world. Left, read from code and not run: a failed list request ends in the Kuluu error box, not the code box and FFXI-3115.",
    "chart": "docs/charts/lobby-content-list-reload.md#list-request-after-an-accepted-rename",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -597,8 +597,8 @@
    "feature_id": "lobby.delete-character-a-lobby-error-reply-to-111725",
    "state": "charted 2027-01-02",
    "priority": 4,
-   "owner_bead": "kuluu-next-7m8.27.36",
-   "basis": "Static read, docs/charts/lobby-content-list-reload.md: one box FFXI-(3000+code), then the character list with the character kept; 331 leaves character select. kuluu-next-7m8.27.36 implements it (uncompiled, no client run).",
+   "owner_bead": "kuluu-next-7m8.27.37",
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md: one box FFXI-(3000+code), then the character list with the character kept; 331 leaves character select. Kuluu run 2027-01-02 (0adc25f33, synthetic PlayOnline service and private local server, no reference run; artifacts/implement-ae58-w69/): login.CHARACTER_DELETION=false gave one FFXI-3332 box, OK returned to the list with the character, no (1,3) or 0x1F went out, and the character then entered the world. Code 331 was not run.",
    "chart": "docs/charts/lobby-content-list-reload.md#refused-delete",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -606,6 +606,15 @@
     "The frame behind the box was not read."
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby session after a delete or a registration: no new sign-in",
+   "feature_id": "lobby.lobby-session-after-a-delete-or-a-regist-91de5b",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-7m8.27.38",
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md: delete and registration run the reload and list stages with no new lobby login. Kuluu run 2027-01-02 (0adc25f33, synthetic PlayOnline service and private local server, no reference run; artifacts/implement-ae58-w69/): after the registration reply and after an accepted 0x14, Kuluu closed the lobby sockets and ran the whole PlayOnline sign-in again, with a second (1,3). The reference requests are not observed."
   }
  ]
 }
