@@ -3348,15 +3348,15 @@
    "date": "2026-12-28"
   },
   "implement-ae58-w67-24cf7e073": {
-    "reference_commit": "4cb22de",
-    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
-    "game": "30261102_0",
-    "reference_profile": "run-reference.py baseline, --timing, live, silent",
-    "kuluu_commit": "24cf7e073",
-    "kuluu_profile": "run-client.py baseline, --timing (30 FPS), Reference Minimum and Reference High; build kuluu-stage3",
-    "server": "private local slot 0 (--why time, lazy), !setweather 1",
-    "host": "laptop",
-    "date": "2027-01-02"
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing, live, silent",
+   "kuluu_commit": "24cf7e073",
+   "kuluu_profile": "run-client.py baseline, --timing (30 FPS), Reference Minimum and Reference High; build kuluu-stage3",
+   "server": "private local slot 0 (--why time, lazy), !setweather 1",
+   "host": "laptop",
+   "date": "2027-01-02"
   },
   "implement-d433-w319-c3e188f29": {
    "reference_commit": "4cb22de",
@@ -4835,6 +4835,17 @@
    "server": "private local slot 2, --why fishing, stock image; FISHING_ENABLE = false after the cast",
    "host": "laptop, heavily loaded; no timing scored",
    "date": "2027-01-02"
+  },
+  "implement-ae58-w70-e5d73fd58": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "kuluu_commit": "e5d73fd58",
+   "host": "laptop",
+   "date": "2027-01-02",
+   "reference_profile": "stored reference halves of implement-ae58-w58, -w64 and -w65; no reference launch",
+   "kuluu_profile": "build/implement-ae58/kuluu-stage5, run-client.py baseline; 15 FPS for event waits, --timing for ranking and map",
+   "server": "Kuluu: private local slot 2"
   }
  },
  "identity_rule": "A row's identity names the reference pin and game of its evidence. The kuluu-only identity marks evidence without a reference capture. It comes from the row's evidence: docs records name their game; parity-survey-61fc and ref-sh trials ran on the November root; other trials are dated before (October) or after (November) the 2026-11-12 switch. Rows with no derivable identity have none and count as unrecorded. Re-observe a row on November before closing fidelity acceptance on it (kuluu-next-g7j8.3)."

@@ -2639,7 +2639,7 @@
   {
    "family": "npc",
    "scenario": "Escape during a recipe or Fish Ranking reply wait: ignored or cancels",
-   "state": "scored 2027-01-02",
+   "state": "scored 2027-01-02 implement-ae58-w70: Escape ignored in both clients; recipe differs only by the intended 90 s cancel; ranking matched",
    "priority": 4,
    "owner_bead": "kuluu-next-zdd.172",
    "basis": "kuluu-next-zdd.170; static read of the reference late cancel branch reads no reply flag",
