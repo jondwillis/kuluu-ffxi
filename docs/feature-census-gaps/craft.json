@@ -1384,17 +1384,25 @@
    "family": "craft",
    "scenario": "The fishing water test also runs while the client waits for the bite data",
    "feature_id": "craft.the-fishing-water-test-also-runs-while-t-39c475",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.2.28",
    "basis": "Static read, docs/fishing-packet-state-observations.md",
-   "reachability": "Needs a server that withholds s2c 0x115 after mode 2",
-   "chart": "docs/fishing-packet-state-observations.md#ground-checks",
-   "chart_game": "30261102_0",
-   "chart_kuluu": "missing",
-   "chart_unknowns": [
-    "No trial ran it"
-   ]
+   "reachability": "Local server, FISHING_ENABLE = false after the cast, before mode 2",
+   "scorecard_rows": [
+    "craft: Fishing: a move off the water while the client waits for the bite data gives up"
+   ],
+   "evidence": "artifacts/implement-ae58-w55/; both clients run with s2c 0x115 withheld."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release after a mode 3 that the server does not answer",
+   "feature_id": "craft.fishing-release-after-a-mode-3-that-the-25c667",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.2.29",
+   "basis": "Static read and one reference trace, docs/fishing-packet-state-observations.md#release-after-a-give-up",
+   "reachability": "Local server with FISHING_ENABLE = false; artifacts/implement-ae58-w55/trial.py dry"
   }
  ]
 }

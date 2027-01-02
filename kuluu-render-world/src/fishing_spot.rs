@@ -74,17 +74,21 @@ impl FishingGate {
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct FishingSpot(pub FishingGate);
 
-/// The water in front of a fighting player is gone. The session gives the fish up.
+/// The water in front of a fishing player is gone. The session gives up if mode 2 is out.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FishingWaterLost;
+
+/// [`kuluu_snapshot::SelfFishing::phase`] while no fish has bitten.
+#[cfg(not(target_arch = "wasm32"))]
+const BITE_WAIT_PHASE: u8 = 0;
 
 /// [`kuluu_snapshot::SelfFishing::phase`] while the fish is fought.
 #[cfg(not(target_arch = "wasm32"))]
 const FIGHT_PHASE: u8 = 1;
 
-/// Interval of the water test in a fight: 64 frames of the 30 FPS baseline
+/// Interval of the water test of a cast: 64 frames of the 30 FPS baseline
 /// (docs/fishing-packet-state-observations.md, Ground checks).
-pub const FIGHT_WATER_RECHECK: std::time::Duration = std::time::Duration::from_nanos(2_133_333_333);
+pub const WATER_RECHECK: std::time::Duration = std::time::Duration::from_nanos(2_133_333_333);
 
 /// Whether the ground under the player fails the chocobo dig floor test. Recomputed with
 /// [`FishingSpot`]; it stays `false` (fail open) until zone collision loads. The zone and
@@ -151,36 +155,39 @@ impl Plugin for FishingEligibilityPlugin {
             .add_message::<FishingWaterLost>()
             .add_systems(Update, update_fishing_spot.in_set(FishingEligibilitySet));
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(Update, watch_fight_water.in_set(FishingEligibilitySet));
+        app.add_systems(Update, watch_water.in_set(FishingEligibilitySet));
     }
 }
 
-/// Repeats the water test of `/fish` through a fight, first at its start. Collision that has
-/// not loaded does not count as dry here: it must not give up a hooked fish.
+/// Repeats the water test of `/fish` through the bite wait and the fight, first at the start of
+/// each. The session ignores a loss before mode 2. Collision that has not loaded does not count
+/// as dry here: it must not give up a cast or a hooked fish.
 #[cfg(not(target_arch = "wasm32"))]
-fn watch_fight_water(
+fn watch_water(
     time: Res<Time>,
     state: Res<kuluu_render_core::snapshot::SceneState>,
     geom: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
-    mut until_check: Local<Option<std::time::Duration>>,
+    mut next_check: Local<Option<(u8, std::time::Duration)>>,
     mut lost: MessageWriter<FishingWaterLost>,
 ) {
     let snapshot = &state.snapshot;
-    if !snapshot
+    let Some(phase) = snapshot
         .self_fishing
-        .is_some_and(|fishing| fishing.phase == FIGHT_PHASE)
-    {
-        *until_check = None;
+        .map(|fishing| fishing.phase)
+        .filter(|phase| matches!(*phase, BITE_WAIT_PHASE | FIGHT_PHASE))
+    else {
+        *next_check = None;
         return;
-    }
-    if let Some(left) = until_check
-        .and_then(|left| left.checked_sub(time.delta()))
+    };
+    if let Some(left) = next_check
+        .filter(|(checked, _)| *checked == phase)
+        .and_then(|(_, left)| left.checked_sub(time.delta()))
         .filter(|left| !left.is_zero())
     {
-        *until_check = Some(left);
+        *next_check = Some((phase, left));
         return;
     }
-    *until_check = Some(FIGHT_WATER_RECHECK);
+    *next_check = Some((phase, WATER_RECHECK));
     if geom
         .as_deref()
         .is_some_and(|geom| geom.tri_count() > 0 && !water_ahead(geom, snapshot))
@@ -489,7 +496,7 @@ mod tests {
 
     /// docs/fishing-packet-state-observations.md, Ground checks.
     #[test]
-    fn a_fight_gives_up_when_the_water_ahead_is_gone() {
+    fn a_cast_reports_lost_water_in_the_bite_wait_and_the_fight() {
         use std::time::Duration;
 
         let (mut snapshot, water) = waterside();
@@ -510,15 +517,22 @@ mod tests {
 
         app.insert_resource(water);
         set_snapshot(&mut app, snapshot.clone());
-        assert_eq!(advance(&mut app, FIGHT_WATER_RECHECK), 0, "water ahead");
+        assert_eq!(advance(&mut app, WATER_RECHECK), 0, "water ahead");
 
         set_snapshot(&mut app, dry.clone());
         assert_eq!(advance(&mut app, Duration::from_secs(1)), 0, "not yet due");
-        assert_eq!(advance(&mut app, FIGHT_WATER_RECHECK), 1);
+        assert_eq!(advance(&mut app, WATER_RECHECK), 1);
+
+        if let Some(fishing) = dry.self_fishing.as_mut() {
+            fishing.phase = BITE_WAIT_PHASE;
+        }
+        set_snapshot(&mut app, dry.clone());
+        assert_eq!(advance(&mut app, Duration::ZERO), 1, "bite wait");
+        assert_eq!(advance(&mut app, WATER_RECHECK), 1, "bite wait repeat");
 
         dry.self_fishing = None;
         set_snapshot(&mut app, dry);
-        assert_eq!(advance(&mut app, FIGHT_WATER_RECHECK), 0, "no fight");
+        assert_eq!(advance(&mut app, WATER_RECHECK), 0, "not fishing");
     }
 
     #[test]
