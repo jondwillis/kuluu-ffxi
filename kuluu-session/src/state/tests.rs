@@ -6511,6 +6511,18 @@ fn legacy_session_json_does_not_assume_self_vitals_are_ready() {
     assert_eq!(old.party, s.party);
 }
 
+#[test]
+fn legacy_session_json_without_the_freeze_flag_reads_unfrozen() {
+    let s = SessionState {
+        self_frozen: true,
+        ..Default::default()
+    };
+    let mut value = serde_json::to_value(&s).unwrap();
+    value.as_object_mut().unwrap().remove("self_frozen");
+    let old: SessionState = serde_json::from_value(value).unwrap();
+    assert!(!old.self_frozen);
+}
+
 fn learned_catalog_state() -> SessionState {
     SessionState {
         account_id: Some(2),

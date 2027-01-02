@@ -936,6 +936,7 @@ pub struct SessionState {
     #[serde(default)]
     pub received_self_server_status: Option<u8>,
     /// 0x037's freeze flag; false after each zone-in until the server sets it.
+    #[serde(default)]
     pub self_frozen: bool,
     /// 0x037's charm flag; false after each zone-in until the server sets it.
     #[serde(default)]

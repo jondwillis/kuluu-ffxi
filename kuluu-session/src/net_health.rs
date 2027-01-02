@@ -132,6 +132,10 @@ impl ReceiveFreshness {
                 run.advancing_since = now;
             }
             run.latest = seq;
+        } else if run.advances == 0 {
+            // Repeats of one datagram are not advancing, so the span starts
+            // with the first step forward.
+            run.advancing_since = now;
         }
         if run.advances >= SEQUENCE_RESTART_ADVANCES
             && now.saturating_duration_since(run.advancing_since) >= SEQUENCE_RESTART_SPAN
@@ -589,6 +593,22 @@ mod tests {
         assert_eq!(fresh.accept(100, t0), Arrival::Fresh);
         for seq in 90..99u16 {
             let at = t0 + Duration::from_millis(u64::from(seq));
+            assert!(matches!(fresh.accept(seq, at), Arrival::Stale { .. }));
+        }
+        assert_eq!(fresh.last_accepted(), Some(100));
+    }
+
+    #[test]
+    fn repeats_before_a_quick_burst_are_not_a_restart() {
+        let t0 = Instant::now();
+        let mut fresh = ReceiveFreshness::new(t0);
+        assert_eq!(fresh.accept(100, t0), Arrival::Fresh);
+        for second in 0..=20u64 {
+            let at = t0 + Duration::from_secs(second);
+            assert!(matches!(fresh.accept(6, at), Arrival::Stale { .. }));
+        }
+        for (i, seq) in (7..=9u16).enumerate() {
+            let at = t0 + Duration::from_secs(20) + Duration::from_millis(100 * (i as u64 + 1));
             assert!(matches!(fresh.accept(seq, at), Arrival::Stale { .. }));
         }
         assert_eq!(fresh.last_accepted(), Some(100));

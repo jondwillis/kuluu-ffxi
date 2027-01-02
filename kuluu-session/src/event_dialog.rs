@@ -2317,6 +2317,9 @@ impl DialogSession {
         self.chocobet_refresh = None;
         self.held_requests.clear();
         self.segment_clock = None;
+        // The 0xB2 delivery clock starts again with the next event, so the wall
+        // time between events does not count as one update.
+        self.delivery = DeliveryFeed::default();
         self.auto_confirm = false;
         // An event that ends before an emote's file is resident still plays it.
         for emote in std::mem::take(&mut self.deferred_emotes) {
@@ -6590,6 +6593,17 @@ fn snapshot_actor_flag(
 
 #[cfg(test)]
 pub(crate) mod tests {
+    #[test]
+    fn the_next_event_starts_the_delivery_clock_at_the_nominal_period() {
+        let mut session = super::DialogSession::new(None, "Tester".into());
+        let then = std::time::Instant::now();
+        session.delivery.publish_after_pass(then, 0.1);
+        session.finish();
+        let later = then + std::time::Duration::from_secs(120);
+        session.delivery.publish_after_pass(later, 0.1);
+        assert_eq!(session.delivery.ticks, 6);
+    }
+
     #[test]
     fn actor_names_join_target_indices_to_entity_names() {
         let mut session = super::DialogSession::new(None, "Tester".into());
