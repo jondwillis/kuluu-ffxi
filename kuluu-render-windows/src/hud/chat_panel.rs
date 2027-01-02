@@ -297,6 +297,9 @@ pub struct ChatPanelDecay {
     /// waited on. The idle hide stops while that message is the oldest shown row. Rows that
     /// arrive after it can push it out of the window, and it then holds none of them.
     pub protected_rows: usize,
+    /// The waited message that new rows pushed to the top of a full log. It draws in its own
+    /// box, and the idle hide stops while it does.
+    pub pinned: Option<PinnedMessage>,
     /// Leading text lines of the oldest shown row already hidden.
     pub hidden_lines: usize,
     /// When the next text line is hidden.
@@ -326,6 +329,24 @@ pub struct ChatPanelDecay {
 }
 
 impl ChatPanelDecay {
+    /// Takes the waited message of this frame, as its session history index and text line
+    /// count. `pushed` is whether this frame's new rows moved it to the top of a full log. A
+    /// confirm, the event's end or a later waited message drops the pin.
+    pub fn follow_waited(&mut self, waited: Option<(u64, usize)>, pushed: bool) {
+        if self
+            .pinned
+            .is_some_and(|pin| waited.map(|(seq, _)| seq) != Some(pin.seq))
+        {
+            self.pinned = None;
+        }
+        if pushed && self.pinned.is_none() {
+            self.pinned = waited.map(|(seq, lines)| PinnedMessage {
+                seq,
+                lines: lines.min(PAGE_LINES),
+            });
+        }
+    }
+
     /// Counts every line and toast received so far as seen.
     fn count_seen(&mut self, state: &SceneState) {
         self.seen = state.chat_arrivals();
@@ -417,6 +438,7 @@ impl ChatPanelDecay {
         });
         self.seen_view = Some(view);
         if changed {
+            self.pinned = None;
             self.hold(cap, now);
         }
     }
@@ -444,6 +466,7 @@ impl ChatPanelDecay {
     pub fn zone_entered(&mut self, entry: ZoneEntry, cap: usize, now: f32) {
         if self.seen_zone_entry != Some(entry) {
             self.seen_zone_entry = Some(entry);
+            self.pinned = None;
             self.hold(cap, now);
         }
     }
@@ -478,7 +501,8 @@ impl ChatPanelDecay {
                 self.hidden_lines = 0;
             }
             self.shown_rows = self.shown_rows.clamp(floor, cap);
-            while self.shown_rows > floor && now >= self.next_drop_secs {
+            let pinned = self.pinned.is_some();
+            while !pinned && self.shown_rows > floor && now >= self.next_drop_secs {
                 if self.hidden_lines + 1 < lines_of(self.shown_rows - 1) {
                     self.hidden_lines += 1;
                 } else {
@@ -490,7 +514,7 @@ impl ChatPanelDecay {
             // With only the waited message left to hide, its idle time does not run: the
             // confirm starts a full interval, as the reference does after a 6 s or a 29 s
             // wait.
-            if waited > 0 && self.shown_rows <= floor {
+            if pinned || (waited > 0 && self.shown_rows <= floor) {
                 self.next_drop_secs = now + self.window.secs_per_row();
             }
         } else {
@@ -520,6 +544,15 @@ impl ChatPanelDecay {
             (self.frame_level - frame_step).max(0.0)
         };
     }
+}
+
+/// A waited message that draws in its own box above the log's rows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PinnedMessage {
+    /// Its index in the session chat history, counted from the snapshot's `chat_base_seq`.
+    pub seq: u64,
+    /// The text lines it takes from the log.
+    pub lines: usize,
 }
 
 #[derive(Resource, Debug, Default, Clone, Copy)]
@@ -1008,7 +1041,7 @@ const PROMPT_MARKER_COLOR: Color = Color::srgb_u8(158, 139, 144);
 const PAGE_LINES: usize = 4;
 
 /// The row of the held message stops after [`PAGE_LINES`] lines; every other row is whole.
-fn page_row(node: &mut Mut<Node>, held: bool) {
+pub(super) fn page_row(node: &mut Mut<Node>, held: bool) {
     let (max_height, overflow) = if held {
         (pt(PAGE_LINES as f32 * FALLBACK_ROW_PX), Overflow::clip_y())
     } else {
@@ -1440,6 +1473,7 @@ struct LogHoldTrace {
     kind: ChatKind,
     event_open: bool,
     protected_rows: usize,
+    pinned: Option<PinnedMessage>,
     shown_rows: usize,
     interaction: LogInteraction,
     /// Lines and toasts counted so far: a change is an arrival.
@@ -1461,6 +1495,7 @@ fn trace_log_holds(
             kind: panel.kind,
             event_open,
             protected_rows: decay.protected_rows,
+            pinned: decay.pinned,
             shown_rows: decay.shown_rows,
             interaction: decay.interaction,
             seen: decay.seen,
@@ -1613,14 +1648,6 @@ pub fn update_chat_panel(
         let view = log.panel_view(panel.kind, hud.chat_layout);
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
-        // Pinned speaker rows cover the oldest log rows. The log keeps its own row count under
-        // them, so it shows every row again when the last pinned row expires. The pinned frame's
-        // border adds to the panel height; it takes no log row.
-        let (speaker_px, speaker_rows_px) = if chat_expanded {
-            (0.0, 0.0)
-        } else {
-            (speaker.reserved_px, speaker.rows_px())
-        };
         let compact_limit = compact_height_limit - PANEL_CHROME_PX;
         let mut cap = rows_that_fit(&row_px, compact_limit);
 
@@ -1634,6 +1661,14 @@ pub fn update_chat_panel(
         {
             cap = 1;
         }
+        let waited = waited_rows(&mut all, &state, held, accepts).saturating_sub(decay.waiting);
+        // The reference runs this test as a row is added, against the rows the last drawn
+        // frame showed (docs/charts/chat-waited-message-box.md), so it precedes every change
+        // to the shown rows.
+        let pushed = !chat_expanded && entered > 0 && waited > 0 && {
+            let listed = listed_lines(&mut all, &state, accepts).count();
+            entry_pushes_waited_row_out(&decay, listed, entered, waited - 1, &row_px, compact_limit)
+        };
         decay.view(view, cap, now);
         if arrived.is_some() {
             decay.count_seen(&state);
@@ -1649,10 +1684,14 @@ pub fn update_chat_panel(
             expanded: chat_expanded,
         };
         decay.apply_holds(interaction, event_open && shows_say, cap, now);
-        decay.protected_rows =
-            waited_rows(&mut all, &state, held, accepts).saturating_sub(decay.waiting);
+        decay.protected_rows = waited;
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
+        if !chat_expanded {
+            let seq = waited_seq(&mut all, &state, held, accepts, waited, decay.waiting);
+            decay.follow_waited(seq.map(|seq| (seq, lines_of(waited - 1))), pushed);
+        }
         decay.tick(cap, now, dt, lines_of);
+        let (speaker_px, speaker_rows_px) = covered_px(&decay, speaker, chat_expanded);
         let uncovered: usize = (0..rows_that_fit(&row_px, compact_limit - speaker_rows_px).max(1))
             .map(lines_of)
             .sum();
@@ -1892,6 +1931,125 @@ fn waited_rows<'a>(
     .map_or(0, |newer| newer + 1)
 }
 
+/// The whole text lines a log `limit_px` tall holds.
+fn text_lines_within(limit_px: f32) -> usize {
+    (limit_px / FALLBACK_ROW_PX).max(0.0) as usize
+}
+
+/// The session history index of the message an event waits on for a key, `waited` rows
+/// back from the newest that entered the panel. `None` for a timed message, which waits for
+/// no key, and while `waited` is 0.
+fn waited_seq<'a>(
+    all: &mut Option<Vec<&'a ChatLine>>,
+    state: &'a SceneState,
+    held: Option<&HeldChatLine>,
+    accepts: impl Fn(&ChatLine) -> bool,
+    waited: usize,
+    queued: usize,
+) -> Option<u64> {
+    if waited == 0 || held.is_none_or(|held| held.timed) {
+        return None;
+    }
+    let line = listed_lines(all, state, accepts)
+        .rev()
+        .nth(waited - 1 + queued)?;
+    session_seq(state, line)
+}
+
+/// The index of `line` in the session chat history; `None` for a client toast.
+fn session_seq(state: &SceneState, line: &ChatLine) -> Option<u64> {
+    state
+        .snapshot
+        .chat
+        .iter()
+        .position(|kept| std::ptr::eq(kept, line))
+        .map(|index| state.snapshot.chat_base_seq + index as u64)
+}
+
+/// The text lines the last drawn frame showed, at most `max_lines`, before `entered` rows
+/// joined `older` rows. `lines_of(slot)` counts from the newest row after they joined, and
+/// `prior_cap` is the rows that fitted without them. A log that left an older row out for
+/// room counts as full.
+fn last_shown_lines(
+    decay: &ChatPanelDecay,
+    entered: usize,
+    older: usize,
+    prior_cap: usize,
+    max_lines: usize,
+    lines_of: impl Fn(usize) -> usize,
+) -> usize {
+    let rows = decay.shown_rows.min(older);
+    if rows > 0 && rows == prior_cap && older > rows {
+        return max_lines;
+    }
+    let lines: usize = (entered..entered + rows).map(lines_of).sum();
+    lines.saturating_sub(decay.hidden_lines).min(max_lines)
+}
+
+/// Whether one of the `entered` new rows moved the waited row, `slot` places from the newest
+/// after them, to the top of a full log: a row of it is then the `max_lines`-th newest text
+/// line and the last drawn frame showed `max_lines` lines. The test runs once per added row,
+/// so a message that a row moves past that line gets no box
+/// (docs/charts/chat-waited-message-box.md).
+fn pushes_waited_row_out(
+    slot: usize,
+    entered: usize,
+    shown_lines: usize,
+    max_lines: usize,
+    lines_of: impl Fn(usize) -> usize,
+) -> bool {
+    shown_lines >= max_lines
+        && (0..entered.min(slot)).any(|newest| {
+            let newer: usize = (newest..slot).map(&lines_of).sum();
+            newer < max_lines && max_lines <= newer + lines_of(slot)
+        })
+}
+
+/// [`pushes_waited_row_out`] for the `entered` rows of this frame, among `listed` rows the
+/// panel lists. `row_px` is their heights, newest first, and `slot` the waited row's place.
+fn entry_pushes_waited_row_out(
+    decay: &ChatPanelDecay,
+    listed: usize,
+    entered: usize,
+    slot: usize,
+    row_px: &[f32],
+    limit_px: f32,
+) -> bool {
+    let max_lines = text_lines_within(limit_px);
+    let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
+    let older = listed.saturating_sub(decay.waiting + entered);
+    let prior_cap = rows_that_fit(row_px.get(entered..).unwrap_or_default(), limit_px);
+    let shown = last_shown_lines(decay, entered, older, prior_cap, max_lines, lines_of);
+    pushes_waited_row_out(slot, entered, shown, max_lines, lines_of)
+}
+
+/// The height pinned rows take from the log frame, with and without their rule. Pinned
+/// speaker rows and a pinned waited message cover the oldest log rows. The log keeps its own
+/// row count under them, so it shows every row again when they leave. The rule adds to the
+/// panel height; it takes no log row. The frame is laid out a frame after a pin, so a new
+/// pin counts its text lines here.
+fn covered_px(
+    decay: &ChatPanelDecay,
+    speaker: &super::speaker_panel::SpeakerPanel,
+    full_log: bool,
+) -> (f32, f32) {
+    if full_log {
+        return (0.0, 0.0);
+    }
+    let waited_px = decay
+        .pinned
+        .map_or(0.0, |pin| pin.lines as f32 * FALLBACK_ROW_PX);
+    let waited_frame_px = if waited_px > 0.0 {
+        waited_px + style::space::LOG_DIVIDER.pt()
+    } else {
+        0.0
+    };
+    (
+        speaker.reserved_px.max(waited_frame_px),
+        speaker.rows_px().max(waited_px),
+    )
+}
+
 fn new_panel_lines(
     state: &SceneState,
     decay: &ChatPanelDecay,
@@ -2013,7 +2171,7 @@ const EVENT_DIALOGUE_LOG_MODE: u8 = 152;
 /// edge, and
 /// they get no right reserve either, so their break falls where the
 /// reference's does (docs/chat-log-reveal-observations.md).
-fn continuation_indent_px(line: &ChatLine) -> f32 {
+pub(super) fn continuation_indent_px(line: &ChatLine) -> f32 {
     let attributed_channel = matches!(
         line.channel,
         ChatChannel::Say
@@ -2046,7 +2204,7 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
 
 /// Width to take off a row's wrap width for what is drawn past it: the shift of the later
 /// lines, and on event dialogue one em for [`PROMPT_MARKER`] after the last line of a page.
-fn row_reserve_px(line: &ChatLine) -> f32 {
+pub(super) fn row_reserve_px(line: &ChatLine) -> f32 {
     let event_dialogue = matches!(
         line.channel,
         ChatChannel::GameMessage {
@@ -5081,6 +5239,117 @@ mod tests {
         assert_eq!(decay.shown_rows, 3);
         run(&mut decay, cap, 40.0 + interval + 0.2, 70.0);
         assert_eq!(decay.shown_rows, 0);
+    }
+
+    /// Adds `later` one-line rows, one at a time, after a waited message of `message_lines`
+    /// that follows `before` rows, and returns the later row that pinned it.
+    fn pinning_row(before: usize, message_lines: usize, later: usize) -> Option<usize> {
+        let max_lines = 10;
+        (1..=later).find(|&added| {
+            let slot = added;
+            let lines_of = |at: usize| if at == slot { message_lines } else { 1 };
+            let older = before + added;
+            // The rows that fitted whole without the new one.
+            let mut used = 0;
+            let prior_cap = (1..=older)
+                .take_while(|&at| {
+                    used += lines_of(at);
+                    used <= max_lines
+                })
+                .count();
+            let decay = ChatPanelDecay {
+                shown_rows: prior_cap,
+                ..default()
+            };
+            let shown = last_shown_lines(&decay, 1, older, prior_cap, max_lines, lines_of);
+            pushes_waited_row_out(slot, 1, shown, max_lines, lines_of)
+        })
+    }
+
+    #[test]
+    fn a_two_row_waited_message_in_a_filling_log_is_pinned() {
+        assert_eq!(pinning_row(0, 2, 13), Some(9));
+    }
+
+    #[test]
+    fn a_one_row_waited_message_in_a_filling_log_is_not_pinned() {
+        assert_eq!(pinning_row(0, 1, 13), None);
+    }
+
+    #[test]
+    fn a_one_row_waited_message_in_a_full_log_is_pinned() {
+        assert_eq!(pinning_row(20, 1, 13), Some(9));
+    }
+
+    /// Two rows added in one frame are each tested.
+    #[test]
+    fn rows_added_together_are_each_tested() {
+        assert!(pushes_waited_row_out(10, 2, 10, 10, |_| 1));
+        assert!(!pushes_waited_row_out(11, 2, 10, 10, |_| 1));
+    }
+
+    #[test]
+    fn a_pinned_message_stops_the_countdown_until_it_is_confirmed() {
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        decay.lines_arrived(8, false, 8, 0.0);
+        decay.follow_waited(Some((3, 1)), true);
+        decay.protected_rows = 9;
+        run(&mut decay, 8, 0.0, 60.0);
+        assert_eq!(decay.shown_rows, 8);
+
+        // The confirm drops the pin, and the rows leave again.
+        decay.follow_waited(None, false);
+        decay.protected_rows = 0;
+        run(&mut decay, 8, 60.0, 120.0);
+        assert_eq!((decay.pinned, decay.shown_rows), (None, 0));
+    }
+
+    #[test]
+    fn a_one_row_waited_message_in_a_full_log_takes_the_box() {
+        let mut app = chat_layout_app();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        let said = |sender: &str, text: &str| ChatLine {
+            channel: ChatChannel::Say,
+            sender: sender.into(),
+            text: text.into(),
+            ..Default::default()
+        };
+        let mut chat = vec![said("Other", "before"); 12];
+        chat.push(said("Chenon", "results"));
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = chat.clone().into();
+        app.insert_resource(ChatPromptLine(Some(HeldChatLine {
+            sender: "Chenon".into(),
+            text: "results".into(),
+            timed: false,
+        })));
+        let full = settle_chat(&mut app).0;
+        let pinned = |app: &mut App| {
+            let world = app.world_mut();
+            let mut decays = world.query::<&ChatPanelDecay>();
+            decays.single(world).unwrap().pinned
+        };
+
+        for _ in 0..13 {
+            chat.push(said("Other", "later"));
+            app.world_mut().resource_mut::<SceneState>().snapshot.chat = chat.clone().into();
+            for _ in 0..30 {
+                app.update();
+            }
+        }
+        assert_eq!(
+            pinned(&mut app).map(|pin| (pin.seq, pin.lines)),
+            Some((12, 1))
+        );
+        let boxed = settle_chat(&mut app).0;
+        assert!(
+            (boxed - full).abs() <= 2.0,
+            "the box and the rows share the full log's height: {full} -> {boxed}"
+        );
+
+        app.insert_resource(ChatPromptLine(None));
+        app.update();
+        assert_eq!(pinned(&mut app), None);
     }
 
     #[test]
