@@ -5,6 +5,7 @@
 
 use bevy::picking::{events::PointerClick, pointer::PointerButton};
 use bevy::prelude::*;
+use kuluu_render::fishing_spot::{FishingEligibilitySet, FishingWaterLost};
 use kuluu_render::{Action, Bindings, InputMode, MousePointer, SceneState};
 use kuluu_session::state::{AgentCommand, FishingInput};
 
@@ -31,6 +32,29 @@ impl Plugin for FishingInputPlugin {
                     .before(handle_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             );
+    }
+}
+
+/// Gives the fish up when the water ahead is gone, with the input Esc sends. This is a
+/// protocol rule, not manual input, so it does not belong to [`FishingInputPlugin`].
+pub struct FishingGroundPlugin;
+
+impl Plugin for FishingGroundPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<FishingWaterLost>().add_systems(
+            Update,
+            give_up_dry_fight
+                .after(FishingEligibilitySet)
+                .run_if(in_state(AppPhase::InGame)),
+        );
+    }
+}
+
+fn give_up_dry_fight(mut lost: MessageReader<FishingWaterLost>, cmd_tx: Res<CommandTx>) {
+    if lost.read().count() > 0 {
+        let _ = cmd_tx.0.try_send(AgentCommand::FishingInput {
+            input: FishingInput::Cancel,
+        });
     }
 }
 
@@ -196,6 +220,7 @@ mod plugin_tests {
             fish_hp: 0,
             arrow: None,
             size: None,
+            fight_flags: None,
         });
     }
 
@@ -208,6 +233,20 @@ mod plugin_tests {
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         keys.release(key);
         keys.clear();
+    }
+
+    #[test]
+    fn lost_water_gives_the_fish_up() {
+        let (tx, mut rx) = channel(4);
+        let mut app = App::new();
+        app.insert_resource(CommandTx(tx))
+            .add_message::<FishingWaterLost>()
+            .add_systems(Update, give_up_dry_fight);
+        app.update();
+        assert!(fishing_inputs(&mut rx).is_empty());
+        app.world_mut().write_message(FishingWaterLost);
+        app.update();
+        assert_eq!(fishing_inputs(&mut rx), [FishingInput::Cancel]);
     }
 
     fn fishing_inputs(rx: &mut Receiver<AgentCommand>) -> Vec<FishingInput> {

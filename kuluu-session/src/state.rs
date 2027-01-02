@@ -3425,6 +3425,7 @@ impl SessionState {
             | AgentEvent::FishHookedSize { .. }
             | AgentEvent::FishHooked { .. }
             | AgentEvent::FishingPhaseChanged { .. }
+            | AgentEvent::FishingFightStarted { .. }
             | AgentEvent::FishingProgress { .. }
             | AgentEvent::WidescanListStart
             | AgentEvent::WidescanEntryReceived { .. }
@@ -4750,6 +4751,13 @@ pub enum AgentEvent {
     /// or `None` once fishing ends. This is what drives the self pose / HUD visibility.
     FishingPhaseChanged {
         phase: Option<u8>,
+    },
+
+    /// The fishing machine began the fight with these parameters. The HUD fish comes from
+    /// here, not from [`Self::FishHooked`], which can arrive before a fight and again after
+    /// one has started.
+    FishingFightStarted {
+        params: FishParams,
     },
 
     /// Mini-game HUD progress published by the reactor's fishing machine each tick.

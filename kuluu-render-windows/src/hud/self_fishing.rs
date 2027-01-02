@@ -364,6 +364,7 @@ mod tests {
             fish_hp,
             arrow,
             size: None,
+            fight_flags: None,
         }
     }
 

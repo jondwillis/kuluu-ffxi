@@ -216,6 +216,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
                 crate::state::FishSize::Small => wire::FishSize::Small,
                 crate::state::FishSize::Large => wire::FishSize::Large,
             }),
+            fight_flags: f.fish.map(|p| p.angler_sense),
         }),
 
         self_server_status: s.presented_server_status(),

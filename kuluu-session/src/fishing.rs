@@ -8,6 +8,7 @@
 //! Historical policy source: research/xim FishingAttemptInstance.kt / ActorSubStates.kt.
 //! Confirm and pre-confirm inputs follow `docs/fishing-input-observations.md`.
 //! Recovery arithmetic follows `docs/fishing-recovery-arithmetic.md`.
+//! Status and early bite packet rules follow `docs/fishing-packet-state-observations.md`.
 //! Prompt selection and scoring follow `docs/fishing-direction-observations.md`.
 //! Other timing, packet interleavings, and input branches remain unverified.
 //! Historical citations do not establish reference fidelity.
@@ -18,7 +19,7 @@
 //! - vendor/server/src/map/utils/fishingutils.cpp (StartFishing / FishingAction)
 
 use crate::state::{FishParams, FishingArrow, FishingInput, FishingMode};
-use ffxi_proto::decode::animation::{FISHING_START, FISHING_START_OLD};
+use ffxi_proto::decode::animation::{fishing_phase, DEATH, FISHING_START, FISHING_START_OLD};
 use std::time::Duration;
 
 // Lengths, in 60 Hz ticks, of the result routines `fsh2` to `fsh6`. All seven fishing DATs
@@ -87,6 +88,16 @@ fn clears_fishing_busy(status: u8) -> bool {
     matches!(status, 1..=62) && !matches!(status, 6 | 51..=53)
 }
 
+/// Non-fishing statuses on which the reference returns before its status table, so the phase
+/// stays as it is (`docs/fishing-packet-state-observations.md`, Status rule). The fishing
+/// statuses among them are already excluded by [`fishing_phase`].
+fn keeps_fishing_phase(status: u8) -> bool {
+    matches!(status, 6 | 51..=53)
+}
+
+/// Statuses that end fishing only behind a second, unidentified reference flag.
+const RELEASE_FLAG_STATUSES: std::ops::RangeInclusive<u8> = 1..=4;
+
 /// One thing the machine wants the surrounding runtime to do.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum FishingOut {
@@ -98,6 +109,8 @@ pub enum FishingOut {
         para: i32,
         para2: i32,
     },
+    /// The fight began with this fish.
+    FightStarted { fish: FishParams },
     /// Publish the current mini-game HUD/pose view.
     Progress {
         fish_hp: u16,
@@ -292,6 +305,10 @@ pub struct FishingMachine {
     /// an active status, 0x052 type 4, or a zone/disconnect teardown
     /// (`docs/fishing-cast-busy-observations.md`).
     cast_pending: bool,
+    /// The first 0x115 of this cast that has not yet started a fight. The fight takes it when
+    /// mode 2 goes out, and a new fish action drops it
+    /// (`docs/fishing-packet-state-observations.md`, Bite packet rule).
+    bite: Option<FishParams>,
 }
 
 impl FishingMachine {
@@ -319,6 +336,7 @@ impl FishingMachine {
             random: PromptRandom { state: seed },
             server_status: 0,
             cast_pending: false,
+            bite: None,
         }
     }
 
@@ -349,6 +367,7 @@ impl FishingMachine {
         }
         self.state = State::Casting;
         self.cast_pending = true;
+        self.bite = None;
         vec![FishingOut::StartCast]
     }
 
@@ -382,7 +401,8 @@ impl FishingMachine {
 
     /// Record the status of every self 0x037, so [`Self::on_cast`] can tell a change from
     /// a repeat. An active status also clears the fishing busy flag and ends a cast that
-    /// the server never confirmed.
+    /// the server never confirmed. A status that leaves fishing ends the session and sends
+    /// nothing.
     pub fn on_server_status(&mut self, status: u8) {
         self.server_status = status;
         if clears_fishing_busy(status) {
@@ -390,6 +410,34 @@ impl FishingMachine {
             if matches!(self.state, State::Casting) {
                 self.state = State::Idle;
             }
+        }
+        if self.status_ends_fishing(status) {
+            self.state = State::Idle;
+            self.bite = None;
+        }
+    }
+
+    /// `docs/fishing-packet-state-observations.md`, Status rule. A K.O. in the bite wait sent
+    /// no packet. Statuses 1 to 4 are otherwise unrecorded in the wait and the fight, and
+    /// leave them running. After mode 2 every status outside fishing ends the session.
+    fn status_ends_fishing(&self, status: u8) -> bool {
+        if fishing_phase(status).is_some() || keeps_fishing_phase(status) {
+            return false;
+        }
+        match self.state {
+            // No server confirmation yet, so there is no fishing status to leave.
+            State::Idle | State::Casting => false,
+            // The reference sends Release 3.5-3.7 s after a natural monster result although
+            // the server clears the status at 2.8 s
+            // (`docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json`), so a
+            // clear keeps that timer running.
+            State::Finishing { result: 5, .. } => false,
+            State::Waiting { .. } => status == DEATH || !RELEASE_FLAG_STATUSES.contains(&status),
+            State::Fighting(_) => !RELEASE_FLAG_STATUSES.contains(&status),
+            State::CheckingHook
+            | State::Ending
+            | State::Finishing { .. }
+            | State::Releasing { .. } => true,
         }
     }
 
@@ -400,6 +448,7 @@ impl FishingMachine {
     pub fn abort(&mut self) {
         self.state = State::Idle;
         self.cast_pending = false;
+        self.bite = None;
         self.recovery_clock = RecoveryClock::default();
         self.prompt_clock = PromptClock::default();
     }
@@ -413,11 +462,24 @@ impl FishingMachine {
         }
     }
 
-    /// A fish bit (0x115). Begins the reeling mini-game.
+    /// A fish bit (0x115). The first packet is stored in any state and later ones are ignored.
+    /// The fight begins from it at once after mode 2, and otherwise when mode 2 goes out.
     pub fn on_hooked(&mut self, params: FishParams) -> Vec<FishingOut> {
-        if !matches!(self.state, State::CheckingHook) {
+        if matches!(self.state, State::Fighting(_)) {
             return Vec::new();
         }
+        self.bite.get_or_insert(params);
+        if matches!(self.state, State::CheckingHook) {
+            self.start_fight()
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn start_fight(&mut self) -> Vec<FishingOut> {
+        let Some(params) = self.bite.take() else {
+            return Vec::new();
+        };
         let fight = Fight {
             fish: params,
             fish_hp: i32::from(params.stamina),
@@ -434,29 +496,15 @@ impl FishingMachine {
             arrow: None,
         };
         self.state = State::Fighting(fight);
-        vec![progress]
+        vec![FishingOut::FightStarted { fish: params }, progress]
     }
 
-    /// The server's fishing animation byte changed (phase 0..=6, or `None` once cleared).
-    /// Drives the resolution → release handshake and the no-bite path.
-    ///
-    /// Native policy ignores `None` during Casting, Waiting, and Fighting because
-    /// unrelated status updates can carry that animation value.
-    /// Explicit server release uses [`Self::abort`]; original-client interleavings remain unverified.
+    /// The server's fishing animation byte changed (phase 0..=6). Drives the resolution →
+    /// release handshake and the no-bite path. `None` changes nothing here: only the status
+    /// byte tells whether a status outside fishing ends the session
+    /// ([`Self::on_server_status`]).
     pub fn on_phase(&mut self, phase: Option<u8>) {
         match (phase, &self.state) {
-            // The reference sends Release 3.5-3.7 s after a natural monster result although
-            // the server clears the status at 2.8 s
-            // (`docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json`), so a
-            // clear keeps that timer running.
-            (None, State::Finishing { result: 5, .. }) => {}
-            (
-                None,
-                State::CheckingHook
-                | State::Ending
-                | State::Finishing { .. }
-                | State::Releasing { .. },
-            ) => self.state = State::Idle,
             // Nothing bit (server sent STOP straight after our hook check), or the
             // resolution animation for a completed fight: play it out, then release.
             (Some(p), State::CheckingHook | State::Ending) if (2..=6).contains(&p) => {
@@ -625,11 +673,13 @@ impl FishingMachine {
                 if *remaining <= 0.0 {
                     self.state = State::CheckingHook;
                     // mode 2: para and para2 are both 0.
-                    vec![FishingOut::Request {
+                    let mut out = vec![FishingOut::Request {
                         mode: FishingMode::CheckHook,
                         para: 0,
                         para2: 0,
-                    }]
+                    }];
+                    out.extend(self.start_fight());
+                    out
                 } else {
                     Vec::new()
                 }
@@ -1390,7 +1440,7 @@ mod tests {
             }
         }
         assert!(released, "stop animation must lead to a Release request");
-        m.on_phase(None);
+        m.on_server_status(0);
         assert!(!m.is_active());
     }
 
@@ -1448,7 +1498,7 @@ mod tests {
             }
         }
         assert!(release);
-        m.on_phase(None);
+        m.on_server_status(0);
         assert!(!m.is_active());
     }
 
@@ -1764,16 +1814,93 @@ mod tests {
     }
 
     #[test]
-    fn unrelated_none_status_does_not_cancel_pending_cast() {
-        // A 0x037 carrying NONE arriving while we are still Casting/Waiting is an unrelated
-        // status update, not the end of fishing.
+    fn a_status_before_the_cast_is_confirmed_keeps_it_pending() {
         let mut m = FishingMachine::with_seed(true, 0);
         m.start();
-        m.on_phase(None); // still Casting (awaiting FISHING_START)
+        m.on_server_status(0);
+        m.on_phase(None);
         assert!(m.is_active());
+        assert!(m.is_cast_pending());
+    }
+
+    /// Enter the bite wait as the packet of a cast confirmation does.
+    fn waiting() -> FishingMachine {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
         m.on_cast(5);
-        m.on_phase(None); // Waiting
-        assert!(m.is_active());
+        m.on_server_status(FISHING_START);
+        m
+    }
+
+    /// docs/fishing-packet-state-observations.md, Status rule.
+    #[test]
+    fn a_status_out_of_fishing_ends_the_wait_and_the_fight_without_a_packet() {
+        for status in [0, 5, 7, 33, 37, 44, 49, 54, 55, 63, 255] {
+            let mut m = waiting();
+            m.on_server_status(status);
+            assert!(!m.is_active(), "wait, status {status}");
+            assert!(m.tick(20.0).is_empty(), "wait, status {status}");
+
+            let mut m = manual_fight(fish(100, 5));
+            m.on_server_status(status);
+            assert_eq!(m.phase(), None, "fight, status {status}");
+            assert!(m.tick(40.0).is_empty(), "fight, status {status}");
+            assert!(m.input(FishingInput::Confirm).is_empty());
+        }
+    }
+
+    #[test]
+    fn a_ko_in_the_bite_wait_ends_the_cast_without_a_packet() {
+        let mut m = waiting();
+        m.on_server_status(DEATH);
+        assert!(!m.is_active());
+        assert!(m.tick(20.0).is_empty());
+    }
+
+    #[test]
+    fn gated_and_fishing_statuses_leave_the_phase() {
+        for status in [6, 38, 43, 50, 51, 52, 53, 56, 57] {
+            let mut m = waiting();
+            m.on_server_status(status);
+            assert_eq!(m.phase(), Some(0), "status {status}");
+            assert_eq!(
+                requests(&m.tick(10.0)),
+                [(FishingMode::CheckHook, 0, 0)],
+                "status {status}"
+            );
+        }
+    }
+
+    /// docs/fishing-packet-state-observations.md, Bite packet rule.
+    #[test]
+    fn an_early_bite_packet_supplies_the_fight_when_the_wait_ends() {
+        let mut m = waiting();
+        assert!(m.on_hooked(fish(100, 100)).is_empty());
+        assert!(m.on_hooked(fish(50, 35)).is_empty());
+        assert_eq!(m.phase(), Some(0));
+        let out = m.tick(10.0);
+        assert_eq!(requests(&out), [(FishingMode::CheckHook, 0, 0)]);
+        assert!(out.contains(&FishingOut::FightStarted {
+            fish: fish(100, 100)
+        }));
+        assert_eq!(m.phase(), Some(1));
+        assert!(m.on_hooked(fish(50, 35)).is_empty(), "the server's bite");
+        assert_eq!(
+            requests(&m.input(FishingInput::Confirm)),
+            [(FishingMode::EndMiniGame, 100, 100)]
+        );
+    }
+
+    #[test]
+    fn a_new_cast_drops_a_stored_bite_packet() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        assert!(m.on_hooked(fish(100, 100)).is_empty());
+        m.start();
+        confirm_now(&mut m);
+        m.tick(0.1);
+        assert_eq!(m.phase(), Some(0));
+        assert!(m.input(FishingInput::Confirm).is_empty());
+        assert!(m.input(FishingInput::Cancel).is_empty());
     }
 
     #[test]
@@ -1887,7 +2014,7 @@ mod tests {
                 break;
             }
         }
-        m.on_phase(None);
+        m.on_server_status(0);
         assert!(!m.is_active());
         assert_eq!(m.phase(), None);
     }
@@ -1908,7 +2035,7 @@ mod tests {
         }
         assert!(matches!(m.state, State::Releasing { result: 3 }));
         assert_eq!(m.phase(), Some(3));
-        m.on_phase(None);
+        m.on_server_status(0);
         assert_eq!(m.phase(), None);
     }
 
@@ -2027,7 +2154,7 @@ mod tests {
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(5));
         m.tick(2.8);
-        m.on_phase(None);
+        m.on_server_status(0);
         assert!(m.is_active());
         let reqs = requests(&m.tick(1.0));
         assert!(reqs.contains(&(FishingMode::Release, 0, 0)));
@@ -2042,7 +2169,7 @@ mod tests {
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(4));
         m.tick(1.0);
-        m.on_phase(None);
+        m.on_server_status(0);
         assert!(!m.is_active());
         assert!(requests(&m.tick(5.0)).is_empty());
     }
@@ -2056,7 +2183,7 @@ mod tests {
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(5));
         m.tick(2.8);
-        m.on_phase(None);
+        m.on_server_status(0);
         m.on_server_end();
         assert!(m.is_active());
         let reqs = requests(&m.tick(1.0));

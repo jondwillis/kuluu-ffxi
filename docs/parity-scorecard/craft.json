@@ -1498,6 +1498,26 @@
    "bead": "kuluu-next-dwfc.2.25",
    "evidence": "artifacts/implement-ae58-w18/s6-rezone.log; artifacts/implement-ae58-w18/s6b-rezone-ref.log; artifacts/implement-ae58-w18/s6c-rezone-kuluu.log; artifacts/implement-ae58-w18/map-c2s.log",
    "identity": "implement-ae58-w18-9df2669e4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the fight song (129, or 136 for flag bit 0) plays while the fish is hooked and the zone song returns at the release",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired trial 2027-01-02: the reference played 129, 136 and 129 for flag bytes 0, 1 and 2 and went back to Selbina song 112 after the release. Kuluu kept 112. A fix is committed uncompiled on branch implement-ae58-w26.",
+   "bead": "kuluu-next-dwfc.2.26",
+   "evidence": "docs/fishing-packet-state-observations.md (Fight music and cue); artifacts/implement-ae58-w26/; ref pin 4cb22de1 game 30261102_0, Kuluu 9df2669e4, local server shim fishing-0x115-fight-serve-known flag bytes 0, 1, 2",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: bite cue (effect 0x389 on the player, sound 41014) for 0x115 flag bit 1",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Paired trial 2027-01-02: with flag byte 2 the reference opened se041014.spw when the 0x115 arrived, and not with bytes 0 or 1. Kuluu requested no such sound. No frame of the effect was captured. A fix is committed uncompiled on branch implement-ae58-w26.",
+   "bead": "kuluu-next-dwfc.2.26",
+   "evidence": "docs/fishing-packet-state-observations.md (Fight music and cue); artifacts/implement-ae58-w26/; ref pin 4cb22de1 game 30261102_0, Kuluu 9df2669e4, local server shim fishing-0x115-fight-serve-known flag bytes 0, 1, 2",
+   "identity": "november"
   }
  ]
 }

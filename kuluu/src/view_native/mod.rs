@@ -792,6 +792,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         text_input::KeyItemsMenuPlugin,
         text_input::EquipmentSetPlugin,
         text_input::GmTellUiPlugin,
+        fishing::FishingGroundPlugin,
     ));
     app.add_plugins(
         text_input::provider_menu::NativeCommandMenuPlugins

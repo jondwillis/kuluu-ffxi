@@ -706,6 +706,7 @@ mod tests {
             fish_hp: 0,
             arrow: None,
             size: None,
+            fight_flags: None,
         });
         assert_eq!(angler_phase(&s, &s.entities[0]), Some(0));
         s.self_server_status = FISHING_CAUGHT;
@@ -722,6 +723,7 @@ mod tests {
                 fish_hp: 0,
                 arrow: None,
                 size: None,
+                fight_flags: None,
             });
             assert_eq!(angler_phase(&s, &s.entities[0]), expected, "phase {phase}");
         }
@@ -899,6 +901,7 @@ mod tests {
                 golden: false,
             }),
             size: None,
+            fight_flags: None,
         });
         app.update();
         app.update();

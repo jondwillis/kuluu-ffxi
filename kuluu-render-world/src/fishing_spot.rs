@@ -74,6 +74,18 @@ impl FishingGate {
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct FishingSpot(pub FishingGate);
 
+/// The water in front of a fighting player is gone. The session gives the fish up.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FishingWaterLost;
+
+/// [`kuluu_snapshot::SelfFishing::phase`] while the fish is fought.
+#[cfg(not(target_arch = "wasm32"))]
+const FIGHT_PHASE: u8 = 1;
+
+/// Interval of the water test in a fight: 64 frames of the 30 FPS baseline
+/// (docs/fishing-packet-state-observations.md, Ground checks).
+pub const FIGHT_WATER_RECHECK: std::time::Duration = std::time::Duration::from_nanos(2_133_333_333);
+
 /// Whether the ground under the player fails the chocobo dig floor test. Recomputed with
 /// [`FishingSpot`]; it stays `false` (fail open) until zone collision loads. The zone and
 /// chocobo rules are the consumer's.
@@ -125,7 +137,8 @@ pub fn gate_from_snapshot(snapshot: &kuluu_snapshot::SceneSnapshot) -> FishingGa
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct FishingEligibilitySet;
 
-/// The single writer of [`FishingSpot`]. The renderer root provides the
+/// The single writer of [`FishingSpot`] and [`FishingWaterLost`]. The renderer root
+/// provides the
 /// resource, so consumers read the default `Busy` gate, never a stale
 /// `Ready`, when a host omits this plugin.
 pub struct FishingEligibilityPlugin;
@@ -134,15 +147,63 @@ impl Plugin for FishingEligibilityPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<FishingSpot>()
             .init_resource::<DigSpot>()
+            .init_resource::<Time>()
+            .add_message::<FishingWaterLost>()
             .add_systems(Update, update_fishing_spot.in_set(FishingEligibilitySet));
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_systems(Update, watch_fight_water.in_set(FishingEligibilitySet));
     }
 }
 
-/// Fails open on water while the zone collision has not landed: a gate that refused
-/// while the geometry loads would make fishing unusable right after a
-/// zone-in, and the server validates the spot regardless. The equipment and
-/// busy half still follows the snapshot then, so no earlier `Ready` survives
-/// a zone change.
+/// Repeats the water test of `/fish` through a fight, first at its start. Collision that has
+/// not loaded does not count as dry here: it must not give up a hooked fish.
+#[cfg(not(target_arch = "wasm32"))]
+fn watch_fight_water(
+    time: Res<Time>,
+    state: Res<kuluu_render_core::snapshot::SceneState>,
+    geom: Option<Res<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>>,
+    mut until_check: Local<Option<std::time::Duration>>,
+    mut lost: MessageWriter<FishingWaterLost>,
+) {
+    let snapshot = &state.snapshot;
+    if !snapshot
+        .self_fishing
+        .is_some_and(|fishing| fishing.phase == FIGHT_PHASE)
+    {
+        *until_check = None;
+        return;
+    }
+    if let Some(left) = until_check
+        .and_then(|left| left.checked_sub(time.delta()))
+        .filter(|left| !left.is_zero())
+    {
+        *until_check = Some(left);
+        return;
+    }
+    *until_check = Some(FIGHT_WATER_RECHECK);
+    if geom
+        .as_deref()
+        .is_some_and(|geom| geom.tri_count() > 0 && !water_ahead(geom, snapshot))
+    {
+        lost.write(FishingWaterLost);
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn water_ahead(
+    geom: &kuluu_render_gfx::dat_mzb::MzbCollisionGeometry,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> bool {
+    kuluu_render_gfx::dat_mzb::facing_water(
+        geom,
+        kuluu_render_actors::scene::ffxi_to_bevy(snapshot.self_pos.pos),
+        kuluu_render_actors::combat_stance::heading_forward(snapshot.self_pos.heading),
+    )
+}
+
+/// Refuses while the zone collision has not landed, as the reference's water test passes only
+/// on a water hit (docs/fishing-packet-state-observations.md, Ground checks). The wasm viewer
+/// loads no collision and leaves the spot to the server.
 pub fn update_fishing_spot(
     state: Res<kuluu_render_core::snapshot::SceneState>,
     #[cfg(not(target_arch = "wasm32"))] geom: Option<
@@ -159,15 +220,12 @@ pub fn update_fishing_spot(
         gate = FishingGate::NoWater;
     }
     #[cfg(not(target_arch = "wasm32"))]
-    if let Some(geom) = geom.as_deref().filter(|g| g.tri_count() > 0) {
-        use kuluu_render_actors::combat_stance::heading_forward;
-        use kuluu_render_gfx::dat_mzb::facing_water;
-        let pos = kuluu_render_actors::scene::ffxi_to_bevy(snapshot.self_pos.pos);
-        if !matches!(gate, FishingGate::Busy | FishingGate::AlreadyFishing)
-            && !facing_water(geom, pos, heading_forward(snapshot.self_pos.heading))
-        {
-            gate = FishingGate::NoWater;
-        }
+    if !matches!(gate, FishingGate::Busy | FishingGate::AlreadyFishing)
+        && !geom
+            .as_deref()
+            .is_some_and(|geom| water_ahead(geom, snapshot))
+    {
+        gate = FishingGate::NoWater;
     }
     #[allow(unused_mut)]
     let mut dig_refused = false;
@@ -247,6 +305,7 @@ mod tests {
             fish_hp: 0,
             arrow: None,
             size: None,
+            fight_flags: None,
         });
         assert_eq!(gate_from_snapshot(&s), FishingGate::AlreadyFishing);
         assert_eq!(FishingGate::AlreadyFishing.refusal(), None);
@@ -291,26 +350,35 @@ mod tests {
         }
     }
 
-    #[test]
-    fn eligibility_queries_collision_in_world_coordinates() {
+    /// Water ahead of the returned snapshot at heading 192, and dry ground at heading 64.
+    fn waterside() -> (
+        SceneSnapshot,
+        kuluu_render_gfx::dat_mzb::MzbCollisionGeometry,
+    ) {
         use kuluu_render_gfx::dat_mzb::{ground_tests::slab_block_at, MzbCollisionGeometry};
 
-        let mut state = kuluu_render_core::snapshot::SceneState {
-            snapshot: rigged(),
-            ..Default::default()
-        };
-        state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+        let mut snapshot = rigged();
+        snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
             x: -17.217,
             y: -43.797,
             z: -2.0,
         };
-        state.snapshot.self_pos.heading = 192;
-        let water_center = Vec2::new(-17.217, 40.797);
-        let mut water = slab_block_at(water_center, 0.0);
+        snapshot.self_pos.heading = 192;
+        let mut water = slab_block_at(Vec2::new(-17.217, 40.797), 0.0);
         water.tri_terrain = vec![9; water.indices.len() / 3];
+        (snapshot, MzbCollisionGeometry::from_block(water))
+    }
+
+    #[test]
+    fn eligibility_queries_collision_in_world_coordinates() {
+        let (snapshot, water) = waterside();
+        let state = kuluu_render_core::snapshot::SceneState {
+            snapshot,
+            ..Default::default()
+        };
         let mut app = App::new();
         app.insert_resource(state)
-            .insert_resource(MzbCollisionGeometry::from_block(water))
+            .insert_resource(water)
             .init_resource::<FishingSpot>()
             .init_resource::<DigSpot>()
             .add_systems(Update, update_fishing_spot);
@@ -377,18 +445,80 @@ mod tests {
             .snapshot = snapshot;
     }
 
-    /// Without zone collision the gate fails open on water but still follows
-    /// the snapshot, so a `Ready` does not outlive a busy state.
+    /// docs/fishing-packet-state-observations.md, Ground checks.
     #[test]
-    fn the_writer_follows_the_snapshot_without_collision() {
+    fn the_gate_refuses_until_collision_has_loaded() {
+        let (snapshot, water) = waterside();
         let mut app = eligibility_app();
-        set_snapshot(&mut app, rigged());
+        set_snapshot(&mut app, snapshot);
+        app.update();
+        assert_eq!(
+            app.world().resource::<FishingSpot>().0,
+            FishingGate::NoWater
+        );
+
+        app.insert_resource(kuluu_render_gfx::dat_mzb::MzbCollisionGeometry::default());
+        app.update();
+        assert_eq!(
+            app.world().resource::<FishingSpot>().0,
+            FishingGate::NoWater
+        );
+
+        app.insert_resource(water);
         app.update();
         assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::Ready);
 
-        set_snapshot(&mut app, SceneSnapshot::default());
+        let mut casting = rigged();
+        casting.self_server_status = 56;
+        set_snapshot(&mut app, casting);
         app.update();
-        assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::NoRod);
+        assert_eq!(
+            app.world().resource::<FishingSpot>().0,
+            FishingGate::AlreadyFishing
+        );
+    }
+
+    fn advance(app: &mut App, by: std::time::Duration) -> usize {
+        app.world_mut().resource_mut::<Time>().advance_by(by);
+        app.update();
+        app.world_mut()
+            .resource_mut::<Messages<FishingWaterLost>>()
+            .drain()
+            .count()
+    }
+
+    /// docs/fishing-packet-state-observations.md, Ground checks.
+    #[test]
+    fn a_fight_gives_up_when_the_water_ahead_is_gone() {
+        use std::time::Duration;
+
+        let (mut snapshot, water) = waterside();
+        snapshot.self_fishing = Some(kuluu_snapshot::SelfFishing {
+            phase: FIGHT_PHASE,
+            fish_max: 100,
+            fish_hp: 100,
+            arrow: None,
+            size: None,
+            fight_flags: None,
+        });
+        let mut app = eligibility_app();
+        let mut dry = snapshot.clone();
+        dry.self_pos.heading = 64;
+
+        set_snapshot(&mut app, dry.clone());
+        assert_eq!(advance(&mut app, Duration::ZERO), 0, "no collision");
+
+        app.insert_resource(water);
+        set_snapshot(&mut app, snapshot.clone());
+        assert_eq!(advance(&mut app, FIGHT_WATER_RECHECK), 0, "water ahead");
+
+        set_snapshot(&mut app, dry.clone());
+        assert_eq!(advance(&mut app, Duration::from_secs(1)), 0, "not yet due");
+        assert_eq!(advance(&mut app, FIGHT_WATER_RECHECK), 1);
+
+        dry.self_fishing = None;
+        set_snapshot(&mut app, dry);
+        assert_eq!(advance(&mut app, FIGHT_WATER_RECHECK), 0, "no fight");
     }
 
     #[test]
@@ -418,8 +548,10 @@ mod tests {
             FishingGate::Busy
         );
 
+        let (snapshot, water) = waterside();
         let mut composed = eligibility_app();
-        set_snapshot(&mut composed, rigged());
+        composed.insert_resource(water);
+        set_snapshot(&mut composed, snapshot);
         composed.update();
         assert_eq!(
             composed.world().resource::<FishingSpot>().0,

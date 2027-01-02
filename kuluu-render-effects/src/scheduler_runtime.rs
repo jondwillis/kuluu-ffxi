@@ -129,6 +129,8 @@ pub use screen_add_stage::ScreenStagePlugin;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod screen_add_stage_tests;
 pub use npc_turn::{turn_routine_for, NpcTurnRoutinePlugin};
+mod fishing_cue;
+pub use fishing_cue::FishingCuePlugin;
 mod server_routine;
 mod synthesis;
 #[cfg(not(target_arch = "wasm32"))]

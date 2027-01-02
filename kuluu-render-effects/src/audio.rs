@@ -21,6 +21,8 @@ mod event_gain;
 mod readout;
 pub use readout::{publish_music_readout_system, EventMusicReadout};
 mod fade;
+mod fight_song;
+pub use fight_song::write_fight_song_system;
 pub mod footstep;
 #[cfg(not(target_arch = "wasm32"))]
 mod freed_actor;
@@ -281,7 +283,6 @@ fn party_claims(snap: &kuluu_snapshot::SceneSnapshot) -> (Vec<u32>, Vec<u32>) {
     (claimed.iter().map(|e| e.id).collect(), near)
 }
 
-const EFFECT_FISHING_IMAGERY: u16 = 235;
 const EFFECT_MOUNTED: u16 = 252;
 
 fn self_engaged(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
@@ -369,8 +370,7 @@ pub fn derive_bgm_playback_state(
             .zip(live_dead.as_deref())
             .is_some_and(|(id, live)| live.contains(id));
     let mounted = icons.contains(&EFFECT_MOUNTED);
-    let fishing = icons.contains(&EFFECT_FISHING_IMAGERY);
-
+    let fishing = fight_song::fishing_branch(snap);
     let is_night = is_night_music_hour(kuluu_render_core::vana_time::vana_hour(
         clock.earth_unix_secs_now(),
     ));
@@ -1316,6 +1316,7 @@ impl Plugin for MusicPlugin {
                 Update,
                 (
                     drain_music_events_system,
+                    write_fight_song_system,
                     derive_bgm_playback_state,
                     apply_bgm_system,
                     publish_music_readout_system,
@@ -1929,7 +1930,7 @@ mod tests {
             ))
             .add_systems(Update, derive_bgm_playback_state);
         let mut snap = snapshot_with(mob_at(MATE_ID, 1.0), vec![mate(SELF_ID), mate(MATE_ID)]);
-        snap.status_icons = vec![EFFECT_FISHING_IMAGERY];
+        snap.received_self_server_status = Some(ffxi_proto::decode::animation::FISHING_FISH);
         app.world_mut()
             .resource_mut::<kuluu_render_core::snapshot::SceneState>()
             .snapshot = snap;

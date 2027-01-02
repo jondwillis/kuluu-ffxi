@@ -1536,6 +1536,7 @@ impl SessionState {
         match event {
             // Machine inputs (consumed by the reactor, not the rendered projection).
             AgentEvent::FishingCast { .. }
+            | AgentEvent::FishHooked { .. }
             | AgentEvent::FishingServerPhase { .. }
             | AgentEvent::FishingEnded => false,
             // Only labels a cast already in flight. The hook message is a plain
@@ -1550,7 +1551,7 @@ impl SessionState {
                 }
                 None => false,
             },
-            AgentEvent::FishHooked { params } => {
+            AgentEvent::FishingFightStarted { params } => {
                 let f = self.self_fishing.get_or_insert(SelfFishing::starting(1));
                 let changed = f.fish != Some(*params) || f.fish_hp != params.stamina;
                 f.fish = Some(*params);

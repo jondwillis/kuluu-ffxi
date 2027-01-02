@@ -140,6 +140,41 @@ fn sees_fishing_arrow(reactor: &mut Reactor) -> bool {
 }
 
 #[test]
+fn reactor_publishes_the_hud_fish_when_the_fight_begins_and_idle_on_a_status_exit() {
+    let params = FishParams {
+        stamina: 100,
+        arrow_delay: 5,
+        regen: 128,
+        move_frequency: 7,
+        arrow_damage: 5,
+        arrow_regen: 2,
+        time: 30,
+        angler_sense: 0,
+        intuition: 100,
+    };
+    let mut reactor = Reactor::new(ReactorConfig::player());
+    reactor.handle_command(AgentCommand::Fish);
+    reactor.observe_event(&AgentEvent::FishingCast { hook_delay: 1 });
+    let early = reactor.observe_event(&AgentEvent::FishHooked { params });
+    assert!(!early
+        .iter()
+        .any(|e| matches!(e, AgentEvent::FishingFightStarted { .. })));
+    let out = reactor.tick_elapsed(Duration::from_secs(2));
+    assert!(out
+        .derived_events
+        .iter()
+        .any(|e| matches!(e, AgentEvent::FishingFightStarted { .. })));
+
+    let ended = reactor.observe_event(&AgentEvent::SelfServerStatus {
+        status: 0,
+        mount_id: 0,
+    });
+    assert!(ended
+        .iter()
+        .any(|e| matches!(e, AgentEvent::FishingPhaseChanged { phase: None })));
+}
+
+#[test]
 fn reactor_fishing_recovery_uses_supplied_elapsed_time() {
     let mut reactor = Reactor::new(ReactorConfig::player());
     reactor.handle_command(AgentCommand::Fish);
