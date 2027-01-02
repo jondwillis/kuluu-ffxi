@@ -1,0 +1,125 @@
+{
+ "date": "2027-01-02",
+ "worker": "implement-ae58-w12",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline, --timing"
+ },
+ "kuluu": {
+  "commit": "9df2669e4",
+  "binary": "build/implement-ae58/kuluu-9df2669e4",
+  "profile": "run-client.py baseline, --timing"
+ },
+ "provenance": "synthetic provider (not LSB-produced behaviour): local server --why inject, zone 270 synmob hold",
+ "fixture": "Mob at (-176.5,30.03,-311.7,128), character at (-180.5,30.03,-314,0); line 21 from x -189, z -317. Routines sent with !exec GetMobByID(<id>):entityAnimationPacket; a state routine first where the queued one only restores state. 10 fps on both.",
+ "limits": [
+  "sound not checked",
+  "onset offsets up to about 0.4 s are not scored",
+  "combat lines: 0x038 sends none",
+  "packet taps not repeated; each scored change is visible in both clients"
+ ],
+ "lines": {
+  "2": {
+   "family": "port",
+   "model": 2420,
+   "triggers": [
+    "efon",
+    "efkl"
+   ],
+   "status": "matched",
+   "evidence": [
+    "artifacts/implement-ae58-w12/port_on_zoom.jpg",
+    "artifacts/implement-ae58-w12/port_off_zoom.jpg"
+   ],
+   "scenario": "Monster family port (model 2420): unscripted action, routine efkl after efon by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "observation": "efon starts a blue glow under the lamp in both; efkl ends it. Kuluu ends it about 0.3 s later, which is not scored; its glow is brighter, within tolerance."
+  },
+  "11": {
+   "family": "rook",
+   "model": 1314,
+   "triggers": [
+    "off0",
+    "ini1"
+   ],
+   "status": "matched",
+   "evidence": [
+    "artifacts/implement-ae58-w12/rook_off_zoom.jpg",
+    "artifacts/implement-ae58-w12/rook_on_zoom.jpg"
+   ],
+   "scenario": "Monster family rook (model 1314): unscripted action, routine ini1 after off0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "observation": "The stove fire burns at idle, off0 puts it out and ini1 relights it in both. Kuluu is about 0.4 s later and brighter, which is not scored."
+  },
+  "21": {
+   "family": "saku",
+   "model": 724,
+   "triggers": [
+    "main"
+   ],
+   "status": "matched",
+   "evidence": [
+    "artifacts/implement-ae58-w12/saku_fresh_petal_trails.jpg",
+    "artifacts/implement-ae58-w12/saku_main_petal_trails.jpg"
+   ],
+   "scenario": "Monster family saku (model 724): unscripted action, model routine main by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "observation": "Seen whole from 14 yalms, petals fall from the tree in both, on a new mob before any trigger. main adds no visible change in either. The petals are the idle form of the routine."
+  },
+  "25": {
+   "family": "basi",
+   "model": 2015,
+   "triggers": [
+    "beon",
+    "ini1"
+   ],
+   "status": "matched",
+   "evidence": [
+    "artifacts/implement-ae58-w12/basi_full.jpg",
+    "artifacts/implement-ae58-w12/basi_off_zoom.jpg"
+   ],
+   "scenario": "Monster family basi (model 2015): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "observation": "beon lights a blue glow on the head and ini1 fades it out in both, with the same fade."
+  },
+  "26": {
+   "family": "eld2",
+   "model": 2477,
+   "triggers": [
+    "sp00"
+   ],
+   "status": "not reached",
+   "evidence": [
+    "artifacts/implement-ae58-w12/eld2_full.jpg"
+   ],
+   "scenario": null,
+   "observation": "sp00 shows nothing beyond idle in either client, mob clear of the character. It plays idl and opcode 0xBA, which has no known visible product. Missing fixture: the mob state that 0xBA changes."
+  },
+  "27": {
+   "family": "hd",
+   "model": 2635,
+   "triggers": [
+    "ids1",
+    "ini1"
+   ],
+   "status": "matched",
+   "evidence": [
+    "artifacts/implement-ae58-w12/hd_z_zoom.jpg",
+    "artifacts/implement-ae58-w12/hd_full.jpg"
+   ],
+   "scenario": "Monster family hd (model 2635): unscripted action, model routine ini1 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "observation": "ids1 starts purple smoke at the forefoot and ini1 ends it in both. Kuluu smoke is more saturated, within tolerance."
+  },
+  "31": {
+   "family": "map2",
+   "model": 1520,
+   "triggers": [
+    "sp00"
+   ],
+   "status": "matched",
+   "evidence": [
+    "artifacts/implement-ae58-w12/map2_z_zoom.jpg",
+    "artifacts/implement-ae58-w12/map2_full.jpg"
+   ],
+   "scenario": "Monster family map2 (model 1520): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+   "observation": "sp00 puts a small figure on the map table in both. Kuluu shows it about 0.2 s later, which is not scored. The earlier trial missed the figure."
+  }
+ }
+}
