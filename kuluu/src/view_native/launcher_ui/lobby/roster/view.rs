@@ -28,7 +28,7 @@ use crate::view_native::DatRootRes;
 
 #[derive(Component)]
 #[require(OwnsPadDirections)]
-pub(super) struct RosterRoot;
+pub struct RosterRoot;
 
 #[derive(Component)]
 pub(super) struct RosterInfo;

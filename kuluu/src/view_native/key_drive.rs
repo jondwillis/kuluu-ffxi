@@ -654,6 +654,7 @@ async fn queued_state_query_response(
 /// Optional typed outputs keep the input adapter usable without capture consumers.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HostControlRequests<'w, 's> {
+    launcher: super::launcher_ui::readback::LauncherReads<'w, 's>,
     rumble: Option<ResMut<'w, rumble::Trace>>,
     selections: Option<ResMut<'w, SelectByIdQueue>>,
     captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,

@@ -1,0 +1,10 @@
+{
+ "title": "Delete Character screen states, restated as launcher paths for a Kuluu golden (kuluu-next-q7lsd)",
+ "date": "2026-12-21",
+ "provenance": "Transcribed on 2027-01-02, not re-observed. Countdown start: the evidence of the lobby scorecard row 'Delete Character: real deletion sequence' (implement-3471-w236 paired re-run). Cancel returns to the roster with the cursor on slot 1: the kuluu-next-f6s0.32.1.7 notes (implement-e684-w7 paired run). The reference publishes no launcher paths; the path names and values restate its frames.",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline"},
+ "observations": [
+  "Enter on Delete at the gate with the D key held starts the countdown at 30 seconds (drawn 0.5 s later).",
+  "Cancel at the countdown returns to the roster, cursor on the first slot; no character is deleted."
+ ]
+}

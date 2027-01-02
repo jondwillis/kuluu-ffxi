@@ -927,6 +927,18 @@ class CompareGoldenTest(unittest.TestCase):
         self.assertEqual(out["mode"], "check")
         self.assertEqual([d["path"] for d in out["diffs"]], ["rows"])
 
+    def test_delete_prompt_goldens_replay_on_kuluu_alone(self):
+        def launcher(state, step, countdown):
+            return {"launcher": {"state": state, "roster": {"cursor": 0},
+                                 "delete": {"step": step, "countdown": countdown}}}
+        running = self.pair(kuluu=launcher("char_delete_confirm", "countdown", 27))
+        self.assertTrue(running.golden("lobby-delete-countdown", require_match=True)["match"])
+        cancelled = self.pair(kuluu=launcher("char_list", None, None))
+        self.assertTrue(cancelled.golden("lobby-delete-cancelled", require_match=True)["match"])
+        for state in (launcher("char_delete_confirm", "gate", None), {"launcher": None}):
+            with self.assertRaises(pd.StateMismatch):
+                self.pair(kuluu=state).golden("lobby-delete-countdown", require_match=True)
+
     def test_golden_check_never_writes_with_a_reference_attached(self):
         self.pair({"menu": "equip"}).golden("g1", ["menu"], directory=self.tmp)
         golden = Path(self.tmp) / "g1.json"
