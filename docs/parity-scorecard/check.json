@@ -44,6 +44,16 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "docs/stage37-kuluu-check-implement-d433-w226-20261227.json",
    "identity": "d433-w226-aceff6ba2"
+  },
+  {
+   "family": "check",
+   "scenario": "Check window: item card of an empty slot keeps a grey icon box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "g632 on Kuluu f61a908d1: with the cursor on an empty slot the reference card shows a grey bevelled box; Kuluu's card is empty. Fixed on the next stage, uncompiled.",
+   "bead": "kuluu-next-dwfc.6.57",
+   "evidence": "artifacts/implement-2d89/s89/cursorends/emptyslot.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }

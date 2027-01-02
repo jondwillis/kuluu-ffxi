@@ -99,7 +99,7 @@ fn publish_region_info(
             MenuRoute::RegionInfo,
             OWNER,
             MenuPageId::ROOT,
-            MenuVerticalPolicy::Clamp,
+            MenuVerticalPolicy::Wrap,
             "Region Info".into(),
             rows,
         )
@@ -306,6 +306,10 @@ mod tests {
             ]
         );
         let providers = app.world().resource::<MenuProviders>();
+        let selector = providers
+            .projection(MenuRoute::RegionInfo, MenuPageId::ROOT)
+            .expect("the map selector");
+        assert_eq!(selector.vertical, MenuVerticalPolicy::Wrap);
         for (map, help) in [
             (RegionMap::Besieged, AWAITING_HELP),
             (RegionMap::Campaign, AWAITING_HELP),

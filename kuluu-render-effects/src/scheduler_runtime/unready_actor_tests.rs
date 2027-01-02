@@ -136,10 +136,10 @@ fn a_standard_look_npc_starts_a_global_routine_before_its_model_loads() {
     assert_eq!(reported_done(&app), 0);
 }
 
-/// A model class with no global fallback (look type 2, door) still drops a global-only key
-/// when its model is not loaded.
+/// A door has its routines in the map. `zone_doors` starts them and sends the one end report, so
+/// this dispatch does neither.
 #[test]
-fn a_door_look_actor_without_a_loaded_model_drops_a_global_routine() {
+fn a_door_look_actor_is_left_to_the_door_dispatch() {
     let (mut app, _) = app();
     let door = track_npc(
         &mut app,
@@ -148,5 +148,5 @@ fn a_door_look_actor_without_a_loaded_model_drops_a_global_routine() {
     );
     cue(&mut app, PARTNER, CutsceneActor::LocalPlayer);
     assert_eq!(running(&app, door), 0);
-    assert_eq!(reported_done(&app), 1);
+    assert_eq!(reported_done(&app), 0);
 }

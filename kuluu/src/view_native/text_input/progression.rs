@@ -369,7 +369,7 @@ fn page(title: &str, rows: Vec<MenuProviderRow>) -> MenuPageContent {
     MenuPageContent {
         title: title.into(),
         rows,
-        vertical: MenuVerticalPolicy::Clamp,
+        vertical: MenuVerticalPolicy::Wrap,
         presentation: MenuPresentation {
             surface: MenuSurface::Generic,
             ..default()
@@ -393,6 +393,7 @@ fn list_page(
             untitled_list: false,
             sideways: None,
         },
+        vertical: MenuVerticalPolicy::Clamp,
         ..page(title, rows)
     }
 }
@@ -1020,6 +1021,22 @@ mod tests {
         };
         assert_eq!(labels(MERIT_MENU), ["Categories", "Mode Switch"]);
         assert_eq!(labels(MODE_SWITCH), ["EXP", "Limit Points"]);
+        let vertical = |id| {
+            pages
+                .iter()
+                .find(|(page, _)| *page == id)
+                .unwrap()
+                .1
+                .vertical
+        };
+        for (id, expected) in [
+            (MERIT_MENU, MenuVerticalPolicy::Wrap),
+            (MODE_SWITCH, MenuVerticalPolicy::Wrap),
+            (MERIT_CATEGORIES, MenuVerticalPolicy::Clamp),
+            (MERIT_HP_MP, MenuVerticalPolicy::Clamp),
+        ] {
+            assert_eq!(vertical(id), expected, "{id:?}");
+        }
         let categories = labels(MERIT_CATEGORIES);
         assert_eq!(&categories[..6], CATEGORY_NAMES);
         assert_eq!(categories[6], "Warrior");

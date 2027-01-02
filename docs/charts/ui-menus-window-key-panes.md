@@ -208,7 +208,7 @@ saved files `0x101E3040` (read), `0x101E30B0` (write), `0x101E3A60` and `0x101E3
 
 Unknowns:
 
-- Whether Up and Down wrap in the box. Kuluu stops at the ends.
+- Up and Down wrap in the box, by its entry links. See [the cursor ends chart](ui-menus-cursor-ends.md). No trial.
 - The icon of the mark was not seen. Kuluu draws a star at the end of the row.
 
 ### The saved history files

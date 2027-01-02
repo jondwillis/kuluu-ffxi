@@ -1102,10 +1102,11 @@ pub struct SessionState {
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
 
-    /// Looks a running event gave its actors (opcode 0xB6 cases 1 to 0x0B, 0x0D,
-    /// 0x0E and 0x16), by server id. The snapshot draws each in place of the
-    /// server's look until the event ends or the zone changes. The local
-    /// player's lasts longer ([`Self::self_preview_held`]).
+    /// Looks an event gave its actors (opcode 0xB6 cases 1 to 0x0E and 0x16), by
+    /// server id. The snapshot draws each in place of the server's look until the
+    /// server sends that actor a look, removes it, or the zone changes. The event
+    /// end drops none (docs/charts/npc-event-scene-map-at-end.md). The local
+    /// player's ends by its own rule ([`Self::self_preview_held`]).
     #[serde(default)]
     pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
@@ -1115,8 +1116,8 @@ pub struct SessionState {
     pub self_preview_held: bool,
 
     /// Mounts a running event put its actors on (opcode 0x7E), by server id.
-    /// `None` holds the actor off its server mount. Same lifetime as
-    /// [`Self::event_looks`].
+    /// `None` holds the actor off its server mount. Cleared by event end and
+    /// zone change.
     #[serde(default)]
     pub event_mounts: BTreeMap<u32, Option<kuluu_snapshot::Mount>>,
 
@@ -1128,8 +1129,8 @@ pub struct SessionState {
     pub overwritten_server_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
 
     /// Model scale percents a running event gave its actors (opcode 0xB6
-    /// cases 0x0F and 0x17), by server id, with the same lifetime as
-    /// [`Self::event_looks`].
+    /// cases 0x0F and 0x17), by server id. Cleared by event end and zone change,
+    /// except that the local player's stays with a held look.
     #[serde(default)]
     pub event_scales: BTreeMap<u32, u16>,
 
@@ -2972,7 +2973,7 @@ impl SessionState {
         changed
     }
 
-    /// Drops the looks, mounts and scales a running event gave its actors.
+    /// Drops every look, mount and scale that events gave their actors.
     fn clear_event_actor_overrides(&mut self) -> bool {
         let changed = !self.event_looks.is_empty()
             || !self.event_mounts.is_empty()
@@ -2984,28 +2985,34 @@ impl SessionState {
         changed
     }
 
-    /// Ends an event's actor overrides, except that the local player keeps an
-    /// event look, with its scale, until the server next sends its model.
+    /// Ends the mounts and scales of an event. Every actor keeps its event look, and the
+    /// local player keeps its scale with it, until the server next sends the actor's model.
     ///
-    /// In the pinned client the event's look cue writes the actor's own look,
-    /// and no event-end write of it was found, so a server look is what
-    /// replaces it (read statically). Two Ancestry Moogle Exit runs agree: the
-    /// model changed back just after the next own 0x00D with the model block
-    /// (docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json).
+    /// In the pinned client the event's look cue writes the actor's own look, and the event
+    /// end does not write it, so a server look is what replaces it
+    /// (docs/charts/npc-event-scene-map-at-end.md). Two Ancestry Moogle Exit runs agree for
+    /// the local player: the model changed back just after the next own 0x00D with the model
+    /// block (docs/ancestry-moogle-exit-model-trigger-implement-084c-w765-20261226.json).
     fn end_event_actor_overrides(&mut self) -> bool {
-        let held = self.char_id.and_then(|id| {
-            let look = self.event_looks.remove(&id)?;
-            Some((id, look, self.event_scales.remove(&id)))
-        });
-        let changed = self.clear_event_actor_overrides();
-        if let Some((id, look, scale)) = held {
-            self.event_looks.insert(id, look);
-            if let Some(scale) = scale {
-                self.event_scales.insert(id, scale);
-            }
-            self.self_preview_held = true;
-        }
+        let held_self = self.char_id.filter(|id| self.event_looks.contains_key(id));
+        let scales = self.event_scales.len();
+        self.event_scales.retain(|&id, _| Some(id) == held_self);
+        let changed = !self.event_mounts.is_empty() || self.event_scales.len() != scales;
+        self.event_mounts.clear();
+        self.self_preview_held = held_self.is_some();
         changed
+    }
+
+    /// Drops the event look of another actor when `event` brings its server look or removes
+    /// it. Both write the same look in the pinned client, so the later write holds, during an
+    /// event too.
+    fn settle_event_look(&mut self, event: &AgentEvent) -> bool {
+        let id = match event {
+            AgentEvent::EntityUpserted { entity, .. } if entity.look.is_some() => entity.id,
+            AgentEvent::EntityRemoved { id } => *id,
+            _ => return false,
+        };
+        self.char_id != Some(id) && self.event_looks.remove(&id).is_some()
     }
 
     /// Drops the look and scale held over from an ended event.
@@ -3165,6 +3172,7 @@ impl SessionState {
 
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
         let settled = self.self_preview_held && self.settle_self_preview(event);
+        let settled = self.settle_event_look(event) || settled;
         let chat_changed = self.fold_chat_sources(event);
         let blue_changed = self.fold_blue_magic_sources(event);
         self.apply_base_event(event) || chat_changed || blue_changed || settled
@@ -3916,7 +3924,8 @@ pub enum AgentEvent {
     },
 
     /// An event script gave an actor a whole PC look (0xB6 cases 0x0B and
-    /// 0x16). It holds until the event ends or the zone changes.
+    /// 0x16). It holds past the event, until the server sends the actor a look,
+    /// removes it, or the zone changes.
     EventActorLook {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
@@ -3930,15 +3939,16 @@ pub enum AgentEvent {
         value: u16,
     },
 
-    /// An event script put an NPC on a mount or took it off (0x7E), with the
-    /// lifetime of [`AgentEvent::EventActorLook`].
+    /// An event script put an NPC on a mount or took it off (0x7E). It holds
+    /// until the event ends or the zone changes.
     EventActorMount {
         id: u32,
         mount: Option<kuluu_snapshot::Mount>,
     },
 
     /// An event script set an actor's model scale percent (0xB6 cases 0x0F
-    /// and 0x17), with the lifetime of [`AgentEvent::EventActorLook`].
+    /// and 0x17). It holds until the event ends or the zone changes; the local
+    /// player's stays while its event look does.
     EventActorScale {
         actor: CutsceneActor,
         percent: u16,

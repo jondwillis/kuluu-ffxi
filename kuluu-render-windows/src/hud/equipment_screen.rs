@@ -87,7 +87,7 @@ pub(crate) fn slot_help(slot: EquipmentIndex) -> &'static str {
 pub(crate) const CANDIDATE_HELP: &str = "Select an item from the inventory and then use the left macro button or the Ctrl key while highlighting another item to compare them.";
 
 /// Move the grid cursor (an internal slot index) by `dx` columns / `dy` rows,
-/// wrapping like the reference window (unverified lead). Used by the menu key handler.
+/// wrapping at each edge for a tap and for a held key (docs/charts/ui-menus-cursor-ends.md).
 pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
     let slot = EquipmentIndex::from_index(slot).unwrap_or(EquipmentIndex::Main);
     let (r, c) = slot_to_cell(slot);
@@ -2479,14 +2479,15 @@ mod tests {
     }
 
     #[test]
-    fn grid_move_wraps_and_steps() {
-        // From Main (0): right -> Sub (1); down -> Head (4).
-        assert_eq!(grid_move(0, 1, 0), 1);
-        assert_eq!(grid_move(0, 0, 1), 4);
-        // Wrap: up from Main (top of column 0) -> Back (bottom, slot 15).
-        assert_eq!(grid_move(0, 0, -1), 15);
-        // Wrap: left from Main (row 0) -> Ammo (col 3, row 0, slot 3).
-        assert_eq!(grid_move(0, -1, 0), 3);
+    fn grid_move_steps_and_wraps_at_the_edges() {
+        let (main, ammo) = (EquipmentIndex::Main as u8, EquipmentIndex::Ammo as u8);
+        let (back, feet) = (EquipmentIndex::Back as u8, EquipmentIndex::Feet as u8);
+        assert_eq!(grid_move(main, 1, 0), EquipmentIndex::Sub as u8);
+        assert_eq!(grid_move(main, 0, 1), EquipmentIndex::Head as u8);
+        assert_eq!(grid_move(main, 0, -1), back, "up from the top row");
+        assert_eq!(grid_move(main, -1, 0), ammo, "left from the first column");
+        assert_eq!(grid_move(back, 0, 1), main, "down from the bottom row");
+        assert_eq!(grid_move(feet, 1, 0), back, "right from the last column");
     }
 }
 

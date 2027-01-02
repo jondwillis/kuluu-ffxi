@@ -5757,22 +5757,20 @@
   {
    "family": "npc",
    "scenario": "Event script opens a door of its scene map (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The script sends opcode 2C 'open' and 'clos' to the door of the room. On the first page the reference shows the double door open and the player in the doorway. Kuluu shows it shut behind the player. Observed by implement-2d89.",
+   "status": "matched",
+   "reason": "g408 on Kuluu 9fcd8fa9d and the reference in one launch: on the first page the double door behind the player stands open in both clients.",
    "bead": "kuluu-next-dwfc.3.64",
-   "evidence": "artifacts/survey-29e5/s88/cancelwalk_page_ref.png; artifacts/survey-29e5/s88/cancelwalk_page_kuluu.png",
-   "identity": "implement-2d89-4073231b1"
+   "evidence": "artifacts/implement-2d89/s89/cancelplace/sheet.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   },
   {
    "family": "npc",
    "scenario": "Event cancelled by the server after it gave an NPC another body: the body that the NPC shows afterwards (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Event 185 gives Logan a Tarutaru look and the name Chalvava. After s2c 0x052 case 2 the reference keeps the Tarutaru body 3, 8 and 20 s later. Kuluu keeps the name but draws Logan's own body at once. A zone-in restores it in both. Observed by implement-2d89.",
+   "status": "matched",
+   "reason": "g408 on Kuluu 9fcd8fa9d and the reference: 3, 8 and 20 s after the cancel the NPC keeps the Tarutaru body and the name Chalvava in both clients.",
    "bead": "kuluu-next-dwfc.3.65",
-   "evidence": "artifacts/survey-29e5/s88/cancelplace_sheet.png; artifacts/survey-29e5/s88/cancelwalk_after_ref.png; artifacts/survey-29e5/s88/cancelwalk_after_kuluu.png",
-   "identity": "implement-2d89-4073231b1"
+   "evidence": "artifacts/implement-2d89/s89/cancelplace/sheet.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   },
   {
    "family": "npc",

@@ -30,6 +30,8 @@ Observed in both clients (game 30261102_0, zone 230, set 1, rename line opened o
 - Escape closes the rename line and the row shows `Set001ABC`. The name is still there after the list is closed and opened again.
 - The help bar title shows the stored name. It reads `Set001` while the line is open and `Set001ABC` after Escape. A name wider than the title box scrolls.
 - The help bar text of the list is `Equipment Set (#1)`.
+- The help bar text of a slot's piece list is `Select an item.` on Storage Options and on an item.
+  It is empty on `Remove piece.` and `Keep same piece.`; the title stays.
 - `/equipset`, `/equipset 201`, `/equipset 150` and a second use all print the typed line and `...A command error occurred.` in both clients, here with no page file.
 
 The macro book list does the same (observed in both clients, book 20, `ABC` typed after `Book20`):
