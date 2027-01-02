@@ -486,7 +486,7 @@ const GATE_QUESTION: &str = "Are you sure you want to erase this data?\n\
 /// gate that needs D or the left stick button held, then a cancellable
 /// countdown.
 #[derive(Resource, Debug, Clone, Copy, PartialEq)]
-pub(super) enum DeleteStage {
+pub enum DeleteStage {
     Ask,
     Gate,
     Countdown { ends_at: f64 },
@@ -574,7 +574,7 @@ pub(super) fn spawn_delete_confirm_ui(mut commands: Commands) {
 }
 
 /// Whole seconds left, as the countdown line shows them.
-fn countdown_seconds(ends_at: f64, now: f64) -> u32 {
+pub(super) fn countdown_seconds(ends_at: f64, now: f64) -> u32 {
     (ends_at - now).max(0.0).ceil() as u32
 }
 

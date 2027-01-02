@@ -20,6 +20,7 @@ mod lobby_dialog;
 mod lobby_reopen;
 mod login;
 mod plugins;
+pub(crate) mod readback;
 mod refusal;
 mod server_edit;
 mod server_select;
@@ -98,9 +99,10 @@ fn sync_window_title(
     }
 }
 
-#[derive(SubStates, Default, Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(SubStates, Default, Debug, Clone, Eq, PartialEq, Hash, serde::Serialize)]
 #[source(super::AppPhase = super::AppPhase::Launcher)]
-pub(crate) enum LauncherState {
+#[serde(rename_all = "snake_case")]
+pub enum LauncherState {
     DatSetup,
 
     ServerSelect,

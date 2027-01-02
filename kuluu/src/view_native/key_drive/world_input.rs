@@ -278,7 +278,8 @@ fn drawn_focal(projection: Option<&bevy::prelude::Projection>) -> Option<f32> {
     }
 }
 
-/// The `world_input` reply with the camera, pose override, lock-on and rumble count merged in.
+/// The `world_input` reply with the camera, pose override, lock-on, rumble count and launcher
+/// screen merged in.
 pub(super) fn full_reading(
     (scene, target, mode): (
         Option<&kuluu_render::SceneState>,
@@ -340,6 +341,7 @@ pub(super) fn full_reading(
     );
     reading["lock_on"] = lock_on_json(controls.lock_on.as_deref());
     reading["rumble_count"] = controls.rumble.as_ref().map(|trace| trace.len()).into();
+    reading["launcher"] = controls.launcher.reading();
     reading
 }
 

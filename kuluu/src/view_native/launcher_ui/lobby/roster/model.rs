@@ -15,7 +15,7 @@ pub(crate) const SLOTS_PER_COLUMN: usize = 8;
 
 /// The highlighted grid slot, by roster index.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct RosterCursor(pub usize);
+pub struct RosterCursor(pub usize);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum RosterAction {

@@ -63,6 +63,11 @@ Keys use one set of names. Case does not matter. Aliases resolve per side:
   "minus" is the main-row "-". "subtract" and "menu" are the numpad minus key that opens the menu.
   A key a side cannot take raises an error. The Kuluu driver drops unknown names without one.
 
+Kuluu launcher paths (key-drive world_input; the reference publishes none, so a golden over them
+comes from a stored record with --from-record and replays with Kuluu alone):
+  launcher.state   launcher.roster.cursor (slot from 0)   launcher.delete.step (ask, gate, countdown)
+  launcher.delete.countdown (seconds left). launcher is null outside the launcher screens.
+
 Scene paths (read on both sides through scripts/pair_state.py, only when a path names them):
   entities[i].name|id|model|pos.x|anim   chat[i].mode|text   config.OPTION
   menu_stack.open|depth|top.title|top.row|top.label|levels[i].title   cursor.title|row|label

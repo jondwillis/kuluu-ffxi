@@ -33,7 +33,9 @@ pub(crate) use expansion_notice::ExpansionNoticePlugin;
 pub(crate) use login_confirm::LoginConfirmPlugin;
 pub(crate) use pad_config::PadConfigPlugin;
 pub(crate) use rename::RosterRenamePlugin;
-pub(crate) use roster::CharacterRosterPlugin;
+#[cfg(test)]
+pub(crate) use roster::draw_for_test as draw_roster_for_test;
+pub(crate) use roster::{CharacterRosterPlugin, RosterReads};
 pub(crate) use title_config::{LogoutDestination, TitleConfigPlugin, TitleSettings};
 pub(crate) use title_menu::{TitleCursor, TitleMenuPlugin};
 pub(crate) use world_entry::WorldEntryPlugin;
