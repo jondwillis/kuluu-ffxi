@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_render_core::audio_state::{SfxEvent, SystemSfxTable};
-use kuluu_render_core::lock_on::{suppresses_retarget, LockOn};
+use kuluu_render_core::lock_on::{has_main_target, suppresses_retarget, LockOn};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_request::{TargetAssignQueue, TargetAssignSet};
 use kuluu_render_core::target_state::Target;
@@ -35,9 +35,10 @@ pub(crate) fn apply_target_assign_system(
         scene.snapshot.current_goal,
         Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
     );
-    let pinned = lock_on
-        .as_deref()
-        .map_or(engaged, |lock| suppresses_retarget(engaged, lock));
+    let has_target = has_main_target(&scene.snapshot, target.id);
+    let pinned = lock_on.as_deref().map_or(engaged && has_target, |lock| {
+        suppresses_retarget(engaged, has_target, lock)
+    });
     for request in queue.0.drain(..) {
         if request.engage_lock && pinned {
             continue;

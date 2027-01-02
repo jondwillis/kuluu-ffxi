@@ -502,7 +502,8 @@ pub fn click_to_target_system(
         scene.snapshot.current_goal,
         Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
     );
-    let locked = kuluu_render_core::lock_on::suppresses_retarget(engaged, &lock_on);
+    let has_target = kuluu_render_core::lock_on::has_main_target(&scene.snapshot, target.id);
+    let locked = kuluu_render_core::lock_on::suppresses_retarget(engaged, has_target, &lock_on);
     match resolve_click_target(hit_id, target.id, locked) {
         ClickResolution::Ignored => {}
         ClickResolution::Set(id) => {

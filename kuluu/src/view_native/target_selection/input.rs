@@ -45,7 +45,8 @@ pub(crate) fn map_target_input_system(
         state.snapshot.current_goal,
         Some(ReactorGoal::Engaged { .. })
     );
-    let target_pinned = kuluu_render::suppresses_retarget(engaged, &lock_on);
+    let has_target = kuluu_render::has_main_target(&state.snapshot, target.id);
+    let target_pinned = kuluu_render::suppresses_retarget(engaged, has_target, &lock_on);
 
     if !target_pinned && just(Action::ClearTarget) {
         requests.write(TargetRequest::Clear);

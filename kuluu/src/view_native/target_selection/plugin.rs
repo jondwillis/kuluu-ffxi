@@ -360,6 +360,23 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn an_engaged_player_keeps_a_present_main_target_through_f1() {
+        let (mut app, _rx) = engaged_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: MOB_ID,
+            attack_issued: false,
+        });
+        app.world_mut().resource_mut::<Target>().id = Some(MOB_ID);
+        app.update();
+
+        tap(&mut app, KeyCode::F1);
+        assert_eq!(app.world().resource::<Target>().id, Some(MOB_ID));
+    }
+
+    #[test]
     fn with_auto_retarget_each_kill_asks_for_the_attacker_once() {
         let (mut app, mut rx) = engaged_app();
         app.add_plugins(AutoRetargetPlugin);
@@ -373,9 +390,9 @@ pub(crate) mod tests {
         kill_the_target(&mut app, &mut rx);
         assert!(sent_targets(&mut rx).is_empty());
 
-        // The engage goal pins the target until the server ends the engagement.
+        // With no main target left, the engage goal pins nothing and the keys select.
         tap(&mut app, KeyCode::F1);
-        assert_eq!(app.world().resource::<Target>().id, None);
+        assert_eq!(app.world().resource::<Target>().id, Some(SELF_ID));
         let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
         snapshot.self_server_status = 0;
         snapshot.current_goal = None;

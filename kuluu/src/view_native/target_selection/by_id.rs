@@ -75,7 +75,8 @@ impl SelectGate<'_> {
             return Err(format!("the cursor does not take actor {}", entity.id));
         }
         let engaged = matches!(snapshot.current_goal, Some(ReactorGoal::Engaged { .. }));
-        if kuluu_render::suppresses_retarget(engaged, self.lock_on) {
+        let has_target = kuluu_render::has_main_target(snapshot, current);
+        if kuluu_render::suppresses_retarget(engaged, has_target, self.lock_on) {
             return Err("an engage or a lock-on pins the target".into());
         }
         Ok(selected)

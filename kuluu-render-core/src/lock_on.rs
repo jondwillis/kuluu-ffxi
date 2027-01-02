@@ -2,6 +2,7 @@
 //! `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
 
 use bevy::prelude::*;
+use kuluu_snapshot::SceneSnapshot;
 
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq)]
 pub struct LockOn {
@@ -71,18 +72,25 @@ pub fn retarget_relocks(
     auto_target && (monster || (relocks(own_allegiance) && relocks(actor_allegiance)))
 }
 
-// An active engage goal or a held camera lock pins the main target: ordinary
-// targeting input (clear, party-slot, tab-cycle, click-target) cannot move or
-// drop it while either is up. The engage goal outlives the camera lock —
-// releasing the lock releases the camera only, and the pin holds until
-// /disengage takes the goal out of Engaged (research/xim/src/jsMain/kotlin/
-// xim/poc/game/PlayerTargetSelector.kt clearTarget — clear, party-slot,
-// tab-cycle and click-target all return early while isTargetLocked()). The
-// sub-target picker never reaches these call sites: both gate on
-// InputMode::World. Losing the entity and zoning still clear it; those are
-// not player targeting input.
-pub fn suppresses_retarget(engaged: bool, lock: &LockOn) -> bool {
-    engaged || lock.is_active()
+/// Whether ordinary targeting input (clear, party slot, tab cycle, click) must leave the main
+/// target alone. A camera lock pins it. So does an engage goal, but only while the player has a
+/// valid main target: without one the reference skips its engaged test and the keys select as
+/// usual (docs/charts/targeting-keys-while-engaged.md). The engage goal outlives the camera lock,
+/// so releasing the lock leaves that pin. The sub-target cursor has its own path and never asks.
+pub fn suppresses_retarget(engaged: bool, has_main_target: bool, lock: &LockOn) -> bool {
+    lock.is_active() || (engaged && has_main_target)
+}
+
+/// Whether `target` still names an actor that counts as the main target: the player, or an actor
+/// that is present and drawn.
+pub fn has_main_target(snapshot: &SceneSnapshot, target: Option<u32>) -> bool {
+    target.is_some_and(|id| {
+        snapshot.self_char_id == Some(id)
+            || snapshot
+                .entities
+                .iter()
+                .any(|entity| entity.id == id && !entity.visibility_gated())
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -170,13 +178,29 @@ mod tests {
             target_id: Some(7),
             ..Default::default()
         };
-        assert!(suppresses_retarget(false, &locked));
-        assert!(!suppresses_retarget(false, &LockOn::default()));
+        assert!(suppresses_retarget(false, false, &locked));
+        assert!(!suppresses_retarget(false, true, &LockOn::default()));
     }
 
     #[test]
     fn an_engaged_goal_pins_the_target_without_a_camera_lock() {
-        assert!(suppresses_retarget(true, &LockOn::default()));
+        assert!(suppresses_retarget(true, true, &LockOn::default()));
+    }
+
+    #[test]
+    fn an_engage_goal_without_a_main_target_leaves_the_keys_free() {
+        assert!(!suppresses_retarget(true, false, &LockOn::default()));
+    }
+
+    #[test]
+    fn a_main_target_is_the_player_or_an_actor_in_the_snapshot() {
+        let snapshot = SceneSnapshot {
+            self_char_id: Some(1),
+            ..Default::default()
+        };
+        assert!(!has_main_target(&snapshot, None));
+        assert!(has_main_target(&snapshot, Some(1)));
+        assert!(!has_main_target(&snapshot, Some(7)));
     }
 
     #[test]
