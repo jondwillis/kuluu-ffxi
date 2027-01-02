@@ -94,7 +94,7 @@ impl Transaction {
 pub const MEMBER_LOGIN: Transaction = Transaction::new(4, 7);
 /// polcore `0x1001d2f0` (slot 175): reload the member's content ID list.
 /// The game asks for it after the lobby status, with no request body, and
-/// reads the 0x68-byte records from the counted reply through slot 177.
+/// gets a counted reply of 0x68-byte records (`crate::content`).
 pub const CONTENT_LIST: Transaction = Transaction::new(1, 3);
 /// polcore `0x100237f0`: fetch the friend and ignore lists. app.dll builds
 /// its friend records from the reply, so despite its position in the
