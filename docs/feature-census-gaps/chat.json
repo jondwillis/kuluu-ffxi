@@ -1347,7 +1347,8 @@
    "scorecard_rows": [
     "chat: NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave"
    ],
-   "evidence": "artifacts/implement-ae58-w45/m_o.png"
+   "evidence": "artifacts/implement-ae58-w45/m_o.png",
+   "chart_held": true
   }
  ]
 }

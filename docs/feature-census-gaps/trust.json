@@ -254,7 +254,10 @@
    "basis": "Static read of game 30261102_0 by implement-ae58-w20; no client ran. Kuluu has no such check (implement-ae58-w24)",
    "chart": "docs/charts/trust-emote-race-files.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The case was read and not tried in either client"
+   ]
   },
   {
    "family": "trust",
@@ -266,7 +269,10 @@
    "basis": "Static read of game 30261102_0 by implement-ae58-w20; no client ran. Kuluu plays a local em0N clip for a non-trust NPC and never loads files 57305 or 57241",
    "chart": "docs/charts/trust-emote-race-files.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The alter egos without a race and the shared NPC files were read and not tried"
+   ]
   }
  ]
 }

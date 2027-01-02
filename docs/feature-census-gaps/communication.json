@@ -1215,7 +1215,11 @@
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "unknown",
+   "chart_unknowns": [
+    "No seated performer was run in either client",
+    "How long each change of pose stops an emote"
+   ]
   },
   {
    "family": "communication",
@@ -1227,7 +1231,11 @@
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No performer in these states was run in either client",
+    "An engaged alter ego with an idle performer was not observed"
+   ]
   },
   {
    "family": "communication",
@@ -1239,7 +1247,12 @@
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "Whether the event list bit covers the own character in each event",
+    "How long each change of pose stops an emote",
+    "Whether the emot routine shows anything on a pet without an emote file"
+   ]
   }
  ]
 }

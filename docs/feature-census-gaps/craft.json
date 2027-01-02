@@ -1362,7 +1362,8 @@
    "scorecard_rows": [
     "craft: Fishing fight: the fight song (129, or 136 for flag bit 0) plays while the fish is hooked and the zone song returns at the release",
     "craft: Fishing fight: bite cue (effect 0x389 on the player, sound 41014) for 0x115 flag bit 1"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "craft",

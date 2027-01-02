@@ -1793,7 +1793,7 @@
   {
    "family": "combat",
    "scenario": "Flinch clip of a moving player or monster, and of a victim whose model lacks the picked clip",
-   "feature_id": "combat.flinch-clip-of-a-moving-player-or-monste-fabed6",
+   "feature_id": "combat.flinch-clip-of-a-running-other-player-th-3de68b",
    "state": "scored 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.7.4",
@@ -1804,12 +1804,18 @@
     "whether a walking player-race NPC with default motion files reaches its base file"
    ],
    "chart_game": "30261102_0",
-   "chart_kuluu": "matches",
+   "chart_kuluu": "same",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "confidence": "exists"
+   "confidence": "exists",
+   "chart_held": true,
+   "scorecard_rows": [
+    "combat: Flinch clip of a moving own player and a chasing monster",
+    "combat: Flinch clip of a running other player that is hit",
+    "combat: Flinch clip of a victim whose model lacks the picked clip family"
+   ]
   },
   {
    "family": "combat",
@@ -1825,12 +1831,16 @@
     "no authored 1 or 2 stage was run"
    ],
    "chart_game": "30261102_0",
-   "chart_kuluu": "matches",
+   "chart_kuluu": "same",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "confidence": "exists"
+   "confidence": "exists",
+   "chart_held": true,
+   "scorecard_rows": [
+    "combat: Flinch clip of a hit that authors the side, against the attacker's bearing"
+   ]
   },
   {
    "family": "combat",
@@ -1846,12 +1856,16 @@
     "no moving guard or parry was seen"
    ],
    "chart_game": "30261102_0",
-   "chart_kuluu": "matches",
+   "chart_kuluu": "same",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "provider": "xi-trial"
    },
-   "confidence": "exists"
+   "confidence": "exists",
+   "chart_held": true,
+   "scorecard_rows": [
+    "combat: Guard and parry clip while the defender stands and moves"
+   ]
   },
   {
    "family": "combat",
