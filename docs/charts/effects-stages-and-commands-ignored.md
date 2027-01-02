@@ -479,7 +479,10 @@ These stages set one value of the routine's actor. The value stays until another
 ### Body size (stage `0x99`)
 
 - The float at `+8` replaces the size class of the actor on all three axes. The event size command writes the same value.
-- A value of -1 removes it. All 7 files set it in `init`, so Kuluu reads it when it loads the model.
+- A value of -1 removes it. All 7 files set it in `init`: monster models 471 to 475, 760 and 2179.
+- None of the 7 files has a body. Their `init` names one by look stages (`0x8D` to `0x96`) or by a model id (`0x98`).
+  The actor keeps the size with that body: the name of model 471 stands 1.25 times as high as without it (observed in the reference).
+- So Kuluu reads the size when it picks the body for such a file. Model 760 also sets stage `0x9A`, which Kuluu reads at the same point.
 
 ### Death routine (stage `0xAC`)
 

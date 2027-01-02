@@ -54,7 +54,9 @@ fn app(with_window: bool) -> App {
             .add_systems(
                 Update,
                 (
-                    update_key_item_window.before(MenuListSet),
+                    (update_key_item_window, page::draw)
+                        .chain()
+                        .before(MenuListSet),
                     style_key_item_rows
                         .after(update_key_item_window)
                         .before(MenuListSet),
@@ -253,12 +255,7 @@ fn slot_nodes(app: &mut App) -> Vec<(usize, Val, Val)> {
 }
 
 #[test]
-fn detail_text_uses_the_plain_menu_pitch() {
-    let mut app = examining(MenuKind::KeyItemDetail { id: 1 });
-    for (_, height, _) in slot_nodes(&mut app) {
-        assert_eq!(height, menu_list::ROW_HEIGHT.val());
-    }
-    // The examine answers stand further apart than the list rows.
+fn the_examine_answers_stand_further_apart_than_the_rows() {
     let mut app = examining(MenuKind::KeyItemExamine { id: 1 });
     for (_, height, _) in slot_nodes(&mut app) {
         assert_eq!(height, EXAMINE_ROW_HEIGHT.val());
@@ -416,11 +413,23 @@ fn every_page_takes_the_list_text_and_tints_the_cursor_row() {
 }
 
 #[test]
-fn the_detail_shows_the_name_and_description_in_the_window() {
+fn the_detail_shows_the_page_in_place_of_the_list() {
+    fn displays(app: &mut App) -> (Display, Display) {
+        let world = app.world_mut();
+        let list = world
+            .query_filtered::<&Node, With<KeyItemWindowList>>()
+            .single(world);
+        let list = list.expect("one list").display;
+        let mut page = world.query_filtered::<&Node, With<KeyItemPage>>();
+        (list, page.single(world).expect("one page").display)
+    }
     let mut app = examining(MenuKind::KeyItemDetail { id: 1 });
-    let rows = shown::<KeyItemWindowList>(&mut app);
-    assert_eq!(rows[0].label, format!("{} Zeruhn Report", "\u{2022}"));
+    assert_eq!(displays(&mut app), (Display::None, Display::Flex));
+    let rows = shown::<page::PageName>(&mut app);
+    assert_eq!(rows[0].label, "Zeruhn Report");
     assert_eq!(cursor(&rows), None);
+    open(&mut app, &[(MenuKind::KeyItemCategories, 0)]);
+    assert_eq!(displays(&mut app), (Display::Flex, Display::None));
 }
 
 #[test]

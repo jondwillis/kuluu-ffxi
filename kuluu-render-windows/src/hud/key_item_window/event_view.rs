@@ -5,26 +5,20 @@
 
 use bevy::prelude::*;
 use kuluu_render_core::cutscene_mode::CutsceneMode;
-use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::hud_hide::HudHideExempt;
-use kuluu_render_ui::input_mode::MenuKind;
 
-use super::{list_labels, KeyItemDescriptions, PAGE_ROWS};
+use super::page::{self, KeyItemPage};
+use super::PAGE_ROWS;
 use crate::hud::chrome;
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::menu_list::{self, MenuList, MenuListRow, RowText, FRAME_PADDING};
-use crate::hud::style;
+use crate::hud::menu_list::FRAME_PADDING;
 
 #[derive(Component)]
 pub(super) struct EventKeyItemWindow;
 
-#[derive(Component)]
-pub(super) struct EventKeyItemText;
-
 pub(super) fn spawn_event_key_item(mut commands: Commands) {
     let (mut node, fill, border) = chrome::menu_frame();
     node.display = Display::None;
-    node.min_width = style::space::PANEL_WIDTH.times(3.25).val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
     node.min_height = super::window_min_height(PAGE_ROWS);
     commands
@@ -38,65 +32,38 @@ pub(super) fn spawn_event_key_item(mut commands: Commands) {
             border,
             GlobalZIndex(crate::hud::item_ui::WINDOW_Z),
         ))
-        .with_children(|window| {
-            window
-                .spawn((
-                    EventKeyItemText,
-                    MenuList::default(),
-                    RowText::List,
-                    Node {
-                        flex_direction: FlexDirection::Column,
-                        flex_grow: 1.0,
-                        ..default()
-                    },
-                ))
-                .with_children(|list| {
-                    menu_list::spawn_slots_in(list, RowText::List, PAGE_ROWS, |row, _| {
-                        row.entry::<Node>()
-                            .and_modify(|mut node| node.height = menu_list::ROW_HEIGHT.val());
-                    });
-                });
-        });
+        .with_children(page::spawn);
 }
 
 pub(super) fn update_event_key_item(
     mode: Option<Res<CutsceneMode>>,
-    scene: Res<SceneState>,
-    texts: Option<Res<KeyItemDescriptions>>,
-    mut windows: Query<&mut Node, With<EventKeyItemWindow>>,
-    mut lists: Query<&mut MenuList, With<EventKeyItemText>>,
+    mut windows: Query<(&mut Node, &Children), With<EventKeyItemWindow>>,
+    mut pages: Query<&mut KeyItemPage>,
 ) {
-    let (Ok(mut window), Ok(mut list)) = (windows.single_mut(), lists.single_mut()) else {
-        return;
-    };
     let shown = mode.and_then(|mode| mode.key_item_view);
     let display = if shown.is_some() {
         Display::Flex
     } else {
         Display::None
     };
-    if window.display != display {
-        window.display = display;
+    for (mut window, children) in &mut windows {
+        if window.display != display {
+            window.display = display;
+        }
+        for child in children.iter() {
+            if let Ok(mut page) = pages.get_mut(child) {
+                page.set_if_neq(KeyItemPage(shown));
+            }
+        }
     }
-    let rows = shown.map_or_else(Vec::new, |id| {
-        list_labels(
-            MenuKind::KeyItemDetail { id },
-            &scene.snapshot,
-            texts.as_deref(),
-        )
-    });
-    list.set_if_neq(MenuList {
-        rows: rows.iter().take(PAGE_ROWS).map(MenuListRow::new).collect(),
-        ..default()
-    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::hud::menu_list::probe;
+    use crate::hud::menu_list::{self, probe};
 
-    fn view(app: &mut App) -> (Display, Vec<String>) {
+    fn view(app: &mut App) -> (Display, Vec<String>, String) {
         app.update();
         let world = app.world_mut();
         let display = world
@@ -104,27 +71,48 @@ mod tests {
             .single(world)
             .expect("one window")
             .display;
-        let list = world
-            .query_filtered::<Entity, With<EventKeyItemText>>()
+        let name = world
+            .query_filtered::<Entity, With<page::PageName>>()
             .single(world)
-            .expect("one list");
-        let rows = probe::shown(app.world(), list);
-        (display, rows.into_iter().map(|row| row.label).collect())
+            .expect("one name");
+        let description = world
+            .query_filtered::<&Text, With<page::PageDescription>>()
+            .single(world)
+            .expect("one description")
+            .0
+            .clone();
+        let rows = probe::shown(app.world(), name);
+        let names = rows.into_iter().map(|row| row.label).collect();
+        (display, names, description)
     }
 
     #[test]
     fn the_event_shows_changes_and_closes_the_key_item_page() {
+        let entry = ffxi_dat::KeyItemText {
+            category: 1,
+            section: None,
+            name: "weathered Haverton hat".into(),
+            plural: String::new(),
+            description: vec![String::new(), "A long-brimmed hat.".into()],
+        };
+        let table = ffxi_dat::KeyItemTextTable::from_entries([(2842, entry)].into());
         let mut app = App::new();
-        app.init_resource::<SceneState>()
-            .init_resource::<CutsceneMode>()
+        app.init_resource::<CutsceneMode>()
+            .insert_resource(crate::hud::key_item_detail::KeyItemDescriptions(table))
             .add_systems(Startup, spawn_event_key_item)
-            .add_systems(Update, update_event_key_item.before(menu_list::MenuListSet));
+            .add_systems(
+                Update,
+                (update_event_key_item, page::draw)
+                    .chain()
+                    .before(menu_list::MenuListSet),
+            );
         probe::add_draw(&mut app);
         assert_eq!(view(&mut app).0, Display::None);
-        app.world_mut().resource_mut::<CutsceneMode>().key_item_view = Some(1);
-        let (display, rows) = view(&mut app);
+        app.world_mut().resource_mut::<CutsceneMode>().key_item_view = Some(2842);
+        let (display, names, description) = view(&mut app);
         assert_eq!(display, Display::Flex);
-        assert_eq!(rows[0], "\u{2022} Zeruhn Report");
+        assert_eq!(names, ["Weathered Haverton hat"]);
+        assert_eq!(description, "\nA long-brimmed hat.");
         app.world_mut().resource_mut::<CutsceneMode>().end();
         assert_eq!(view(&mut app).0, Display::None, "the event end closes it");
     }
@@ -134,13 +122,12 @@ mod tests {
         use crate::hud::row_budget_probe::{app, assert_fixed, cases};
         for (window, scale) in cases() {
             let mut laid = app(window, scale);
-            laid.init_resource::<SceneState>()
-                .insert_resource(CutsceneMode {
-                    key_item_view: Some(1),
-                    ..default()
-                })
-                .add_systems(Startup, spawn_event_key_item)
-                .add_systems(Update, update_event_key_item);
+            laid.insert_resource(CutsceneMode {
+                key_item_view: Some(1),
+                ..default()
+            })
+            .add_systems(Startup, spawn_event_key_item)
+            .add_systems(Update, (update_event_key_item, page::draw).chain());
             let case = format!("{window} x{scale}");
             assert_fixed::<EventKeyItemWindow>(&mut laid, window, scale, Some(2.0), &case);
         }

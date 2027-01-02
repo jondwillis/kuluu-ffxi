@@ -8,17 +8,13 @@ use ffxi_dat::scheduler::{BodyStage, StageKind};
 use kuluu_render_actors::body_scene_shift::BodySceneShift;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
 use kuluu_render_actors::lock_target_anchor::{CameraPoint, LockPoint};
+pub use kuluu_render_actors::look_resolver::AutoRunStartsOff;
 use kuluu_render_actors::model_slot_visibility::RestingWeapons;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::nameplate_locator::{AnchorLift, MarkerPoint};
 use kuluu_snapshot::EntityLook;
 
 use super::{skeleton_race_byte, ActiveSchedulers, SchedulerStageEvent};
-
-/// Marks a tracked actor whose model load and return from hiding start no auto-run generator.
-/// Its routines still start them. It stays over a model change and goes with the actor.
-#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct AutoRunStartsOff;
 
 /// Marks a tracked actor whose next death runs `1ead` in place of `dead`.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -149,7 +145,7 @@ pub fn apply_body_stages(
             BodyStage::Race(race) => {
                 actor.try_insert(BodyRace(race));
             }
-            // The model load reads the size from `init`, the only routine that sets it.
+            // The model dispatch reads the size from `init`, the only routine that sets it.
             BodyStage::Size(_) => {}
         }
     }
