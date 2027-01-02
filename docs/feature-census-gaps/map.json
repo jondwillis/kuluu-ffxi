@@ -708,6 +708,16 @@
     "The chart names no open point for this rule; the rule is a static read."
    ],
    "chart_kuluu": "same"
+  },
+  {
+   "family": "map",
+   "scenario": "Gamepad sticks while a map marker is being placed, and whether the right stick's zoom rate follows its deflection",
+   "feature_id": "map.gamepad-sticks-while-a-map-marker-is-bei-6cc953",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-rvly",
+   "basis": "Not observed in the reference (kuluu-next-rvly.72). Kuluu: the left stick does nothing during placement, the right stick zooms wherever the zoom keys do, and the rate follows the deflection.",
+   "reachability": "Reference virtual-gamepad build (build/reference-vpad-4cb22de1), zone 100, Map > Markers > place a marker; half and full deflection of the right stick."
   }
  ]
 }
