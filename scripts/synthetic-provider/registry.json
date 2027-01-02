@@ -32474,6 +32474,47 @@
       },
       "limits": "Client response only. The server keeps its own look for the actor and can send it again (zone-in, or a c2s 0x016 request).",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "emote-0x05a-alter-ego",
+      "kind": "packet-injection",
+      "census_gaps": [],
+      "owner_bead": "kuluu-next-dwfc.38",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x05A",
+        "name": "GP_SERV_COMMAND_MOTIONMES (/cheer naming one alter ego)",
+        "size": 56,
+        "fields": [
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "MesNum",
+            "value": 12
+          },
+          {
+            "offset": 22,
+            "type": "u8",
+            "name": "Mode (2 = motion only)",
+            "value": 2
+          }
+        ]
+      },
+      "layout_source": "vendor/server/src/map/packets/s2c/0x05a_motionmes.h; handler read at f_100a06e0 of game 30261102_0 (docs/charts/config-options-without-effect.md#alter-ego-emotes).",
+      "values_note": "Render the live ids: u32 at 4 caster, 8 target (0 untargeted), u16 at 12 caster index, 14 target index, u32 at 24 alter ego id, u16 at 44 alter ego index.",
+      "staging": {
+        "zone": 230,
+        "note": "One character with a trust called beside it."
+      },
+      "sql_staging": [
+        "UPDATE mob_pools SET modelid=0x01000002D610D620D630D640D650676100700080 WHERE poolid=5896"
+      ],
+      "limits": "LSB sends the five alter ego entries as zero. LSB draws every trust with a fixed NPC model, which has no emote motion in either client; sql_staging gives the Shantotto trust an equipped look so that it has one.",
+      "trial_commands": [
+        "synthetic_provider.py local N render emote-0x05a-alter-ego --set 4:u32=<player id> --set 12:u16=<player index> --set 24:u32=<trust id> --set 44:u16=<trust index>"
+      ],
+      "expected_reference": "The player and the named alter ego play the emote while linked; only the player after /emotetrust.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [

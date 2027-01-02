@@ -6,8 +6,7 @@ use super::*;
 /// TarUniqueNo u32 @4 (0 = untargeted), CasActIndex u16 @8, TarActIndex u16 @10,
 /// MesNum u16 @12 (emote id; job emotes 74..=95), Param u16 @14, unknown14 u16
 /// @16, Mode u8 @18, pad @19, FaithUniqueNo[5] u32 @20, FaithActIndex[5] u16
-/// @40, pad u16 @50. The Faith arrays are /emotefaith trust replication ids —
-/// decoded but unused until trusts exist.
+/// @40, pad u16 @50. The Faith arrays name the alter egos that play the emote too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MotionMes {
     pub cas_unique_no: u32,
