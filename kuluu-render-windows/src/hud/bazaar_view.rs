@@ -123,12 +123,13 @@ impl BazaarScreenState {
         }
     }
 
+    /// Moves the cursor `dy` rows, stopping at both ends
+    /// (docs/charts/ui-menus-cursor-ends.md).
     pub fn move_cursor(&mut self, dy: i32, len: usize) {
         if len == 0 {
             return;
         }
-        let n = len as i32;
-        self.cursor = (self.cursor as i32 + dy).rem_euclid(n) as usize;
+        self.cursor = self.cursor.saturating_add_signed(dy as isize).min(len - 1);
         self.follow(len);
     }
 
@@ -843,13 +844,15 @@ mod tests {
     }
 
     #[test]
-    fn cursor_wraps_and_clamps_to_a_shrinking_list() {
+    fn cursor_stops_at_both_ends_and_follows_a_shrinking_list() {
         let mut s = BazaarScreenState::default();
         s.move_cursor(-1, 3);
-        assert_eq!(s.cursor, 2, "up from the top wraps to the end");
+        assert_eq!(s.cursor, 0, "up from the top");
         s.move_cursor(1, 3);
-        assert_eq!(s.cursor, 0);
+        assert_eq!(s.cursor, 1);
         s.cursor = 2;
+        s.move_cursor(1, 3);
+        assert_eq!(s.cursor, 2, "down from the last row");
         s.clamp(1);
         assert_eq!(s.cursor, 0, "a sold-out list pulls the cursor back");
     }

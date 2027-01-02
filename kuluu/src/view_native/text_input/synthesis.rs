@@ -747,8 +747,10 @@ fn grid_keys(
 /// One key in the History window's Options box, for the recipe at `cursor` of the list.
 fn press_history_options(screen: &mut SynthesisScreen, cursor: usize, row: usize, nav: NavKey) {
     match nav {
-        NavKey::Up => screen.history_options = Some(row.saturating_sub(1)),
-        NavKey::Down => screen.history_options = Some((row + 1).min(OPTION_ROWS.len() - 1)),
+        NavKey::Up => {
+            screen.history_options = Some((row + OPTION_ROWS.len() - 1) % OPTION_ROWS.len());
+        }
+        NavKey::Down => screen.history_options = Some((row + 1) % OPTION_ROWS.len()),
         NavKey::Left | NavKey::Right => {}
         NavKey::Cancel => screen.close_history_options(),
         NavKey::Confirm => {
@@ -1523,6 +1525,10 @@ mod tests {
             Some(1),
             "the box keeps its row"
         );
+        press(&mut app, Key::ArrowDown);
+        assert_eq!(screen(&app).history_options, Some(0), "down wraps");
+        press(&mut app, Key::ArrowUp);
+        assert_eq!(screen(&app).history_options, Some(1), "up wraps");
         press(&mut app, Key::Enter);
         assert!(!screen(&app).history[0].favorite);
         assert_eq!(page_now(&app), Some(SynthesisPage::History));

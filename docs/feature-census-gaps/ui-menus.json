@@ -304,6 +304,51 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.28",
    "basis": "Static read of game 30261102_0 (docs/charts/chat-client-side-lines.md on branch implement-2d89-s86); Kuluu has none of them. No client ran."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Command menus at the first and last row: Region Info, Unity, Monstrosity, Mode Switch, the Link menu and the Options boxes of Edit Macros and Synthesis History wrap",
+   "feature_id": "ui-menus.command-menus-at-the-first-and-last-row-310288",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: the entry links of region, ut_menu, mp_pmode, merit3, charlnk, mcrbedit, mcrledit and cmbhwin wrap. Kuluu stopped; changed, no trial."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Lists at the first and last row: the Wide Scan list, another player's bazaar, the Blacklist and a game master's question stop",
+   "feature_id": "ui-menus.lists-at-the-first-and-last-row-the-wide-539b97",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: scroll list handler 0x101f8280 and gmtell 0x1014fb20 stop. Kuluu wrapped; changed, no trial."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Equipment grid and equipment set grid: each edge stops the cursor",
+   "feature_id": "ui-menus.equipment-grid-and-equipment-set-grid-ea-86e3e0",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: the entry links of equip and mcresed end at each edge and the handlers have no key code. Kuluu wrapped; changed, no trial."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Check window grid: a line wraps, a column leads to View Wares or stops, and the button leads to the first column",
+   "feature_id": "ui-menus.check-window-grid-a-line-wraps-a-column-54f077",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: entry links of inspect. Kuluu wrapped each column and went back to the slot it left; changed, no trial."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Magic, ability, emote, mount, Key Items, quest and mission lists: a held arrow stops at the ends, a new press wraps",
+   "feature_id": "ui-menus.magic-ability-emote-mount-key-items-ques-bdaf74",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: catalogue list 0x10223760 keeps the direction until the key is up. Kuluu wraps while held. Not changed: the repeat flag of a key does not reach the menu step (handle_menu_key, provider_menu navigate)."
   }
  ]
 }
