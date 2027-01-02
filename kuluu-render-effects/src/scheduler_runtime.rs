@@ -2409,7 +2409,7 @@ pub fn dispatch_motion_stages(
         let Ok(children) = q_children.get(ev.actor) else {
             continue;
         };
-        // A non-PC actor with a non-zero spawn stance plays a routine's Motion stage without the
+        // A non-PC actor in stance 1 plays a routine's Motion stage without the
         // waist role (docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json). The work
         // routine fills all three roles
         // (docs/guild-npc-work-animation-paired-implement-d433-w225-20261227.json).
@@ -6423,9 +6423,10 @@ impl EmoteRoutines {
         emote_id: u16,
         param: u16,
         weapons: ffxi_vocab::emote_anim::PerformerWeapons,
+        posture: ffxi_vocab::emote_anim::EmotePosture,
     ) -> Option<Self> {
         let (file_offset, routine) =
-            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, weapons)?;
+            ffxi_vocab::emote_anim::emote_routine_in_posture(emote_id, param, weapons, posture)?;
         let motion_key =
             ffxi_vocab::emote_anim::emote_routine(emote_id, param).map_or(routine, |(_, key)| key);
         Some(Self {
@@ -6434,6 +6435,35 @@ impl EmoteRoutines {
             motion_key,
         })
     }
+}
+
+/// How an actor with this status byte holds itself for an emote, or `None` for a status that
+/// stops its own emote: engaged, defeated, resting, mounted, fishing, crafting and every other
+/// one but the event status (docs/charts/emote-blocking-states.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn emote_posture(status: u8) -> Option<ffxi_vocab::emote_anim::EmotePosture> {
+    use ffxi_proto::decode::animation;
+    use ffxi_vocab::emote_anim::EmotePosture;
+    match status {
+        animation::NONE | animation::EVENT => Some(EmotePosture::Standing),
+        animation::SIT => Some(EmotePosture::Ground),
+        status => animation::chair_index(status).map(|_| EmotePosture::Chair),
+    }
+}
+
+/// Whether a server emote of `id` starts any motion, its alter egos' included. The client asks
+/// this of the performer alone. It needs a body with an equipped look and no costume, in a status
+/// that [`emote_posture`] admits. An actor that the snapshot does not hold passes.
+#[cfg(not(target_arch = "wasm32"))]
+fn performer_may_emote(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
+    let wears_look = snap.entities.iter().find(|e| e.id == id).is_none_or(|e| {
+        e.costume.is_none()
+            && matches!(
+                e.look,
+                None | Some(kuluu_snapshot::EntityLook::Equipped { .. })
+            )
+    });
+    wears_look && server_animation(snap, id).is_none_or(|status| emote_posture(status).is_some())
 }
 
 /// The alter egos named by an emote packet that play its emote. The reference passes over an actor
@@ -6463,6 +6493,51 @@ fn linked_alter_egos<'a>(
         })
 }
 
+/// The pet that plays the standing emote of `performer`: the actor at the performer's pet
+/// index, for a performer that is no alter ego, an emote that is no job emote and no /aim, and
+/// outside an event (docs/charts/emote-blocking-states.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn emote_pet(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    performer: u32,
+    emote_id: u16,
+    event_runs: bool,
+) -> Option<u32> {
+    const PET_ACT_INDICES: std::ops::Range<u16> = 0x700..0x900;
+    use ffxi_proto::decode::animation;
+
+    let standing = server_animation(snap, performer)
+        .and_then(emote_posture)
+        .unwrap_or_default()
+        == ffxi_vocab::emote_anim::EmotePosture::Standing;
+    if !standing
+        || event_runs
+        || emote_id == ffxi_vocab::emote_anim::AIM
+        || ffxi_vocab::emote_anim::job_of_emote(emote_id).is_some()
+        || snap.self_server_status == animation::EVENT
+    {
+        return None;
+    }
+    let entity = snap.entities.iter().find(|e| e.id == performer);
+    if entity.is_some_and(|e| e.char_flags.trust) {
+        return None;
+    }
+    let own_pet = snap
+        .self_pet_targid
+        .filter(|_| snap.self_char_id == Some(performer));
+    let pet_index = own_pet.or_else(|| {
+        let owner = entity?.act_index;
+        snap.entity_masters
+            .iter()
+            .find(|held| held.master_act_index == owner)
+            .map(|held| held.act_index)
+    })?;
+    PET_ACT_INDICES
+        .contains(&pet_index)
+        .then(|| snap.entities.iter().find(|e| e.act_index == pet_index))?
+        .map(|pet| pet.id)
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_entity_emoted(
     events: Res<kuluu_render_core::snapshot::EventLog>,
@@ -6480,6 +6555,7 @@ pub fn dispatch_entity_emoted(
     mut last_seen: Local<u64>,
     link: Option<Res<AlterEgoEmoteLink>>,
     state: Option<Res<kuluu_render_core::snapshot::SceneState>>,
+    event_cast: Option<Res<kuluu_render_actors::event_other_pcs::EventOtherPcHide>>,
 ) {
     use ffxi_proto::map::emote;
 
@@ -6505,26 +6581,73 @@ pub fn dispatch_entity_emoted(
         if mode == emote::mode::TEXT {
             continue;
         }
+        // The gate is the emote packet's own. An event's emote opcode does not pass it.
+        if event_actor.is_none() {
+            let held_by_status = state
+                .as_deref()
+                .is_some_and(|state| !performer_may_emote(&state.snapshot, actor_id));
+            let in_event_cast = event_cast
+                .as_deref()
+                .is_some_and(|cast| cast.participates(actor_id))
+                || state.as_deref().is_some_and(|state| {
+                    state.snapshot.event_actor_flags_of(actor_id).deferred_task
+                });
+            let changes_pose = tracked
+                .by_id
+                .get(&actor_id)
+                .and_then(|&entity| q_children.get(entity).ok())
+                .is_some_and(|children| {
+                    children
+                        .iter()
+                        .filter_map(|child| q_actors.get(child).ok())
+                        .any(|actor| actor.changes_pose())
+                });
+            if held_by_status || in_event_cast || changes_pose {
+                continue;
+            }
+        }
         // An untargeted emote targets its performer. The White Mage job emote attaches its
         // bandage generators to the target actor.
         let target_id = if target_id == 0 { actor_id } else { target_id };
         let linked = link.as_ref().is_none_or(|link| link.0);
         let named = linked_alter_egos(emote_id, alter_egos, linked, state.as_deref());
-        for (actor_id, event_actor) in
-            std::iter::once((actor_id, event_actor)).chain(named.map(|id| (id, None)))
+        let performer = actor_id;
+        let pet = state
+            .as_deref()
+            .filter(|_| event_actor.is_none())
+            .and_then(|state| {
+                let event_runs = event_cast.as_deref().is_some_and(|cast| cast.in_event());
+                emote_pet(&state.snapshot, performer, emote_id, event_runs)
+            });
+        for (actor_id, event_actor, is_pet) in std::iter::once((actor_id, event_actor, false))
+            .chain(named.map(|id| (id, None, false)))
+            .chain(pet.map(|id| (id, None, true)))
         {
             let actor_entity = tracked.by_id.get(&actor_id).copied();
-            let weapons = actor_entity.map_or_else(Default::default, |entity| {
+            // The pet takes the emote file and routine of its master.
+            let weapon_owner = if is_pet {
+                tracked.by_id.get(&performer).copied()
+            } else {
+                actor_entity
+            };
+            let weapons = weapon_owner.map_or_else(Default::default, |entity| {
                 ffxi_vocab::emote_anim::PerformerWeapons {
                     main_motion: main_weapon_motion_index(entity, &q_look, &q_children, &q_actors),
                     ranged_range_byte: ranged_range_byte(entity, &q_children, &q_actors),
                 }
             });
+            // An engaged alter ego of an idle performer plays the standing emote.
+            let posture = state
+                .as_deref()
+                .filter(|_| event_actor.is_none() && !is_pet)
+                .and_then(|state| server_animation(&state.snapshot, actor_id))
+                .and_then(emote_posture)
+                .unwrap_or_default();
             let Some(EmoteRoutines {
                 file_offset,
                 routine,
                 motion_key,
-            }) = EmoteRoutines::resolve(emote_id, param, weapons)
+            }) = EmoteRoutines::resolve(emote_id, param, weapons, posture)
             else {
                 continue;
             };
@@ -6550,12 +6673,16 @@ pub fn dispatch_entity_emoted(
                     .iter()
                     .any(|e| e.id == actor_id && e.char_flags.trust)
             });
-            let race = look.and_then(|look| {
+            let race = look.filter(|_| !is_pet).and_then(|look| {
                 body_stage::emote_race(look, q_race.get(actor_entity).ok(), trust)
             });
+            let shared_base = look
+                .filter(|_| race.is_none() && event_actor.is_none())
+                .and_then(body_stage::shared_emote_base);
             // An alter ego with a model look and no race plays nothing, whatever clips its
             // model holds (docs/charts/trust-emote-race-files.md).
             if race.is_none()
+                && shared_base.is_none()
                 && trust
                 && matches!(look, Some(kuluu_snapshot::EntityLook::Standard { .. }))
             {
@@ -6563,15 +6690,21 @@ pub fn dispatch_entity_emoted(
                 continue;
             }
 
-            if let Some(race) = race {
-                let base = dll
-                    .as_ref()
-                    .and_then(|d| d.0.as_deref())
-                    .and_then(|d| d.base_emote_index(race));
+            if race.is_some() || shared_base.is_some() {
+                let base = match race {
+                    Some(race) => dll
+                        .as_ref()
+                        .and_then(|d| d.0.as_deref())
+                        .and_then(|d| d.base_emote_index(race))
+                        .map(|base| base as u32),
+                    None => shared_base,
+                };
                 if let Some(base) = base {
-                    let file_id = base as u32 + file_offset;
-                    let waist =
-                        actor_waist_byte(actor_entity, &q_children, &q_actors.as_readonly());
+                    let file_id = base + file_offset;
+                    // A shared file has no waist file.
+                    let waist = race.map_or(0, |_| {
+                        actor_waist_byte(actor_entity, &q_children, &q_actors.as_readonly())
+                    });
                     let keyed = |file_id| match ffxi_vocab::emote_anim::job_of_emote(emote_id) {
                         Some(job) => job_emote_key(file_id, job),
                         None => file_id,
@@ -6620,6 +6753,10 @@ pub fn dispatch_entity_emoted(
                 }
             }
 
+            // A pet without a shared file plays nothing.
+            if is_pet {
+                continue;
+            }
             // The local clip has no end the scheduler can see.
             play_local_emote_clip(&routine, actor_entity, &q_children, &mut q_actors);
             report_now(&mut motion_done);
@@ -8777,6 +8914,181 @@ mod tests {
         assert!(named(ffxi_vocab::emote_anim::AIM, true).is_empty());
     }
 
+    /// The status of the performer alone stops an emote packet, and only some statuses do.
+    #[test]
+    fn the_performer_gate_reads_status_and_body() {
+        use ffxi_proto::decode::animation;
+        use ffxi_vocab::emote_anim::EmotePosture;
+        for status in [
+            animation::ATTACK,
+            animation::DEFEATED,
+            animation::DEATH,
+            animation::CHOCOBO,
+            animation::HEALING,
+            animation::SYNTH,
+            animation::RANGED,
+            animation::FISHING_START,
+            animation::MOUNT,
+        ] {
+            assert_eq!(emote_posture(status), None, "status {status}");
+        }
+        for (status, posture) in [
+            (animation::NONE, EmotePosture::Standing),
+            (animation::EVENT, EmotePosture::Standing),
+            (animation::SIT, EmotePosture::Ground),
+            (animation::SITCHAIR_FIRST, EmotePosture::Chair),
+            (animation::SITCHAIR_LAST, EmotePosture::Chair),
+        ] {
+            assert_eq!(emote_posture(status), Some(posture), "status {status}");
+        }
+
+        const SELF: u32 = 1;
+        const OTHER: u32 = 2;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(SELF),
+            ..Default::default()
+        };
+        assert!(performer_may_emote(&snap, SELF));
+        snap.self_server_status = animation::ATTACK;
+        assert!(!performer_may_emote(&snap, SELF));
+        assert!(performer_may_emote(&snap, OTHER), "not in the snapshot");
+
+        let mut other = alter_ego(OTHER, animation::NONE);
+        other.char_flags.trust = false;
+        snap.entities.push(other);
+        assert!(performer_may_emote(&snap, OTHER));
+        snap.entities[0].animation = animation::HEALING;
+        assert!(!performer_may_emote(&snap, OTHER));
+        snap.entities[0].animation = animation::NONE;
+        snap.entities[0].costume = Some(300);
+        assert!(!performer_may_emote(&snap, OTHER), "costume");
+        snap.entities[0].costume = None;
+        snap.entities[0].look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 300 });
+        assert!(!performer_may_emote(&snap, OTHER), "model look");
+    }
+
+    #[test]
+    fn only_some_npc_models_share_emote_files() {
+        use kuluu_snapshot::EntityLook;
+        let standard = |modelid| body_stage::shared_emote_base(&EntityLook::Standard { modelid });
+        let automaton =
+            |modelid| body_stage::shared_emote_base(&EntityLook::InitializedAppearance { modelid });
+        assert_eq!(standard(24), Some(57_305));
+        assert_eq!(standard(1977), None);
+        for modelid in [1976, 1995, 2003, 2010] {
+            assert_eq!(automaton(modelid), Some(57_241), "model {modelid}");
+        }
+        for modelid in [24, 1975, 1996, 2002, 2011] {
+            assert_eq!(automaton(modelid), None, "model {modelid}");
+        }
+    }
+
+    /// The pet of a standing performer takes the emote. Pose changes and the cast of a running
+    /// event stop the packet's motion, and a job emote, /aim, a seat or an alter ego give no pet.
+    #[test]
+    fn the_pet_of_a_standing_performer_plays_its_shared_emote_file() {
+        use ffxi_proto::decode::animation;
+        use ffxi_vocab::emote_anim::{AIM, JOB_FIRST};
+        const PLAYER: u32 = 1;
+        const PET: u32 = 2;
+        const PLAYER_INDEX: u16 = 0x401;
+        const PET_INDEX: u16 = 0x701;
+        const CHEER: u16 = 12;
+        const AUTOMATON_CHEER_FILE: u32 = 57_242;
+
+        let mut state = kuluu_render_core::snapshot::SceneState::default();
+        let mut player = alter_ego(PLAYER, animation::NONE);
+        player.act_index = PLAYER_INDEX;
+        player.char_flags.trust = false;
+        let mut pet = alter_ego(PET, animation::NONE);
+        pet.act_index = PET_INDEX;
+        pet.char_flags.trust = false;
+        state.snapshot.entities = vec![player, pet];
+        state.snapshot.entity_masters = vec![kuluu_snapshot::EntityMaster {
+            act_index: PET_INDEX,
+            master_act_index: PLAYER_INDEX,
+        }];
+
+        let snap = &mut state.snapshot;
+        assert_eq!(emote_pet(snap, PLAYER, CHEER, false), Some(PET));
+        assert_eq!(emote_pet(snap, PLAYER, CHEER, true), None, "event");
+        assert_eq!(emote_pet(snap, PLAYER, AIM, false), None);
+        assert_eq!(emote_pet(snap, PLAYER, JOB_FIRST, false), None);
+        assert_eq!(
+            emote_pet(snap, PET, CHEER, false),
+            None,
+            "no pet of its own"
+        );
+        snap.entities[0].animation = animation::SIT;
+        assert_eq!(emote_pet(snap, PLAYER, CHEER, false), None, "seated");
+        snap.entities[0].animation = animation::NONE;
+        snap.entities[0].char_flags.trust = true;
+        assert_eq!(emote_pet(snap, PLAYER, CHEER, false), None, "alter ego");
+        snap.entities[0].char_flags.trust = false;
+
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = emote_dispatch_app();
+        app.insert_resource(state);
+        let player = app.world_mut().spawn_empty().id();
+        let pet = app
+            .world_mut()
+            .spawn(kuluu_render_core::components::LookComp(
+                kuluu_snapshot::EntityLook::InitializedAppearance { modelid: 1977 },
+            ))
+            .id();
+        let mut tracked = app
+            .world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>();
+        tracked.by_id.insert(PLAYER, player);
+        tracked.by_id.insert(PET, pet);
+        let body = kuluu_render_actors::ffxi_actor_render::render_actor_with_routines_for_test(
+            PLAYER,
+            HashMap::new(),
+        );
+        let body = app.world_mut().spawn((ChildOf(player), body)).id();
+
+        let cheer = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::EntityEmoted {
+                    actor_id: PLAYER,
+                    target_id: 0,
+                    emote_id: CHEER,
+                    param: 0,
+                    mode: ffxi_proto::map::emote::mode::MOTION,
+                    event_actor: None,
+                    alter_egos: [0; 5],
+                });
+            app.update();
+            std::mem::take(&mut app.world_mut().resource_mut::<ActionDatCache>().pending)
+                .into_iter()
+                .map(|(file_id, _)| file_id)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(cheer(&mut app), [AUTOMATON_CHEER_FILE]);
+
+        let set_pose = |app: &mut App, draws, sits_down| {
+            let mut actor = app
+                .world_mut()
+                .get_mut::<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>(body)
+                .expect("the performer body");
+            kuluu_render_actors::ffxi_actor_render::test_support::set_pose_change_for_test(
+                &mut actor, draws, sits_down,
+            );
+        };
+        set_pose(&mut app, true, false);
+        assert!(cheer(&mut app).is_empty(), "weapon draw");
+        set_pose(&mut app, false, true);
+        assert!(cheer(&mut app).is_empty(), "sitting down");
+        set_pose(&mut app, false, false);
+
+        app.insert_resource(
+            kuluu_render_actors::event_other_pcs::EventOtherPcHide::with_mode(0)
+                .with_participant(PLAYER),
+        );
+        assert!(cheer(&mut app).is_empty(), "in the cast of the event");
+    }
+
     #[derive(Resource, Default)]
     struct CapturedMotionDone(Vec<CutsceneMotionDone>);
 
@@ -8926,6 +9238,19 @@ mod tests {
 
         assert_eq!(cheer(&mut app), [(HUME_MALE_CHEER_FILE, None)]);
 
+        let set_status = |app: &mut App, id: u32, status: u8| {
+            let snap = &mut app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot;
+            if id == PLAYER {
+                snap.self_char_id = Some(PLAYER);
+                snap.self_server_status = status;
+            } else {
+                snap.entities[0].animation = status;
+            }
+        };
+
         app.world_mut()
             .entity_mut(trust)
             .insert(body_stage::BodyRace(8));
@@ -8933,6 +9258,22 @@ mod tests {
             cheer(&mut app),
             [(HUME_MALE_CHEER_FILE, None), (GALKA_CHEER_FILE, None)]
         );
+
+        // An engaged performer stops the alter ego too, and an engaged alter ego alone does not.
+        use ffxi_proto::decode::animation;
+        set_status(&mut app, PLAYER, animation::ATTACK);
+        assert!(cheer(&mut app).is_empty());
+        set_status(&mut app, PLAYER, animation::NONE);
+        set_status(&mut app, TRUST, animation::ATTACK);
+        assert_eq!(
+            cheer(&mut app),
+            [(HUME_MALE_CHEER_FILE, None), (GALKA_CHEER_FILE, None)]
+        );
+        // A seated performer has no cheer, and the alter ego stands.
+        set_status(&mut app, PLAYER, animation::SIT);
+        assert_eq!(cheer(&mut app), [(GALKA_CHEER_FILE, None)]);
+        set_status(&mut app, PLAYER, animation::NONE);
+        set_status(&mut app, TRUST, animation::NONE);
 
         let mut body = kuluu_render_actors::ffxi_actor_render::render_actor_with_routines_for_test(
             TRUST,
@@ -9081,6 +9422,7 @@ mod tests {
                 main_motion: Some(weapon),
                 ..Default::default()
             },
+            Default::default(),
         )
         .expect("hurray resolves");
         assert_eq!(

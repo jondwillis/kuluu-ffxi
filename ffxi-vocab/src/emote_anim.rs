@@ -175,9 +175,63 @@ pub fn emote_routine_with_weapon(
     }
 }
 
+/// How an actor holds itself when an emote reaches it. A seated actor has its own, shorter list
+/// of emote motions.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum EmotePosture {
+    #[default]
+    Standing,
+    /// On the ground, from /sit.
+    Ground,
+    /// On a chair, from /sitchair.
+    Chair,
+}
+
+const GROUND_FILE: u32 = 8;
+const CHAIR_FILE: u32 = 29;
+/// The emote ids that a seated actor has a motion for, in the routine order of its file.
+const SEATED_EMOTES: [u16; 8] = [4, 5, 6, 7, 8, 9, 13, 37];
+
+/// [`emote_routine_with_weapon`] for an actor in `posture`. An emote outside the seated list has
+/// no motion while the actor sits (docs/charts/emote-blocking-states.md).
+pub fn emote_routine_in_posture(
+    emote_id: u16,
+    param: u16,
+    weapons: PerformerWeapons,
+    posture: EmotePosture,
+) -> Option<(u32, [u8; 4])> {
+    let file = match posture {
+        EmotePosture::Standing => return emote_routine_with_weapon(emote_id, param, weapons),
+        EmotePosture::Ground => GROUND_FILE,
+        EmotePosture::Chair => CHAIR_FILE,
+    };
+    let index = SEATED_EMOTES.iter().position(|&id| id == emote_id)?;
+    Some((file, em_routine(index as u16)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_seated_actor_plays_only_the_eight_seated_emotes() {
+        const CHEER: u16 = 12;
+        const BOW: u16 = 1;
+        let seated =
+            |id, posture| emote_routine_in_posture(id, 0, PerformerWeapons::default(), posture);
+        for (posture, file) in [(EmotePosture::Ground, 8), (EmotePosture::Chair, 29)] {
+            assert_eq!(seated(4, posture), Some((file, *b"em00")));
+            assert_eq!(seated(13, posture), Some((file, *b"em06")));
+            assert_eq!(seated(37, posture), Some((file, *b"em07")));
+            for id in [BOW, CHEER, BELL, JOB_FIRST, AIM] {
+                assert_eq!(seated(id, posture), None, "emote {id}");
+            }
+        }
+        assert_eq!(
+            seated(CHEER, EmotePosture::Standing),
+            emote_routine(CHEER, 0)
+        );
+    }
 
     #[test]
     fn event_only_ids_name_the_routines_of_the_client_table() {

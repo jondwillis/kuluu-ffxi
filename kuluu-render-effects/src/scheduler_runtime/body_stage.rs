@@ -78,6 +78,24 @@ pub(super) fn emote_race(
     }
 }
 
+/// The base of the emote files that an actor without a race shares with its kind, or `None`
+/// for an actor whose emotes have no motion: NPC model 24, and the automaton models
+/// (docs/charts/trust-emote-race-files.md).
+pub(super) fn shared_emote_base(look: &EntityLook) -> Option<u32> {
+    const SHARED_NPC_MODEL: u16 = 24;
+    const SHARED_NPC_BASE: u32 = 57_305;
+    const AUTOMATON_BASE: u32 = 57_241;
+    match look {
+        EntityLook::Standard {
+            modelid: SHARED_NPC_MODEL,
+        } => Some(SHARED_NPC_BASE),
+        EntityLook::InitializedAppearance {
+            modelid: 1976..=1995 | 2003..=2010,
+        } => Some(AUTOMATON_BASE),
+        _ => None,
+    }
+}
+
 /// Applies each [`BodyStage`] to the actor of its routine, or to the target of a routine whose
 /// stage names it.
 ///
