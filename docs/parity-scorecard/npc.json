@@ -5766,6 +5766,16 @@
    "bead": "kuluu-next-dwfc.3.65",
    "evidence": "artifacts/survey-29e5/s88/cancelplace_sheet.png; artifacts/survey-29e5/s88/cancelwalk_after_ref.png; artifacts/survey-29e5/s88/cancelwalk_after_kuluu.png",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event-rebuilt actor plays its slot 2 walk and event motion clips (zone 252 !cs 189, Ryoma)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays wlk2 and lau2; Kuluu keeps idl2 while slots 0 and 1 match (wlk0/1, lau0/1, extent 45).",
+   "bead": "kuluu-next-dwfc.42",
+   "evidence": "artifacts/implement-ae58-w44/r-ev189.json, k-ev189.json",
+   "identity": "implement-ae58-w44-1404ed96f"
   }
  ]
 }
