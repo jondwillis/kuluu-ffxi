@@ -304,6 +304,16 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.28",
    "basis": "Static read of game 30261102_0 (docs/charts/chat-client-side-lines.md on branch implement-2d89-s86); Kuluu has none of them. No client ran."
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Cursor at the first and last row of each menu: wrap or stop, and dim rows",
+   "feature_id": "ui-menus.cursor-at-the-first-and-last-row-of-each-bb6e8a",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Kuluu sets wrap or stop page by page. On Merit Points (Categories, Mode Switch) Down on the last row stays there in Kuluu (stage 88, artifacts/implement-2d89/s88/meritlayout/result.txt). The reference rule is charted on branch implement-2d89-w354 (docs/charts/ui-menus-cursor-ends.md), not on the hub.",
+   "reachability": "build/implement-2d89/checks/g628_cursorends.py on the plain pair"
   }
  ]
 }

@@ -2512,6 +2512,24 @@
    "scorecard_rows": [
     "npc: Scene map left drawn after an event: a zone line of that map is walked onto"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC that an event script keeps: a later s2c 0x00E changes its position only",
+   "feature_id": "npc.npc-that-an-event-script-keeps-a-later-s-1e2dad",
+   "state": "charted 2027-01-02",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.3.66",
+   "basis": "Static read, docs/charts/npc-kept-event-actor-update.md. No client ran.",
+   "reachability": "Event that keeps an NPC (find one with the opcode of handler 0x100BB180), then an injected s2c 0x00E with mask 0x07 and a new look on a local server.",
+   "chart": "docs/charts/npc-kept-event-actor-update.md#what-an-update-changes-on-a-kept-actor",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the player sees; no trial was run and no event was named",
+    "Whether a server sends such an update in normal play",
+    "How the mark ends when the script does not release the actor"
+   ],
+   "chart_kuluu": "differs"
   }
  ]
 }

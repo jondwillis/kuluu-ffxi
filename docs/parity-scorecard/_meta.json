@@ -4469,6 +4469,14 @@
    "host": "mini, one pair, no builds",
    "date": "2027-01-01"
   },
+  "implement-ae58-w4-9df2669e4-dirty": {
+    "reference_commit": "4cb22de",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "kuluu_commit": "9df2669e4 plus the uncommitted emote change of worktree implement-ae58-w4",
+    "server": "private local slot, injected s2c 0x05A (synthetic provider, not LSB-produced behaviour)",
+    "date": "2027-01-02"
+  },
   "survey-29e5-w1-9df2669e4": {
     "reference_commit": "4cb22de",
     "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
