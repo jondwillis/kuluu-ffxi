@@ -252,14 +252,17 @@
    "family": "equipment",
    "scenario": "Equipment window: a list that Enter on a slot opens starts at the top of its page and keeps the cursor line",
    "feature_id": "equipment.equipment-window-a-list-that-enter-on-a-78b857",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.36",
    "chart_game": "30261102_0",
    "chart": "docs/charts/ui-menus-equipment-window.md#the-two-orders",
    "chart_kuluu": "same",
    "basis": "Observed in the reference on 2027-01-01 (artifacts/implement-2d89/s87/slotlist/): row 11 becomes row 9 of the first page. Kuluu of stage 87 stays on row 11. Built for the next stage, not yet compiled.",
-   "reachability": "Shared server; more than ten Main items, scroll the list, Escape, then Enter on the same slot."
+   "reachability": "Shared server; more than ten Main items, scroll the list, Escape, then Enter on the same slot.",
+   "scorecard_rows": [
+    "equipment: Equipment window: a slot list that opens a second time starts at the top of its page and keeps the cursor line"
+   ]
   },
   {
    "family": "equipment",

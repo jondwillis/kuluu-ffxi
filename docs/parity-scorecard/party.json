@@ -752,12 +752,11 @@
   {
    "family": "party",
    "scenario": "Party Member List open: compass and clock hidden",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu keeps the compass and clock; the reference hides them (menu scresult has the hiding flag).",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g314 on stage 88: both clients draw the compass and the clock with no window open and hide them while the Party Member List is open. They are also not visible in either client under the GM tell window and the Search area list.",
    "bead": "kuluu-next-dwfc.39",
-   "evidence": "artifacts/implement-2d89/s81/compass/member_ref.png; artifacts/implement-2d89/s81/compass/member_kuluu.png; artifacts/implement-2d89/s81/compass/base_ref.png",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/compass/result.txt; artifacts/implement-2d89/s88/compass/base_kuluu.png; artifacts/implement-2d89/s88/compass/base_ref.png; artifacts/implement-2d89/s88/compass/member_kuluu.png; artifacts/implement-2d89/s88/compass/member_ref.png",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "party",
@@ -771,12 +770,11 @@
   {
    "family": "party",
    "scenario": "Party menu member pick: colour of the row marker",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws the marker blue-violet while the pick is open; Kuluu draws the plain cream arrow. Fixed on the stage 86 branch, not built.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g311 on stage 88: while Chg. Leader or Rmv. Member asks for a member, the row marker is blue-violet and stands on the targeted member in both clients. Each choice sends one packet (0x077, 0x071) and ends with the same party.",
    "bead": "kuluu-next-dwfc.6.26",
-   "evidence": "artifacts/implement-2d89/s81/leaderpick/cursor.png; artifacts/implement-2d89/s81/leaderpick/sheet.png",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/leaderpick/result.txt; artifacts/implement-2d89/s88/leaderpick/sheet.png; artifacts/implement-2d89/s88/leaderpick/chg_pick_kuluu.png; artifacts/implement-2d89/s88/leaderpick/chg_pick_ref.png",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }
