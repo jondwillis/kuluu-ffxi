@@ -15,11 +15,13 @@ use crate::lobby_wire::{LobbyWire, SELECT_DLL_HASH_INDEX};
 
 mod kept_login;
 mod player_data;
+mod roster_changes;
 #[cfg(test)]
 mod sign_in_tests;
 
 use kept_login::KeptSlot;
 use player_data::request_player_data;
+pub use roster_changes::{DeleteOutcome, RenameOutcome};
 
 const DATA_CHARLIST_SIZE: usize = 0x148;
 
@@ -142,7 +144,8 @@ pub struct LobbyTimedOut {
     pub secs: u64,
 }
 
-/// Whether the data connection already served a map handoff.
+/// Whether the server has already read this data connection, as it has after a
+/// map handoff or a sign-in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum DataConnection {
     New,
@@ -447,18 +450,6 @@ pub enum CharCreateOutcome {
     },
 }
 
-/// What a rename on a live lobby handle produced.
-pub enum RenameOutcome {
-    /// The server renamed the character and the handle holds the refreshed
-    /// roster.
-    Renamed(LobbyHandle),
-    /// The server refused the name. The handle stays open.
-    Refused {
-        handle: LobbyHandle,
-        refusal: LobbyRefusal,
-    },
-}
-
 /// The populated characters among chr_info2 slots, the slot count, and the
 /// content ID of the first unused slot. An unused content ID arrives as a slot
 /// with char id 0 or a blank name.
@@ -574,25 +565,7 @@ impl LobbyHandle {
         }
         self.create_step.send_replace(CreateStep::AcquiringList);
 
-        let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
-        self.data.write_all(&req_a1).await?;
-        self.data.flush().await?;
-
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-        let (_, caps) = read_data_charlist(&mut self.data)
-            .await
-            .context("reading 0xA1 char-list refresh after create")?;
-        self.server_caps = caps;
-        let slots = parse_view_chr_info2(&mut self.view)
-            .await
-            .context("reading chr_info2 refresh after create")?;
-        self.wire.on_key_advancing_reply();
-        (self.chars, self.content_ids, self.create_content_id) = roster(slots);
-        tracing::info!(
-            new_name = %spec.name,
-            total = self.chars.len(),
-            "lobby handle: char list refreshed after create"
-        );
+        self.read_roster(auth.account_id, "create").await?;
         Ok(self)
     }
 
@@ -612,79 +585,6 @@ impl LobbyHandle {
                 CharCreateOutcome::Created(handle.register_character(auth, spec).await?)
             }
         })
-    }
-
-    /// Sends the 0x28 rename of a rename-required character. On success the
-    /// slot takes the new name here; the reference asks for no roster again
-    /// and logs in next (docs/charts/lobby-rename-required.md).
-    pub async fn rename_character(mut self, char_id: u32, new_name: &str) -> Result<RenameOutcome> {
-        let request = build_view_rename(char_id, 0, new_name, &mut self.wire);
-        self.view.write_all(&request).await?;
-        self.view.flush().await?;
-        tracing::debug!(char_id, new_name, "lobby handle: 0x28 rename sent");
-        if let Err(err) = read_create_reply(&mut self.view, "rename character").await {
-            let Some(refusal) = LobbyRefusal::of(&err) else {
-                return Err(err.context("0x28 rename response"));
-            };
-            tracing::info!(
-                code = refusal.code,
-                new_name,
-                "lobby handle: rename refused"
-            );
-            // LSB steps its key counter on an error reply to 0x28
-            // (view_session.cpp stepsKeyOnError).
-            self.wire.on_key_advancing_reply();
-            return Ok(RenameOutcome::Refused {
-                handle: self,
-                refusal,
-            });
-        }
-        self.wire.on_key_advancing_reply();
-        if let Some(slot) = self.chars.iter_mut().find(|slot| slot.char_id == char_id) {
-            slot.name = new_name.to_owned();
-            slot.rename_required = false;
-        }
-        tracing::info!(char_id, new_name, "lobby handle: character renamed");
-        Ok(RenameOutcome::Renamed(self))
-    }
-
-    pub async fn delete_character(mut self, auth: &AuthSession, char_id: u32) -> Result<Self> {
-        let world_char_id = self
-            .chars
-            .iter()
-            .find(|slot| slot.char_id == char_id)
-            .map_or(0, |slot| u32::from(slot.world_char_id));
-        let pkt = build_delete_char(char_id, world_char_id, &mut self.wire);
-        self.view.write_all(&pkt).await?;
-        self.view.flush().await?;
-        tracing::debug!(char_id, "lobby handle: 0x14 delete-char sent");
-
-        let mut ack = [0u8; 0x20];
-        self.view
-            .read_exact(&mut ack)
-            .await
-            .context("reading 0x14 delete-char ack on view socket")?;
-        self.wire.on_key_advancing_reply();
-
-        let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
-        self.data.write_all(&req_a1).await?;
-        self.data.flush().await?;
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-        let (_, caps) = read_data_charlist(&mut self.data)
-            .await
-            .context("reading 0xA1 char-list refresh after delete")?;
-        self.server_caps = caps;
-        let slots = parse_view_chr_info2(&mut self.view)
-            .await
-            .context("reading chr_info2 refresh after delete")?;
-        self.wire.on_key_advancing_reply();
-        (self.chars, self.content_ids, self.create_content_id) = roster(slots);
-        tracing::info!(
-            char_id,
-            total = self.chars.len(),
-            "lobby handle: char list refreshed after delete"
-        );
-        Ok(self)
     }
 
     pub async fn select(mut self, char_id: u32, char_name: &str) -> Result<MapHandoff> {
@@ -2109,6 +2009,8 @@ mod tests {
                 .unwrap();
             view.read_exact(&mut rename).await.unwrap();
             view.write_all(&view_ok_packet()).await.unwrap();
+            let renamed = [slot(ROSTER_CHAR_ID, "Newname")];
+            super::sign_in_tests::serve_list_again(&mut view, &mut data, &renamed).await;
         });
         let auth = AuthSession {
             account_id: 42,
@@ -2122,7 +2024,7 @@ mod tests {
             .unwrap();
         assert!(handle.chars()[0].rename_required);
         let handle = match handle
-            .rename_character(ROSTER_CHAR_ID, "Taken")
+            .rename_character(&auth, ROSTER_CHAR_ID, "Taken")
             .await
             .unwrap()
         {
@@ -2133,7 +2035,7 @@ mod tests {
             RenameOutcome::Renamed(_) => panic!("the taken name must be refused"),
         };
         match handle
-            .rename_character(ROSTER_CHAR_ID, "Newname")
+            .rename_character(&auth, ROSTER_CHAR_ID, "Newname")
             .await
             .unwrap()
         {

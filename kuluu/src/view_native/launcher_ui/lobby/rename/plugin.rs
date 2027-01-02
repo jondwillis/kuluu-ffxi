@@ -142,7 +142,7 @@ fn rename_keys_system(
             let char_id = rename.character.char_id;
             let name = rename.name.clone();
             runtime.0.spawn(async move {
-                let reply = handle.rename_character(char_id, &name).await;
+                let reply = handle.rename_character(&auth, char_id, &name).await;
                 let _ = tx.send((reply, auth));
             });
             rename.stage = Stage::Checking(rx);

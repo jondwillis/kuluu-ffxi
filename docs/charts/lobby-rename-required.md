@@ -47,14 +47,14 @@ No other length, letter or case test is in the submit path. The refused name is 
 
 ### Accepted name
 
-The runner continues straight to the two login steps (stages 0x13 and 2) for the same slot.
-The client does not request the character list again. The slot keeps the new name, which was written before the send.
+The runner continues to stage 0x13, the content ID list reload, and stage 2, a character list request (command 0x1F).
+`docs/charts/lobby-content-list-reload.md` gives both stages. The slot keeps the new name, which was written before the send.
 
 ## Lobby server failure during the rename step
 
 Question: what code 305 shows, whether `FFXI-3115` follows, and the screen after OK.
 
-The rename run has three stages: 0x16 (rename request), 0x13 and 2 (login to the area).
+The rename run has three stages: 0x16 (rename request), 0x13 (content ID list) and 2 (character list).
 The result depends on the stage that reports the error (`1023cb60`).
 
 | Failing stage | Boxes | After OK |

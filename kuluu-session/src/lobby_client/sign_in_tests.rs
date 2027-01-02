@@ -32,6 +32,28 @@ async fn read_passwd_request(view: &mut TcpStream, command: u32) {
     assert_eq!(&request[12..28], &SESSION_HASH);
 }
 
+/// The server's side of a list request on an open lobby session: the 0x1F,
+/// the 0x01, the 0xA1 and the list.
+pub(super) async fn serve_list_again(
+    view: &mut TcpStream,
+    data: &mut TcpStream,
+    roster: &[CharSlot],
+) {
+    let mut request = [0u8; WORLD_LIST_REQUEST_SIZE as usize];
+    view.read_exact(&mut request).await.unwrap();
+    assert_eq!(&request[8..12], &VIEW_CMD_PLAYER_DATA.to_le_bytes());
+    data.write_all(&[DATA_REQ_CHAR_LIST, 0, 0, 0, 0])
+        .await
+        .unwrap();
+    let mut char_list = [0u8; IXFF_HEADER_SIZE];
+    data.read_exact(&mut char_list).await.unwrap();
+    assert_eq!(char_list[0], DATA_CMD_CHAR_LIST);
+    data.write_all(&charlist_packet(roster.len() as u8))
+        .await
+        .unwrap();
+    view.write_all(&chr_info2_packet(roster)).await.unwrap();
+}
+
 async fn read_char_list_request(data: &mut TcpStream) {
     let mut request = [0u8; IXFF_HEADER_SIZE];
     data.read_exact(&mut request).await.unwrap();
@@ -478,6 +500,139 @@ async fn only_a_created_character_reloads_the_content_list() {
         CharCreateOutcome::NameRefused { .. } => panic!("the second name must register"),
     }
     assert_eq!(content_lists(&bodies), 2);
+    server.await.unwrap();
+}
+
+#[tokio::test]
+async fn an_accepted_rename_and_a_delete_each_reload_the_content_list() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    )
+    .with_file_sum(Some(0x74F0_058F));
+    let (auth, bodies) = playonline_auth();
+
+    let server_bodies = Arc::clone(&bodies);
+    let server = tokio::spawn(async move {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        serve_playonline_sign_in(&mut view, &mut data).await;
+        let mut rename = [0u8; RENAME_PACKET_SIZE as usize];
+        view.read_exact(&mut rename).await.unwrap();
+        view.write_all(&view_error_packet(lobby_error::CHARACTER_NAME_UNAVAILABLE))
+            .await
+            .unwrap();
+        view.read_exact(&mut rename).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        // The reload has ended before the 0x1F.
+        let mut first = [0u8; 1];
+        view.peek(&mut first).await.unwrap();
+        assert_eq!(content_lists(&server_bodies), 2);
+        serve_list_again(&mut view, &mut data, &[slot(ROSTER_CHAR_ID, "Newname")]).await;
+        let mut delete = [0u8; DELETE_CHAR_PACKET_SIZE as usize];
+        view.read_exact(&mut delete).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut char_list = [0u8; IXFF_HEADER_SIZE];
+        data.read_exact(&mut char_list).await.unwrap();
+        // The reload has ended before the character list request.
+        assert_eq!(content_lists(&server_bodies), 3);
+        data.write_all(&charlist_packet(1)).await.unwrap();
+        view.write_all(&chr_info2_packet(&[slot(7, "Other")]))
+            .await
+            .unwrap();
+        (view, data)
+    });
+
+    let handle = client.open(&auth).await.unwrap();
+    assert_eq!(content_lists(&bodies), 1, "the sign-in load");
+    let handle = match handle
+        .rename_character(&auth, ROSTER_CHAR_ID, "Taken")
+        .await
+        .unwrap()
+    {
+        RenameOutcome::Refused { handle, .. } => handle,
+        RenameOutcome::Renamed(_) => panic!("the taken name must be refused"),
+    };
+    assert_eq!(content_lists(&bodies), 1);
+    let handle = match handle
+        .rename_character(&auth, ROSTER_CHAR_ID, "Newname")
+        .await
+        .unwrap()
+    {
+        RenameOutcome::Renamed(handle) => handle,
+        RenameOutcome::Refused { .. } => panic!("the second name must be accepted"),
+    };
+    assert_eq!(content_lists(&bodies), 2);
+    let outcome = handle
+        .delete_character(&auth, ROSTER_CHAR_ID)
+        .await
+        .unwrap();
+    assert!(matches!(outcome, DeleteOutcome::Deleted(_)));
+    assert_eq!(content_lists(&bodies), 3);
+    server.await.unwrap();
+}
+
+/// A refused delete keeps the character, sends no reload and no list request,
+/// and leaves the view stream and the lobby key in step for the next delete.
+#[tokio::test]
+async fn a_refused_delete_keeps_the_character_and_the_handle() {
+    let view = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let data = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let client = LobbyClient::new(
+        "127.0.0.1",
+        data.local_addr().unwrap().port(),
+        view.local_addr().unwrap().port(),
+    )
+    .with_file_sum(Some(0x74F0_058F));
+    let (auth, bodies) = playonline_auth();
+
+    let server = tokio::spawn(async move {
+        let (mut view, _) = view.accept().await.unwrap();
+        let (mut data, _) = data.accept().await.unwrap();
+        serve_playonline_sign_in(&mut view, &mut data).await;
+        let mut delete = [0u8; DELETE_CHAR_PACKET_SIZE as usize];
+        view.read_exact(&mut delete).await.unwrap();
+        view.write_all(&view_error_packet(
+            lobby_error::COULD_NOT_CONNECT_TO_LOBBY_SERVER,
+        ))
+        .await
+        .unwrap();
+        view.read_exact(&mut delete).await.unwrap();
+        view.write_all(&view_ok_packet()).await.unwrap();
+        let mut char_list = [0u8; IXFF_HEADER_SIZE];
+        data.read_exact(&mut char_list).await.unwrap();
+        data.write_all(&charlist_packet(1)).await.unwrap();
+        view.write_all(&chr_info2_packet(&[slot(7, "Other")]))
+            .await
+            .unwrap();
+        (view, data)
+    });
+
+    let handle = client.open(&auth).await.unwrap();
+    let handle = match handle
+        .delete_character(&auth, ROSTER_CHAR_ID)
+        .await
+        .unwrap()
+    {
+        DeleteOutcome::Refused { handle, refusal } => {
+            assert_eq!(refusal.code, lobby_error::COULD_NOT_CONNECT_TO_LOBBY_SERVER);
+            handle
+        }
+        DeleteOutcome::Deleted(_) => panic!("the server refused the delete"),
+    };
+    assert_eq!(handle.chars()[0].char_id, ROSTER_CHAR_ID);
+    assert_eq!(content_lists(&bodies), 1, "only the sign-in load");
+    match handle
+        .delete_character(&auth, ROSTER_CHAR_ID)
+        .await
+        .unwrap()
+    {
+        DeleteOutcome::Deleted(handle) => assert_eq!(handle.chars()[0].char_id, 7),
+        DeleteOutcome::Refused { .. } => panic!("the second delete must be accepted"),
+    }
     server.await.unwrap();
 }
 
