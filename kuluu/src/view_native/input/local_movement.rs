@@ -423,17 +423,25 @@ pub fn dispatch_movement_system(
     // A left drag's walk presses join the stick here, so they stand the player up, cancel autorun
     // and steer the camera-relative run as a full stick deflection would.
     // The retail pad behaviour is unverified.
+    // The open Map is the exception: its pan and zoom systems own both sticks, so neither walks
+    // the character nor turns the camera.
+    let map_owns_sticks = kuluu_render::hud::map_screen::map_open(&mode);
+    let stick_move = if map_owns_sticks {
+        Vec2::ZERO
+    } else {
+        env.pad.movement
+    };
     let pad_move = if dialog_driven || dismounting || primer_open {
         Vec2::ZERO
-    } else if env.pad.movement != Vec2::ZERO {
-        env.pad.movement
+    } else if stick_move != Vec2::ZERO {
+        stick_move
     } else {
         env.pointer_walk
             .as_deref()
             .map_or(Vec2::ZERO, |walk| walk.0)
     };
-    let pointer_walks = pad_move != Vec2::ZERO && env.pad.movement == Vec2::ZERO;
-    let pad_cam = if dialog_driven || primer_open {
+    let pointer_walks = pad_move != Vec2::ZERO && stick_move == Vec2::ZERO;
+    let pad_cam = if dialog_driven || primer_open || map_owns_sticks {
         Vec2::ZERO
     } else {
         env.pad.camera
@@ -874,7 +882,7 @@ pub fn dispatch_movement_system(
     }
     // In chase mode steer is always a camera-relative run component (solo A/D
     // runs sideways); only first person keeps the arrow-turn pivot.
-    let light_stick = env.pad.movement != Vec2::ZERO
+    let light_stick = stick_move != Vec2::ZERO
         && pad_move != Vec2::ZERO
         && pad_move.length() <= LIGHT_STICK_MAX
         && !move_actions.iter().any(|a| bindings.pressed(*a, keys));

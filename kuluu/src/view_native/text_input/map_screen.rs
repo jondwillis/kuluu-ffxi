@@ -1,14 +1,17 @@
 use super::*;
+use crate::view_native::{gamepad_input::PadStickIntent, input::key_or_stick};
 
 /// Zoom the open map while a camera-zoom or page key is held, as the chase
 /// camera reads the same keys. The reference zooms its map with PgUp/PgDn and
-/// Period/Comma at one rate.
+/// Period/Comma at one rate, and with the right stick, up to zoom in. A held key
+/// wins over the stick. That the rate follows the deflection is unverified.
 pub fn map_zoom_hold_system(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
     bindings: Res<Bindings>,
     mode: Res<InputMode>,
     mut map_state: ResMut<kuluu_render::hud::map_screen::MapScreenState>,
+    stick: Option<Res<PadStickIntent>>,
 ) {
     // A route chart always shows whole.
     if !kuluu_render::hud::map_screen::map_open(&mode)
@@ -21,9 +24,12 @@ pub fn map_zoom_hold_system(
         bindings.pressed(Action::CameraZoomIn, &keys) || bindings.pressed(Action::PageUp, &keys);
     let zoom_out =
         bindings.pressed(Action::CameraZoomOut, &keys) || bindings.pressed(Action::PageDown, &keys);
-    if zoom_in != zoom_out {
-        let direction = if zoom_in { 1.0 } else { -1.0 };
-        map_state.zoom.hold(direction, time.delta_secs());
+    let key = f32::from(zoom_in) - f32::from(zoom_out);
+    let direction = key_or_stick(key, stick.map_or(0.0, |stick| stick.camera.y));
+    if direction != 0.0 {
+        map_state
+            .zoom
+            .hold(direction, time.delta_secs() * direction.abs());
     }
 }
 
@@ -61,8 +67,10 @@ fn map_pan_direction(bindings: &Bindings, keys: &ButtonInput<KeyCode>) -> bevy::
 /// during marker placement, where with no key held a moved pointer drags the cursor to itself.
 /// A held Alt in placement leaves the cursor where it is and the keys pan the map at twice the
 /// cursor's speed (`FFXiMain.dll` 30261102_0 VA 0x101EF0C0).
-/// The map owns these keys while it is open:
-/// `handle_input_system` reads no walk keys then, so the character stays put. Panning moves the
+/// The left stick pans as the keys do, at a rate that follows its deflection, and a held key
+/// wins on its axis. It does nothing during placement, where the reference is unobserved.
+/// The map owns these keys and both pad sticks while it is open:
+/// the movement dispatcher reads neither then, so the character stays put. Panning moves the
 /// focus the view update clamps to the image.
 pub fn map_pan_hold_system(
     time: Res<Time>,
@@ -76,6 +84,7 @@ pub fn map_pan_hold_system(
         With<kuluu_render::hud::map_screen::MapScreenOverlayLayer>,
     >,
     mut pointer_seen: Local<Option<bevy::math::Vec2>>,
+    stick: Option<Res<PadStickIntent>>,
 ) {
     use kuluu_render::hud::map_screen::{
         map_cursor_drag, map_cursor_move, map_open, map_pan_offset, MAP_CURSOR_WINDOW_PER_FRAME,
@@ -112,6 +121,10 @@ pub fn map_pan_hold_system(
     } else {
         map_pan_direction(&bindings, &keys)
     };
+    let stick = stick
+        .filter(|_| map_state.map_cursor.is_none())
+        .map_or(bevy::math::Vec2::ZERO, |stick| stick.movement);
+    let dir = bevy::math::Vec2::new(key_or_stick(dir.x, stick.x), key_or_stick(dir.y, stick.y));
     let dragged = dragged.filter(|_| !fast && dir == bevy::math::Vec2::ZERO);
     let Some(window) = map_view
         .visible_aabb
@@ -971,6 +984,59 @@ mod tests {
         assert!(moved.x > 100.0 && moved.y == 70.0, "{moved:?}");
         let still = focus_after_update(pan_app(false));
         assert_eq!(still, bevy::math::Vec2::new(100.0, 70.0));
+    }
+
+    fn stick_app(movement: bevy::math::Vec2, keys: &[KeyCode]) -> App {
+        let mut app = pan_app(true);
+        app.insert_resource(held(keys));
+        app.insert_resource(PadStickIntent {
+            movement,
+            ..Default::default()
+        });
+        app
+    }
+
+    #[test]
+    fn the_left_stick_pans_as_the_keys_do_at_a_rate_that_follows_the_deflection() {
+        use bevy::math::Vec2;
+        let start = Vec2::new(100.0, 70.0);
+        let travel = |app: App| focus_after_update(app) - start;
+        let key = travel(pan_app(true));
+        assert!((travel(stick_app(Vec2::X, &[])) - key).length() < 1e-4);
+        assert!((travel(stick_app(Vec2::X * 0.5, &[])) - key * 0.5).length() < 1e-4);
+        let up = travel(stick_app(Vec2::Y, &[]));
+        assert!(up.x == 0.0 && up.y < 0.0, "{up:?}");
+        assert!((travel(stick_app(Vec2::NEG_X, &[KeyCode::KeyD])) - key).length() < 1e-4);
+    }
+
+    #[test]
+    fn the_left_stick_leaves_the_placement_cursor_and_the_map() {
+        use bevy::math::Vec2;
+        let start = kuluu_render::hud::map_screen::MAP_FOCUS_ANCHOR;
+        let mut app = stick_app(Vec2::X, &[]);
+        app.world_mut().resource_mut::<MapScreenState>().map_cursor = Some(start);
+        assert_eq!(cursor_and_focus(app), (start, Vec2::new(100.0, 70.0)));
+    }
+
+    #[test]
+    fn the_right_stick_zooms_the_open_map_up_in_and_down_out() {
+        use bevy::math::Vec2;
+        let zoom_after = |open: bool, camera: Vec2| {
+            let mut app = pan_app(open);
+            app.insert_resource(held(&[]));
+            app.insert_resource(PadStickIntent {
+                camera,
+                ..Default::default()
+            });
+            app.add_systems(Update, map_zoom_hold_system);
+            app.update();
+            app.world().resource::<MapScreenState>().zoom.get()
+        };
+        let rest = zoom_after(true, Vec2::ZERO);
+        assert!(zoom_after(true, Vec2::Y) > rest);
+        assert!(zoom_after(true, Vec2::NEG_Y) < rest);
+        assert_eq!(zoom_after(true, Vec2::X), rest);
+        assert_eq!(zoom_after(false, Vec2::Y), rest);
     }
 
     fn placing_app(cursor: bevy::math::Vec2, key: KeyCode) -> App {
