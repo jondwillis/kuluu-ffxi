@@ -1203,6 +1203,42 @@
    "scorecard_rows": [
     "communication: Friend List rows: lit row when they open again"
    ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet for a performer seated on the ground or on a chair: eight emotes play a seated motion and every other one plays none",
+   "feature_id": "communication.emote-packet-for-a-performer-seated-on-t-1376ed",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.41",
+   "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
+   "chart": "docs/charts/emote-blocking-states.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet while the performer rests, rides, fishes, crafts or lies defeated, or wears a costume: no motion on the performer or its named alter egos",
+   "feature_id": "communication.emote-packet-while-the-performer-rests-r-293945",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.41",
+   "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
+   "chart": "docs/charts/emote-blocking-states.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet: the pet of the performer plays too, a blacklisted performer plays and prints nothing, and a pose change or a running event stops the motion",
+   "feature_id": "communication.emote-packet-the-pet-of-the-performer-pl-06049e",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.43",
+   "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
+   "chart": "docs/charts/emote-blocking-states.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

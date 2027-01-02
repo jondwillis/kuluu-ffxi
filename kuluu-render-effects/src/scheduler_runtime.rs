@@ -6359,9 +6359,10 @@ impl EmoteRoutines {
         emote_id: u16,
         param: u16,
         weapons: ffxi_vocab::emote_anim::PerformerWeapons,
+        posture: ffxi_vocab::emote_anim::EmotePosture,
     ) -> Option<Self> {
         let (file_offset, routine) =
-            ffxi_vocab::emote_anim::emote_routine_with_weapon(emote_id, param, weapons)?;
+            ffxi_vocab::emote_anim::emote_routine_in_posture(emote_id, param, weapons, posture)?;
         let motion_key =
             ffxi_vocab::emote_anim::emote_routine(emote_id, param).map_or(routine, |(_, key)| key);
         Some(Self {
@@ -6370,6 +6371,35 @@ impl EmoteRoutines {
             motion_key,
         })
     }
+}
+
+/// How an actor with this status byte holds itself for an emote, or `None` for a status that
+/// stops its own emote: engaged, defeated, resting, mounted, fishing, crafting and every other
+/// one but the event status (docs/charts/emote-blocking-states.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn emote_posture(status: u8) -> Option<ffxi_vocab::emote_anim::EmotePosture> {
+    use ffxi_proto::decode::animation;
+    use ffxi_vocab::emote_anim::EmotePosture;
+    match status {
+        animation::NONE | animation::EVENT => Some(EmotePosture::Standing),
+        animation::SIT => Some(EmotePosture::Ground),
+        status => animation::chair_index(status).map(|_| EmotePosture::Chair),
+    }
+}
+
+/// Whether a server emote of `id` starts any motion, its alter egos' included. The client asks
+/// this of the performer alone. It needs a body with an equipped look and no costume, in a status
+/// that [`emote_posture`] admits. An actor that the snapshot does not hold passes.
+#[cfg(not(target_arch = "wasm32"))]
+fn performer_may_emote(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
+    let wears_look = snap.entities.iter().find(|e| e.id == id).is_none_or(|e| {
+        e.costume.is_none()
+            && matches!(
+                e.look,
+                None | Some(kuluu_snapshot::EntityLook::Equipped { .. })
+            )
+    });
+    wears_look && server_animation(snap, id).is_none_or(|status| emote_posture(status).is_some())
 }
 
 /// The alter egos named by an emote packet that play its emote. The reference passes over an actor
@@ -6441,6 +6471,14 @@ pub fn dispatch_entity_emoted(
         if mode == emote::mode::TEXT {
             continue;
         }
+        // The gate is the emote packet's own. An event's emote opcode does not pass it.
+        if event_actor.is_none()
+            && state
+                .as_deref()
+                .is_some_and(|state| !performer_may_emote(&state.snapshot, actor_id))
+        {
+            continue;
+        }
         // An untargeted emote targets its performer. The White Mage job emote attaches its
         // bandage generators to the target actor.
         let target_id = if target_id == 0 { actor_id } else { target_id };
@@ -6456,11 +6494,18 @@ pub fn dispatch_entity_emoted(
                     ranged_range_byte: ranged_range_byte(entity, &q_children, &q_actors),
                 }
             });
+            // An engaged alter ego of an idle performer plays the standing emote.
+            let posture = state
+                .as_deref()
+                .filter(|_| event_actor.is_none())
+                .and_then(|state| server_animation(&state.snapshot, actor_id))
+                .and_then(emote_posture)
+                .unwrap_or_default();
             let Some(EmoteRoutines {
                 file_offset,
                 routine,
                 motion_key,
-            }) = EmoteRoutines::resolve(emote_id, param, weapons)
+            }) = EmoteRoutines::resolve(emote_id, param, weapons, posture)
             else {
                 continue;
             };
@@ -8713,6 +8758,59 @@ mod tests {
         assert!(named(ffxi_vocab::emote_anim::AIM, true).is_empty());
     }
 
+    /// The status of the performer alone stops an emote packet, and only some statuses do.
+    #[test]
+    fn the_performer_gate_reads_status_and_body() {
+        use ffxi_proto::decode::animation;
+        use ffxi_vocab::emote_anim::EmotePosture;
+        for status in [
+            animation::ATTACK,
+            animation::DEFEATED,
+            animation::DEATH,
+            animation::CHOCOBO,
+            animation::HEALING,
+            animation::SYNTH,
+            animation::RANGED,
+            animation::FISHING_START,
+            animation::MOUNT,
+        ] {
+            assert_eq!(emote_posture(status), None, "status {status}");
+        }
+        for (status, posture) in [
+            (animation::NONE, EmotePosture::Standing),
+            (animation::EVENT, EmotePosture::Standing),
+            (animation::SIT, EmotePosture::Ground),
+            (animation::SITCHAIR_FIRST, EmotePosture::Chair),
+            (animation::SITCHAIR_LAST, EmotePosture::Chair),
+        ] {
+            assert_eq!(emote_posture(status), Some(posture), "status {status}");
+        }
+
+        const SELF: u32 = 1;
+        const OTHER: u32 = 2;
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(SELF),
+            ..Default::default()
+        };
+        assert!(performer_may_emote(&snap, SELF));
+        snap.self_server_status = animation::ATTACK;
+        assert!(!performer_may_emote(&snap, SELF));
+        assert!(performer_may_emote(&snap, OTHER), "not in the snapshot");
+
+        let mut other = alter_ego(OTHER, animation::NONE);
+        other.char_flags.trust = false;
+        snap.entities.push(other);
+        assert!(performer_may_emote(&snap, OTHER));
+        snap.entities[0].animation = animation::HEALING;
+        assert!(!performer_may_emote(&snap, OTHER));
+        snap.entities[0].animation = animation::NONE;
+        snap.entities[0].costume = Some(300);
+        assert!(!performer_may_emote(&snap, OTHER), "costume");
+        snap.entities[0].costume = None;
+        snap.entities[0].look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 300 });
+        assert!(!performer_may_emote(&snap, OTHER), "model look");
+    }
+
     #[derive(Resource, Default)]
     struct CapturedMotionDone(Vec<CutsceneMotionDone>);
 
@@ -8862,6 +8960,19 @@ mod tests {
 
         assert_eq!(cheer(&mut app), [(HUME_MALE_CHEER_FILE, None)]);
 
+        let set_status = |app: &mut App, id: u32, status: u8| {
+            let snap = &mut app
+                .world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+                .snapshot;
+            if id == PLAYER {
+                snap.self_char_id = Some(PLAYER);
+                snap.self_server_status = status;
+            } else {
+                snap.entities[0].animation = status;
+            }
+        };
+
         app.world_mut()
             .entity_mut(trust)
             .insert(body_stage::BodyRace(8));
@@ -8869,6 +8980,22 @@ mod tests {
             cheer(&mut app),
             [(HUME_MALE_CHEER_FILE, None), (GALKA_CHEER_FILE, None)]
         );
+
+        // An engaged performer stops the alter ego too, and an engaged alter ego alone does not.
+        use ffxi_proto::decode::animation;
+        set_status(&mut app, PLAYER, animation::ATTACK);
+        assert!(cheer(&mut app).is_empty());
+        set_status(&mut app, PLAYER, animation::NONE);
+        set_status(&mut app, TRUST, animation::ATTACK);
+        assert_eq!(
+            cheer(&mut app),
+            [(HUME_MALE_CHEER_FILE, None), (GALKA_CHEER_FILE, None)]
+        );
+        // A seated performer has no cheer, and the alter ego stands.
+        set_status(&mut app, PLAYER, animation::SIT);
+        assert_eq!(cheer(&mut app), [(GALKA_CHEER_FILE, None)]);
+        set_status(&mut app, PLAYER, animation::NONE);
+        set_status(&mut app, TRUST, animation::NONE);
 
         let mut body = kuluu_render_actors::ffxi_actor_render::render_actor_with_routines_for_test(
             TRUST,
@@ -9017,6 +9144,7 @@ mod tests {
                 main_motion: Some(weapon),
                 ..Default::default()
             },
+            Default::default(),
         )
         .expect("hurray resolves");
         assert_eq!(
