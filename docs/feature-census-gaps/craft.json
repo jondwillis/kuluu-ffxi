@@ -1396,7 +1396,9 @@
    "feature_id": "craft.fishing-release-after-a-mode-3-that-the-25c667",
    "state": "open",
    "priority": 4,
-   "owner_bead": "kuluu-next-dwfc.2.29"
+   "owner_bead": "kuluu-next-dwfc.2.29",
+   "basis": "Static read and one reference trace, docs/fishing-packet-state-observations.md#release-after-a-give-up",
+   "reachability": "Local server with FISHING_ENABLE = false; artifacts/implement-ae58-w55/trial.py dry"
   }
  ]
 }

@@ -69,8 +69,17 @@ const TICKS_PER_SECOND: u16 = 60;
 /// (`docs/fishing-gap-research-20261202.md` rules 7 to 10).
 const WAIT_INPUT_LOCKOUT_SECS: f32 = 3.0;
 
+/// EndMiniGame `para` for a force-exit: Esc in the fight, or lost water.
+const FORCE_EXIT_PARA: i32 = 200;
+
 /// EndMiniGame `para` for a reel-in or cancel during the bite wait.
 const EARLY_REEL_PARA: i32 = 201;
+
+/// Release of a give-up that no result status answers. A give-up that is not an answer to the
+/// fight goes straight to the release phase in the reference, which released 24 frames of the
+/// 30 FPS baseline after mode 3. A result status inside that time holds Release for its routine
+/// (`docs/fishing-packet-state-observations.md`, Release after a give-up).
+const UNANSWERED_RELEASE_TICKS: u16 = 48;
 
 /// Warn once while the remaining budget is positive and below this threshold.
 const TIMEOUT_WARN_SECS: f32 = 7.0;
@@ -275,8 +284,14 @@ enum State {
     CheckingHook,
     /// Reeling: the local mini-game is running.
     Fighting(Fight),
-    /// Sent mode 3 (EndMiniGame); awaiting the server's resolution animation.
+    /// Sent mode 3 (EndMiniGame) from the fight; awaiting the server's resolution animation.
+    /// The reference sends no Release while the status stays 57.
     Ending,
+    /// Sent mode 3 for an early reel or for lost water; Release follows with or without a
+    /// result animation.
+    GaveUp {
+        remaining: f32,
+    },
     /// Resolution animation playing; counts down, then sends mode 4 (Release).
     Finishing {
         remaining: f32,
@@ -288,6 +303,24 @@ enum State {
     Releasing {
         result: u8,
     },
+}
+
+/// A mode 3 with no intuition value: an early reel or a force-exit. XiPackets 0x0110.
+fn end_request(para: i32) -> FishingOut {
+    FishingOut::Request {
+        mode: FishingMode::EndMiniGame,
+        para,
+        para2: 0,
+    }
+}
+
+/// Mode 4: para and para2 are both 0.
+fn release_request() -> FishingOut {
+    FishingOut::Request {
+        mode: FishingMode::Release,
+        para: 0,
+        para2: 0,
+    }
 }
 
 /// The fishing protocol driver. Fed server events (`on_cast`, `on_hooked`, `on_phase`),
@@ -350,7 +383,7 @@ impl FishingMachine {
         match self.state {
             State::Idle => None,
             State::Casting | State::Waiting { .. } | State::CheckingHook => Some(0),
-            State::Fighting(_) | State::Ending => Some(1),
+            State::Fighting(_) | State::Ending | State::GaveUp { .. } => Some(1),
             State::Finishing { result, .. } | State::Releasing { result } => Some(result),
         }
     }
@@ -436,6 +469,7 @@ impl FishingMachine {
             }
             State::CheckingHook
             | State::Ending
+            | State::GaveUp { .. }
             | State::Finishing { .. }
             | State::Releasing { .. } => true,
         }
@@ -507,7 +541,9 @@ impl FishingMachine {
         match (phase, &self.state) {
             // Nothing bit (server sent STOP straight after our hook check), or the
             // resolution animation for a completed fight: play it out, then release.
-            (Some(p), State::CheckingHook | State::Ending) if (2..=6).contains(&p) => {
+            (Some(p), State::CheckingHook | State::Ending | State::GaveUp { .. })
+                if (2..=6).contains(&p) =>
+            {
                 self.state = State::Finishing {
                     remaining: finish_delay(p),
                     result: p,
@@ -544,15 +580,15 @@ impl FishingMachine {
                     *early_reel = true;
                     Vec::new()
                 }
-                FishingInput::Confirm | FishingInput::Hook => self.end_early(),
-                FishingInput::Cancel if !locked => self.end_early(),
+                FishingInput::Confirm | FishingInput::Hook => self.give_up(EARLY_REEL_PARA),
+                FishingInput::Cancel if !locked => self.give_up(EARLY_REEL_PARA),
                 _ => Vec::new(),
             };
         }
         // The reference tests the water from mode 2, before any 0x115
         // (`docs/fishing-packet-state-observations.md`, Ground checks).
         if input == FishingInput::WaterLost && matches!(self.state, State::CheckingHook) {
-            return self.give_up();
+            return self.give_up(FORCE_EXIT_PARA);
         }
         // Snapshot the bits we need so the borrow on `self.state` ends before we mutate it.
         let (sub, next_arrow_left) = match &self.state {
@@ -565,7 +601,11 @@ impl FishingMachine {
                 if matches!(&self.state, State::Fighting(fight) if fight.pending_confirm) {
                     return Vec::new();
                 }
-                self.give_up()
+                if input == FishingInput::WaterLost {
+                    return self.give_up(FORCE_EXIT_PARA);
+                }
+                self.state = State::Ending;
+                vec![end_request(FORCE_EXIT_PARA)]
             }
             FishingInput::Confirm | FishingInput::Hook => {
                 if let State::Fighting(fight) = &mut self.state {
@@ -606,23 +646,12 @@ impl FishingMachine {
         }
     }
 
-    fn give_up(&mut self) -> Vec<FishingOut> {
-        // Force-exit: para=200, para2=0. XiPackets 0x0110 mode 3.
-        self.state = State::Ending;
-        vec![FishingOut::Request {
-            mode: FishingMode::EndMiniGame,
-            para: 200,
-            para2: 0,
-        }]
-    }
-
-    fn end_early(&mut self) -> Vec<FishingOut> {
-        self.state = State::Ending;
-        vec![FishingOut::Request {
-            mode: FishingMode::EndMiniGame,
-            para: EARLY_REEL_PARA,
-            para2: 0,
-        }]
+    /// Send mode 3 and go to the release phase, without a wait for the server's answer.
+    fn give_up(&mut self, para: i32) -> Vec<FishingOut> {
+        self.state = State::GaveUp {
+            remaining: f32::from(UNANSWERED_RELEASE_TICKS) / f32::from(TICKS_PER_SECOND),
+        };
+        vec![end_request(para)]
     }
 
     fn has_stamina(&self) -> bool {
@@ -673,7 +702,7 @@ impl FishingMachine {
                 *lockout -= dt;
                 if *early_reel {
                     return if *lockout <= 0.0 {
-                        self.end_early()
+                        self.give_up(EARLY_REEL_PARA)
                     } else {
                         Vec::new()
                     };
@@ -694,16 +723,21 @@ impl FishingMachine {
                 }
             }
             State::Fighting(_) => self.tick_fight(dt, recovery_ticks, prompt_units),
+            State::GaveUp { remaining } => {
+                *remaining -= dt;
+                if *remaining <= 0.0 {
+                    // Phase 1 stays published: no result status came.
+                    self.state = State::Releasing { result: 1 };
+                    vec![release_request()]
+                } else {
+                    Vec::new()
+                }
+            }
             State::Finishing { remaining, result } => {
                 *remaining -= dt;
                 if *remaining <= 0.0 {
                     self.state = State::Releasing { result: *result };
-                    // mode 4: para and para2 are both 0.
-                    vec![FishingOut::Request {
-                        mode: FishingMode::Release,
-                        para: 0,
-                        para2: 0,
-                    }]
+                    vec![release_request()]
                 } else {
                     Vec::new()
                 }
@@ -885,7 +919,11 @@ mod tests {
         assert!(m.input(FishingInput::Confirm).is_empty());
         assert!(m.tick(1.75).is_empty());
         assert_eq!(m.tick(0.25), vec![EARLY_REEL]);
-        assert!(m.tick(20.0).is_empty(), "no hook check follows");
+        assert_eq!(
+            m.tick(20.0),
+            vec![release_request()],
+            "no hook check follows"
+        );
     }
 
     /// docs/fishing-release-send-reference-observations-implement-0e8f-w27-20261224.json.
@@ -927,7 +965,7 @@ mod tests {
             m.on_cast(10);
             assert!(m.tick(5.0).is_empty());
             assert_eq!(m.input(input), vec![EARLY_REEL]);
-            assert!(m.tick(20.0).is_empty(), "no hook check follows");
+            assert!(m.tick(0.5).is_empty(), "no hook check follows");
             m.on_phase(Some(6));
             assert!(matches!(m.state, State::Finishing { result: 6, .. }));
         }
@@ -1527,6 +1565,31 @@ mod tests {
         );
         assert!(m.input(FishingInput::WaterLost).is_empty());
         assert!(m.on_hooked(fish(50, 0)).is_empty());
+        assert!(m.tick(0.75).is_empty());
+        assert_eq!(m.tick(0.1), vec![release_request()]);
+        assert!(m.tick(20.0).is_empty());
+    }
+
+    #[test]
+    fn a_result_status_holds_the_release_of_a_give_up_for_its_routine() {
+        let mut m = manual_fight(fish(50, 0));
+        assert_eq!(
+            requests(&m.input(FishingInput::WaterLost)),
+            vec![(FishingMode::EndMiniGame, 200, 0)]
+        );
+        m.on_phase(Some(6));
+        assert!(m.tick(1.0).is_empty());
+        assert_eq!(m.tick(finish_delay(6)), vec![release_request()]);
+    }
+
+    #[test]
+    fn an_escape_in_the_fight_releases_only_after_a_result_status() {
+        let mut m = manual_fight(fish(50, 0));
+        assert_eq!(
+            requests(&m.input(FishingInput::Cancel)),
+            vec![(FishingMode::EndMiniGame, 200, 0)]
+        );
+        assert!(m.tick(20.0).is_empty());
     }
 
     #[test]

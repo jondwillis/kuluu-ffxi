@@ -74,6 +74,26 @@ Paired trial 2027-01-02, Bead `kuluu-next-dwfc.2.28`. Evidence: `artifacts/imple
 - One trial for each move. The host was loaded, so no time above is a timing measurement.
 - Not observed: Esc or Enter between mode 2 and s2c 0x115.
 
+## Release after a give-up
+
+Bead `kuluu-next-dwfc.2.29`. Static read of the machine at `0x10089100` in the recomp of the pin above,
+unpacked DLL SHA-256 `5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde`.
+Phase bits 8 to 10 of the actor word at `0x13C`: 0 wait, 1 fight with the bite-data wait, 2 result wait, 3 release.
+
+| Mode 3 cause | Phase after mode 3 | Mode 4 |
+| --- | --- | --- |
+| Esc or Enter in the bite wait before mode 2 (201), `0x100892A1` | release | Without a wait for a status |
+| Lost water, before or after s2c 0x115 (200), `0x10089373` | release | Without a wait for a status |
+| Esc, Enter or the time limit in the fight, `0x100894B3` | result wait | Only when the status leaves 57 |
+
+- The release phase queues mode 4 at once unless the status is 56 to 62 and a routine `fsh2` to `fsh6` plays.
+  So a result status that arrives before the send holds Release until its routine ends.
+- The result wait moves to release on statuses 58 to 62, and on any status other than 57.
+- Observed: lost water in the bite wait with no server answer, mode 4 24 frames after mode 3.
+  Lost water in the fight with an answer, mode 4 108 frames after mode 3 (`artifacts/implement-ae58-w18/s3c-ref-tap.json`).
+- Not decided: why the send was 24 frames and not 2. Kuluu uses 24 frames as the delay.
+  A trial of an early reel or a fight give-up with no server answer must read the frames from mode 3 to mode 4.
+
 ## Kuluu check of the fixes
 
 2027-01-02, Kuluu `1404ed96f`, baseline menu profile, `--timing`, local server with every zone loaded. Evidence: `artifacts/implement-ae58-w43/`.
