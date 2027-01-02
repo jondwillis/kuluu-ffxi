@@ -226,8 +226,32 @@
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
   ],
+  "friend-list/message-friend-request-menu": [
+   {"path": "artifacts/implement-ae58-w19/open-fwt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 1 opened: Accept, Decline, Ignore Sender, Leave Unread"}
+  ],
+  "friend-list/message-ignore-confirm": [
+   {"path": "artifacts/implement-ae58-w19/ignore-confirm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Ignore List Yes/No question, cursor on No"}
+  ],
+  "friend-list/message-received-menu": [
+   {"path": "artifacts/implement-ae58-w19/open-nrm_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 0 opened: From, Title, Message lines and received menu"},
+   {"path": "artifacts/implement-ae58-w19/open-grp_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 14 opened: Reply, Ignore Sender and Exit grey"},
+   {"path": "artifacts/implement-ae58-w19/open-sys_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 30 opened: Reply and Ignore Sender grey"}
+  ],
+  "friend-list/message-refused": [
+   {"path": "artifacts/implement-ae58-w19/open-otr_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 12 refused with a chat error"}
+  ],
+  "friend-list/messages-after-exit": [
+   {"path": "artifacts/implement-ae58-w19/after-exit_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Row gone, Marked message as read"}
+  ],
   "friend-list/messages-empty": [
    {"path": "artifacts/implement-ae58-w8/msglist_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build", "date": "2027-01-02", "record": "docs/playonline-message-window-implement-ae58-w8-20270102.md", "note": "Message list with header row only, Handle box"}
+  ],
+  "friend-list/messages-list": [
+   {"path": "artifacts/implement-ae58-w19/rows3_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Three message rows, oldest first, cursor on header row"}
+  ],
+  "friend-list/messages-list-full": [
+   {"path": "artifacts/implement-ae58-w19/rows16_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "16 messages, scroll bar, first page"},
+   {"path": "artifacts/implement-ae58-w19/bottom_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "16 messages, last page, cursor on last message"}
   ],
   "friend-list/messages-row": [
    {"path": "artifacts/implement-ae58-w8/fl-messages_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build", "date": "2027-01-02", "record": "docs/playonline-message-window-implement-ae58-w8-20270102.md", "note": "Friend List menu, Messages row and its help text"}
@@ -374,6 +398,9 @@
   ],
   "linkshell/list": [
    {"path": "artifacts/implement-084c-w109/linkshell-ref-list.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-24", "record": "docs/slot-cell-reference-observations-implement-084c-w109-20261224.json", "note": "Linkshell list"}
+  ],
+  "lobby/create-registered": [
+   {"path": "artifacts/implement-ae58-w19/create-registered_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Player data registered after character creation"}
   ],
   "lobby/creation-face": [
    {"path": "artifacts/implement-b978-w39/ref/s-face_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation face stage pills"}
