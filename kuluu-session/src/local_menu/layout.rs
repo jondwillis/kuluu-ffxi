@@ -13,6 +13,7 @@ use super::{
 };
 use crate::delivery_box::item_name;
 use crate::furnishing::LayoutPlacement;
+use crate::state::DialogState;
 
 /// Printed when a flowerpot is chosen in the Layout list at [`PLACED_POT_LIMIT`]
 /// (docs/charts/mog-house-moogle-lines.md, "Limits of the Layout list").
@@ -285,6 +286,29 @@ impl LocalMenuSession {
             })
             .collect()
     }
+
+    /// Unwinds to the Mog Menu, which the reference reopened on Layout. After
+    /// `/layout` it opens on the row it was last closed on.
+    pub(super) fn leave_layout(&mut self) -> DialogState {
+        self.return_to_root_row(LAYOUT_ROW)
+    }
+
+    /// Unwinds to the Mog Menu on `taken`, the row that opened the levels above
+    /// it. A typed command opens them without a row of the menu, so the frame
+    /// then names none and the viewer uses the row the menu was closed on
+    /// (docs/charts/ui-menus-remembered-row.md).
+    pub(super) fn return_to_root_row(&mut self, taken: &str) -> DialogState {
+        self.levels.truncate(1);
+        let mut dialog = frame(self.levels.last().expect("the Mog Menu is the root"));
+        if !std::mem::take(&mut self.opened_by_command) {
+            dialog.default_choice = dialog
+                .choices
+                .iter()
+                .position(|label| label == taken)
+                .map(|row| row as u32);
+        }
+        dialog
+    }
 }
 
 #[cfg(test)]
@@ -292,10 +316,10 @@ mod tests {
     use ffxi_dat::furnishing::FurnishingTable;
     use kuluu_snapshot::{LayoutCell, MogHouseMenuLevel};
 
-    use super::super::tests::{layout_safe_chooser, pick};
+    use super::super::tests::{job_info, layout_safe_chooser, pick};
     use super::super::{
-        Advance, Back, LocalMenuSession, CONFIRM_NO_ROW, CONFIRM_YES_ROW, MOG_SAFE_ROW,
-        REARRANGE_ROW, REMOVE_ALL_ROW, REMOVE_ROW,
+        Advance, Back, LocalMenuSession, MogMenuRow, BACK_ROW, CONFIRM_NO_ROW, CONFIRM_YES_ROW,
+        LAYOUT_ROW, MOG_SAFE_ROW, REARRANGE_ROW, REMOVE_ALL_ROW, REMOVE_ROW,
     };
     use super::{MANNEQUIN_LIMIT_LINE, POT_LIMIT_LINE};
     use crate::furnishing::tests::{attr, BED};
@@ -504,6 +528,33 @@ mod tests {
                 }
                 other => panic!("{other:?}"),
             }
+        }
+    }
+
+    /// After `/layout` the Mog Menu names no row, so it opens on the row it was
+    /// last closed on. The Layout row of the menu itself is named again.
+    #[test]
+    fn the_mog_menu_after_a_layout_command_names_no_row() {
+        let mut s = LocalMenuSession::new();
+        s.set_house(true, false);
+        s.open_mog_menu(Some(job_info()));
+        let Some(Advance::LayoutEntered { frame: layout }) = s.take_root_row(MogMenuRow::Layout)
+        else {
+            panic!("/layout opens the view");
+        };
+        let root = match pick(&mut s, &layout, BACK_ROW) {
+            Advance::LayoutLeft { frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(root.default_choice, None);
+
+        let layout = match pick(&mut s, &root, LAYOUT_ROW) {
+            Advance::LayoutEntered { frame } => frame,
+            other => panic!("{other:?}"),
+        };
+        match pick(&mut s, &layout, BACK_ROW) {
+            Advance::LayoutLeft { frame } => assert_eq!(frame.default_choice, Some(4)),
+            other => panic!("{other:?}"),
         }
     }
 }

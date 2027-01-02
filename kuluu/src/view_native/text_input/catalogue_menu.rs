@@ -4,6 +4,7 @@ use super::ability_groups::{
     build_rows, group_of_page, group_page, recast_counters, row_ability, unavailable_secs,
     AbilityRow, JOB_ABILITY_KIND,
 };
+use super::menu_row_memory::{MenuRowMemory, MenuRowMemoryPlugin, RememberedMenu};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::*;
 use crate::view_native::AppPhase;

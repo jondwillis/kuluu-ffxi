@@ -186,6 +186,7 @@ pub use trade::TradeUiPlugin;
 
 pub(super) mod chat_availability;
 mod commands_row_memory;
+mod menu_row_memory;
 mod target_action;
 pub mod world_commands;
 use target_action::handle_world_key;
@@ -918,9 +919,8 @@ mod death_menu_tests {
 /// Dialog mode stays active (the Mog Menu's Delivery Box row, the delivery
 /// grid), so without this the cursor keeps the parent row's index — which is
 /// why "Delivery Box" (row 2) opened onto "Send" (row 2) instead of "Receive".
-/// Unverified private-server lead (untracked note
-/// 2026-07-17-moghouse-menu.md): does the reference open each menu on its first
-/// row and restore the row a menu was left on when Esc backs out?
+/// A menu opens on the row it was left on
+/// (docs/charts/ui-menus-remembered-row.md).
 #[derive(Resource, Default)]
 pub struct DialogCursors {
     open: Option<u64>,
@@ -959,8 +959,7 @@ impl DialogCursors {
     }
 
     /// `seen` outlives the close, so the Mog Menu reopens on the row it was left
-    /// on (unverified private-server lead, untracked note
-    /// 2026-07-17-moghouse-menu.md).
+    /// on.
     fn closed(&mut self, cursor: u32) {
         if let Some(left) = self.open.take() {
             if self.seen.len() >= CURSOR_MEMORY_FRAMES && !self.seen.contains_key(&left) {
@@ -4729,9 +4728,7 @@ mod dialog_cursor_tests {
         );
     }
 
-    /// A menu reopens on the row it was left on, including across a close
-    /// (unverified private-server lead, untracked note
-    /// 2026-07-17-moghouse-menu.md).
+    /// A menu reopens on the row it was left on, including across a close.
     #[test]
     fn the_row_a_menu_was_left_on_survives_a_close() {
         let mut cursors = DialogCursors::default();
@@ -4749,6 +4746,18 @@ mod dialog_cursor_tests {
             None,
             "already showing"
         );
+    }
+
+    /// `/garden` opens the safe chooser from the world. Its refusal then shows the
+    /// Mog Menu on the row used earlier.
+    #[test]
+    fn a_typed_row_leaves_the_menu_on_its_earlier_row() {
+        const SAFE_CHOOSER: u64 = 3;
+        let mut cursors = DialogCursors::default();
+        cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None);
+        cursors.closed(1);
+        cursors.switch(Some(SAFE_CHOOSER), 0, NO_GRID, None);
+        assert_eq!(cursors.switch(Some(MOG_ROOT), 0, NO_GRID, None), Some(1));
     }
 
     /// A grid frame opens on its first cell, not row 0.

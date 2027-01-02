@@ -256,6 +256,7 @@ pub(super) fn magic_sort_actions(
     mode: Option<Res<InputMode>>,
     mut navigation: MessageWriter<CatalogueSortNavigation>,
     art: CatalogueArtAccess,
+    rows: Option<Res<MenuRowMemory>>,
 ) {
     let starts: Vec<_> = starts.read().copied().collect();
     let window = starts.iter().any(|request| request.window);
@@ -328,7 +329,8 @@ pub(super) fn magic_sort_actions(
             (
                 0,
                 Some(sort_page(category, MagicSortPage::Options)),
-                state.sort.option,
+                rows.as_deref()
+                    .map_or(0, |rows| rows.row(RememberedMenu::spell_options(category))),
                 false,
             )
         };
