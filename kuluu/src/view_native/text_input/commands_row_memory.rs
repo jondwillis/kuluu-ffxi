@@ -4,13 +4,12 @@
 //! server lock or an event start is the exception: it stores the root row,
 //! also with a submenu open, through [`CommandsRowMemory::store_forced_close`].
 //! The engaged Commands list keeps its own row, by command, because its rows
-//! differ from the bare list's.
+//! differ from the bare list's. The menus below Commands keep their rows in
+//! [`super::menu_row_memory`].
 
 use super::*;
-use kuluu_render::hud::config_submenu::ConfigSubmenuId;
 use kuluu_render::hud::menu::root_page_bounds;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
-use kuluu_render::hud::synthesis::SynthesisPage;
 use kuluu_render::hud::world_commands::{command_rows, WorldCommand};
 
 /// The page-relative Commands row of the last player-driven close. A new
@@ -81,106 +80,21 @@ struct EngagedWatch {
     last_root: Option<(WorldCommand, u64)>,
 }
 
-/// The Abilities category row of the last departure from that list. Kept
-/// for the session; a different character starts again on the first row
-/// (docs: reference frame win1-menu reopens on Pet Command).
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct AbilityCategoryRowMemory {
-    pub row: usize,
-    owner: Option<u32>,
-}
-
-/// The Magic Spells category row of the last departure from that list. Kept
-/// for the session; a different character starts again on White Magic
-/// (docs/abilities-target-step-category-observation-implement-e684-w40-20261215.md).
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MagicCategoryRowMemory {
-    pub row: usize,
-    owner: Option<u32>,
-}
-
-/// The Config category row of the last departure from that list. Kept for
-/// the session; a different character starts again on Gameplay (docs:
-/// reference Config reopens on the last page used).
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ConfigCategoryRowMemory {
-    pub row: usize,
-    owner: Option<u32>,
-}
-
-/// The rows of the Config submenus that the reference reopens where the player left them:
-/// Windows, Font Colors
-/// (`docs/font-colors-for-self-detrimental-probe-implement-846d-w42-20261220.json`) and Log
-/// (`docs/config-log-row-memory-implement-084c-w666-20261226.json`). The lists one level below
-/// Log open on their first row. Rows are kept for the session; a different character starts
-/// again on the first ones.
-#[derive(Resource, Default, Debug)]
-struct ConfigSubmenuRowMemory([SubmenuRow; REMEMBERED_CONFIG_SUBMENUS.len()]);
-
-#[derive(Default, Debug)]
-struct SubmenuRow {
-    row: usize,
-    owner: Option<u32>,
-    was_open: bool,
-}
-
-const REMEMBERED_CONFIG_SUBMENUS: [ConfigSubmenuId; 3] = [
-    ConfigSubmenuId::Windows,
-    ConfigSubmenuId::Log,
-    ConfigSubmenuId::FontColors,
-];
-
-/// The Synthesis side menu row of the last departure from it, and the
-/// crystal row of the last departure from the crystal list. Kept for the
-/// session; a different character starts again on the first rows (docs:
-/// reference frames r51, r35 and r36 reopen on History and the last crystal).
-#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct SynthesisRowMemory {
-    pub side: usize,
-    side_owner: Option<u32>,
-    pub crystal: usize,
-    crystal_owner: Option<u32>,
-}
-
-const SYNTHESIS_SIDE_LEVEL: MenuKind = MenuKind::Provided {
-    route: MenuRoute::Synthesis,
-    page: MenuPageId::ROOT,
-};
-
-const ABILITY_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
-    route: MenuRoute::Abilities,
-    page: kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
-};
-
-const MAGIC_CATEGORIES_LEVEL: MenuKind = MenuKind::Provided {
-    route: MenuRoute::Magic,
-    page: MenuPageId::ROOT,
-};
-
 pub struct CommandsRowMemoryPlugin;
 
 impl Plugin for CommandsRowMemoryPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
+        super::menu_row_memory::MenuRowMemoryPlugin::ensure(app);
         app.init_resource::<CommandsRowMemory>()
             .init_resource::<EngagedCommandMemory>()
-            .init_resource::<AbilityCategoryRowMemory>()
-            .init_resource::<MagicCategoryRowMemory>()
-            .init_resource::<ConfigCategoryRowMemory>()
-            .init_resource::<ConfigSubmenuRowMemory>()
             .init_resource::<ItemsRowMemory>()
-            .init_resource::<SynthesisRowMemory>()
             .add_systems(
                 Update,
                 (
                     remember_commands_row,
                     remember_engaged_command,
-                    remember_ability_category_row,
-                    remember_magic_category_row,
-                    remember_config_category_row,
-                    remember_config_submenu_rows,
                     remember_items_row,
-                    remember_synthesis_rows,
                 )
                     .after(handle_input_system)
                     .after(super::text_input_system)
@@ -223,65 +137,6 @@ fn remember_commands_row(
     }
     watch.open = true;
     watch.root_alone = bare.then(|| (stack.levels[0].cursor, zone));
-}
-
-/// Reopens the Abilities category list on the stored row and stores the row
-/// the cursor holds while the list is on screen. A character change clears it.
-fn remember_ability_category_row(
-    mut mode: ResMut<InputMode>,
-    scene: Res<SceneState>,
-    mut memory: ResMut<AbilityCategoryRowMemory>,
-    mut was_open: Local<bool>,
-) {
-    let AbilityCategoryRowMemory { row, owner } = &mut *memory;
-    keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
-        kind == ABILITY_CATEGORIES_LEVEL
-    });
-}
-
-/// Reopens the Magic Spells category list on the stored row, like the
-/// Abilities list. A character change clears it.
-fn remember_magic_category_row(
-    mut mode: ResMut<InputMode>,
-    scene: Res<SceneState>,
-    mut memory: ResMut<MagicCategoryRowMemory>,
-    mut was_open: Local<bool>,
-) {
-    let MagicCategoryRowMemory { row, owner } = &mut *memory;
-    keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
-        kind == MAGIC_CATEGORIES_LEVEL
-    });
-}
-
-/// Reopens the Config category list on the stored row and stores the row
-/// the cursor holds while the list is on screen. A character change clears it.
-fn remember_config_category_row(
-    mut mode: ResMut<InputMode>,
-    scene: Res<SceneState>,
-    mut memory: ResMut<ConfigCategoryRowMemory>,
-    mut was_open: Local<bool>,
-) {
-    let ConfigCategoryRowMemory { row, owner } = &mut *memory;
-    keep_category_row(&mut mode, &scene, (row, owner), &mut was_open, |kind| {
-        kind == MenuKind::ConfigCategories
-    });
-}
-
-/// Reopens each remembered Config submenu on its stored row.
-fn remember_config_submenu_rows(
-    mut mode: ResMut<InputMode>,
-    scene: Res<SceneState>,
-    mut memory: ResMut<ConfigSubmenuRowMemory>,
-) {
-    for (id, slot) in REMEMBERED_CONFIG_SUBMENUS.into_iter().zip(&mut memory.0) {
-        keep_category_row(
-            &mut mode,
-            &scene,
-            (&mut slot.row, &mut slot.owner),
-            &mut slot.was_open,
-            |kind| kind == MenuKind::ConfigSubmenu(id),
-        );
-    }
 }
 
 /// Reopens the Items list of the inventory on the row where it was left.
@@ -327,62 +182,6 @@ fn remember_items_row(
     if inventory {
         memory.row = level.cursor;
     }
-}
-
-/// Reopens the Synthesis side menu and the crystal list on their stored rows.
-fn remember_synthesis_rows(
-    mut mode: ResMut<InputMode>,
-    scene: Res<SceneState>,
-    mut memory: ResMut<SynthesisRowMemory>,
-    mut was_open: Local<[bool; 2]>,
-) {
-    let SynthesisRowMemory {
-        side,
-        side_owner,
-        crystal,
-        crystal_owner,
-    } = &mut *memory;
-    let [side_open, crystal_open] = &mut *was_open;
-    keep_category_row(&mut mode, &scene, (side, side_owner), side_open, |kind| {
-        kind == SYNTHESIS_SIDE_LEVEL
-    });
-    keep_category_row(
-        &mut mode,
-        &scene,
-        (crystal, crystal_owner),
-        crystal_open,
-        |kind| kind == SynthesisPage::Crystals.kind(),
-    );
-}
-
-/// Restores `row` into the first open level `is_list` accepts when that
-/// list appears, then follows its cursor while it stays open. A new
-/// character resets the row to the first one.
-fn keep_category_row(
-    mode: &mut InputMode,
-    scene: &SceneState,
-    (row, owner): (&mut usize, &mut Option<u32>),
-    was_open: &mut bool,
-    is_list: impl Fn(MenuKind) -> bool,
-) {
-    let current_owner = scene.snapshot.self_char_id;
-    if *owner != current_owner {
-        (*row, *owner) = (0, current_owner);
-    }
-    let level = match mode {
-        InputMode::Menu(stack) => stack.levels.iter_mut().find(|level| is_list(level.kind)),
-        _ => None,
-    };
-    let Some(level) = level else {
-        *was_open = false;
-        return;
-    };
-    if !*was_open {
-        level.cursor = *row;
-    } else if *row != level.cursor {
-        *row = level.cursor;
-    }
-    *was_open = true;
 }
 
 const WORLD_COMMANDS_ROOT: MenuKind = MenuKind::Provided {
@@ -442,7 +241,6 @@ fn remember_engaged_command(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kuluu_render::hud::config_submenu::LogWindow;
 
     fn app() -> App {
         let mut app = App::new();
@@ -650,205 +448,6 @@ mod tests {
         let mut app = engaged_app();
         open_plain(&mut app);
         assert_eq!(app.world().resource::<EngagedCommandMemory>().command, None);
-    }
-
-    fn ability_app() -> App {
-        let mut app = App::new();
-        app.init_resource::<AbilityCategoryRowMemory>()
-            .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
-            .add_systems(Update, remember_ability_category_row);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_char_id = Some(8);
-        app
-    }
-
-    fn open_abilities(app: &mut App) -> usize {
-        let mut stack = MenuStack::root();
-        stack.push(ABILITY_CATEGORIES_LEVEL);
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
-        app.update();
-        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-            unreachable!()
-        };
-        stack.levels.last().unwrap().cursor
-    }
-
-    fn move_ability_cursor(app: &mut App, row: usize) {
-        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            stack.levels.last_mut().unwrap().cursor = row;
-        }
-        app.update();
-    }
-
-    /// Reference frame win1-menu: Abilities reopens on the row last used.
-    #[test]
-    fn the_ability_categories_reopen_on_the_last_row() {
-        let mut app = ability_app();
-        assert_eq!(open_abilities(&mut app), 0);
-        move_ability_cursor(&mut app, 2);
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        assert_eq!(open_abilities(&mut app), 2);
-    }
-
-    /// Magic Spells reopens on the row last used, as Abilities does.
-    #[test]
-    fn the_magic_categories_reopen_on_the_last_row() {
-        let mut app = App::new();
-        app.init_resource::<MagicCategoryRowMemory>()
-            .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
-            .add_systems(Update, remember_magic_category_row);
-        let open = |app: &mut App| {
-            let mut stack = MenuStack::root();
-            stack.push(MAGIC_CATEGORIES_LEVEL);
-            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
-            app.update();
-            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-                unreachable!()
-            };
-            stack.levels.last().unwrap().cursor
-        };
-        assert_eq!(open(&mut app), 0);
-        move_ability_cursor(&mut app, 7);
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        assert_eq!(open(&mut app), 7);
-    }
-
-    #[test]
-    fn a_character_change_clears_the_ability_category_row() {
-        let mut app = ability_app();
-        open_abilities(&mut app);
-        move_ability_cursor(&mut app, 3);
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_char_id = Some(9);
-        app.update();
-        assert_eq!(open_abilities(&mut app), 0);
-    }
-
-    fn config_app() -> App {
-        let mut app = App::new();
-        app.init_resource::<ConfigCategoryRowMemory>()
-            .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
-            .add_systems(Update, remember_config_category_row);
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_char_id = Some(8);
-        app
-    }
-
-    fn open_config(app: &mut App) -> usize {
-        *app.world_mut().resource_mut::<InputMode>() =
-            InputMode::Menu(MenuStack::direct(MenuKind::ConfigCategories));
-        app.update();
-        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-            unreachable!()
-        };
-        stack.levels.last().unwrap().cursor
-    }
-
-    /// Reference Config reopens on the last page used (kuluu-next-vxne.32).
-    #[test]
-    fn the_config_categories_reopen_on_the_last_page() {
-        let mut app = config_app();
-        assert_eq!(open_config(&mut app), 0);
-        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            stack.levels.last_mut().unwrap().cursor = 11;
-        }
-        app.update();
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        assert_eq!(open_config(&mut app), 11);
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .self_char_id = Some(9);
-        app.update();
-        assert_eq!(
-            open_config(&mut app),
-            0,
-            "a new character starts on Gameplay"
-        );
-    }
-
-    #[test]
-    fn the_config_submenus_reopen_on_their_own_last_rows() {
-        let mut app = App::new();
-        app.init_resource::<ConfigSubmenuRowMemory>()
-            .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
-            .add_systems(Update, remember_config_submenu_rows);
-        let open = |app: &mut App, id| {
-            let mut stack = MenuStack::direct(MenuKind::ConfigCategories);
-            stack.push(MenuKind::ConfigSubmenu(id));
-            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
-            app.update();
-            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-                unreachable!()
-            };
-            stack.levels.last().unwrap().cursor
-        };
-        let leave_on = |app: &mut App, row| {
-            if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-                stack.levels.last_mut().unwrap().cursor = row;
-            }
-            app.update();
-            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-            app.update();
-        };
-        for (id, row) in REMEMBERED_CONFIG_SUBMENUS.into_iter().zip([2, 1, 3]) {
-            assert_eq!(open(&mut app, id), 0);
-            leave_on(&mut app, row);
-        }
-        for (id, row) in REMEMBERED_CONFIG_SUBMENUS.into_iter().zip([2, 1, 3]) {
-            assert_eq!(open(&mut app, id), row);
-            leave_on(&mut app, row);
-        }
-        let log_window = ConfigSubmenuId::LogWindow(LogWindow::One);
-        open(&mut app, log_window);
-        leave_on(&mut app, 2);
-        assert_eq!(open(&mut app, log_window), 0);
-    }
-
-    #[test]
-    fn synthesis_reopens_on_the_last_side_row_and_crystal() {
-        let mut app = App::new();
-        app.init_resource::<SynthesisRowMemory>()
-            .insert_resource(InputMode::World)
-            .insert_resource(SceneState::default())
-            .add_systems(Update, remember_synthesis_rows);
-        let open = |app: &mut App| {
-            let mut stack = MenuStack::root();
-            stack.push(SYNTHESIS_SIDE_LEVEL);
-            stack.push(SynthesisPage::Crystals.kind());
-            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
-            app.update();
-            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-                unreachable!()
-            };
-            (stack.levels[1].cursor, stack.levels[2].cursor)
-        };
-        assert_eq!(open(&mut app), (0, 0));
-        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            stack.levels[1].cursor = 1;
-            stack.levels[2].cursor = 3;
-        }
-        app.update();
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.update();
-        assert_eq!(open(&mut app), (1, 3));
     }
 
     fn open_plain(app: &mut App) {

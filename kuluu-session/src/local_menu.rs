@@ -476,6 +476,9 @@ pub struct LocalMenuSession {
     item_rows_chosen: [Option<String>; 2],
     /// The cursor row of the mannequin's item-first list while the grid has the keys.
     mannequin_row: u32,
+    /// A typed command opened the levels above the Mog Menu, so no row of the
+    /// menu did.
+    opened_by_command: bool,
 }
 
 impl LocalMenuSession {
@@ -657,18 +660,6 @@ impl LocalMenuSession {
         menu
     }
 
-    /// Unwinds to the Mog Menu, which the reference reopened on Layout.
-    fn leave_layout(&mut self) -> DialogState {
-        self.levels.truncate(1);
-        let mut dialog = frame(self.levels.last().expect("the Mog Menu is the root"));
-        dialog.default_choice = dialog
-            .choices
-            .iter()
-            .position(|label| label == LAYOUT_ROW)
-            .map(|row| row as u32);
-        dialog
-    }
-
     /// The nation whose districts the second floor's exit list names.
     pub fn set_home_nation(&mut self, nation: Option<u8>) {
         self.home_nation = nation;
@@ -828,6 +819,7 @@ impl LocalMenuSession {
                 label == wanted && !matches!(action, Action::Inert | Action::Refused(_))
             })?;
         let advance = self.advance(Some(choice as u32));
+        self.opened_by_command = true;
         if row == MogMenuRow::Remodel {
             self.drop_menu_under_remodel();
         }
@@ -1249,6 +1241,7 @@ impl LocalMenuSession {
     fn open_root(&mut self, menu: Menu) -> DialogState {
         self.levels.clear();
         self.suspended = false;
+        self.opened_by_command = false;
         self.push(menu)
     }
 

@@ -18,7 +18,7 @@ use kuluu_snapshot::{GardeningPot, MogHouseMenuLevel};
 use serde::{Deserialize, Serialize};
 
 use super::{
-    frame, item_name, mog_level, Action, Advance, Back, LocalMenuSession, Menu, CONFIRM_NO_ROW,
+    item_name, mog_level, Action, Advance, Back, LocalMenuSession, Menu, CONFIRM_NO_ROW,
     CONFIRM_YES_ROW, GARDENING_ROW, MOG_SAFE2_ROW, MOG_SAFE_ROW,
 };
 use crate::state::DialogState;
@@ -364,16 +364,10 @@ impl LocalMenuSession {
         }
     }
 
-    /// Unwinds to the Mog Menu, with the cursor on Gardening.
+    /// Unwinds to the Mog Menu, with the cursor on Gardening. After `/garden`
+    /// the menu opens on the row it was last closed on.
     fn gardening_row_of_root(&mut self) -> DialogState {
-        self.levels.truncate(1);
-        let mut root = frame(&self.levels[0]);
-        root.default_choice = root
-            .choices
-            .iter()
-            .position(|label| label == GARDENING_ROW)
-            .map(|row| row as u32);
-        root
+        self.return_to_root_row(GARDENING_ROW)
     }
 
     /// Unwinds to the pot list, built again from the safe, with the cursor
@@ -560,6 +554,7 @@ fn empty_menu(pot: GardeningPot) -> Menu {
 
 #[cfg(test)]
 mod tests {
+    use super::super::MogMenuRow;
     use super::*;
     use crate::furnishing::tests::attr;
     use crate::furnishing::GardeningKind;
@@ -660,6 +655,22 @@ mod tests {
         assert_eq!(refused.request, None);
         assert_eq!(level(&refused.frame), Some(MogHouseMenuLevel::Root));
         assert_eq!(refused.frame.default_choice, Some(3));
+    }
+
+    /// The reference stood on the row used before `/garden`, not on Gardening.
+    #[test]
+    fn a_refused_garden_command_names_no_row_of_the_mog_menu() {
+        const STORED: [u8; 9] = [0; 9];
+        let mut s = session();
+        s.furnishings_mut().apply_attr(&attr(1, 1, 217, &STORED));
+        s.open_mog_menu(None);
+        let Some(Advance::Frame(safes)) = s.take_root_row(MogMenuRow::Gardening) else {
+            panic!("/garden opens the safe chooser");
+        };
+        let refused = step(row(&mut s, &safes, MOG_SAFE_ROW));
+        assert_eq!(refused.lines, [NO_POT_LINE]);
+        assert_eq!(level(&refused.frame), Some(MogHouseMenuLevel::Root));
+        assert_eq!(refused.frame.default_choice, None);
     }
 
     #[test]

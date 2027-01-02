@@ -35,7 +35,7 @@ A menu is closed on one row and opened again. Which row is lit, and which menus 
 
 The flag bit 0x10000 is in the static definition table. No code was found that changes it. 127 of the 373 entries have it. Those that Kuluu draws:
 
-- Questions: `comyn`, `confyn`, `merityn`, `resyn*`, `dead`. `sortyn` has no flag, but its key handler sets its own row 2 on the first frame.
+- Questions: `comyn`, `confyn`, `merityn`, `resyn*`, `dead`. `sortyn` has no flag, but its opener `0x10223d80` sets row 2 (No) unless the caller asks for the other row.
 - Option boxes: `mcrselop`, `mcresmn`, `iuse`, `lootope`, `scoption`, `acoption`, `link1` to `link4`, `link7` to `link10`, `link13`.
 - Lists: `inventor`, `loot`, `bank`, `shop`, `friend`, `blklist`, `msglist`, `link5`, `link11`, `link12`, `scresult`, `auclist`, `auchisto`, `meritcat`, `jbpcat`,
   `quest00`, `quest01`, `miss00`, `evitem`, `guide00`, `maplist`, `scanlist`, `roomlist`, `mogdoor`, `arealist`, `textcol1`, `conf11s`, `conf11l`.
@@ -101,6 +101,10 @@ Basis: M is a matched parity row, O is a stored observation, S is this static re
 | `plnt1` to `plnt6` | Pot menus | N for each stage | N for each stage | M: Gardening: pot menu, remembered row |
 | `rmlo1` | Remodel list | row 1 | row 1 | M; the matched row wins over S |
 | `charlnk` | Link menu | N | N | O: docs/trial-goldens/link-menu-*.json |
+
+The windows whose Kuluu column differs now follow the store, except `mcresed` and the zone change of `shopmain`.
+Kuluu keeps the rows of one login in `text_input/menu_row_memory.rs`. A dialog frame keeps its row in `DialogCursors`.
+Windows that also keep a scroll, a page or a slot have their own memory.
 
 Where a matched row and this read disagree, the matched row holds and Kuluu did not change:
 
