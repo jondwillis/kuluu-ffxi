@@ -371,10 +371,10 @@
    "scenario": "Create Character: per-stage model pose and camera",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1.9",
-   "evidence": "artifacts/implement-5f9d-w10/creation/summary.json; artifacts/implement-5f9d-w10/creation/movie_a.jpg; artifacts/implement-5f9d-w10/creation/movie_b.jpg; artifacts/implement-5f9d-w10/creation/elvaan_m.jpg; artifacts/implement-5f9d-w10/creation/esc2.jpg; artifacts/implement-5f9d-w10/creation/audio-lines.txt",
+   "evidence": "artifacts/implement-ae58-w9/sheets/; artifacts/implement-ae58-w9/pairs/; docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json",
    "reason_class": "needs-fix",
-   "reason": "Kuluu b6d61345e check 2026-12-28 (implement-5f9d-w10, baseline --timing --sound --master-volume 0.001, shared xi-trial lobby): the race stage plays the creation movie's own actor (Hume M frames 6 s apart show different pose and camera cut), draws the field scene, starts the Hume M race song bgm 133 and requests the movie sound cues (se_ids 24001-24057, 25001-25050); a race change switches the song to 168 on Hume F; a face change continues the movie and song; Escape to the title menu stops the movie and race song (bgm 168 -> 108). Remaining gap unchanged: environment and highlight passes are not drawn (hair ends 7-11 levels darker than the reference) and the other races are not yet compared with a reference creation walk at equal movie times. Colour medians were not re-measured this run (stored race-03 frame is on the unmounted Kuluu volume); w822 measured Hume M within 8 levels on the same creation light code.",
-   "identity": "implement-5f9d-w10-b6d61345e"
+   "reason": "Paired walk 2027-01-02 (Kuluu 9df2669e4, pin 4cb22de1, all eight races, equal movie times within 0.25 s): cuts, shots, poses, outfits and the face, hair, size, job and nation stages match. Two framing differences fail every race: the reference draws the movie with a 4:3 horizontal field of view stretched over 16:9 (x 1.333), and Kuluu shrinks the movie actor by the player size factor (reference over Kuluu 1.05 Hume and Elvaan, 1.1 Mithra and Galka, 1.2 Tarutaru). Hair is darker for Hume F, Elvaan M and Elvaan F by 12 to 30 levels.",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -1334,6 +1334,16 @@
    "bead": "kuluu-next-7m8.27.30",
    "evidence": "docs/lobby-progress-bar-register-observation-20261228.json; artifacts/implement-5f9d-w27/lobbybar/ (win/ref/f000190.jpg, f000246.jpg, f000277.jpg; drawlog/d0065.txt, d0069.txt; kuluu/name_check_24of31.png, register_24of39_a.png, acquiring_36of39.png)",
    "identity": "implement-5f9d-w27-375f601d1"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: creation movie field drawn without the title filter",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 9df2669e4 draws the title flyover filter bands and tint over the creation field; the reference does not. Sky 102 100 168 against 142 141 183, grass 96 110 70 against 123 134 86.",
+   "bead": "kuluu-next-x7h2o",
+   "evidence": "artifacts/implement-ae58-w9/sheets/hume_m.jpg; artifacts/implement-ae58-w9/kuluu-title-filter-bands.png; docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json",
+   "identity": "november"
   }
  ]
 }
