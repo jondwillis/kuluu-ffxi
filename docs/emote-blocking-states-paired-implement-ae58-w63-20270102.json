@@ -1,0 +1,97 @@
+{
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w63",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline --timing"
+ },
+ "kuluu": {
+  "commit": "24cf7e073",
+  "binary_sha256": "957097531dbe2b9d83c9321dd1eda66d88e57e7caacf907e3189055abe98a9e1",
+  "launch": "run-client.py --timing"
+ },
+ "server": "private local slot 1 on the MacBook; 0x05A packets injected (synthetic provider, not LSB-produced behaviour); statuses set by GM commands",
+ "traces": "artifacts/implement-ae58-w63/{r,k}-<case>.json and chat-<case>.json; host not quiet, no timing scored",
+ "emote_motion_and_line": [
+  {
+   "case": "01 idle performer with two idle alter egos",
+   "emote": 12,
+   "both": "performer and both alter egos play che; line prints"
+  },
+  {
+   "case": "02 performer status 1, alter egos idle",
+   "both": "no motion on any of the three; line prints"
+  },
+  {
+   "case": "06 alter egos status 1, performer idle",
+   "both": "all three play che; line prints"
+  },
+  {
+   "case": "03 performer resting (status 33)",
+   "both": "no motion; line prints"
+  },
+  {
+   "case": "07 performer mounted (status 85)",
+   "both": "no motion; line prints"
+  },
+  {
+   "case": "04 performer seated (status 47), emotes 4 then 12",
+   "both": "4: performer xe2x, alter egos lau; 12: performer stays seated, alter egos che"
+  },
+  {
+   "case": "05 performer on a chair (status 63), emotes 4 then 12",
+   "both": "4: performer ce2x, alter egos lau; 12: performer stays, alter egos che"
+  },
+  {
+   "case": "08 PUP automaton",
+   "both": "performer and automaton play che0"
+  },
+  {
+   "case": "09 SMN Carbuncle",
+   "both": "performer plays; Carbuncle stays on idl"
+  },
+  {
+   "case": "10 blacklisted performer (the other player)",
+   "both": "no motion, no line; after delete, motion and line"
+  },
+  {
+   "case": "14 performer in an event menu (Explorer Moogle)",
+   "both": "no performer motion; line prints"
+  }
+ ],
+ "pose_change": [
+  {
+   "case": "stand up from /sit, packet during si2x, 3 runs (timer 700, 1000, 1300 ms)",
+   "reference": "che0 starts in the frame idl0 starts, when the stand-up ends",
+   "kuluu": "no motion; line prints"
+  },
+  {
+   "case": "sit down, emote 4, packet during si0x, 4 runs (timer 500, 700, 1000, 1300 ms)",
+   "reference": "xe20 starts about 0.6 s after the seated loop starts",
+   "kuluu": "no motion; line prints"
+  },
+  {
+   "case": "sheathe (status 1 to 0), 5 runs",
+   "both": "no motion; line prints"
+  },
+  {
+   "case": "draw (status 0 to 1), 2 runs",
+   "both": "no motion; status 1 also stops it"
+  },
+  {
+   "case": "status change and packet 100 ms apart, 1 run each",
+   "reference": "stand-up: nothing; sit-down: standing lau0, then si00",
+   "kuluu": "stand-up: che0, then si20 again; sit-down: seated xe20, then si00 again"
+  }
+ ],
+ "npc_stance": {
+  "case": "Proud Beard 17735795, 0x038 sswh with animation sub 1, 2, 3, 1",
+  "both": "slot 2 idles for sub 1 and plays mw12/mw22 for sub 2 and 3"
+ },
+ "event_rebuilt_actor": {
+  "case": "zone 252 !cs 189, Ryoma 17809466",
+  "reference": "first run after a zone-in: wlk2 and lau2 in slot 2",
+  "kuluu": "first run after a zone-in (2 of 2): lau2, no wlk2; later runs (2 of 2): wlk2 and lau2"
+ }
+}

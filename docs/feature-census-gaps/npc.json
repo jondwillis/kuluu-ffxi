@@ -2627,10 +2627,14 @@
    "family": "npc",
    "scenario": "Routine motion of an equipped-look NPC in stance 2 or 3: the waist slot plays its clip",
    "feature_id": "npc.routine-motion-of-an-equipped-look-npc-i-123305",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-ae58-w63)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.44",
-   "basis": "Static read of game 30261102_0 by implement-ae58-w48: the model build takes the NPC motion set for variant 1 alone; no client ran. Kuluu closes slot 2 for stance 1, 2 and 3"
+   "basis": "Static read of game 30261102_0 by implement-ae58-w48: the model build takes the NPC motion set for variant 1 alone; no client ran. Kuluu closes slot 2 for stance 1, 2 and 3",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json",
+   "scorecard_rows": [
+    "npc: Routine motion of an equipped-look NPC in stance 2 or 3: the waist slot plays its clip (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "npc",

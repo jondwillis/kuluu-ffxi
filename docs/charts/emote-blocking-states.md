@@ -18,7 +18,8 @@ The client tests the performer once. When the test fails, neither the performer 
 | Status 47, seated on the ground | a seated emote, see below |
 | Status 63 to 83, seated on a chair | a chair emote, see below |
 | Any other status: engaged 1, defeated 2 and 3, chocobo 5, fishing, resting 7 and 33, crafting 44, ranged 48, mount 85 | none |
-| In a change of pose: drawing, sheathing, sitting down, standing up, or while an emote file loads | none |
+| In a change of pose: drawing or sheathing, or while an emote file loads | none |
+| In a change of pose: sitting down or standing up | held, and played after the change (observed) |
 | Crafting flag set, whatever the status is | none |
 | In a costume, or with a model look (actor kinds 2 to 5 and 8, see below) | none |
 | In the actor list of a running event, or not drawn | none |
@@ -61,7 +62,11 @@ Any other pet gets no emote file.
 
 - Engaged performer with two engaged alter egos: none moves (`artifacts/implement-ae58-w44/r-busy-eng.json`).
 - Idle performer with two idle alter egos: all three move (`artifacts/implement-ae58-w44/r-busy-cast.json`).
-- All other states come from the read only. An engaged alter ego with an idle performer was not observed.
+- Paired run of 2027-01-02 (`docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json`): engaged, resting, mounted,
+  seated, chair, automaton, Carbuncle, blacklist, event menu and sheathe agree with the read. Engaged alter egos of an
+  idle performer play. A sit-down or stand-up holds the motion and does not drop it; the read of that path is wrong or
+  incomplete.
+- Fishing, crafting, defeated, costume and model looks come from the read only.
 
 ## Where read
 
@@ -73,7 +78,7 @@ Any other pet gets no emote file.
 
 ## Unknowns
 
-- Whether the event list bit of `+0x120` covers the own character in each event.
-- How long each change of pose stops an emote. Kuluu stops it for the length of its own draw, sheathe, sit-down and stand-up.
+- Whether the event list bit of `+0x120` covers the own character in each event. It did in one menu event.
+- How the client holds an emote over a sit-down or stand-up. Kuluu drops it there.
 - Whether the routine `emot`, which the client also starts on the pet model, shows anything on a pet without an emote file.
 - Kuluu does not apply the crafting flag. For the event list it uses the participants of the event file and the deferred-task flag.
