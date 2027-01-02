@@ -668,8 +668,8 @@ fn a_routine_motion_on_a_stance_npc_leaves_the_waist_role_on_idle() {
     for (stance, expected) in [
         (0u8, vec![0, 1, 2]),
         (1, vec![0, 1]),
-        (2, vec![0, 1]),
-        (3, vec![0, 1]),
+        (2, vec![0, 1, 2]),
+        (3, vec![0, 1, 2]),
     ] {
         let mut actor = baseline_actor(&own, &[]);
         actor.set_routine_stance_gates_waist(true);
@@ -702,6 +702,7 @@ fn an_event_model_variant_replaces_the_stance_that_gates_the_waist_role() {
         (1, None, vec![0, 1]),
         (1, Some(0), vec![0, 1, 2]),
         (0, Some(1), vec![0, 1]),
+        (0, Some(2), vec![0, 1, 2]),
         (0, None, vec![0, 1, 2]),
     ] {
         let mut actor = baseline_actor(&own, &[]);

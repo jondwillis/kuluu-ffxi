@@ -2367,7 +2367,7 @@ pub fn dispatch_motion_stages(
         let Ok(children) = q_children.get(ev.actor) else {
             continue;
         };
-        // A non-PC actor with a non-zero spawn stance plays a routine's Motion stage without the
+        // A non-PC actor in stance 1 plays a routine's Motion stage without the
         // waist role (docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json). The work
         // routine fills all three roles
         // (docs/guild-npc-work-animation-paired-implement-d433-w225-20261227.json).
