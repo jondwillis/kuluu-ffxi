@@ -787,6 +787,12 @@
   "system/auto-disconnect": [
    {"path": "artifacts/implement-084c-w468/no2u/warn.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Warning line 540 s after a zone entry re-armed the timer"}
   ],
+  "target/event-gauge-name": [
+   {"path": "artifacts/implement-ae58-w13/4sugy/n2_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2027-01-02", "record": "docs/event-gauge-name-wrap-paired-implement-ae58-w13-20270102.json", "note": "Event gauge (0xB4 case 2) wraps 'Goblin Smithyyy'; n1_ref.png to n8_ref.png beside it hold the other names"}
+  ],
+  "target/long-name-wrap": [
+   {"path": "artifacts/implement-ae58-w13/4sugy/maze_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2027-01-02", "record": "docs/event-gauge-name-wrap-paired-implement-ae58-w13-20270102.json", "note": "Selected target 'Maze Mongers Shopfront' on two lines"}
+  ],
   "target/npc-tab-ring": [
    {"path": "artifacts/implement-084c-w667/u1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2026-12-26", "record": "none", "note": "kuluu-next-n2df.29: zone 230 (-2,-2,56) Tab from Ephauge picks Gizel"}
   ],

@@ -4480,6 +4480,17 @@
    "host": "laptop",
    "date": "2027-01-02"
   },
+  "implement-ae58-w13-b1c6acfc7": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, build/reference-november, 1280x720, 15 FPS",
+   "kuluu_commit": "b1c6acfc7",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "private local slot (--why inject), zones 232 and 245",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
   "implement-2d89-4073231b1": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
