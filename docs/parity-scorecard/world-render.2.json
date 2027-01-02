@@ -13240,10 +13240,10 @@
    "family": "world-render",
    "scenario": "Point lights applied to one actor model and one zone chunk beside two lamps at night",
    "status": "matched",
-   "reason": "Actor and zone chunk colours beside the zone 231 lamp at night agree within 2 levels; lamp-lit hair within a factor of 1.11.",
-   "bead": "kuluu-next-fk50.227",
-   "evidence": "docs/stage46-checks-implement-d433-w319-20261228.json, artifacts/implement-d433-w319/lamps/",
-   "identity": "implement-d433-w319-c3e188f29"
+   "reason": "Same instant, same spot: beside point lamp pl16 (actor takes one pl16 row), the zone 231 lamp post and the fixture pose, wall, ground, torso, hair, glass and glow boxes agree within 8 percent per channel; noon lamp light absent on both; High equals Minimum.",
+   "bead": "kuluu-next-ctw2.3.5",
+   "evidence": "docs/lighting-closing-check-implement-ae58-w67-20270102.json, artifacts/implement-ae58-w67/lamp/",
+   "identity": "implement-ae58-w67-24cf7e073"
   },
   {
    "family": "world-render",

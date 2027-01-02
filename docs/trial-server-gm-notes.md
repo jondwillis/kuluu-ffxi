@@ -46,6 +46,7 @@ See [Kuluu hosts](hosts.md) for the services and [the synthetic provider](synthe
 
 - Mog House: edit offline. Set `chars.moghouse=<charid>` and `pos_zone=230` (S. San d'Oria) with pos `0,0,0`.
   The server answers the delivery box (`0x04D`) only there. Restore `pos_zone`, pos, and `moghouse=0` afterwards.
+- The Mog House floor is bit `0x40` of `char_stats.mhflag`: set means 2F. Clear it while the character is logged out for a 1F check, and restore it.
 - `chars.moghouse` holds the owner's character id. Stage it to the character's own id (Surveyref 9, Surveynat 10) for owner behaviour.
   Any other value puts the character in another person's Mog House.
 - GM `!pos` warps and DB staging leave the sub-area boundary at 0. Indoor sub-area interiors (chocobo stables, guild shops, vendor rooms)

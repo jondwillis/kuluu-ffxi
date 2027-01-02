@@ -930,11 +930,17 @@
   "world/home-point-crystal": [
    {"path": "artifacts/implement-084c-w735/s38/hppR04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 230 home point crystal"}
   ],
+  "world/lamp-night": [
+   {"path": "artifacts/implement-ae58-w67/lamp/point/ref_00.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2027-01-02", "record": "docs/lighting-closing-check-implement-ae58-w67-20270102.json", "note": "Northern San d'Oria point lamp pl16 at 131 -0.2 -5, Vana 23:45, weather 1"}
+  ],
   "world/leviathan-arrival": [
    {"path": "artifacts/implement-084c-w735/s38/lev_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2026-12-27", "record": "docs/stage38-render-walk-implement-084c-w735-20261227.json", "note": "Zone 100, near swirl bands across the view"}
   ],
   "world/lower-jeuno-tower-window": [
    {"path": "artifacts/implement-d433-w108/lj_2255_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json", "note": "245 setPos(-112,-1.2,-171.1,128), Vana 22:55"}
+  ],
+  "world/mog-house-lighting": [
+   {"path": "artifacts/implement-ae58-w67/mh/night_high0_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2027-01-02", "record": "docs/lighting-closing-check-implement-ae58-w67-20270102.json", "note": "Own San d'Oria Mog House 1F, zone-in camera, Vana 21:56"}
   ],
   "world/nameplate-behind-tree-half": [
    {"path": "artifacts/implement-ae58-w5/ptu422/ref_y208.75_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, focal 350", "date": "2027-01-02", "record": "docs/nameplate-trunk-occlusion-paired-implement-ae58-w5-20270102.json", "note": "West Ronfaure: player and plate half behind a tree trunk"}

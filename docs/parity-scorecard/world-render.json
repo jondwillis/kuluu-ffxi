@@ -1202,9 +1202,10 @@
    "family": "world-render",
    "scenario": "Mog House indoor lighting on the rug floor",
    "status": "matched",
-   "bead": "kuluu-next-fk50.53",
-   "evidence": "docs/solo-town-config-input-paired-observations-20261202.json H1_mog_house_lighting",
-   "identity": "november"
+   "bead": "kuluu-next-ctw2.3.5",
+   "evidence": "docs/lighting-closing-check-implement-ae58-w67-20270102.json, artifacts/implement-ae58-w67/mh/",
+   "identity": "implement-ae58-w67-24cf7e073",
+   "reason": "One build, one reference launch, same spot and camera: rug, wall, floor, torso, hair and shadow boxes agree within 7.1 percent per channel at Vana 12:10 and 21:56; Reference High equals Reference Minimum."
   },
   {
    "family": "world-render",

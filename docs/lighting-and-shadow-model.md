@@ -275,6 +275,8 @@ Use the same character type, camera and weather on both sides. Record the Vana t
 - The stored record is a glass 95th percentile of 141 to 156 in Kuluu and 150 in the reference, at Vana 18:20 to 18:25.
   The files are the "North San d'Oria lamp glass brightness" row and `docs/lock-bundle-8nbt-paired-observations-survey-131d-w334-20261208.json`.
 
+The closing check of 2027-01-02 passed (`docs/lighting-closing-check-implement-ae58-w67-20270102.json`).
+
 ### What to compare
 
 | Box | Contributor | Pass |
@@ -288,6 +290,8 @@ Use the same character type, camera and weather on both sides. Record the Vana t
 | Noon frames, same boxes | time response | glow and lamp light absent in both clients outdoors |
 
 - Read the lights of the character and of the wall with `draw_lights`. Expect at most one lamp row on the actor and at most four on the zone object.
+- At `!pos 152.1 -0.2 -12.9` the actor takes no point lamp. To read F4 with a lamp row, also use `!pos 131 -0.2 -5 231` (point lamps pl15 and pl16).
+- Outdoor night light changes with the Vana hour. Put both clients on one spot and capture them at the same time.
 - Repeat the Kuluu half at Reference High. Each box stays within 2 levels of Reference Minimum, because quality must not change the Faithful layer.
 - Score two rows. The interior row is "Mog House indoor lighting on the rug floor".
   The lamp row is "Point lights applied to one actor model and one zone chunk beside two lamps at night".
@@ -302,6 +306,6 @@ Use the same character type, camera and weather on both sides. Record the Vana t
 6. The cause of the daytime ground light difference in Ru'Aun Gardens and the GM Home (F1, F2; kuluu-next-fk50.260).
 7. The cause of the two rows that still differ (F5; kuluu-next-fk50.240 and kuluu-next-fk50.257).
 8. The ease across an area change and the kept lamp list, observed live. Unit tests cover both rules (F2, F4).
-9. The mean colour of the Mog House walls at one matched hour. The stored wall trials used different hours or an older build (F1, F3).
+9. Answered: the Mog House walls match at one matched hour (`docs/lighting-closing-check-implement-ae58-w67-20270102.json`).
 10. The share of the gate tunnel wall light that comes from the point lamps, apart from the wash volume (F3, F5).
 11. The glow, glass and point lamp of one lamp in two weathers at the same hour (F3, F5).
