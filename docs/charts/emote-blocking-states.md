@@ -20,10 +20,13 @@ The client tests the performer once. When the test fails, neither the performer 
 | Any other status: engaged 1, defeated 2 and 3, chocobo 5, fishing, resting 7 and 33, crafting 44, ranged 48, mount 85 | none |
 | In a change of pose: drawing, sheathing, sitting down, standing up, or while an emote file loads | none |
 | Crafting flag set, whatever the status is | none |
-| In a costume, or with a model look (actor kinds 2 to 5 and 8) | none |
+| In a costume, or with a model look (actor kinds 2 to 5 and 8, see below) | none |
 | In the actor list of a running event, or not drawn | none |
 | Blacklisted | none, and no line |
 
+- The actor kind comes from the low three bits of the look size. Size 1 gives kind 0 or 1, and sizes 5 and 6 give
+  kinds 6 and 7: these pass, the automatons among them. Size 0 gives kind 2, sizes 2 to 4 give kinds 3 to 5, and
+  size 7 gives kind 8. Kuluu decodes sizes 1 and 7 to one equipped look, so a size 7 actor passes there.
 - Casting is not a test. A spell changes no status, so it does not stop the emote.
 - An emote that still plays does not stop the next one of a player.
 - A text-only emote has no motion. The name of a target and the distance do not matter.
@@ -63,6 +66,7 @@ Any other pet gets no emote file.
 ## Where read
 
 - Handler 0x100a06e0: performer test 0x100a085c to 0x100a0907, alter ego loop from 0x100a0992, line from 0x100a0a9b.
+- Actor kind by look size: switch at 0x1009c916, jump table 0x1009ce88.
 - Status helpers: chairs 0x10095790, defeated 0x10095820. Blacklist 0x100a1a00.
 - Table choice: 0x100a0b90. Tables: standing 0x1035c880, ground 0x1035c7b8, chair 0x1035c6f0.
 - Pose stage at entity `+0x1bc`, status at `+0x170`, kind at `+0xee`. Stage machine 0x1008b460.

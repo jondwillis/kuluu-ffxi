@@ -6452,15 +6452,20 @@ fn emote_posture(status: u8) -> Option<ffxi_vocab::emote_anim::EmotePosture> {
 }
 
 /// Whether a server emote of `id` starts any motion, its alter egos' included. The client asks
-/// this of the performer alone. It needs a body with an equipped look and no costume, in a status
-/// that [`emote_posture`] admits. An actor that the snapshot does not hold passes.
+/// this of the performer alone. It needs a body with an equipped look or an appearance look (an
+/// automaton has one) and no costume, in a status that [`emote_posture`] admits. An actor that the
+/// snapshot does not hold passes.
 #[cfg(not(target_arch = "wasm32"))]
 fn performer_may_emote(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> bool {
     let wears_look = snap.entities.iter().find(|e| e.id == id).is_none_or(|e| {
         e.costume.is_none()
             && matches!(
                 e.look,
-                None | Some(kuluu_snapshot::EntityLook::Equipped { .. })
+                None | Some(
+                    kuluu_snapshot::EntityLook::Equipped { .. }
+                        | kuluu_snapshot::EntityLook::Appearance { .. }
+                        | kuluu_snapshot::EntityLook::InitializedAppearance { .. }
+                )
             )
     });
     wears_look && server_animation(snap, id).is_none_or(|status| emote_posture(status).is_some())
@@ -8965,6 +8970,13 @@ mod tests {
         snap.entities[0].costume = None;
         snap.entities[0].look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 300 });
         assert!(!performer_may_emote(&snap, OTHER), "model look");
+        for look in [
+            kuluu_snapshot::EntityLook::Appearance { modelid: 1977 },
+            kuluu_snapshot::EntityLook::InitializedAppearance { modelid: 1977 },
+        ] {
+            snap.entities[0].look = Some(look);
+            assert!(performer_may_emote(&snap, OTHER), "{look:?}");
+        }
     }
 
     #[test]
