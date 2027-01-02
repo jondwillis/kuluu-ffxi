@@ -333,3 +333,37 @@ fn a_shipped_additional_effect_plays_once_on_the_first_target_at_the_actions_clo
     assert_shortened(&one, &area, "Detonation");
     assert!(area.iter().all(|s| s.2 == Some(scene.targets[0])));
 }
+
+#[test]
+fn a_weapon_skill_dance_or_run_finish_lacks_a_target_when_one_is_absent() {
+    use ffxi_proto::melee::{
+        CATEGORY_DANCE_FINISH, CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH,
+        CATEGORY_RUN_FINISH, CATEGORY_SKILL_FINISH,
+    };
+    const ABSENT_ID: u32 = 99;
+    let scene = Scene::new(2);
+    let tracked = scene
+        .app
+        .world()
+        .resource::<kuluu_render_actors::scene::TrackedEntities>();
+    let mut mixed = scene.results();
+    mixed[1].target_id = ABSENT_ID;
+    for category in [
+        CATEGORY_SKILL_FINISH,
+        CATEGORY_DANCE_FINISH,
+        CATEGORY_RUN_FINISH,
+    ] {
+        let one = AreaRequest::new(category, Vec::new());
+        assert!(one.lacks_a_target(Some(ABSENT_ID), tracked));
+        assert!(!one.lacks_a_target(Some(FIRST_TARGET_ID), tracked));
+        assert!(!one.lacks_a_target(None, tracked));
+        let both = AreaRequest::new(category, scene.results());
+        assert!(!both.lacks_a_target(Some(FIRST_TARGET_ID), tracked));
+        let area = AreaRequest::new(category, mixed.clone());
+        assert!(area.lacks_a_target(Some(FIRST_TARGET_ID), tracked));
+    }
+    for category in [CATEGORY_MAGIC_FINISH, CATEGORY_MOB_SKILL_FINISH] {
+        let area = AreaRequest::new(category, mixed.clone());
+        assert!(!area.lacks_a_target(Some(ABSENT_ID), tracked));
+    }
+}

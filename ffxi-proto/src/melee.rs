@@ -23,6 +23,16 @@ pub const CATEGORY_PET_SKILL_FINISH: u8 = 13;
 pub const CATEGORY_DANCE_FINISH: u8 = 14;
 pub const CATEGORY_RUN_FINISH: u8 = 15;
 
+/// Whether a finish of this category needs every target. With one target absent the pinned
+/// reference starts no effect routine, and the absent target gets no line and no number
+/// (docs/action-result-loop-implement-d433-w218-20261227.json, "Ready state").
+pub const fn finish_needs_every_target(category: u8) -> bool {
+    matches!(
+        category,
+        CATEGORY_SKILL_FINISH | CATEGORY_DANCE_FINISH | CATEGORY_RUN_FINISH
+    )
+}
+
 // vendor/server/src/map/enums/action/info.h - the per-result `info` bits. Defeated means the
 // action killed the target (Unverified: read the victim's status on the frame of a killing result);
 // CriticalHit marks a critical hit. It is set from outcome.isCritical and is independent of

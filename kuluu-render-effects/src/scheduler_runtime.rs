@@ -1091,6 +1091,8 @@ struct AreaRequest {
     targets: Vec<kuluu_snapshot::ActionTargetResult>,
     /// Whether the routine runs at the area action clock.
     shortens_time: bool,
+    /// Whether one absent target drops the routine.
+    needs_every_target: bool,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -1102,7 +1104,22 @@ impl AreaRequest {
         Self {
             targets,
             shortens_time: !matches!(action_kind, CATEGORY_DANCE_FINISH | CATEGORY_RUN_FINISH),
+            needs_every_target: ffxi_proto::melee::finish_needs_every_target(action_kind),
         }
+    }
+
+    /// Whether the scene misses a target that the routine cannot start without. `primary` is the
+    /// packet's first target, which is the only one of an action with one entry.
+    fn lacks_a_target(
+        &self,
+        primary: Option<u32>,
+        tracked: &kuluu_render_actors::scene::TrackedEntities,
+    ) -> bool {
+        self.needs_every_target
+            && primary
+                .into_iter()
+                .chain(self.targets.iter().map(|target| target.target_id))
+                .any(|id| !tracked.by_id.contains_key(&id))
     }
 
     fn scene_targets(
@@ -1764,7 +1781,11 @@ fn dispatch_deferred_action(
         .and_then(|id| tracked.by_id.get(&id).copied());
     let targets = action.area.scene_targets(tracked);
     let caster = (action.actor_id, current_actor);
-    let start = finish_targets.admit(caster, target_entity, &targets, q_scheds);
+    let start = if action.area.lacks_a_target(action.target_id, tracked) {
+        finish_targets.release(action.actor_id)
+    } else {
+        finish_targets.admit(caster, target_entity, &targets, q_scheds)
+    };
     let actor_routines = actor_routines_via_mut(current_actor, q_children, q_actors);
     apply_action_dispatch(
         parsed,
@@ -3647,7 +3668,11 @@ pub fn dispatch_action_started(
             Some(parsed) => {
                 let targets = area.scene_targets(&tracked);
                 let caster = (actor_id, actor_entity);
-                let start = finish_targets.admit(caster, target_entity, &targets, &q_scheds);
+                let start = if area.lacks_a_target(target_id, &tracked) {
+                    finish_targets.release(actor_id)
+                } else {
+                    finish_targets.admit(caster, target_entity, &targets, &q_scheds)
+                };
                 let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
                 apply_action_dispatch(
                     &parsed,
