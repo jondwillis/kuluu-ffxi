@@ -4326,6 +4326,17 @@
    "host": "mini, one pair, no builds",
    "date": "2026-12-29"
   },
+  "implement-ae58-942eed73e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 15 FPS (stored frames of implement-5f9d-w2)",
+   "kuluu_commit": "942eed73e",
+   "kuluu_profile": "run-client.py baseline, 15 FPS",
+   "server": "private local slot 1, lazy, synthetic provider",
+   "host": "laptop, shared with other workers",
+   "date": "2027-01-02"
+  },
   "implement-2d89-8f3f1c2ec": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
