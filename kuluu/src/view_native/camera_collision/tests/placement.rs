@@ -503,6 +503,57 @@ fn a_placement_inside_a_closed_door_rests_the_eye_behind_the_player() {
     }
 }
 
+/// The closed door box `_6lj` of Metalworks (zone 237), a yalm cube that hangs in the west lift's
+/// shaft, as its RID entry gives it.
+fn lift_shaft_box() -> ffxi_dat::zone_interaction::ZoneInteraction {
+    ffxi_dat::zone_interaction::ZoneInteraction {
+        position: [-56.1264, -14.2216, -11.9885],
+        orientation: [0.0; 3],
+        size: [1.0; 3],
+        source_id: ffxi_dat::datid::DatId(*b"_6lj"),
+        ..cargo_ship_door_box()
+    }
+}
+
+/// Metalworks `!pos -56 -13.1 -12`, over the lift deck at -9.98. The box starts just over the sent
+/// point's look point. The recorded reference eye rests 4.0 back and 5.12 over the feet
+/// (docs/charts/movement-lift-boarding.md). The frame length must not pull it in: 2.3 ticks is a
+/// loaded 30 FPS launch and 4 a 15 FPS one.
+#[test]
+fn a_placement_over_a_lift_deck_keeps_the_eye_clear_of_the_box_in_the_shaft() {
+    const SENT: f32 = -13.1;
+    const DECK: f32 = -9.983;
+    let feet = from_ffxi(-56.0, DECK, -12.0);
+    for ticks in [2.0, 2.3, 3.0, 4.0] {
+        let (mut app, player, camera) = lock_app(false, feet, Vec3::Z * 50.0);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            TEST_FRAME.mul_f32(ticks),
+        ))
+        .insert_resource(CameraDoorBoxes::from_closed(vec![lift_shaft_box()]))
+        .insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+            Vec::new(),
+        ))));
+        app.world_mut().entity_mut(player).insert(BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: 1.9,
+            skeleton_span: Some(1.9),
+            riding_span: None,
+        });
+        eye_after(&mut app, camera, 60);
+        {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.seat_behind(kuluu_render::yaw_for_server_heading(0));
+            chase.snap_in_zone = true;
+            chase.seat_rise = DECK - SENT;
+        }
+        let eye = eye_after(&mut app, camera, 90) - feet;
+        assert!(
+            eye.distance(Vec3::new(-4.0, 5.12, 0.0)) < 0.05,
+            "{eye} at {ticks} ticks"
+        );
+    }
+}
+
 /// A harness pose request reads back the yaw it asked for, also where a closed door holds the eye
 /// nearer the look point than its standoffs.
 #[test]

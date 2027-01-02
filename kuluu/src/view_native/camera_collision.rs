@@ -847,6 +847,16 @@ type PlacementTicks = [f32; 9];
 /// placement's first frames").
 const PLACEMENT_RISE_TICKS: PlacementTicks = [4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
+/// The least clock ticks that the look point of a placement inside the zone moves on its first frame,
+/// when the body drops from the sent point on that frame. The first terrain test runs from there, so
+/// a render frame near two ticks can meet geometry beside the sent point that the next count clears.
+///
+/// A fit, not a decoded rule: the reference eye ends 2.34 to 2.35 over points sent 3 yalms above the
+/// ground at 30 FPS. Three ticks give 2.37 and two give 2.28. In the Metalworks lift shaft only
+/// three or more keep the eye 4.0 back (docs/charts/movement-lift-boarding.md, "The camera after a
+/// placement over a deck").
+const PLACEMENT_DROP_TICKS: f32 = 3.0;
+
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
 
@@ -1383,12 +1393,16 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         // The placement comes before the lock: the reference moves its one camera to the seat, and a
         // lock then carries on from there.
         _ if in_zone => {
-            let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+            let least = if seat.y > 0.0 {
+                PLACEMENT_DROP_TICKS
+            } else {
+                REFERENCE_FRAME_TICKS
+            };
             follow_focus(
                 requested + anchor_y,
                 placed_look,
                 player_anchor,
-                dt.max(frame),
+                dt.max(least / super::input::RETAIL_MOVE_TICKS_PER_SEC),
             )
         }
         _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),

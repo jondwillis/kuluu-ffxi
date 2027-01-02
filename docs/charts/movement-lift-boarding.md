@@ -35,6 +35,48 @@ That point is in the shaft, about 8 yalms above a deck on its way down.
 The reference is on the moving deck at its first sample after the placement. Kuluu fell past the deck to the pit.
 The Kuluu eye then stayed 16 yalms over the feet; the reference eye settled at 6.3.
 
+## The camera after a placement over a deck
+
+Scenario: `Lift: !pos 3.1 over a resting deck, the chase eye rests where it does on flat ground`.
+
+Rule, in the order of one frame:
+
+1. The camera seats on the sent point, as on any ground. The look point starts 0.5 over it, the eye 4.0 back and 2.0 over it.
+2. The body stands on the deck in the same frame. The eye does not take that drop. It takes only the deck's own steps after it.
+3. The look point moves toward the body for the first frame's ticks. Then the first line test runs from it to the eye.
+
+Ride rule: on each frame that moves the deck under the actor, the eye takes the actor's height step. That did not change.
+
+Observed in Metalworks (237), `!pos -56 -13.1 -12`, deck at -9.98, camera facing +x, 30 FPS:
+
+| | Back | Over the feet |
+| --- | --- | --- |
+| Reference, deck at rest | 4.0 | 5.12 |
+| Reference, deck leaving | 4.0 | 5.22 |
+| Kuluu, before the change | 3.0 | 4.09 and 4.15 |
+
+- 5.12 is the seat (2.0) plus the whole drop (3.12). An eye that took the drop would rest 2.0 over the feet.
+- A placement over a deck 8 yalms lower shows the same: the reference eye stood 8.3 over the feet 1 s later.
+
+What Kuluu met: the zone file has a door box `_6lj`, 1 yalm wide, at (-56.13, -14.22, -11.99), in the middle of the shaft.
+Its underside is at -13.72, 0.12 over the first look point. No zone triangle crosses the line to the eye.
+
+| Ticks of the first frame | Look point | Line to the eye | Computed rest |
+| --- | --- | --- | --- |
+| 2.0 | -13.56 | meets the underside | 3.0 in front, 4.4 up |
+| 2.2 to 2.5 | -13.55 to -13.49 | meets the underside | 3.0 back, 4.1 to 4.4 up |
+| 3 to 11 | -13.37 to -11.91 | clear | 4.0 back, 5.12 up |
+
+Kuluu used the length of its render frame, 2.1 to 2.5 ticks on the loaded trial host. It now uses 3 ticks at least when the body drops.
+
+Not proven:
+
+- The tick count of the reference on that frame. In the same runs its eye ended 2.35 and 2.34 over flat ground points sent 3.04 and 3.10 high.
+  Two ticks give 2.28 and three give 2.37.
+- Whether the reference tests `_6lj`. The read code files every box whose id starts with `_` as closed, and no code that opens this one was found.
+  If the reference skipped it, every tick count would give 4.0 and 5.12 too.
+- The check is the same `!pos` on an idle reference at 30 FPS. An eye in front of the player shows that the box counts and the frame ran two ticks.
+
 ## Kuluu
 
 `ZoneElevators::deck_under` gives the deck height for the box alone. The local player, the placement and the other actors use it.
