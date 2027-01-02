@@ -20,7 +20,7 @@ In a paired trial a two-row message got the box and a one-row message did not.
 - While the box stands, the log countdown stops, and no row leaves.
 - A message that leaves the window without this test passing gets no box. Its rows are gone and the countdown runs.
 
-Worked with Maximum lines 10:
+Worked with Maximum lines 10. In the filling cases the message is the first row of the log:
 
 - Two-row message, log still filling: with the 8th later line the log holds 10 rows, but the last frame showed 9. No box.
   With the 9th later line the last frame showed 10 rows, and the second row of the message is the 10th newest. The box opens.
@@ -32,8 +32,24 @@ Worked with Maximum lines 10:
 
 `artifacts/survey-29e5-w1/l4/`, reference, Maximum lines 10, Selbina event 10006.
 The two-row message is in a box in the first frame set after the 11th line, and no row leaves for 48 s (`mr2.png`).
-The one-row message printed into a short log. It left without a box, and the rows then left one by one (`m.png`).
+The one-row message printed as the first row of the log. It left without a box, and the rows then left one by one (`m.png`).
 The zone 70 event 427 frames (`artifacts/implement-5f9d-w2/race/`) also show no box. The height of that log when the line printed is not recorded.
+
+### Seen in a reference run
+
+`artifacts/implement-ae58-w27/`, reference only, 2027-01-02, same event and Maximum lines.
+The waited one-row line was 'I must apologize. I was unable to access the ranking board.'
+- One-row message printed into a log that showed 10 rows (`t_wait3_ref.png`). Older rows then left while it waited in the window.
+  It got the box at the 9th later line, as the 10th newest row (`s_p10_ref.png`, `s_p11_ref.png`).
+- One-row message printed into a log of about 4 rows, with older rows above it: later lines also gave it the box (`e1_ref.png`, `one_before_ref.png`).
+- Two-row message, log full: the box opened at the 8th later line, when its first row was the 10th newest (`two/p09_ref.png`, `two/p10_ref.png`).
+  So the first row has the waiting mark.
+- The box is the top of the log. It has its own frame lines and its own gradient, and the log below starts its gradient again.
+  Box rows plus log rows equal Maximum lines. The box shows no prompt marker.
+- No row left while the box showed (32 s, `s_hold32_ref.png`). Lines that arrived later still scrolled the log below it.
+- The confirm key removes the box at once. The message is not printed again below.
+  The log shows the newest 10 rows of history, so the row that the box hid comes back (`s_key0_ref.png`).
+  The countdown then removes rows again (`s_key10_ref.png`).
 
 ### Where it was read
 
@@ -43,7 +59,7 @@ The zone 70 event 427 frames (`artifacts/implement-5f9d-w2/race/`) also show no 
 
 ### Unknowns
 
-- Whether every row of a waiting message has the waiting mark, or only some. The two-row trial needs it on the last row.
-- The third worked case was not run. It is the prediction that tests this rule.
+- Whether every row of a waiting message has the waiting mark. The first row has it; a filling-log two-row box also needs it on the second row.
+- Whether the countdown can remove the waiting message's own row while it is in the window.
 - What two lines added inside one frame do.
-- Where the box goes when the key is pressed, and how a Hold row behaves in the same place.
+- How a Hold row behaves in the same place.
