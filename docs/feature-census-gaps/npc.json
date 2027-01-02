@@ -2515,8 +2515,8 @@
   },
   {
    "family": "npc",
-   "scenario": "NPC that an event script keeps: a later s2c 0x00E changes its position only",
-   "feature_id": "npc.npc-that-an-event-script-keeps-a-later-s-1e2dad",
+   "scenario": "A server update of an actor that an ended event keeps changes only its position",
+   "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
    "state": "charted 2027-01-02",
    "priority": "4",
    "owner_bead": "kuluu-next-dwfc.3.66",

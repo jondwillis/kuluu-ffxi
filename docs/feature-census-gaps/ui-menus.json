@@ -307,13 +307,83 @@
   },
   {
    "family": "ui-menus",
-   "scenario": "Cursor at the first and last row of each menu: wrap or stop, and dim rows",
-   "feature_id": "ui-menus.cursor-at-the-first-and-last-row-of-each-bb6e8a",
-   "state": "open",
-   "priority": "3",
+   "scenario": "Command menus at the first and last row: Region Info, Unity, Monstrosity, Mode Switch, the Link menu and the Options boxes of Edit Macros and Synthesis History wrap",
+   "feature_id": "ui-menus.command-menus-at-the-first-and-last-row-310288",
+   "state": "charted 2027-01-02",
+   "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.55",
-   "basis": "Kuluu sets wrap or stop page by page. On Merit Points (Categories, Mode Switch) Down on the last row stays there in Kuluu (stage 88, artifacts/implement-2d89/s88/meritlayout/result.txt). The reference rule is charted on branch implement-2d89-w354 (docs/charts/ui-menus-cursor-ends.md), not on the hub.",
-   "reachability": "build/implement-2d89/checks/g628_cursorends.py on the plain pair"
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: the entry links of region, ut_menu, mp_pmode, merit3, charlnk, mcrbedit, mcrledit and cmbhwin wrap. Kuluu stopped; changed on branch implement-2d89-w354, no trial.",
+   "chart": "docs/charts/ui-menus-cursor-ends.md#rule",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No trial of these menus; the rows marked S in the chart are read only",
+    "See the Unknowns of the chart"
+   ]
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Lists at the first and last row: the Wide Scan list, another player's bazaar, the Blacklist and a game master's question stop",
+   "feature_id": "ui-menus.lists-at-the-first-and-last-row-the-wide-539b97",
+   "state": "charted 2027-01-02",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: scroll list handler 0x101f8280 and gmtell 0x1014fb20 stop. Kuluu wrapped; changed on branch implement-2d89-w354, no trial.",
+   "chart": "docs/charts/ui-menus-cursor-ends.md#rule",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No trial of these menus; the rows marked S in the chart are read only",
+    "See the Unknowns of the chart"
+   ]
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Equipment grid and equipment set grid: each edge stops the cursor",
+   "feature_id": "ui-menus.equipment-grid-and-equipment-set-grid-ea-86e3e0",
+   "state": "charted 2027-01-02",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: the entry links of equip and mcresed end at each edge and the handlers have no key code. Kuluu wrapped; changed on branch implement-2d89-w354, no trial.",
+   "chart": "docs/charts/ui-menus-cursor-ends.md#rule",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No trial of these menus; the rows marked S in the chart are read only",
+    "See the Unknowns of the chart"
+   ]
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Check window grid: a line wraps, a column leads to View Wares or stops, and the button leads to the first column",
+   "feature_id": "ui-menus.check-window-grid-a-line-wraps-a-column-54f077",
+   "state": "charted 2027-01-02",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: entry links of inspect. Kuluu wrapped each column and went back to the slot it left; changed on branch implement-2d89-w354, no trial.",
+   "chart": "docs/charts/ui-menus-cursor-ends.md#rule",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No trial of these menus; the rows marked S in the chart are read only",
+    "See the Unknowns of the chart"
+   ]
+  },
+  {
+   "family": "ui-menus",
+   "scenario": "Magic, ability, emote, mount, Key Items, quest and mission lists: a held arrow stops at the ends, a new press wraps",
+   "feature_id": "ui-menus.magic-ability-emote-mount-key-items-ques-bdaf74",
+   "state": "charted 2027-01-02",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "Static read docs/charts/ui-menus-cursor-ends.md: catalogue list 0x10223760 keeps the direction until the key is up. Kuluu wraps while held. Not changed: the repeat flag of a key does not reach the menu step (handle_menu_key, provider_menu navigate).",
+   "chart": "docs/charts/ui-menus-cursor-ends.md#rule",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No trial of these menus; the rows marked S in the chart are read only",
+    "See the Unknowns of the chart"
+   ]
   }
  ]
 }

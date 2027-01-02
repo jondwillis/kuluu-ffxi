@@ -4,7 +4,7 @@ Read from game 30261102_0 (`build/reference-november/generated`).
 
 ## What an update changes on a kept actor
 
-Scenario: `NPC that an event script keeps: a later s2c 0x00E changes its position only`.
+Scenario: `A server update of an actor that an ended event keeps changes only its position`.
 
 ### Question
 
