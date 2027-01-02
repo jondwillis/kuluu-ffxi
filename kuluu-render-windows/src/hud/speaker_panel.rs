@@ -19,6 +19,11 @@
 //! - While a row shows, the log's idle shrink does not run.
 //! - The full log and a zone entry close the panel.
 //!
+//! The same ruled frame holds a waited message that new rows pushed to the top
+//! of a full log, above any speaker rows
+//! (docs/charts/chat-waited-message-box.md). Its order among speaker rows is
+//! not observed.
+//!
 //! [`SpeakerPanel`] holds the per-panel state. Its systems run before
 //! [`update_chat_panel`](super::chat_panel::update_chat_panel), which reads
 //! [`SpeakerPanel::reserved_px`] to take the rows from the log.
@@ -29,14 +34,15 @@ use kuluu_snapshot::{ChatChannel, ChatLine};
 
 use super::chat_log_settings::ChatLogSettings;
 use super::chat_panel::{
-    line_runs, sync_row_spans, ActiveChatTab, ChatPaint, ChatPanel, ChatPanelDecay, ChatRowSpan,
-    ChatSpanItem, ZoneEntry,
+    continuation_indent_px, line_runs, page_row, row_reserve_px, sync_row_spans, ActiveChatTab,
+    ChatPaint, ChatPanel, ChatPanelDecay, ChatRowSpan, ChatSpanItem, ZoneEntry,
 };
 use super::config_page::ConfigFieldValuesExt;
 use super::config_page::{ConfigFieldValues, ConfigKey, STATE_HOLD, STATE_MASK};
 use super::style::{self, theme};
 use kuluu_render_core::hud_settings::HudSettings;
 use kuluu_render_core::snapshot::{ChatArrivals, SceneState};
+use kuluu_render_ui::entity_typography::ContinuationLineIndent;
 use kuluu_render_ui::input_mode::{InputMode, PassiveCursorFocus};
 
 /// Most pinned rows the panel shows.
@@ -178,6 +184,10 @@ pub(crate) struct SpeakerRow {
     slot: usize,
 }
 
+/// The row of a pinned waited message.
+#[derive(Component)]
+pub(crate) struct WaitedRow;
+
 /// A pinned row's text root. Its Font Colors runs draw on the byte-space path.
 #[derive(Component)]
 #[require(kuluu_render_ui::byte_space_ui::ByteSpaceUiText)]
@@ -203,6 +213,36 @@ pub(crate) fn spawn_frame(panel: &mut ChildSpawnerCommands) {
             BorderColor::all(theme::LOG_DIVIDER),
         ))
         .with_children(|frame| {
+            frame
+                .spawn((
+                    WaitedRow,
+                    Node {
+                        width: Val::Percent(100.0),
+                        flex_shrink: 0.0,
+                        display: Display::None,
+                        ..default()
+                    },
+                ))
+                .with_children(|row| {
+                    row.spawn((
+                        SpeakerRowBody,
+                        Text::new(""),
+                        TextLayout {
+                            linebreak: LineBreak::WordOrCharacter,
+                            ..default()
+                        },
+                        Node {
+                            max_width: Val::Percent(100.0),
+                            ..default()
+                        },
+                        ContinuationLineIndent(0.0),
+                        style::text_font(style::text_size::BODY),
+                        crate::hud::typography::ProportionalFace,
+                        LineHeight::Px(ROW_PX),
+                        super::chat_panel::chat_letter_spacing(),
+                        TextColor(theme::TEXT),
+                    ));
+                });
             for slot in 0..SPEAKER_MAX_ROWS {
                 frame
                     .spawn((
@@ -291,7 +331,9 @@ pub fn update_speaker_panel(
         if full_log {
             speaker.log.clear();
         } else {
-            speaker.log.tick(now, usize::from(view.settings.max_lines));
+            let waited_lines = decay.pinned.map_or(0, |pin| pin.lines);
+            let log_rows = usize::from(view.settings.max_lines).saturating_sub(waited_lines);
+            speaker.log.tick(now, log_rows);
         }
         if speaker.log.is_live() {
             decay.keep(now);
@@ -299,17 +341,34 @@ pub fn update_speaker_panel(
     }
 }
 
+/// The text of a pinned waited message's row.
+type WaitedBodies<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Option<&'static Children>,
+        &'static mut ContinuationLineIndent,
+    ),
+    With<SpeakerRowBody>,
+>;
+
 /// Draws the pinned rows and measures the height they take.
 pub(crate) fn present_speaker_panel(
     mut commands: Commands,
     paint: ChatPaint,
-    mut panels: Query<(&mut SpeakerPanel, &Children), With<ChatPanel>>,
+    state: Res<SceneState>,
+    mut panels: Query<(&mut SpeakerPanel, &ChatPanelDecay, &Children), With<ChatPanel>>,
     mut frames: Query<(&ComputedNode, &mut Node, &Children), With<SpeakerFrame>>,
     mut rows: Query<(&SpeakerRow, &Children, &mut Node), Without<SpeakerFrame>>,
     bodies: Query<Option<&Children>, With<SpeakerRowBody>>,
+    mut waited_rows: Query<
+        (&Children, &mut Node),
+        (With<WaitedRow>, Without<SpeakerRow>, Without<SpeakerFrame>),
+    >,
+    mut waited_bodies: WaitedBodies,
     mut spans: Query<ChatSpanItem, With<ChatRowSpan>>,
 ) {
-    for (mut speaker, panel_children) in &mut panels {
+    for (mut speaker, decay, panel_children) in &mut panels {
         let Some(frame) = panel_children.iter().find(|child| frames.contains(*child)) else {
             continue;
         };
@@ -317,7 +376,14 @@ pub(crate) fn present_speaker_panel(
             continue;
         };
         let lines: Vec<&ChatLine> = speaker.log.rows().collect();
-        let want_display = if lines.is_empty() {
+        // The full log draws the message in place.
+        let pin = decay.pinned.filter(|_| !decay.interaction.expanded);
+        let waited = pin.and_then(|pin| {
+            let index = pin.seq.checked_sub(state.snapshot.chat_base_seq)?;
+            let line = state.snapshot.chat.get(usize::try_from(index).ok()?)?;
+            Some((line, pin.lines))
+        });
+        let want_display = if lines.is_empty() && waited.is_none() {
             Display::None
         } else {
             Display::Flex
@@ -326,6 +392,41 @@ pub(crate) fn present_speaker_panel(
             frame_node.display = want_display;
         }
         for row_entity in frame_children.iter() {
+            if let Ok((row_children, mut row_node)) = waited_rows.get_mut(row_entity) {
+                let line = waited.map(|(line, _)| line);
+                let want = if line.is_some() {
+                    Display::Flex
+                } else {
+                    Display::None
+                };
+                if row_node.display != want {
+                    row_node.display = want;
+                }
+                page_row(&mut row_node, line.is_some());
+                let want_reserve = crate::hud::style::pt(line.map_or(0.0, row_reserve_px));
+                if row_node.padding.right != want_reserve {
+                    row_node.padding.right = want_reserve;
+                }
+                for body in row_children.iter() {
+                    let Ok((span_children, mut indent)) = waited_bodies.get_mut(body) else {
+                        continue;
+                    };
+                    let want_indent = line.map_or(0.0, continuation_indent_px);
+                    if indent.0 != want_indent {
+                        indent.0 = want_indent;
+                    }
+                    let segments = line.map_or_else(Vec::new, |l| line_runs(l, paint.palette()));
+                    sync_row_spans(
+                        &mut commands,
+                        body,
+                        span_children,
+                        &segments,
+                        line.and_then(|l| paint.lit(l)),
+                        &mut spans,
+                    );
+                }
+                continue;
+            }
             let Ok((row, row_children, mut row_node)) = rows.get_mut(row_entity) else {
                 continue;
             };
@@ -354,12 +455,13 @@ pub(crate) fn present_speaker_panel(
             }
         }
         let measured = computed.size().y * computed.inverse_scale_factor();
-        let want_px = if lines.is_empty() {
+        let text_lines = lines.len() + waited.map_or(0, |(_, lines)| lines);
+        let want_px = if text_lines == 0 {
             0.0
         } else if measured > 0.0 {
             measured
         } else {
-            lines.len() as f32 * ROW_PX + style::space::LOG_DIVIDER.pt()
+            text_lines as f32 * ROW_PX + style::space::LOG_DIVIDER.pt()
         };
         if speaker.reserved_px != want_px {
             speaker.reserved_px = want_px;
