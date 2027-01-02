@@ -1,0 +1,50 @@
+{
+  "schema": "kuluu-pol-stub/1",
+  "description": "One valid handle with one used character slot, and one synthetic PlayOnline message (type 1, friend request). The header is in the wire form of docs/playonline-message-wire-form-implement-ae58-w7-20270102.md. Replace content_id, char_id and world with the leased character's roster values before a live trial.",
+  "serves": [
+    "kuluu-next-7m8.27.24",
+    "kuluu-next-7m8.27.25",
+    "kuluu-next-7m8.27.26"
+  ],
+  "handles": [
+    {
+      "index": 0,
+      "name": "Kuluuone",
+      "online": 0,
+      "slots": [
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "contents": [
+    {
+      "index": 0,
+      "type": 1,
+      "content_id": 900101,
+      "char_id": 15728897,
+      "world": 1,
+      "handle": 0
+    }
+  ],
+  "status": null,
+  "replies": {
+    "msglist": {
+      "result": 1,
+      "payload_hex": "36ad8467453e271c35ad8467453e271c4b756c757574776f000000000000000048656c6c6f00000000000000000000000100000080ec366b1d000000000080800000000000000000"
+    },
+    "msgread": {
+      "result": 1,
+      "payload_hex": "48656c6c6f0753796e746865746963206d657373616765207465787400"
+    },
+    "msgdelete": {
+      "result": 1
+    }
+  }
+}
