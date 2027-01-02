@@ -653,6 +653,19 @@ impl PendingCombatPopups {
         }
     }
 
+    /// The attacker's swing was dropped: its waiting swing numbers never show
+    /// ([`SwinglessRounds`]).
+    fn discard_swings(&mut self, actor_id: u32) {
+        self.reactions.remove(&actor_id);
+        let Some(queue) = self.batches.get_mut(&actor_id) else {
+            return;
+        };
+        queue.retain(|batch| !batch.swings);
+        if queue.is_empty() {
+            self.batches.remove(&actor_id);
+        }
+    }
+
     /// Shows the hits of `released` now and holds each number that follows its hit.
     fn release(
         &mut self,
@@ -842,6 +855,9 @@ fn release_combat_popups(
 ) {
     let now = time.elapsed_secs();
     let mut due = Vec::new();
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.discarded(now)) {
+        pending.discard_swings(actor_id);
+    }
     for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {
         pending.flush_swings(actor_id, &mut due);
     }

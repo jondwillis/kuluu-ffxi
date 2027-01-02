@@ -11189,6 +11189,7 @@ pub fn dispatch_action_overlay(
     actor_root: Res<ActorDatRoot>,
     follow_ups: Option<Res<crate::melee_swing::follow_up_swing::FollowUpSwings>>,
     item_use: Option<Res<crate::item_use_presentation::ItemUsePresentation>>,
+    self_status: Option<Res<crate::self_battle_status::SelfBattleStatus>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -11217,6 +11218,15 @@ pub fn dispatch_action_overlay(
         let Some(mut actor) = q_actors.iter_mut().find(|a| a.world_id == actor_id) else {
             continue;
         };
+        if action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK
+            && melee_travel.dropped_for_event(event_index, || {
+                self_status
+                    .as_ref()
+                    .is_some_and(|status| status.drops_swing(actor_id))
+            })
+        {
+            continue;
+        }
         actor.drop_unended_motion();
 
         // An interrupt arrives on any start category carrying a "sp*" FourCC
@@ -18991,6 +19001,7 @@ mod pose_resolution_tests {
                             root,
                             None,
                             None,
+                            None,
                         )
                     },
                 )
@@ -19271,6 +19282,7 @@ mod pose_resolution_tests {
                             root,
                             follow_ups,
                             None,
+                            None,
                         )
                     },
                 )
@@ -19335,6 +19347,7 @@ mod pose_resolution_tests {
                         last,
                         suffix,
                         root,
+                        None,
                         None,
                         None,
                     )
@@ -19626,6 +19639,7 @@ mod pose_resolution_tests {
                             root,
                             None,
                             None,
+                            None,
                         )
                     },
                 )
@@ -19740,6 +19754,7 @@ mod pose_resolution_tests {
                             last,
                             suffix,
                             root,
+                            None,
                             None,
                             None,
                         )
@@ -19865,6 +19880,7 @@ mod pose_resolution_tests {
                             last,
                             suffix,
                             root,
+                            None,
                             None,
                             None,
                         )
