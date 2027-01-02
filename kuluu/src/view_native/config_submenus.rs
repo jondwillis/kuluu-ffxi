@@ -11,7 +11,7 @@
 //! | --- | --- |
 //! | Log Window 1 and 2 switches | [`ConfigStore`](crate::config_store::ConfigStore), applied to the routes of [`ChatLogSettings`] when the player leaves the list page |
 //! | Windows > Window 1 and Window 2 fields | `ConfigStore`, applied to the windows of [`ChatLogSettings`] |
-//! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the channels each row lists: chat channels, and game messages by log mode. Battle lines have no message class yet, so most For Self and For Others colours are stored only |
+//! | Font Colors levels | `ConfigStore`, applied to [`ChatPalette`] for the channels each row lists: chat channels, and game messages by log mode |
 //! | Windows > Timestamp | `SceneState::chat_timestamp`, shared with `/timestamp` |
 //! | Windows > Multi-window | the graphics settings' chat layout |
 //! | Windows > Window Type, Window Effect | `ConfigStore` only |
@@ -27,10 +27,9 @@ use kuluu_render::hud::config_page::ConfigFieldValuesExt;
 use kuluu_render::hud::config_page::{
     ConfigFieldEdited, ConfigFieldValues, ConfigPagePresenterSet,
 };
-use kuluu_render::hud::config_submenu::RowGroupExt;
 use kuluu_render::hud::config_submenu::{
     all_rows, open_list, unclamped_level_color, ConfigListCursors, ConfigListId,
-    ConfigSubmenuPresenterPlugin, ListOutcome, LogWindow, RowGroup, LOG_WINDOW_KEYS,
+    ConfigSubmenuPresenterPlugin, ListOutcome, LogWindow, LOG_WINDOW_KEYS,
 };
 use kuluu_render::hud_settings::ChatLayout;
 use kuluu_render::input_mode::InputMode;
@@ -119,21 +118,7 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
             }
         }),
         routes: LogWindow::ALL.map(|window| {
-            let shown = |group: RowGroup| {
-                group
-                    .rows()
-                    .iter()
-                    .filter(move |row| on(row.log[window.index()]))
-            };
-            let routed: Vec<_> = RowGroup::ALL
-                .into_iter()
-                .flat_map(shown)
-                .flat_map(|row| row.channels.iter().copied())
-                .collect();
-            LogRoute::new(
-                |channel| routed.contains(&channel),
-                window == LogWindow::One,
-            )
+            LogRoute::new(|row| on(row.log[window.index()]), window == LogWindow::One)
         }),
     }
 }

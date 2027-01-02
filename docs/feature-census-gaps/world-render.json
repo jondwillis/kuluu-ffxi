@@ -5472,11 +5472,11 @@
    "family": "world-render",
    "scenario": "Actor shadow receive seen from the receiver's lit side, with a reference draw log",
    "feature_id": "world-render.actor-shadow-receive-seen-from-the-recei-2f2292",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89-w336)",
    "priority": 4,
    "owner_bead": "kuluu-next-fk50.39",
    "confidence": "exists",
-   "basis": "survey-b64a-w37 saw no receive from behind the pair; the lit side was mostly unseen and no draw log was taken",
+   "basis": "Paired lit-side frames from build/implement-2d89/checks/fk50.39.py Q2 show no shadow edge on the receiver in either client. The draw log was not taken; the screen result decides the row.",
    "reachability": "Vana 7 or 17. Caster 0.6 yalm in front of the receiver toward the sun; view the receiver from the sun side; drawlog-frames.patch on the reference.",
    "chart": "docs/charts/world-render-actor-light-and-shadow.md#actor-shadow-on-another-actor",
    "chart_game": "30261102_0",
@@ -5487,7 +5487,11 @@
     "Which actors and settings select each shadow mode",
     "No reference draw log was captured"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "world-render: Projected shadow of one actor on another actor's model, Shadows High, receiver seen from its lit side"
+   ],
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/shadow.png"
   },
   {
    "family": "world-render",
@@ -6223,7 +6227,7 @@
    "feature_id": "world-render.one-caster-casts-the-same-effect-on-two-06b3f0",
    "state": "charted 2026-12-29",
    "priority": 4,
-   "owner_bead": "kuluu-next-dwfc.4.48",
+   "owner_bead": "kuluu-next-dwfc.33.3",
    "basis": "Static read pin 4cb22de1, handler 0x10059C27/0x10053A00: finite-generator clones are selected by caster and target; Kuluu selects by owner and name. docs/effects-audit-static-answers-implement-2d89-w142-20261228.json. Not observed live.",
    "chart": "docs/charts/effects-stage-stop-target.md#effect-stop-stage-with-two-targets",
    "chart_game": "30261102_0",
@@ -6232,7 +6236,8 @@
     "How often a player sees it",
     "Which shipped effects have no target"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "reachability": "build/implement-2d89/checks/g358_twotargets.py (--timing pair, zone 100, two synthetic mobs, synthetic provider)."
   },
   {
    "family": "world-render",
@@ -6314,7 +6319,7 @@
    "owner_bead": "kuluu-next-dwfc.5.6.2",
    "confidence": "charted",
    "reachability": "!exec SendEntityVisualPacket(17559913,'kan1') at !pos -426.21 4.1 -4.3 191; one line reaches both clients. LSB never sends kan1 itself, so this is staged. Script: build/implement-2d89/checks/g205_geyser.py.",
-   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: kan1 to kan3 exist only as routines of the zone model DAT (file 291). They do not loop, so zone load does not start them. No event script of the zone and no other zone routine names them. Only s2c 0x039 passes a name from the server to a zone DAT search. kan1 lasts 2800 frames (about 47 s) and starts the 0x2C wave generator at frame 920. Kuluu has the same rule in code (scheduler_runtime/server_routine.rs); not run. docs/s2c-038-routine-lookup-research-20261206.md"
+   "basis": "Static read of pin 4cb22de1, game 30261102_0, no trial: kan1 to kan3 exist only as routines of the zone model DAT (file 291). They do not loop, so zone load does not start them. No event script of the zone and no other zone routine names them. Only s2c 0x039 passes a name from the server to a zone DAT search. kan1 lasts 2800 frames (about 47 s) and starts the 0x2C wave generator at frame 920. Kuluu has the same rule in code (scheduler_runtime/server_routine.rs); not run. docs/s2c-038-routine-lookup-research-20261206.md. Check build/implement-2d89/checks/g205_geyser.py."
   },
   {
    "family": "world-render",
@@ -6459,6 +6464,45 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Footstep Effects: footmarks and ground dust of walking NPCs and monsters",
+   "feature_id": "world-render.footstep-effects-footmarks-and-ground-du-562280",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0: the footstep handler tests no actor kind. survey-b64a-w106 saw extra reference footmarks from roaming monsters. Kuluu drew them for players only; the fix is uncompiled and unseen",
+   "reachability": "!pos 250 4 -158 103 and stand still while monsters roam. Check: build/implement-2d89/checks/g379_npcmarks.py",
+   "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-of-npcs-and-monsters",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone pieces whose texture stores alpha above 0x80: overlay strength and cutout edge",
+   "feature_id": "world-render.zone-pieces-whose-texture-stores-alpha-a-17e06b",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.8",
+   "chart": "docs/charts/world-render-zone-alpha.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "reachability": "Zone 119 ground patch at 74 23 -34; zone 51 forest canopy edges",
+   "basis": "Static read and installed-data scan by implement-2d89-w328 of game 30261102_0: the zone stage is min(1, 4 T V). Kuluu clamped the doubled texture alpha before the vertex alpha: 239 placed cutout pieces and 3 blended ones change",
+   "evidence": "artifacts/implement-2d89-w328/zone-alpha/placed.txt",
+   "scorecard_rows": [
+    "world-render: Zone pieces whose texture stores alpha above 0x80: overlay strength and cutout edge"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Untextured triangles of an actor mesh, and models that hold nothing else (elementals)",
+   "feature_id": "world-render.untextured-triangles-of-an-actor-mesh-an-cdbbbb",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-fk50.277",
+   "basis": "docs/charts/world-render-untextured-actor-triangles.md"
   }
  ]
 }

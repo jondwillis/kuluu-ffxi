@@ -27,6 +27,7 @@ What adds an item:
 - An auction category list: each name cell that the list draws loads its item. A row that is never drawn adds nothing.
 - The treasure pool window: each pool entry that it draws loads its item. The lot menu of an entry also loads it.
 - A game message whose text names an item through the message item macro looks the item up.
+  The "obtains" line of a treasure item was seen to do so.
 
 A full record that the client still holds from an earlier load is not read again.
 Drawing it does not put it back in the list after the list has dropped it. A name lookup does.
@@ -42,11 +43,14 @@ Contents and order:
 - A shown name is at most 30 bytes.
 - Items with a name that starts with `.` are left out, as are ids 0x7400 to 0xFFFE.
 - The category is absent when it has no item. It follows the dictionary categories and the Key Items category.
+- Neither category exists until the list has once been opened with no word before the caret. Until then a typed word
+  finds no item and no key item name. After that, a new item completes at once, without another empty open.
+  Kuluu does not copy this: it has both categories from the start.
 - The Key Items category is separate: it lists the key items that the player holds, unsorted, without ids 0x181 to 0x183.
 
 Lifetime:
 
-- Nothing clears the cache: not a zone change, a logout or a change of character.
+- Nothing clears the cache: not a zone change, a logout or a change of character. A logout and relogin was seen live.
   It starts empty when the client code is loaded, and ends with the process.
 
 ### Inputs
@@ -73,9 +77,6 @@ Lifetime:
 - Whether an inventory change alone adds an item. No packet handler for `0x1D`, `0x1E`, `0x1F`, `0x20`, `0xD2` or `0xD3`
   reaches an item lookup within five direct calls. Virtual calls and queued messages were not followed.
   Which login step looks up the bag contents is also open.
-- Which message the treasure drop line uses, and whether it names the item through the macro that looks it up.
 - Whether the drawn row range of a list is exactly the visible page.
-- Whether the client code is unloaded on a logout to the launcher. If it is, the list starts empty after that.
 - Which chat lines the log refuses, including filtered lines.
-- Whether typed-prefix completion searches the Items category.
 - The category label text of string table 0x0B, and the sort order for each language, were not read from the DAT.

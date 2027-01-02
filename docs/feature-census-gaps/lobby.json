@@ -542,6 +542,17 @@
     "lobby: Create Character: per-stage model pose and camera"
    ],
    "alias_sample": "lobby: Create Character: per-stage model pose and camera"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Launcher: the left stick moves the focus and the shoulder buttons page",
+   "feature_id": "lobby.launcher-the-left-stick-moves-the-focus-721ba6",
+   "state": "charted",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. In the reference only the d-pad moves a menu cursor and no shoulder button pages. Kuluu accepts both as an addition that hides nothing. Proposed reason class intentional, intent port-addition.",
+   "chart": "docs/charts/input-window-gamepad.md#launcher",
+   "chart_game": "30261102_0"
   }
  ]
 }

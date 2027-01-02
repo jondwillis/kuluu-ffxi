@@ -18,13 +18,15 @@ use kuluu_render::hud::menu_navigation::{
 use kuluu_render::hud::synthesis::{
     bag_rows, plan, record_history, sort_bag_rows, BagRow, GridFocus, Recipe, SynthesisGrid,
     SynthesisPage, SynthesisPresentationReady, SynthesisScreen, CRYSTALS_HELP, CRYSTAL_SYNTHESIS,
-    CRYSTAL_SYNTHESIS_HELP, HISTORY, HISTORY_HELP, ITEMS_TITLE, MENU_TITLE, SLOTS,
+    CRYSTAL_SYNTHESIS_HELP, HISTORY, HISTORY_HELP, ITEMS_TITLE, MENU_TITLE, OPTION_FAVORITE,
+    OPTION_ROWS, SLOTS,
 };
 use kuluu_render::{Action, Bindings, InputMode, MenuKind, SceneState};
 use kuluu_session::state::AgentCommand;
 use kuluu_snapshot::{SceneSnapshot, Stage, SynthesisResult};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::window_cues::{synthesis_cues, synthesis_history_cues, LevelCues};
 use super::{KeyEventStreams, WorldKeyClaims};
 use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedbackSet};
 use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
@@ -180,12 +182,11 @@ fn pages(screen: &SynthesisScreen) -> Vec<(MenuPageId, MenuPageContent)> {
         |grid| grid.help(),
     );
     let grid = vec![row(0, "", grid_help, MenuRowAction::ReadOnly)];
-    let history_help = screen.history_help();
     let history: Vec<MenuProviderRow> = if screen.history.is_empty() {
         vec![row(
             0,
             "",
-            history_help,
+            &screen.history_help(None),
             MenuRowAction::Domain(MenuActionId(0)),
         )]
     } else {
@@ -194,10 +195,11 @@ fn pages(screen: &SynthesisScreen) -> Vec<(MenuPageId, MenuPageContent)> {
             .iter()
             .enumerate()
             .map(|(slot, recipe)| {
+                let product = item_name(recipe.product);
                 row(
                     slot as u64,
-                    &item_name(recipe.product),
-                    history_help,
+                    &product,
+                    &screen.history_help(Some(&product)),
                     MenuRowAction::Domain(MenuActionId(slot as u64)),
                 )
             })
@@ -397,12 +399,17 @@ fn history_recipe(result: &SynthesisResult, sent: Option<Recipe>) -> Option<Reci
     if result.crystal != 0 {
         return Some(Recipe {
             product: result.item_no,
+            grade: result.grade,
+            result: result.result,
             crystal: result.crystal,
             materials: result.materials,
+            ..Default::default()
         });
     }
     sent.map(|recipe| Recipe {
         product: result.item_no,
+        grade: result.grade,
+        result: result.result,
         ..recipe
     })
 }
@@ -430,9 +437,10 @@ fn track(
         requests.context = context;
         requests.pending = None;
         screen.grid = None;
-        screen.history_focus = None;
+        screen.reset_history_cursor();
         if new_character {
             screen.history.clear();
+            screen.history_char = None;
         }
     }
     if let Some(result) = snapshot.and_then(|snapshot| snapshot.synthesis_result) {
@@ -453,7 +461,7 @@ fn track(
     }
     let page = SynthesisPage::current(mode.as_deref()).map(|(page, _)| page);
     if page != Some(SynthesisPage::History) {
-        screen.history_focus = None;
+        screen.reset_history_cursor();
     }
     if page == Some(SynthesisPage::Grid) && screen.grid.is_none() {
         if let Some(InputMode::Menu(stack)) = mode.as_deref_mut() {
@@ -572,6 +580,22 @@ fn close_to_commands(mode: Option<&mut InputMode>) {
     }
 }
 
+/// Whether a request still waits for its answer. OK then prints the line about a repeat that
+/// comes too soon.
+fn refuse_waiting(
+    requests: &SynthesisRequests,
+    feedback: &mut MessageWriter<CommandFeedbackEmitted>,
+) -> bool {
+    let waiting = requests.pending.is_some();
+    if waiting {
+        feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::REPEATED_TOO_SOON,
+        )));
+    }
+    waiting
+}
+
 /// Sends one request unless one is waiting for its answer.
 fn send(
     command: Option<&CommandTx>,
@@ -584,9 +608,8 @@ fn send(
         return false;
     }
     let mut recipe = Recipe {
-        product: 0,
         crystal: crystal.item_no,
-        materials: [0; SLOTS],
+        ..Default::default()
     };
     for (slot, &(item_no, _)) in materials.iter().take(SLOTS).enumerate() {
         recipe.materials[slot] = item_no;
@@ -649,6 +672,7 @@ fn grid_keys(
     mut mode: Option<ResMut<InputMode>>,
     mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut screen: Option<ResMut<SynthesisScreen>>,
+    mut cues: LevelCues,
 ) {
     let RouteKeys {
         mut events,
@@ -679,6 +703,8 @@ fn grid_keys(
         let Some(nav) = nav_key(&key, bindings.as_deref()) else {
             continue;
         };
+        let before = grid.clone();
+        let mut refused = false;
         match press_grid(grid, &screen.rows, nav) {
             GridOutcome::Stay => {}
             GridOutcome::Close => {
@@ -688,28 +714,70 @@ fn grid_keys(
                 }
             }
             GridOutcome::Empty => {
+                refused = true;
                 feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
                     MessageResource::Refusals,
                     ffxi_dat::xistring::refusal_text::NO_SYNTHESIS_MATERIALS as u16,
                 )));
             }
             GridOutcome::Send { crystal, materials } => {
-                if send(command.as_deref(), &mut requests, now, crystal, materials) {
+                if !refuse_waiting(&requests, &mut feedback)
+                    && send(command.as_deref(), &mut requests, now, crystal, materials)
+                {
                     screen.grid = None;
                     close_to_commands(mode.as_deref_mut());
+                } else {
+                    refused = true;
                 }
+            }
+        }
+        if let Some(bindings) = bindings.as_deref() {
+            cues.report(synthesis_cues(
+                &key,
+                bindings,
+                &before,
+                screen.grid.as_ref(),
+                &screen.rows,
+                refused,
+            ));
+        }
+    }
+}
+
+/// One key in the History window's Options box, for the recipe at `cursor` of the list.
+fn press_history_options(screen: &mut SynthesisScreen, cursor: usize, row: usize, nav: NavKey) {
+    match nav {
+        NavKey::Up => screen.history_options = Some(row.saturating_sub(1)),
+        NavKey::Down => screen.history_options = Some((row + 1).min(OPTION_ROWS.len() - 1)),
+        NavKey::Left | NavKey::Right => {}
+        NavKey::Cancel => screen.close_history_options(),
+        NavKey::Confirm => {
+            if let Some(recipe) = screen.history.get_mut(cursor) {
+                recipe.favorite = row == OPTION_FAVORITE;
+                screen.close_history_options();
             }
         }
     }
 }
 
-/// Owns every key while the History window's cursor is on OK or Cancel.
-/// Enter on a dim OK does nothing; the reference answer is not observed.
+/// What Enter on the History window's OK did.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum HistoryOk {
+    /// A part of the recipe is missing, so the button is dim.
+    Dim,
+    Refused,
+    Sent,
+}
+
+/// Owns the window key in the History window, and every key while the cursor is on OK or Cancel
+/// or in the Options box (docs/charts/ui-menus-window-key-panes.md#synthesis-history-options).
 fn history_keys(
     keys: RouteKeys,
     sender: RequestSender,
     mut mode: Option<ResMut<InputMode>>,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
     mut screen: Option<ResMut<SynthesisScreen>>,
+    mut cues: LevelCues,
 ) {
     let RouteKeys {
         mut events,
@@ -722,7 +790,7 @@ fn history_keys(
         mut requests,
     } = sender;
     let keys = pressed_keys(&mut events);
-    let Some(screen) = screen.as_deref_mut() else {
+    let (Some(screen), Some(bindings)) = (screen.as_deref_mut(), bindings.as_deref()) else {
         return;
     };
     let now = time.map_or(0.0, |time| time.elapsed_secs_f64());
@@ -730,46 +798,74 @@ fn history_keys(
         let Some((SynthesisPage::History, cursor)) = SynthesisPage::current(mode.as_deref()) else {
             break;
         };
-        let Some(focus) = screen.history_focus else {
-            break;
-        };
-        claims.claim(&key);
-        let Some(nav) = nav_key(&key, bindings.as_deref()) else {
+        let before = (screen.history_focus, screen.history_options);
+        let window_key = bindings.matches_logical(Action::SelectActiveWindow, &key);
+        let on_list = before == (None, None);
+        // The shared menu has the other keys of the list.
+        if on_list && !window_key {
             continue;
-        };
-        match (focus, nav) {
-            (GridFocus::Ok, NavKey::Down) | (_, NavKey::Cancel) => {
+        }
+        claims.claim(&key);
+        let nav = nav_key(&key, Some(bindings));
+        let mut ok = None;
+        match (before, nav) {
+            ((None, None), _) => screen.open_history_options(),
+            ((None, Some(_)), _) if window_key => screen.close_history_options(),
+            ((None, Some(row)), Some(nav)) => press_history_options(screen, cursor, row, nav),
+            ((Some(GridFocus::Ok), _), Some(NavKey::Down))
+            | ((Some(_), _), Some(NavKey::Cancel)) => {
                 screen.history_focus = Some(GridFocus::Cancel);
             }
-            (GridFocus::Cancel, NavKey::Up) => screen.history_focus = Some(GridFocus::Ok),
-            (GridFocus::Cancel, NavKey::Confirm) => screen.history_focus = None,
-            (GridFocus::Ok, NavKey::Confirm) => {
-                let Some(recipe) = screen.history.get(cursor) else {
-                    continue;
-                };
-                let supply = plan(recipe, &screen.rows);
-                let (true, Some(index)) = (supply.ready(), supply.crystal) else {
-                    continue;
-                };
-                let crystal = BagRow {
-                    index,
-                    item_no: recipe.crystal,
-                    quantity: 1,
-                    locked: false,
-                };
-                if send(
-                    command.as_deref(),
-                    &mut requests,
-                    now,
-                    crystal,
-                    supply.request_materials(),
-                ) {
-                    screen.history_focus = None;
-                    close_to_commands(mode.as_deref_mut());
-                }
+            ((Some(GridFocus::Cancel), _), Some(NavKey::Up)) => {
+                screen.history_focus = Some(GridFocus::Ok);
+            }
+            ((Some(GridFocus::Cancel), _), Some(NavKey::Confirm)) => screen.history_focus = None,
+            ((Some(GridFocus::Ok), _), Some(NavKey::Confirm)) => {
+                let supply = screen
+                    .history
+                    .get(cursor)
+                    .map(|recipe| (recipe.crystal, plan(recipe, &screen.rows)))
+                    .filter(|(_, supply)| supply.ready());
+                ok = Some(match supply {
+                    Some((item_no, supply)) => {
+                        let sent = supply.crystal.is_some_and(|index| {
+                            let crystal = BagRow {
+                                index,
+                                item_no,
+                                quantity: 1,
+                                locked: false,
+                            };
+                            !refuse_full_bag(screen, &mut feedback)
+                                && !refuse_waiting(&requests, &mut feedback)
+                                && send(
+                                    command.as_deref(),
+                                    &mut requests,
+                                    now,
+                                    crystal,
+                                    supply.request_materials(),
+                                )
+                        });
+                        if sent {
+                            screen.history_focus = None;
+                            close_to_commands(mode.as_deref_mut());
+                            HistoryOk::Sent
+                        } else {
+                            HistoryOk::Refused
+                        }
+                    }
+                    None => HistoryOk::Dim,
+                });
             }
             _ => {}
         }
+        cues.report(synthesis_history_cues(
+            &key,
+            bindings,
+            before,
+            (screen.history_focus, screen.history_options),
+            !screen.history.is_empty(),
+            ok,
+        ));
     }
 }
 
@@ -1035,6 +1131,24 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_ok_reports_a_confirm_and_then_a_refusal() {
+        use kuluu_render::audio_state::MenuCue;
+        let (mut app, _rx) = fixture();
+        app.add_message::<MenuCue>();
+        choose_crystal(&mut app);
+        for _ in 0..4 {
+            press(&mut app, Key::ArrowRight);
+        }
+        app.world_mut().resource_mut::<Messages<MenuCue>>().clear();
+        press(&mut app, Key::Enter);
+        let mut cues = app.world_mut().resource_mut::<Messages<MenuCue>>();
+        assert_eq!(
+            cues.drain().collect::<Vec<_>>(),
+            [MenuCue::Confirm, MenuCue::Refuse]
+        );
+    }
+
+    #[test]
     fn ok_sends_one_request_and_closes_to_commands() {
         let (mut app, mut rx) = fixture();
         choose_crystal(&mut app);
@@ -1100,6 +1214,7 @@ mod tests {
                 product: LUMBER,
                 crystal: WIND,
                 materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+                ..Default::default()
             });
         open(&mut app, &[SynthesisPage::Root, SynthesisPage::History]);
         app.update();
@@ -1187,8 +1302,10 @@ mod tests {
             broke,
             Some(Recipe {
                 product: MANGLED_MESS,
+                result: RESULT_FAILED,
                 crystal: WIND,
                 materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+                ..Default::default()
             })
         );
         let split = history_recipe(
@@ -1214,6 +1331,7 @@ mod tests {
             product: 0,
             crystal: WIND,
             materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
         };
         assert_eq!(
             history_recipe(&result(RESULT_FAILED, MANGLED_MESS, 0, 0, 6), Some(sent))
@@ -1349,5 +1467,103 @@ mod tests {
                 .collect();
             assert_eq!(sent, expected, "grid {grid:?}");
         }
+    }
+
+    fn history_with(app: &mut App, recipes: Vec<Recipe>) {
+        app.insert_resource(Bindings::default());
+        app.world_mut().resource_mut::<SynthesisScreen>().history = recipes;
+        open(app, &[SynthesisPage::Root, SynthesisPage::History]);
+        app.update();
+    }
+
+    fn lumber() -> Recipe {
+        Recipe {
+            product: LUMBER,
+            crystal: WIND,
+            materials: [LOG, 0, 0, 0, 0, 0, 0, 0],
+            ..Default::default()
+        }
+    }
+
+    fn window_key(app: &App) -> Key {
+        [
+            Key::Character("+".into()),
+            Key::Character("f".into()),
+            Key::Tab,
+        ]
+        .into_iter()
+        .find(|key| {
+            app.world()
+                .resource::<Bindings>()
+                .matches_logical(Action::SelectActiveWindow, key)
+        })
+        .expect("the window key has a logical key")
+    }
+
+    #[test]
+    fn the_window_key_reaches_the_options_box_that_marks_the_recipe() {
+        let (mut app, _rx) = fixture();
+        history_with(&mut app, vec![lumber()]);
+        let key = window_key(&app);
+        let screen = |app: &App| app.world().resource::<SynthesisScreen>().clone();
+
+        press(&mut app, key.clone());
+        assert_eq!(screen(&app).history_options, Some(0));
+        press(&mut app, Key::Enter);
+        assert_eq!(screen(&app).history_options, None);
+        assert!(screen(&app).history[0].favorite);
+
+        press(&mut app, key.clone());
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, key.clone());
+        assert_eq!(screen(&app).history_options, None);
+        press(&mut app, key);
+        assert_eq!(
+            screen(&app).history_options,
+            Some(1),
+            "the box keeps its row"
+        );
+        press(&mut app, Key::Enter);
+        assert!(!screen(&app).history[0].favorite);
+        assert_eq!(page_now(&app), Some(SynthesisPage::History));
+    }
+
+    #[test]
+    fn an_empty_history_keeps_the_keys_in_its_options_box() {
+        let (mut app, _rx) = fixture();
+        history_with(&mut app, Vec::new());
+        let key = window_key(&app);
+        press(&mut app, key);
+        press(&mut app, Key::Enter);
+        let options = |app: &App| app.world().resource::<SynthesisScreen>().history_options;
+        assert_eq!(options(&app), Some(0));
+        press(&mut app, Key::Escape);
+        assert_eq!(options(&app), None);
+        assert_eq!(page_now(&app), Some(SynthesisPage::History));
+    }
+
+    #[test]
+    fn a_history_ok_while_a_request_waits_prints_the_line_about_a_repeat() {
+        let (mut app, mut rx) = fixture();
+        history_with(&mut app, vec![lumber()]);
+        app.world_mut()
+            .resource_mut::<SynthesisScreen>()
+            .history_focus = Some(GridFocus::Ok);
+        app.world_mut().resource_mut::<SynthesisRequests>().pending = Some((lumber(), 0.0));
+        press(&mut app, Key::Enter);
+        assert!(rx.try_recv().is_err());
+        assert_eq!(page_now(&app), Some(SynthesisPage::History));
+        let lines: Vec<CommandFeedbackEmitted> = app
+            .world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .collect();
+        assert_eq!(
+            lines.iter().map(|line| &line.0).collect::<Vec<_>>(),
+            [&CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::REPEATED_TOO_SOON
+            )]
+        );
     }
 }

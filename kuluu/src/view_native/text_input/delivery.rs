@@ -1,3 +1,4 @@
+use super::window_cues::{delivery_cues, WindowCues};
 use super::*;
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 
@@ -53,7 +54,9 @@ enum MailboxAnswer {
 /// The reference opened the receive window in the player's own Mog House,
 /// printed the other-house line and then the command error in another
 /// character's, and printed the command error elsewhere
-/// (docs/storage-command-observations.json, section mog_house).
+/// (docs/storage-command-observations.json, section mog_house). A job choice
+/// refuses the command for a time
+/// (docs/charts/packet-request-bytes.md, Hold after a job choice).
 fn mailbox_answer(
     snapshot: &kuluu_snapshot::SceneSnapshot,
     world_input: bool,
@@ -69,6 +72,9 @@ fn mailbox_answer(
     let error = CommandFeedback::CommandError {
         echo: line.to_owned(),
     };
+    if snapshot.self_house_record_pending() {
+        return MailboxAnswer::Refuse(vec![error]);
+    }
     if snapshot.self_in_another_mog_house() {
         return MailboxAnswer::Refuse(vec![
             CommandFeedback::game_message(
@@ -78,7 +84,7 @@ fn mailbox_answer(
             error,
         ]);
     }
-    if snapshot.self_in_mog_house() {
+    if snapshot.self_in_mog_house() && !snapshot.moogle_menu_held {
         MailboxAnswer::Open
     } else {
         MailboxAnswer::Refuse(vec![error])
@@ -160,8 +166,7 @@ fn delivery_input_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
     inv: Res<kuluu_render::hud::delivery::DeliveryInventory>,
-    sounds: Option<Res<SystemSfxTable>>,
-    mut sfx: MessageWriter<SfxEvent>,
+    mut cues: WindowCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -174,6 +179,8 @@ fn delivery_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
+        let before = screen.clone();
+        let parcels = scene_state.snapshot.delivery_box.clone();
         let answer = handle_delivery_key(
             &ev.logical_key,
             &bindings,
@@ -182,8 +189,16 @@ fn delivery_input_system(
             &inv,
             &cmd_tx.0,
         );
-        if answer == DeliveryKeyAnswer::Refused {
-            play_error_sound(sounds.as_deref(), &mut sfx);
+        if let Some(parcels) = parcels {
+            cues.report(delivery_cues(
+                &ev.logical_key,
+                &bindings,
+                &before,
+                &screen,
+                &parcels,
+                &inv,
+                answer == DeliveryKeyAnswer::Refused,
+            ));
         }
     }
 }
@@ -224,7 +239,7 @@ fn play_error_sound(table: Option<&SystemSfxTable>, sfx: &mut MessageWriter<SfxE
     }
 }
 
-/// Whether the delivery screen took a key or refused it with the error sound.
+/// Whether the delivery screen took a key or refused the name it was asked to check.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum DeliveryKeyAnswer {
     Handled,
@@ -1671,5 +1686,36 @@ mod mailbox_tests {
             panic!("outdoors refuses");
         };
         assert_eq!(outdoors.len(), 1);
+    }
+
+    #[test]
+    fn a_gated_city_house_refuses_until_its_record_arrives() {
+        let mut waiting = snapshot(true, None);
+        waiting.zone_id = Some(230);
+        let MailboxAnswer::Refuse(lines) = mailbox_answer(&waiting, true, "/mailbox") else {
+            panic!("no record yet");
+        };
+        assert!(matches!(
+            lines.as_slice(),
+            [CommandFeedback::CommandError { echo }] if echo == "/mailbox"
+        ));
+        waiting.mh_guest = Some(false);
+        assert_eq!(
+            mailbox_answer(&waiting, true, "/mailbox"),
+            MailboxAnswer::Open
+        );
+    }
+
+    #[test]
+    fn a_job_choice_refuses_the_own_box_for_a_time() {
+        let mut held = snapshot(true, Some(false));
+        held.moogle_menu_held = true;
+        let MailboxAnswer::Refuse(lines) = mailbox_answer(&held, true, "/mailbox") else {
+            panic!("the hold refuses");
+        };
+        assert!(matches!(
+            lines.as_slice(),
+            [CommandFeedback::CommandError { echo }] if echo == "/mailbox"
+        ));
     }
 }

@@ -9,7 +9,7 @@ use kuluu_render_core::element_sort::transparent_sort_bias;
 
 use crate::ffxi_particle_material::halo_depth_shift;
 
-use super::{rebuild_mesh_shifted, CameraView, CelestialClock, LiveGenerator};
+use super::{rebuild_mesh_shifted, CameraView, CelestialClock, LiveGenerator, Particle};
 use kuluu_render_gfx::distortion_ring::{DistortionRingDraws, RingElementKind, RingVertex};
 
 /// A weighted-mesh template doubles its authored colour bytes, whatever file it came from. The
@@ -43,7 +43,7 @@ pub(super) fn collect(
     if g.template.indices.is_empty() || g.particles.is_empty() {
         return;
     }
-    let build = |shift: Vec2| {
+    let build = |shift: &dyn Fn(&Particle) -> Vec2| {
         let mut mesh = Mesh::new(
             bevy::mesh::PrimitiveTopology::TriangleList,
             bevy::asset::RenderAssetUsages::MAIN_WORLD,
@@ -51,8 +51,11 @@ pub(super) fn collect(
         rebuild_mesh_shifted(g, view, clock, shift, &mut mesh);
         mesh
     };
-    let offset = Vec2::splat(g.def.haze_offset.unwrap_or(0.0));
-    let (still, drawn) = (build(Vec2::ZERO), build(offset));
+    let authored = g.def.haze_offset.unwrap_or(0.0);
+    let (still, drawn) = (
+        build(&|_| Vec2::ZERO),
+        build(&|p| Vec2::splat(g.tracks.haze_offset.at(p, authored))),
+    );
     let (
         Some(bevy::mesh::VertexAttributeValues::Float32x3(sample)),
         Some(bevy::mesh::VertexAttributeValues::Float32x3(positions)),

@@ -168,6 +168,15 @@ fn category_label(name: &str) -> String {
     }
 }
 
+/// The text of a row in the line under edit: its label, but the typed word as
+/// it was typed.
+fn preview(item: &Item) -> String {
+    match item.row {
+        Row::Typed => item.text.clone(),
+        _ => row_label(item),
+    }
+}
+
 /// The reference capitalises the first letter of every row and of the preview:
 /// the dictionary's "limit" shows as "Limit".
 fn row_label(item: &Item) -> String {
@@ -243,8 +252,7 @@ impl PhrasePicker {
     /// start with `word`, ignoring case. Each of the three sources gives one row
     /// for a text, so an item named like a dictionary entry gets its own row.
     /// Equal texts keep the dictionary row first. A category name sorts by its
-    /// bare name. Player names follow them all, in their own order, for a word
-    /// of at most [`NAME_WORD_MAX`] bytes; a text already listed is not added.
+    /// bare name.
     fn matches(&self, word: &str) -> Vec<Item> {
         let prefix = word.to_lowercase();
         let starts = |text: &str| text.to_lowercase().starts_with(&prefix);
@@ -287,27 +295,37 @@ impl PhrasePicker {
                 }
             }
         }
-        let mut found = sorted(found);
-        if word.len() <= NAME_WORD_MAX {
-            for name in self.names.iter().filter(|name| starts(name)) {
-                if !found.iter().any(|item| item.text == *name) {
-                    found.push(Item {
-                        text: name.clone(),
-                        row: Row::Name,
-                    });
-                }
-            }
-        }
-        found
+        sorted(found)
     }
 
-    /// Opens the list for a draft. The word before the cursor leaves the draft
-    /// at once: the reference does not put it back on Escape.
+    /// The player names that start with `word`, ignoring case, each once and in
+    /// their own order. A word over [`NAME_WORD_MAX`] bytes or no word has none.
+    fn name_rows(&self, word: &str) -> Vec<Item> {
+        if word.is_empty() || word.len() > NAME_WORD_MAX {
+            return Vec::new();
+        }
+        let prefix = word.to_lowercase();
+        let mut seen = std::collections::HashSet::new();
+        self.names
+            .iter()
+            .filter(|name| name.to_lowercase().starts_with(&prefix) && seen.insert(*name))
+            .map(|name| Item {
+                text: name.clone(),
+                row: Row::Name,
+            })
+            .collect()
+    }
+
+    /// Opens the list for a draft: the matches and the typed word, or every
+    /// category when nothing matches, and then the player names. The word before
+    /// the cursor leaves the draft at once: the reference does not put it back on
+    /// Escape.
     fn open_for(&mut self, buffer: &mut ChatBuffer) {
         if self.groups.is_empty() {
             return;
         }
         let word = buffer.take_word_before_cursor();
+        let names = self.name_rows(&word);
         let mut items = if word.is_empty() {
             Vec::new()
         } else {
@@ -321,6 +339,7 @@ impl PhrasePicker {
                 row: Row::Typed,
             });
         }
+        items.extend(names);
         self.open = Some(OpenList {
             parent: None,
             items,
@@ -470,7 +489,7 @@ impl PhrasePicker {
                 .take(PHRASE_PAGE_ROWS)
                 .map(|item| clipped(&row_label(item)))
                 .collect(),
-            preview: list.items.get(list.cursor).map(row_label),
+            preview: list.items.get(list.cursor).map(preview),
         }
     }
 }
@@ -628,10 +647,10 @@ mod tests {
         }
     }
 
-    /// Names follow the dictionary in their own order, once each, and
-    /// Shift+Tab steps back with a wrap.
+    /// Names follow the dictionary matches and the typed word in their own
+    /// order, once each, and Shift+Tab steps back with a wrap.
     #[test]
-    fn names_follow_the_dictionary_matches_and_shift_tab_steps_back() {
+    fn names_follow_the_typed_word_and_shift_tab_steps_back() {
         let mut picker = picker();
         picker.names = ["Hilda", "Helga", "Hilda", "Ayame"]
             .map(String::from)
@@ -639,15 +658,13 @@ mod tests {
         let mut buffer = ChatBuffer::with_prefix("/t h");
         keys(&mut picker, &mut buffer, &[Key::Tab]);
         let rows = picker.view().rows;
-        assert_eq!(rows[rows.len() - 3..], ["Hilda", "Helga", "H"]);
+        assert_eq!(rows[rows.len() - 3..], ["H", "Hilda", "Helga"]);
         assert!(!rows.contains(&"Ayame".to_string()));
         assert!(picker.handle_key(&Key::Tab, &Bindings::default(), &mut buffer, true));
         assert_eq!(picker.view().position, Some((rows.len(), rows.len())));
-        keys(
-            &mut picker,
-            &mut buffer,
-            &[Key::ArrowUp, Key::ArrowUp, Key::Enter],
-        );
+        keys(&mut picker, &mut buffer, &[Key::ArrowUp, Key::ArrowUp]);
+        assert_eq!(picker.view().preview.as_deref(), Some("h"));
+        keys(&mut picker, &mut buffer, &[Key::ArrowDown, Key::Enter]);
         assert_eq!(buffer.text, "/t Hilda");
     }
 
@@ -655,8 +672,9 @@ mod tests {
     fn a_word_over_fifteen_bytes_takes_no_name() {
         let mut picker = picker();
         picker.names = vec!["Abcdefghijklmnop".into()];
-        assert_eq!(picker.matches("abcdefghijklmno").len(), 1);
-        assert!(picker.matches("abcdefghijklmnop").is_empty());
+        assert_eq!(picker.name_rows("abcdefghijklmno").len(), 1);
+        assert!(picker.name_rows("abcdefghijklmnop").is_empty());
+        assert!(picker.name_rows("").is_empty());
     }
 
     #[test]
@@ -930,6 +948,22 @@ mod tests {
             &[Key::Tab, Key::ArrowDown, Key::Enter],
         );
         assert_eq!(buffer.text, format!("/s {}", draft_item_token(513)));
+    }
+
+    #[test]
+    fn a_word_that_only_names_match_lists_the_names_after_the_categories() {
+        let mut picker = picker();
+        picker.names = vec!["Zzqa".into(), "Zzqb".into()];
+        let mut buffer = ChatBuffer::with_prefix("/s zzq");
+        keys(&mut picker, &mut buffer, &[Key::Tab]);
+        assert_eq!(picker.view().position, Some((1, 5)));
+        let last = &picker.open.as_ref().unwrap().items[3..];
+        assert_eq!(
+            last.iter().map(|i| &*i.text).collect::<Vec<_>>(),
+            ["Zzqa", "Zzqb"]
+        );
+        keys(&mut picker, &mut buffer, &[Key::ArrowUp, Key::Enter]);
+        assert_eq!(buffer.text, "/s Zzqb");
     }
 
     #[test]

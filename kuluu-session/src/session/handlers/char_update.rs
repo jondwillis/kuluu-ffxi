@@ -33,6 +33,7 @@ pub(super) fn handle(
         spell_recasts,
         zoneline_spawn_fallback,
         pending_actor_requests,
+        actor_sync,
         cutscene,
         ..
     } = ctx;
@@ -51,6 +52,7 @@ pub(super) fn handle(
                 {
                     return true;
                 }
+                actor_sync.observe_update(op == s2c::CHAR_NPC, &head, sub.data);
                 if op == s2c::CHAR_NPC && decode::PosHead::char_npc_king_flag(sub.data) {
                     note_king_npc(mog, head.act_index, event_tx);
                 }
@@ -514,6 +516,8 @@ fn cache_entity_kind(
 ) {
     let proper_name = (op == s2c::CHAR_NPC && head.send_flag & UPDATE_HP != 0)
         .then_some(head.flags2 & decode::PosHead::PROPER_NAME != 0);
+    let plural_name = (head.send_flag & UPDATE_HP != 0)
+        .then_some(head.flags2 & decode::PosHead::PLURAL_NAME != 0);
     let monster = op == s2c::CHAR_NPC && monster_bit(data, head, kind_cache.get(&head.unique_no));
     kind_cache
         .entry(head.unique_no)
@@ -530,6 +534,9 @@ fn cache_entity_kind(
             if let Some(proper_name) = proper_name {
                 existing.proper_name = proper_name;
             }
+            if let Some(plural_name) = plural_name {
+                existing.plural_name = plural_name;
+            }
             existing.act_index = head.act_index;
             existing.heading = positioned_heading(head, existing.heading);
             existing.spawn_bits |= head.send_flag;
@@ -539,6 +546,7 @@ fn cache_entity_kind(
             kind,
             monster,
             proper_name: proper_name.unwrap_or(false),
+            plural_name: plural_name.unwrap_or(false),
             trust: trust.unwrap_or(false),
             act_index: head.act_index,
             heading: positioned_heading(head, None),
@@ -722,6 +730,30 @@ mod tests {
         assert_eq!(feed(&mut ctx, 0x20), 0);
         assert_eq!(feed(&mut ctx, 0x01), 0);
         assert!(ctx.pending_actor_requests.contains(&INDEX));
+    }
+
+    /// The handler hands each accepted update to the request for incomplete actors.
+    #[test]
+    fn a_partial_npc_update_also_asks_for_the_actor_again() {
+        let (tx, _rx) = crate::event_bus::EventSender::channel(16);
+        let mut ctx = MapConnectionContext::for_test(tx, 1);
+        let mut body = [0u8; 48];
+        body[..4].copy_from_slice(&0x0100_0045_u32.to_le_bytes());
+        body[4] = 0x45;
+        body[6] = 0x01;
+        handle(
+            &framing::SubPacket {
+                opcode: s2c::CHAR_NPC,
+                sequence: 0,
+                data: &body,
+            },
+            &mut ctx,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            &mut ChatReceiptScope::new(false),
+        );
+        let request = ctx.actor_sync.take().expect("a request");
+        assert_eq!((request.index, request.new_blocks), (0x45, 0x01));
+        assert_eq!(ctx.actor_sync.take(), None);
     }
 
     /// Only a packet with all five blocks creates another player, both at first and after a

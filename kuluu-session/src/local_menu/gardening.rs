@@ -36,6 +36,9 @@ pub enum MoogleLine {
 
 /// Printed each time the pot list is shown, also after Escape, No and Yes.
 pub const POT_LIST_LINE: MoogleLine = MoogleLine::Entry(61);
+/// Printed when the chosen safe has no placed flowerpot
+/// (docs/charts/mog-house-moogle-lines.md).
+pub const NO_POT_LINE: MoogleLine = MoogleLine::Entry(59);
 /// Printed when a safe is chosen in the seed chooser, as the seed list opens.
 pub const SEED_SAFE_LINE: MoogleLine = MoogleLine::Entry(75);
 /// Printed when a safe is chosen in the crystal chooser.
@@ -233,6 +236,12 @@ impl LocalMenuSession {
             })
         };
         match action {
+            GardeningAction::OpenPotList { container }
+                if !self.furniture.has_placed_pot(container) =>
+            {
+                let root = self.gardening_row_of_root();
+                step(vec![NO_POT_LINE], None, root)
+            }
             GardeningAction::OpenPotList { container } => {
                 let list = self.pot_list_menu(container, None);
                 step(vec![POT_LIST_LINE], None, self.push(list))
@@ -337,16 +346,7 @@ impl LocalMenuSession {
     pub(super) fn gardening_back(&mut self) -> Option<Back> {
         let menu = self.levels.last()?;
         match menu.level? {
-            MogHouseMenuLevel::GardeningPotList => {
-                self.levels.truncate(1);
-                let mut root = frame(self.levels.last()?);
-                root.default_choice = root
-                    .choices
-                    .iter()
-                    .position(|label| label == GARDENING_ROW)
-                    .map(|row| row as u32);
-                Some(Back::Frame(root))
-            }
+            MogHouseMenuLevel::GardeningPotList => Some(Back::Frame(self.gardening_row_of_root())),
             MogHouseMenuLevel::GardeningPot
             | MogHouseMenuLevel::GardeningSowConfirm
             | MogHouseMenuLevel::GardeningEmptyConfirm
@@ -362,6 +362,18 @@ impl LocalMenuSession {
             }
             _ => None,
         }
+    }
+
+    /// Unwinds to the Mog Menu, with the cursor on Gardening.
+    fn gardening_row_of_root(&mut self) -> DialogState {
+        self.levels.truncate(1);
+        let mut root = frame(&self.levels[0]);
+        root.default_choice = root
+            .choices
+            .iter()
+            .position(|label| label == GARDENING_ROW)
+            .map(|row| row as u32);
+        root
     }
 
     /// Unwinds to the pot list, built again from the safe, with the cursor
@@ -634,6 +646,20 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn a_safe_without_a_placed_flowerpot_returns_to_the_mog_menu_with_its_line() {
+        const STORED: [u8; 9] = [0; 9];
+        let mut s = session();
+        s.furnishings_mut().apply_attr(&attr(1, 1, 217, &STORED));
+        let root = s.open_mog_menu(None);
+        let safes = shown(row(&mut s, &root, GARDENING_ROW));
+        let refused = step(row(&mut s, &safes, MOG_SAFE_ROW));
+        assert_eq!(refused.lines, [NO_POT_LINE]);
+        assert_eq!(refused.request, None);
+        assert_eq!(level(&refused.frame), Some(MogHouseMenuLevel::Root));
+        assert_eq!(refused.frame.default_choice, Some(3));
     }
 
     #[test]

@@ -46,6 +46,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::settings_menu::SettingsMenuPlugin)
             .add(super::commands_row_memory::CommandsRowMemoryPlugin)
             .add(super::equipment_menu::EquipmentMenuPlugin)
+            .add(super::equipment_compare::EquipmentComparePlugin)
             .add(super::monstrosity_menu::MonstrosityCustomizationPlugin)
             .add(super::monstrosity_edit::MonstrosityEditPlugin)
             .add(
@@ -60,6 +61,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             )
             .add(super::automaton_menu::AutomatonEquipmentMenuPlugin)
             .add(super::inventory_menu::InventoryMenuPlugin)
+            .add(super::window_card_page::WindowCardPagePlugin)
             .add(super::maze_monger::MazeMongerPlugin)
             .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
             .add(super::world_commands::WorldCommandsPlugin)
@@ -81,6 +83,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(kuluu_render::hud::help_desk_list::HelpDeskListPlugin)
             .add(kuluu_render::hud::help_desk_page::PrimerPagePresentationPlugin)
             .add(super::help_desk_pages::HelpDeskPagesPlugin)
+            .add(super::help_desk_support::HelpDeskSupportPlugin)
             .add(kuluu_render::hud::linkshell::LinkshellPresentationPlugin)
             .add(super::linkshell::LinkshellMenuPlugin)
             .add(kuluu_render::hud::unity_info::UnityInfoPresentationPlugin)
@@ -198,6 +201,9 @@ pub struct ProviderMenuBridge<'w> {
     primer_page: Option<ResMut<'w, kuluu_render::hud::help_desk_page::PrimerPageView>>,
     config: Option<ResMut<'w, super::help_desk_pages::HelpDeskConfig>>,
     instinct_filter: Option<ResMut<'w, super::monstrosity_filter::InstinctFilter>>,
+    journal_top: Option<ResMut<'w, kuluu_render::hud::quest_journal::QuestJournalTop>>,
+    page_turns: Option<ResMut<'w, Messages<kuluu_render::hud::list_page_turn::ListPageTurn>>>,
+    modifiers: super::held_modifiers::HeldModifiers<'w>,
 }
 
 #[derive(Clone, Copy)]
@@ -558,6 +564,85 @@ fn step_help_desk_topic(stack: &mut MenuStack, count: usize, step: i64) -> bool 
 }
 
 impl ProviderMenuBridge<'_> {
+    /// Pages a quest or mission list while a modifier is held; without one Left and Right turn its
+    /// title (docs/charts/input-window-gamepad.md). Returns whether it took the key.
+    fn page_journal(&mut self, stack: &mut MenuStack, forward: bool) -> bool {
+        use kuluu_render::hud::quest_journal::{step_mission, step_region};
+        if !self.modifiers.sideways().pages() {
+            return false;
+        }
+        let (Some(top), Some(providers)) =
+            (self.journal_top.as_deref_mut(), self.providers.as_deref())
+        else {
+            return false;
+        };
+        let Some(level) = stack.current_mut() else {
+            return false;
+        };
+        let MenuKind::Provided { route, page } = level.kind else {
+            return false;
+        };
+        let titled = match route {
+            MenuRoute::Quests => step_region(page, 0).is_some(),
+            MenuRoute::Missions => step_mission(page, 0).is_some(),
+            _ => false,
+        };
+        let Some(list) = providers.projection(route, page).filter(|_| titled) else {
+            return false;
+        };
+        level.cursor = top.page(page, level.cursor, list.rows.len(), forward);
+        true
+    }
+
+    /// Pages the other provider lists that give bare Left and Right another use or none: the
+    /// support pages, the primer entries, the Records of Eminence lists, a job's Job Points and the
+    /// Alter Ego Points. The support pages and the two merit lists page without a modifier.
+    /// Returns whether it took the key.
+    fn page_list(&mut self, stack: &mut MenuStack, forward: bool) -> bool {
+        use super::progression::{MERIT_CATEGORIES, MERIT_HP_MP};
+        let (Some(turns), Some(providers)) =
+            (self.page_turns.as_deref_mut(), self.providers.as_deref())
+        else {
+            return false;
+        };
+        let Some(level) = stack.current_mut() else {
+            return false;
+        };
+        let MenuKind::Provided { route, page } = level.kind else {
+            return false;
+        };
+        let bare =
+            route == MenuRoute::Progression && [MERIT_CATEGORIES, MERIT_HP_MP].contains(&page);
+        // A support page scrolls with bare Left and Right.
+        let scrolls = route == MenuRoute::HelpDesk && super::help_desk_pages::is_support_page(page);
+        if !bare && !scrolls && !self.modifiers.sideways().pages() {
+            return false;
+        }
+        let Some(list) = providers
+            .projection(route, page)
+            .filter(|list| list.vertical != MenuVerticalPolicy::SideBySide)
+        else {
+            return false;
+        };
+        match route {
+            MenuRoute::HelpDesk
+                if scrolls || super::help_desk_pages::topic_index(page).is_some() => {}
+            MenuRoute::Quests | MenuRoute::Progression => {}
+            // The panel draws every row, so a turn goes to an end.
+            MenuRoute::AlterEgo => {
+                level.cursor = if forward {
+                    list.rows.len().saturating_sub(1)
+                } else {
+                    0
+                };
+                return true;
+            }
+            _ => return false,
+        }
+        turns.write(kuluu_render::hud::list_page_turn::ListPageTurn { forward });
+        true
+    }
+
     pub(super) fn chat_return_valid(
         &self,
         checkpoint: &kuluu_render::input_mode::CommandsChatReturn,
@@ -909,6 +994,7 @@ impl ProviderMenuBridge<'_> {
                         events.write(kuluu_render::hud::catalogue_menu::CatalogueSortRequested {
                             projection: projection.key,
                             cancel,
+                            window: bindings.matches_logical(Action::SelectActiveWindow, key),
                         });
                     }
                     return Some(None);
@@ -923,6 +1009,9 @@ impl ProviderMenuBridge<'_> {
             None
         };
         if let Some(step) = topic_step {
+            if self.page_journal(stack, step > 0) || self.page_list(stack, step > 0) {
+                return Some(None);
+            }
             let count = self
                 .help_desk
                 .as_deref()
@@ -1238,11 +1327,50 @@ fn settle_provider_cursor(
     }
 }
 
+/// Whether the root page of `route` came to the front since the last call. `open`
+/// holds whether it was there.
+pub(super) fn root_opened(mode: Option<&InputMode>, route: MenuRoute, open: &mut bool) -> bool {
+    let root = MenuKind::Provided {
+        route,
+        page: MenuPageId::ROOT,
+    };
+    let now = matches!(
+        mode,
+        Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == root)
+    );
+    let was_open = std::mem::replace(open, now);
+    now && !was_open
+}
+
+#[cfg(test)]
+mod root_opened_tests {
+    use super::*;
+
+    #[test]
+    fn a_root_page_opens_once_until_it_leaves_the_front() {
+        let at = |page| {
+            InputMode::Menu(MenuStack::direct(MenuKind::Provided {
+                route: MenuRoute::Unity,
+                page,
+            }))
+        };
+        let (root, child) = (at(MenuPageId::ROOT), at(MenuPageId(2)));
+        let mut open = false;
+        let mut opened = |mode: &InputMode| root_opened(Some(mode), MenuRoute::Unity, &mut open);
+        assert!(opened(&root));
+        assert!(!opened(&root));
+        assert!(!opened(&child));
+        assert!(opened(&root));
+        assert!(!root_opened(Some(&root), MenuRoute::Quests, &mut false));
+    }
+}
+
 pub(super) fn apply_sort_navigation(
     mut requests: MessageReader<super::catalogue_menu::CatalogueSortNavigation>,
     mut mode: ResMut<InputMode>,
     providers: Res<MenuProviders>,
     available: Option<Res<ProviderMenuInputAvailable>>,
+    mut cues: super::window_cues::LevelCues,
 ) {
     for request in requests.read() {
         let InputMode::Menu(stack) = &mut *mode else {
@@ -1328,6 +1456,9 @@ pub(super) fn apply_sort_navigation(
             })
         {
             continue;
+        }
+        if request.window {
+            cues.report([kuluu_render::audio_state::MenuCue::Switch]);
         }
         if request.sync_list {
             for level in &mut stack.levels {
@@ -1651,6 +1782,7 @@ pub(super) mod tests {
                 cursor: 0,
                 sync_list: true,
                 list_cursor: 0,
+                window: false,
             };
             let mut stack = MenuStack::root();
             stack.current_mut().unwrap().cursor = 12;

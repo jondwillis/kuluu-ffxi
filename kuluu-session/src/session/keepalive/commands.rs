@@ -127,6 +127,11 @@ impl Keepalive<'_> {
                 return Ok(Flow::Break);
             }
             AgentCommand::ReqLogout { kind } => {
+                if rest_send_gate::logout_waits(kind)
+                    && !self.admit_request(ffxi_proto::map::c2s::REQ_LOGOUT)
+                {
+                    return Ok(Flow::Next);
+                }
                 self.last_reqlogout_shutdown = matches!(
                     kind,
                     crate::state::ReqLogoutKind::ShutdownToggle
@@ -388,11 +393,17 @@ impl Keepalive<'_> {
                         && !self.mog_exit_pending()
                     {
                         if let Some(myroom) = self.ctx.mog.myroom {
+                            let zone_id = self.ctx.current_zone_id;
+                            let mog = &self.ctx.mog;
+                            let away = mog.nation.is_some()
+                                && !kuluu_snapshot::mog_house_is_home(Some(zone_id), mog.nation);
+                            self.local_menu.set_home_nation(mog.nation);
                             let dialog = self.local_menu.open_mh_exit(
                                 &myroom,
-                                self.ctx.mog.mh_2f_unlocked,
-                                crate::local_menu::MogHouseOccupancy::from_guest(
-                                    self.ctx.mog.mh_guest,
+                                mog.mh_2f_unlocked.filter(|_| !away),
+                                crate::local_menu::MogHouseOccupancy::in_zone(
+                                    mog.mh_guest,
+                                    zone_id,
                                 ),
                             );
                             let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
@@ -567,11 +578,14 @@ impl Keepalive<'_> {
                     });
                     return Ok(Flow::Continue);
                 }
-                let target_index = target_index.unwrap_or(0);
-                let payload = build_subpacket_motion(
+                if !self.admit_request(ffxi_proto::map::c2s::MOTION) {
+                    return Ok(Flow::Continue);
+                }
+                let payload = build_emote(
                     self.sub_seq,
-                    target_id.unwrap_or(0),
-                    target_index,
+                    target_id
+                        .filter(|id| *id != self.self_char_id)
+                        .zip(target_index),
                     emote_id,
                     mode,
                     param,
@@ -608,22 +622,11 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::RequestEmoteList => {
-                let payload = build_subpacket_emote_list_req(self.sub_seq);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, "emote_list request send failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("emote_list send: {e}"),
-                    });
+                if !self.admit_request(ffxi_proto::map::c2s::EMOTE_LIST) {
+                    return Ok(Flow::Next);
                 }
+                let payload = build_subpacket_emote_list_req(self.sub_seq);
+                self.send_or_report(&payload, "emote_list send").await;
             }
             AgentCommand::Volunteer { text } => {
                 report_chat_truncation(&text, &self.event_tx);
@@ -647,8 +650,8 @@ impl Keepalive<'_> {
             AgentCommand::Jump | AgentCommand::SitChair { .. } => {
                 self.send_chair_or_jump(&cmd).await;
             }
-            AgentCommand::RollDice => {
-                let payload = build_subpacket_dice(self.sub_seq);
+            AgentCommand::RollDice { number } => {
+                let payload = build_subpacket_dice(self.sub_seq, number);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -675,7 +678,15 @@ impl Keepalive<'_> {
     pub(super) async fn field_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             AgentCommand::WidescanRequest => {
-                let payload = build_subpacket_tracking_list(self.sub_seq);
+                let packet_id = widescan_open_packet(self.ctx.widescan_listing);
+                if !self.admit_request(packet_id) {
+                    return Ok(Flow::Next);
+                }
+                let payload = if packet_id == ffxi_proto::map::c2s::TRACKING_END {
+                    build_subpacket_tracking_end(self.sub_seq)
+                } else {
+                    build_subpacket_tracking_list(self.sub_seq)
+                };
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -693,6 +704,9 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::WidescanTrack { act_index } => {
+                if !self.admit_request(ffxi_proto::map::c2s::TRACKING_START) {
+                    return Ok(Flow::Next);
+                }
                 let _ = self.event_tx.send(AgentEvent::WidescanTrackRequested);
                 let payload = build_subpacket_tracking_start(self.sub_seq, act_index);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
@@ -728,6 +742,9 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::WidescanEnd => {
+                if !self.admit_request(ffxi_proto::map::c2s::TRACKING_END) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_tracking_end(self.sub_seq);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
@@ -860,14 +877,14 @@ impl Keepalive<'_> {
                     tracing::debug!(line_id, "zone change request dropped during an event");
                     return Ok(Flow::Continue);
                 }
-                let Some(act_index) = self.ctx.self_act_index else {
+                if self.ctx.self_act_index.is_none() {
                     let _ = self.event_tx.send(AgentEvent::Error {
                         message: "RequestZoneChange before self ActIndex \
                               known (no CHAR_PC for self yet)"
                             .into(),
                     });
                     return Ok(Flow::Continue);
-                };
+                }
                 tracing::info!(
                     line_id,
                     pos = format!(
@@ -876,14 +893,7 @@ impl Keepalive<'_> {
                     ),
                     "sending 0x05E MAPRECT",
                 );
-                let payload = build_subpacket_maprect(
-                    self.sub_seq,
-                    line_id,
-                    self.ctx.self_pos.pos.x,
-                    self.ctx.self_pos.pos.y,
-                    self.ctx.self_pos.pos.z,
-                    act_index,
-                );
+                let payload = build_subpacket_maprect(self.sub_seq, line_id);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -908,15 +918,7 @@ impl Keepalive<'_> {
             AgentCommand::ChangeJob { main_job, sub_job } => {
                 // Server contract: LSB silently drops invalid job changes.
                 // Wait for the 0x01B/0x061/0x0DF burst before updating job state.
-                send_myroom_job(
-                    self.map,
-                    main_job,
-                    sub_job,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &self.event_tx,
-                )
-                .await;
+                self.change_job(main_job, sub_job).await;
             }
             AgentCommand::MarkKeyItemsSeen { table_index, ids } => {
                 tracing::debug!(table_index, "key-item mark-seen queued");
@@ -968,4 +970,26 @@ fn silent_window(c: &super::super::CastInFlight) -> bool {
         }
         None => true,
     })
+}
+
+/// What opening Wide Scan sends: a new list request, or the end of a list that the server has
+/// started and not ended.
+fn widescan_open_packet(listing: bool) -> u16 {
+    if listing {
+        ffxi_proto::map::c2s::TRACKING_END
+    } else {
+        ffxi_proto::map::c2s::TRACKING_LIST
+    }
+}
+
+#[cfg(test)]
+mod widescan_tests {
+    use super::*;
+    use ffxi_proto::map::c2s;
+
+    #[test]
+    fn opening_wide_scan_ends_an_unfinished_list_first() {
+        assert_eq!(widescan_open_packet(false), c2s::TRACKING_LIST);
+        assert_eq!(widescan_open_packet(true), c2s::TRACKING_END);
+    }
 }

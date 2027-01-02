@@ -252,6 +252,39 @@ fn earth_elemental_dead_fades_the_body_out_between_frames_120_and_170() {
     assert_eq!(rig.gain(), INVISIBLE_GAIN, "gone by frame 174");
 }
 
+/// Zone 168 event 5: the script fades the player to 0, then the warp routine of file 5014 (`main`:
+/// alpha 0 at once, alpha 128 over 40 frames from frame 20) shows the player again.
+#[test]
+fn a_routine_colour_takes_over_an_actor_that_the_event_script_hid() {
+    use kuluu_render_actors::ffxi_actor_render::CutsceneOpacity;
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(CutsceneOpacity(0.0));
+    let warp = vec![caster(0, GONE, 0), caster(20, OPAQUE, 40)];
+    rig.run(*b"main", &[routine(*b"main", warp)]);
+    rig.frames(10);
+    assert!(rig.app.world().get::<CutsceneOpacity>(rig.wire).is_none());
+    assert_eq!(rig.gain(), INVISIBLE_GAIN);
+    rig.frames(60);
+    assert_eq!(rig.colour().map(|colour| colour.alpha()), Some(1.0));
+}
+
+/// A colour stage starts from the opacity that the event script left.
+#[test]
+fn a_routine_fade_starts_from_the_event_opacity() {
+    use kuluu_render_actors::ffxi_actor_render::CutsceneOpacity;
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(CutsceneOpacity(0.5));
+    rig.run(*b"main", &[routine(*b"main", vec![caster(0, OPAQUE, 40)])]);
+    rig.frames(3);
+    assert_eq!(rig.colour().map(|colour| colour.from[3]), Some(64.0));
+}
+
 /// Model 27 `alex/main`: the colour starts at frame 120 and takes 71 frames (alpha 0 at 191).
 #[test]
 fn alexander_effect_fades_the_body_out_between_frames_120_and_191() {

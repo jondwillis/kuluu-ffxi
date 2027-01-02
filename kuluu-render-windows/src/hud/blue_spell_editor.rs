@@ -12,6 +12,7 @@
 
 mod model;
 
+use crate::hud::window_pane::mark_waiting;
 use bevy::prelude::*;
 use bevy::text::LineHeight;
 
@@ -148,6 +149,7 @@ impl Plugin for BlueSpellEditorUiPlugin {
         if !app.is_plugin_added::<MenuCellArtPlugin>() {
             app.add_plugins(MenuCellArtPlugin);
         }
+        list_view::add_scroll_grip(app);
         if !app.is_plugin_added::<MenuListPlugin>() {
             app.add_plugins(MenuListPlugin);
         }
@@ -406,6 +408,33 @@ const DETAIL_INDENT: Length = space::GUTTER.times(6.0);
 const SLOT_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_slots");
 const CHOICE_GRIP: ScrollGripKey = ScrollGripKey("blue_spell_choices");
 
+/// Scrolls the list that has the keys by the pointer. `rows` counts the spell list.
+pub fn scroll_by_pointer(
+    cursor: &mut Cursor,
+    slots: usize,
+    rows: usize,
+    drag: &mut list_view::ScrollGripDrag,
+) {
+    if cursor.families.is_some() || cursor.prompt.is_some() {
+        return;
+    }
+    let page = cursor.rows_shown();
+    match cursor.focus {
+        Focus::Slots => {
+            let (start, slot) = (cursor.slot_offset, cursor.slot);
+            if let Some(next) = drag.page_for_own_cursor(SLOT_GRIP, start, slot, slots, page) {
+                (cursor.slot_offset, cursor.slot) = next;
+            }
+        }
+        Focus::Choices => {
+            let (start, row) = (cursor.row_offset, cursor.row);
+            if let Some(next) = drag.page_for_own_cursor(CHOICE_GRIP, start, row, rows, page) {
+                (cursor.row_offset, cursor.row) = next;
+            }
+        }
+    }
+}
+
 /// Text of the slot numbers and the question box.
 fn label(p: &mut ChildSpawnerCommands, text: impl Into<String>, color: Color) {
     p.spawn((
@@ -542,17 +571,18 @@ fn build(root: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons) {
                 ..default()
             })
             .with_children(|lists| {
-                lists
-                    .spawn((WindowIdentity::new("blue-slots"), frame_parts(LIST_WIDTH)))
-                    .with_children(|slots| slot_column(slots, data, icons));
-                lists
-                    .spawn((
-                        WindowIdentity::new("blue-choices"),
-                        frame_parts(LIST_WIDTH),
-                        // Both list boxes are alike; the budget counts one.
-                        BudgetFrame,
-                    ))
-                    .with_children(|choices| choice_column(choices, data, icons));
+                let mut slots =
+                    lists.spawn((WindowIdentity::new("blue-slots"), frame_parts(LIST_WIDTH)));
+                mark_waiting(&mut slots, data.cursor.pane_waits(Focus::Slots));
+                slots.with_children(|slots| slot_column(slots, data, icons));
+                let mut choices = lists.spawn((
+                    WindowIdentity::new("blue-choices"),
+                    frame_parts(LIST_WIDTH),
+                    // Both list boxes are alike; the budget counts one.
+                    BudgetFrame,
+                ));
+                mark_waiting(&mut choices, data.cursor.pane_waits(Focus::Choices));
+                choices.with_children(|choices| choice_column(choices, data, icons));
             });
         let mut detail = frame_parts(LIST_WIDTH);
         // Zero base width keeps the wrapped text from widening the lists above it;
@@ -649,9 +679,11 @@ fn choice_rows(p: &mut ChildSpawnerCommands, data: &ViewData, icons: &Icons, act
             });
             continue;
         }
-        p.spawn(menu_field::cursor_row(selected, selected))
+        // A spell that waits for its slot stays lit; the pointer is on the slots.
+        let lit = selected || (cursor.held.is_some() && row == cursor.row);
+        p.spawn(menu_field::cursor_row(lit, selected))
             .with_children(|entry| {
-                menu_field::spawn_cursor_row_parts(entry, selected);
+                menu_field::spawn_cursor_row_parts(entry, lit);
                 icons.spawn(entry, line.icon);
                 let color = if row == REMOVE_ALL_ROW {
                     theme::WARN

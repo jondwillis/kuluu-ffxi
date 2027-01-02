@@ -272,8 +272,13 @@ struct Keepalive<'a> {
     inv_mirror: std::collections::BTreeMap<u8, (u16, u32, bool)>,
     is_healing: bool,
     rest_send_gate: rest_send_gate::RestSendGate,
+    status_query: status_query::StatusQuery,
+    job_lock_off: job_lock_off::JobLockOff,
+    last_job_choice: job_choice::LastJobChoice,
+    moogle_hold: moogle_hold::MoogleHold,
     search_comment: [String; 3],
-    search_comment_sent: Option<[String; 3]>,
+    /// The last sent comment and its type.
+    search_comment_sent: Option<([String; 3], u32)>,
     inbound_injection: crate::inbound_injection::InboundInjection,
     login: crate::lobby_client::LoginMasks,
     last_keepalive_pos: Vec3,
@@ -483,7 +488,7 @@ impl<'a> Keepalive<'a> {
         let search_comment: [String; 3] = Default::default();
         // The comment as last sent. The reference sent an unchanged comment
         // again only while it was empty.
-        let search_comment_sent: Option<[String; 3]> = None;
+        let search_comment_sent: Option<([String; 3], u32)> = None;
         let inbound_injection = crate::inbound_injection::InboundInjection::from_env();
         let last_keepalive_pos: Vec3 = ctx.self_pos.pos;
 
@@ -584,6 +589,10 @@ impl<'a> Keepalive<'a> {
             inv_mirror,
             is_healing,
             rest_send_gate: Default::default(),
+            status_query: Default::default(),
+            job_lock_off: Default::default(),
+            last_job_choice: Default::default(),
+            moogle_hold: moogle_hold::MoogleHold::new(std::time::Instant::now()),
             search_comment,
             search_comment_sent,
             inbound_injection,
@@ -656,6 +665,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::EventCancelInput
             | AgentCommand::PlaceFurniture { .. }
             | AgentCommand::SelectFurniture { .. }
+            | AgentCommand::SwitchMannequinPane { .. }
             | AgentCommand::EndEventChoice { .. } => self.event_command(cmd).await,
             AgentCommand::Disconnect | AgentCommand::ReqLogout { .. } | AgentCommand::Snapshot => {
                 self.session_command(cmd).await
@@ -668,7 +678,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::Emote { .. }
             | AgentCommand::RequestEmoteList
             | AgentCommand::RequestMapMarkers
-            | AgentCommand::RollDice
+            | AgentCommand::RollDice { .. }
             | AgentCommand::Jump
             | AgentCommand::SitChair { .. }
             | AgentCommand::Volunteer { .. } => self.action_command(cmd).await,
@@ -708,6 +718,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::AhSell { .. }
             | AgentCommand::AhSellConfirm
             | AgentCommand::AhSalesStatus
+            | AgentCommand::AhWindowClosed
             | AgentCommand::AhCancelSale { .. } => self.auction_command(cmd).await,
             AgentCommand::NpcTrade { .. }
             | AgentCommand::TradeRequest { .. }
@@ -717,7 +728,7 @@ impl<'a> Keepalive<'a> {
             AgentCommand::SetConfigFlag { .. }
             | AgentCommand::SetChatFilters { .. }
             | AgentCommand::SetSearchCommentLine { .. }
-            | AgentCommand::RegisterSearchComment
+            | AgentCommand::RegisterSearchComment { .. }
             | AgentCommand::SubmitSearchComment { .. }
             | AgentCommand::RequestServerMessage
             | AgentCommand::SetJobMasteryDisplay { .. } => self.settings_command(cmd).await,
@@ -734,6 +745,10 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyQuartermaster { .. }
+            | AgentCommand::PartyLottery
+            | AgentCommand::AllianceQuartermaster { .. }
+            | AgentCommand::PartyRequestRemove { .. }
             | AgentCommand::PartyLevelSync { .. }
             | AgentCommand::AllianceLeader { .. }
             | AgentCommand::AllianceKick { .. }
@@ -749,6 +764,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::Translate { .. }
             | AgentCommand::LinkshellMessage { .. }
             | AgentCommand::LinkshellSetMessage { .. }
+            | AgentCommand::LinkshellMessageLevel { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }
             | AgentCommand::LinkshellRoster { .. }
@@ -771,12 +787,19 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::RequestConquest
             | AgentCommand::RequestCurrencies { .. }
             | AgentCommand::ItemSearch { .. }
-            | AgentCommand::RequestCharacterStatus
+            | AgentCommand::RequestCharacterStatus { .. }
             | AgentCommand::SpendMerit { .. }
             | AgentCommand::RequestJobPoints
             | AgentCommand::SpendJobPoint { .. }
             | AgentCommand::RequestAlterEgoPoints
             | AgentCommand::RequestCelestite
+            | AgentCommand::RequestAbilityList
+            | AgentCommand::RequestUnityRankings
+            | AgentCommand::RequestRoeTotals
+            | AgentCommand::ReportSupportOpened
+            | AgentCommand::ReportSupport { .. }
+            | AgentCommand::DeleteGmAnswer
+            | AgentCommand::RequestRescue
             | AgentCommand::RegisterCelestite { .. }
             | AgentCommand::SpendAlterEgoPoint { .. }
             | AgentCommand::SetMeritMode { .. }
@@ -786,6 +809,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::StyleLockSet { .. }
             | AgentCommand::Equip { .. }
             | AgentCommand::EquipSet { .. }
+            | AgentCommand::CheckEquipSetPiece { .. }
             | AgentCommand::EditAutomatonSet { .. }
             | AgentCommand::RemoveAllAutomatonAttachments { .. }
             | AgentCommand::EditBlueMagicSet { .. }
@@ -977,6 +1001,9 @@ impl<'a> Keepalive<'a> {
         self.tick_mog_exit(&mut payload);
         self.tick_trailing_own_request(&mut payload);
         self.tick_partial_actor_requests(&mut payload);
+        self.tick_status_query(&mut payload);
+        self.tick_job_lock_off(&mut payload);
+        self.tick_moogle_hold();
         self.tick_held_packets(&mut payload);
         self.tick_delivery(&mut payload);
         let requests_in_payload = self.tick_event_requests(&mut payload);
@@ -1021,6 +1048,15 @@ impl<'a> Keepalive<'a> {
             .chain_lines
             .release_expired(std::time::Instant::now(), &self.event_tx);
         if let Some(ev) = self.auction.release_bid_result(std::time::Instant::now()) {
+            if let AgentEvent::AuctionBidResult { result, .. } = ev {
+                let refused = crate::auction::bid_refusal_entry(result).and_then(|entry| {
+                    let table = crate::delivery_box::RefusalTable::Errors;
+                    self.ctx.sysmes_resolver.table_line(table, entry)
+                });
+                if let Some(line) = refused {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+                }
+            }
             let _ = self.event_tx.send(ev);
         }
         // A Query without a reply closes the box, as the reference does.
@@ -1331,8 +1367,9 @@ impl<'a> Keepalive<'a> {
         }
     }
 
-    /// Adds the c2s 0x016 for each actor a partial update named. A participant request walk
-    /// replaces periodic datagrams, so the requests wait for it to end.
+    /// Adds the c2s 0x016 for each actor a partial update named, and the c2s 0x017 for the
+    /// actor the client holds only in part. A participant request walk replaces periodic
+    /// datagrams, so the requests wait for it to end.
     fn tick_partial_actor_requests(&mut self, payload: &mut Vec<u8>) {
         if self.event_load_requesting() || !self.send_cadence.due(std::time::Instant::now()) {
             return;
@@ -1341,6 +1378,81 @@ impl<'a> Keepalive<'a> {
             payload.extend(build_subpacket_actor_request(self.sub_seq, index));
             self.sub_seq = self.sub_seq.wrapping_add(1);
         }
+        if let Some(request) = self.ctx.actor_sync.take() {
+            tracing::debug!(?request, "incomplete actor request");
+            payload.extend(actor_sync::build_subpacket_actor_resend(
+                self.sub_seq,
+                request,
+            ));
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+        }
+    }
+
+    /// Adds the status pane's 0x061 to the periodic datagram.
+    fn tick_status_query(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        if !self.send_cadence.due(now) || !self.status_query.take_due(now, &mut self.rest_send_gate)
+        {
+            return;
+        }
+        payload.extend(build_subpacket_clistatus(self.sub_seq));
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+    }
+
+    /// Adds a refused style lock release to the periodic datagram while a job menu is open.
+    fn tick_job_lock_off(&mut self, payload: &mut Vec<u8>) {
+        let now = std::time::Instant::now();
+        if !self.local_menu.sends_lock_off()
+            || !self.send_cadence.due(now)
+            || !self.job_lock_off.take_due(now, &mut self.rest_send_gate)
+        {
+            return;
+        }
+        payload.extend(self.style_lock_off());
+        self.sub_seq = self.sub_seq.wrapping_add(1);
+    }
+
+    /// Refuses the Moogle menu and the storage windows for a time after a job choice.
+    fn hold_moogle_menu(&mut self) {
+        self.moogle_hold.start(std::time::Instant::now());
+        let _ = self
+            .event_tx
+            .send(AgentEvent::MoogleMenuHeld { held: true });
+    }
+
+    fn tick_moogle_hold(&mut self) {
+        if self.moogle_hold.take_end(std::time::Instant::now()) {
+            let _ = self
+                .event_tx
+                .send(AgentEvent::MoogleMenuHeld { held: false });
+        }
+    }
+
+    /// The request that takes the style lock off, built with the current sequence number. The
+    /// viewer's record of the lock follows it.
+    fn style_lock_off(&self) -> Vec<u8> {
+        let _ = self.event_tx.send(AgentEvent::StyleLockSet { on: false });
+        let mode = ffxi_proto::map::style_lock::OFF;
+        build_subpacket_style_lock(self.sub_seq, mode, false, &[])
+    }
+
+    /// Takes the style lock off, then sends the job change. Neither waits for the effect
+    /// (docs/charts/packet-request-bytes.md, Job change request).
+    async fn change_job(&mut self, main_job: Option<u8>, sub_job: Option<u8>) {
+        let now = std::time::Instant::now();
+        if self.job_lock_off.job_chosen(now, &mut self.rest_send_gate) {
+            let payload = self.style_lock_off();
+            self.send_or_report(&payload, "style lock off").await;
+        }
+        send_myroom_job(
+            self.map,
+            main_job,
+            sub_job,
+            &mut self.sub_seq,
+            self.server_last_seq,
+            &self.event_tx,
+        )
+        .await;
     }
 
     /// Adds a confirmed Mog House exit's 0x05E to the periodic datagram once the
@@ -1530,6 +1642,25 @@ impl<'a> Keepalive<'a> {
         self.sub_seq = self.sub_seq.wrapping_add(1);
         self.last_keepalive_pos = self.ctx.self_pos.pos;
         self.last_move_emission = Some(std::time::Instant::now());
+    }
+
+    /// Whether a request of `packet_id` may leave now (see [`rest_send_gate`]). A refusal that
+    /// the player sees goes to the viewer.
+    fn admit_request(&mut self, packet_id: u16) -> bool {
+        let admitted = self
+            .rest_send_gate
+            .admit(packet_id, std::time::Instant::now());
+        if !admitted {
+            tracing::debug!("request {packet_id:#05x} dropped inside the send interval");
+            if rest_send_gate::refusal_is_shown(packet_id) {
+                self.show_refusal(packet_id);
+            }
+        }
+        admitted
+    }
+
+    fn show_refusal(&self, packet_id: u16) {
+        let _ = self.event_tx.send(AgentEvent::RequestRefused { packet_id });
     }
 
     /// Steps the rubber band, ends healing on movement, and adds the position
@@ -2023,6 +2154,7 @@ impl<'a> Keepalive<'a> {
                 &mut self.sub_seq,
                 self.server_last_seq,
                 &mut self.auction,
+                &mut self.ctx.sysmes_resolver,
                 &self.event_tx,
             )
             .await;

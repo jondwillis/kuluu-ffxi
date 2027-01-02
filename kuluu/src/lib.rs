@@ -17,6 +17,8 @@ pub mod audio_store;
 #[cfg(feature = "native-window")]
 pub mod config_store;
 #[cfg(feature = "native-window")]
+pub mod deferred_write;
+#[cfg(feature = "native-window")]
 pub mod emote_order_store;
 #[cfg(feature = "native-window")]
 pub mod equip_set_store;
@@ -44,6 +46,8 @@ pub mod settings_backup;
 pub mod spell_order_store;
 #[cfg(feature = "native-window")]
 pub mod style_lock_store;
+#[cfg(feature = "native-window")]
+pub mod synthesis_history_store;
 #[cfg(feature = "native-window")]
 pub mod view_zoom_store;
 

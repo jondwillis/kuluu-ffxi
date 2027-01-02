@@ -37,6 +37,7 @@ impl Scene {
         let mut app = App::new();
         app.init_resource::<SceneState>()
             .init_resource::<TrackedEntities>()
+            .init_resource::<CutsceneActorState>()
             .add_plugins(WorkRoutinePlugin);
         let world = app.world_mut();
         let npc = world.spawn_empty().id();
@@ -58,6 +59,18 @@ impl Scene {
     fn update(&mut self, change: impl FnOnce(&mut kuluu_snapshot::Entity)) {
         let mut state = self.app.world_mut().resource_mut::<SceneState>();
         change(&mut state.snapshot.entities[0]);
+        self.app.update();
+    }
+
+    /// Runs one frame after event opcode 0x95 gave `variant` to the actor `id`, or 0x96 took it back.
+    fn event_stance(&mut self, id: u32, variant: Option<u8>) {
+        use kuluu_snapshot::EventActorFlag::{ModelMode, ModelVariantHigh, ModelVariantLow};
+        let mut cutscene = self.app.world_mut().resource_mut::<CutsceneActorState>();
+        cutscene.assign_event_flag(id, ModelMode, variant.is_some());
+        if let Some(variant) = variant {
+            cutscene.assign_event_flag(id, ModelVariantLow, variant & 1 != 0);
+            cutscene.assign_event_flag(id, ModelVariantHigh, variant & 2 != 0);
+        }
         self.app.update();
     }
 
@@ -89,6 +102,45 @@ fn a_live_change_stops_the_work_and_does_not_start_it() {
     assert_eq!(scene.works(), 0, "another stance stops it");
     scene.update(|wire| wire.animationsub = 3);
     assert_eq!(scene.works(), 0, "a live change does not start it");
+}
+
+/// Zone 235 event 434: 0x95 with variant 0 stops the dance of the puppet Valkeng, and 0x96 near the
+/// end of the event brings it back.
+#[test]
+fn an_event_stance_stops_the_work_until_the_event_takes_it_back() {
+    let mut scene = Scene::new(3);
+    let id = wire(3).id;
+    scene.event_stance(id, Some(0));
+    assert_eq!(scene.works(), 0);
+    scene.update(|_| {});
+    assert_eq!(
+        scene.works(),
+        0,
+        "the work does not start again in the event"
+    );
+    scene.event_stance(id, None);
+    assert_eq!(
+        scene.works(),
+        1,
+        "0x96 builds a body in the server's stance"
+    );
+}
+
+#[test]
+fn an_event_stance_starts_the_work_of_an_idle_actor() {
+    let mut scene = Scene::new(0);
+    let id = wire(0).id;
+    scene.event_stance(id, Some(WORK_STANCE));
+    assert_eq!(scene.works(), 1);
+    scene.event_stance(id, None);
+    assert_eq!(scene.works(), 0);
+}
+
+#[test]
+fn an_event_stance_of_another_actor_leaves_the_worker_alone() {
+    let mut scene = Scene::new(3);
+    scene.event_stance(wire(3).id + 1, Some(0));
+    assert_eq!(scene.works(), 1);
 }
 
 #[test]

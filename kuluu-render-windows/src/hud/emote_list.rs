@@ -6,9 +6,11 @@
 //! them. This module owns their catalogue and order, and draws the window and
 //! the Option box. The input owner resolves the keys.
 
+use crate::hud::window_pane::WindowPane;
 use std::sync::Arc;
 
 use bevy::prelude::*;
+use ffxi_dat::emote_list::{open_emote_rows, EmoteListRow};
 use ffxi_dat::menu_text::EMOTE_LIST_FILE_ID;
 use ffxi_dat::{DatRoot, MenuTextTable};
 use kuluu_render_core::dat_root::ItemDatRoot;
@@ -33,12 +35,43 @@ const MANUAL_HELP: &str = "Manually rearrange emotes.";
 const SOURCE_HELP: &str = "Select emote to move.";
 const DESTINATION_HELP: &str = "Select emote to switch with the first.";
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The first list of the window. A deeper list is named by the key of the row
+/// that opens it.
+const FIRST_LIST: u8 = 0;
+/// Marks the key of a row that is not one emote. The rest is its row number.
+const ROW_KEY: u8 = 0x80;
+
+/// A row that stays locked until s2c 0x11A sets its bit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EmoteLock {
+    /// The job emote of this bit, which is the job number less one.
+    Job(u8),
+    Chair(u8),
+}
+
+impl EmoteLock {
+    pub fn locked(self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+        let (bits, bit) = match self {
+            Self::Job(bit) => (snapshot.emote_jobs.unwrap_or(0), bit),
+            Self::Chair(bit) => (snapshot.emote_chairs.unwrap_or(0).into(), bit),
+        };
+        bits.checked_shr(bit.into()).unwrap_or(0) & 1 == 0
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct EmoteEntry {
+    /// The emote id, or [`ROW_KEY`] with the row number for a row that is not
+    /// one emote. The Manual order names rows by it.
     pub emote_id: u8,
     /// The slash name, such as `/bow`.
     pub name: String,
     pub help: String,
+    /// The list that shows the row.
+    pub list: u8,
+    /// Enter opens the list named by this row's key.
+    pub opens: bool,
+    pub lock: Option<EmoteLock>,
 }
 
 /// Where the Manual Sort of the window stands.
@@ -63,9 +96,45 @@ pub struct EmoteListState {
     pub sort: EmoteSort,
     /// First visible row.
     pub top: usize,
+    /// The list that is open: 0, or the key of the row that opened it.
+    pub list: u8,
+    /// The row each list last stood on, by list. A list opens on its row again.
+    pub cursors: std::collections::BTreeMap<u8, usize>,
 }
 
 impl EmoteListState {
+    /// The entries of the open list, in the shown order.
+    pub fn open_entries(&self) -> impl Iterator<Item = &EmoteEntry> {
+        self.ordered()
+            .into_iter()
+            .filter(|entry| entry.list == self.list)
+    }
+
+    pub fn entry(&self, row: &DynamicMenuRow) -> Option<&EmoteEntry> {
+        let key = row_emote(row)?;
+        self.catalogue.iter().find(|entry| entry.emote_id == key)
+    }
+
+    /// Opens the list of the row keyed `key`, leaving the present one on
+    /// `cursor`. Returns the cursor of the opened list.
+    pub fn open_list(&mut self, key: u8, cursor: usize) -> usize {
+        self.cursors.insert(self.list, cursor);
+        self.list = key;
+        self.top = 0;
+        self.cursors.get(&key).copied().unwrap_or(0)
+    }
+
+    /// Returns from a deeper list to the one that opened it, with the cursor
+    /// to place there. `None` in the first list.
+    pub fn close_list(&mut self, cursor: usize) -> Option<usize> {
+        let parent = self
+            .catalogue
+            .iter()
+            .find(|entry| entry.opens && entry.emote_id == self.list)?
+            .list;
+        Some(self.open_list(parent, cursor))
+    }
+
     /// The catalogue in the shown order. Ids the order does not name follow.
     pub fn ordered(&self) -> Vec<&EmoteEntry> {
         let mut entries: Vec<&EmoteEntry> = self.catalogue.iter().collect();
@@ -107,8 +176,7 @@ impl EmoteListState {
             EmoteSort::Destination(_) => (None, DESTINATION_HELP.to_string()),
             EmoteSort::Browse => (
                 None,
-                row.and_then(row_emote)
-                    .and_then(|id| self.catalogue.iter().find(|e| e.emote_id == id))
+                row.and_then(|row| self.entry(row))
                     .map_or_else(String::new, |e| e.help.clone()),
             ),
         }
@@ -139,6 +207,45 @@ fn emote_for_name(name: &str) -> Option<u8> {
     ffxi_vocab::emote_names::id_for_command(word)
 }
 
+/// The entries of the window's row table, with their texts. `None` when a
+/// text is missing or a row stands in a list that no row opens.
+fn catalogue_of_rows(rows: &[EmoteListRow], texts: &MenuTextTable) -> Option<Vec<EmoteEntry>> {
+    let key = |row: &EmoteListRow| {
+        texts
+            .get(row.name)
+            .filter(|_| row.parent == FIRST_LIST)
+            .and_then(emote_for_name)
+            .unwrap_or(ROW_KEY | row.id)
+    };
+    // The bit of a job or chair row is its place in its list.
+    let place = |row: &EmoteListRow| {
+        let before = |other: &&EmoteListRow| {
+            other.parent == row.parent && other.id < row.id && !other.argument.is_empty()
+        };
+        rows.iter().filter(before).count() as u8
+    };
+    rows.iter()
+        .map(|row| {
+            let list = match row.parent {
+                FIRST_LIST => FIRST_LIST,
+                parent => key(rows.iter().find(|opener| opener.id == parent)?),
+            };
+            Some(EmoteEntry {
+                emote_id: key(row),
+                name: texts.get(row.name)?.to_string(),
+                help: texts.get(row.help).unwrap_or_default().to_string(),
+                list,
+                opens: row.word.is_empty(),
+                lock: match row.word.as_str() {
+                    "jobemote" => Some(EmoteLock::Job(place(row))),
+                    "sitchair" if !row.argument.is_empty() => Some(EmoteLock::Chair(place(row))),
+                    _ => None,
+                },
+            })
+        })
+        .collect()
+}
+
 /// The table pairs each slash name with its help line. Note rows such as
 /// `/bell C3` and names with no emote id are left out.
 fn catalogue_from(table: &MenuTextTable) -> Vec<EmoteEntry> {
@@ -153,6 +260,7 @@ fn catalogue_from(table: &MenuTextTable) -> Vec<EmoteEntry> {
                     .get(u16::try_from(index + 1).ok()?)
                     .unwrap_or_default()
                     .to_string(),
+                ..Default::default()
             })
         })
         .collect()
@@ -166,7 +274,7 @@ pub(super) fn fallback_catalogue() -> Vec<EmoteEntry> {
         .map(|&(id, _)| EmoteEntry {
             emote_id: id,
             name: format!("/{}", menu::emote_command_word(id)),
-            help: String::new(),
+            ..Default::default()
         })
         .collect();
     entries.sort_by(|a, b| a.name.cmp(&b.name));
@@ -187,7 +295,10 @@ fn load_catalogue(
     if source.as_ref().is_some_and(|s| Arc::ptr_eq(s, &root)) {
         return;
     }
-    let entries = catalogue_from(&MenuTextTable::open_from_root(&root, EMOTE_LIST_FILE_ID));
+    let texts = MenuTextTable::open_from_root(&root, EMOTE_LIST_FILE_ID);
+    let entries = catalogue_of_rows(&open_emote_rows(&root), &texts)
+        .filter(|entries| !entries.is_empty())
+        .unwrap_or_else(|| catalogue_from(&texts));
     state.catalogue = if entries.is_empty() {
         fallback_catalogue()
     } else {
@@ -208,6 +319,41 @@ pub fn shown_stack(mode: &InputMode) -> Option<&kuluu_render_ui::input_mode::Men
         _ => return None,
     };
     (stack.current()?.kind == MenuKind::EmoteList).then_some(stack)
+}
+
+/// Opens the window on the row its first list last stood on, and keeps the row of each list while
+/// Manual Sort is not in use
+/// (docs/charts/chat-client-side-lines.md#refusals-of-other-menus).
+fn remember_row(
+    mut mode: ResMut<InputMode>,
+    mut state: ResMut<EmoteListState>,
+    mut was_open: Local<bool>,
+) {
+    let opened = !*was_open;
+    let shown = shown_stack(&mode).and_then(|stack| stack.current());
+    let Some(cursor) = shown.map(|level| level.cursor) else {
+        *was_open = false;
+        return;
+    };
+    *was_open = true;
+    if opened && cursor == 0 {
+        let last = state.open_entries().count().saturating_sub(1);
+        let kept = state.cursors.get(&state.list).copied().unwrap_or(0);
+        let row = kept.min(last);
+        if row == 0 {
+            return;
+        }
+        if let InputMode::Menu(stack) = &mut *mode {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = row;
+            }
+        }
+        return;
+    }
+    if state.sort == EmoteSort::Browse && state.cursors.get(&state.list) != Some(&cursor) {
+        let list = state.list;
+        state.cursors.insert(list, cursor);
+    }
 }
 
 #[derive(Component)]
@@ -243,7 +389,8 @@ fn spawn_window(mut commands: Commands) {
             node.min_width = space::NARROW_LIST_WIDTH.val();
             // The reference marks the cursor emote with pink text and no bar.
             let mark = CursorRow::Tinted(style::theme::CURSOR_ROW_TEXT);
-            root.spawn((EmoteRows, mark, RowText::List, list, node, fill, border))
+            let pane = (EmoteRows, WindowPane::EmoteList);
+            root.spawn((pane, mark, RowText::List, list, node, fill, border))
                 .with_children(|pane| {
                     menu_list::spawn_slots_in(pane, RowText::List, VISIBLE_ROWS, |_, _| {});
                     // Out of the column flow: the rail runs down the right
@@ -274,7 +421,8 @@ fn spawn_window(mut commands: Commands) {
         .with_children(|root| {
             let (list, mut node, fill, border) = menu_list::frame();
             node.display = Display::Flex;
-            root.spawn((EmoteOptionList, list, node, fill, border))
+            let pane = (EmoteOptionList, WindowPane::EmoteOptions);
+            root.spawn((pane, list, node, fill, border))
                 .with_children(|pane| {
                     chrome::spawn_title_row(pane, |row| {
                         style::spawn_title(row, (), OPTION_TITLE);
@@ -339,6 +487,7 @@ fn update_window(
     mode: Res<InputMode>,
     hints: Option<Res<InputHints>>,
     dynamic: Res<DynamicMenu>,
+    scene: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     mut state: ResMut<EmoteListState>,
     mut frame_q: Query<&mut Node, FrameFilter>,
     mut rows_q: Query<&mut MenuList, (With<EmoteRows>, Without<EmoteOptionList>)>,
@@ -360,9 +509,10 @@ fn update_window(
     }
     let Some(cursor) = shown.and_then(|s| s.current()).map(|level| level.cursor) else {
         // A closed window drops the sort in progress and opens at the top.
-        if state.sort != EmoteSort::Browse || state.top != 0 {
+        if state.sort != EmoteSort::Browse || state.top != 0 || state.list != FIRST_LIST {
             state.sort = EmoteSort::Browse;
             state.top = 0;
+            state.list = FIRST_LIST;
         }
         for mut list in rows_q.iter_mut().chain(option_q.iter_mut()) {
             list.set_if_neq(MenuList::default());
@@ -384,6 +534,11 @@ fn update_window(
         .map(|row| {
             let mut out = MenuListRow::new(row.label.clone());
             out.leading_art = Some(LeadingArt::Face);
+            out.enabled = !state
+                .entry(row)
+                .and_then(|entry| entry.lock)
+                .zip(scene.as_deref())
+                .is_some_and(|(lock, scene)| lock.locked(&scene.snapshot));
             if picked.is_some() && row_emote(row) == picked {
                 out.label_tint = Some(super::menu_cell_art::FOCUS_TINT);
             }
@@ -441,6 +596,10 @@ impl Plugin for EmoteListUiPlugin {
                 Update,
                 (
                     load_catalogue.before(menu::refresh_dynamic_menu_rows),
+                    remember_row
+                        .run_if(resource_exists::<InputMode>)
+                        .in_set(super::command_menu::CommandMenuMemorySet)
+                        .before(menu::refresh_dynamic_menu_rows),
                     drag_grip
                         .run_if(resource_exists::<InputMode>)
                         .before(update_window),
@@ -470,8 +629,7 @@ mod tests {
                 .iter()
                 .map(|&emote_id| EmoteEntry {
                     emote_id,
-                    name: String::new(),
-                    help: String::new(),
+                    ..Default::default()
                 })
                 .collect(),
             ..Default::default()
@@ -489,6 +647,181 @@ mod tests {
         assert_eq!(state.order, [1, 3, HIDDEN, 2]);
         state.move_to(&[row(1), row(3), row(2)], 1, 2);
         assert_eq!(state.order, [3, HIDDEN, 2, 1]);
+    }
+
+    fn table_row(id: u8, parent: u8, word: &str, argument: &str) -> EmoteListRow {
+        EmoteListRow {
+            id,
+            name: 0,
+            help: 0,
+            parent,
+            word: word.into(),
+            argument: argument.into(),
+        }
+    }
+
+    #[test]
+    fn a_locked_row_waits_for_its_own_bit() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        assert!(EmoteLock::Chair(0).locked(&snapshot));
+        assert!(EmoteLock::Job(21).locked(&snapshot));
+        snapshot.emote_chairs = Some(1 << 11);
+        snapshot.emote_jobs = Some(1 << 21);
+        assert!(!EmoteLock::Chair(11).locked(&snapshot));
+        assert!(EmoteLock::Chair(10).locked(&snapshot));
+        assert!(!EmoteLock::Job(21).locked(&snapshot));
+        assert!(EmoteLock::Job(40).locked(&snapshot));
+    }
+
+    #[test]
+    fn a_table_without_texts_gives_no_catalogue() {
+        let rows = [table_row(38, 0, "", "")];
+        assert_eq!(catalogue_of_rows(&rows, &MenuTextTable::default()), None);
+    }
+
+    #[test]
+    fn a_deeper_list_returns_to_the_row_that_opened_it() {
+        let mut state = listed(&[1, 2]);
+        state.catalogue[1].opens = true;
+        state.catalogue.push(EmoteEntry {
+            emote_id: ROW_KEY | 99,
+            list: 2,
+            ..Default::default()
+        });
+        let shown = |state: &EmoteListState| -> Vec<u8> {
+            state.open_entries().map(|entry| entry.emote_id).collect()
+        };
+        assert_eq!(state.close_list(0), None);
+        assert_eq!(shown(&state), [1, 2]);
+        assert_eq!(state.open_list(2, 1), 0);
+        assert_eq!(shown(&state), [ROW_KEY | 99]);
+        assert_eq!(state.close_list(5), Some(1));
+        assert_eq!(shown(&state), [1, 2]);
+        state.top = 3;
+        assert_eq!(state.open_list(2, 1), 5);
+        assert_eq!(state.top, 0, "each list opens from its top");
+    }
+
+    fn emote_menu() -> InputMode {
+        let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+        stack.push(MenuKind::EmoteList);
+        InputMode::Menu(stack)
+    }
+
+    fn memory_app(ids: &[u8]) -> App {
+        let mut app = App::new();
+        app.insert_resource(listed(ids))
+            .insert_resource(emote_menu())
+            .add_systems(Update, remember_row);
+        app.update();
+        app
+    }
+
+    fn cursor(app: &App) -> usize {
+        shown_stack(app.world().resource::<InputMode>())
+            .and_then(|stack| stack.current())
+            .unwrap()
+            .cursor
+    }
+
+    fn move_to_row(app: &mut App, row: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = row;
+        }
+        app.update();
+    }
+
+    fn close(app: &mut App) {
+        app.insert_resource(InputMode::World);
+        app.update();
+    }
+
+    fn open(app: &mut App) {
+        app.insert_resource(emote_menu());
+        app.update();
+    }
+
+    #[test]
+    fn the_window_opens_on_the_row_it_last_stood_on() {
+        let mut app = memory_app(&[1, 2, 3, 4]);
+        assert_eq!(cursor(&app), 0, "the first opening");
+        move_to_row(&mut app, 3);
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(cursor(&app), 3);
+        move_to_row(&mut app, 0);
+        assert_eq!(cursor(&app), 0, "a move to the top is not an opening");
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(cursor(&app), 0);
+    }
+
+    #[test]
+    fn a_shorter_list_opens_on_its_last_row() {
+        let mut app = memory_app(&[1, 2, 3, 4]);
+        move_to_row(&mut app, 3);
+        close(&mut app);
+        app.world_mut()
+            .resource_mut::<EmoteListState>()
+            .catalogue
+            .truncate(2);
+        open(&mut app);
+        assert_eq!(cursor(&app), 1);
+    }
+
+    #[test]
+    fn a_deeper_list_and_manual_sort_leave_the_row_of_the_first_list() {
+        let mut app = memory_app(&[1, 2, 3, 4]);
+        move_to_row(&mut app, 2);
+        app.world_mut().resource_mut::<EmoteListState>().sort = EmoteSort::Source;
+        move_to_row(&mut app, 1);
+        assert_eq!(app.world().resource::<EmoteListState>().cursors[&0], 2);
+
+        app.world_mut().resource_mut::<EmoteListState>().sort = EmoteSort::Browse;
+        app.world_mut()
+            .resource_mut::<EmoteListState>()
+            .open_list(4, 3);
+        move_to_row(&mut app, 1);
+        let kept = &app.world().resource::<EmoteListState>().cursors;
+        assert_eq!((kept[&0], kept[&4]), (3, 1));
+    }
+
+    #[test]
+    #[ignore = "requires FFXI_DAT_PATH with the game 30261102_0 emote list"]
+    fn installed_rows_form_the_three_deeper_lists() {
+        let root = DatRoot::from_env_or_default().unwrap();
+        let texts = MenuTextTable::open_from_root(&root, EMOTE_LIST_FILE_ID);
+        let entries = catalogue_of_rows(&open_emote_rows(&root), &texts).unwrap();
+        let members = |name: &str| {
+            let opener = entries
+                .iter()
+                .find(|entry| entry.opens && entry.name == name)
+                .unwrap();
+            entries
+                .iter()
+                .filter(|entry| entry.list == opener.emote_id)
+                .collect::<Vec<_>>()
+        };
+        let first: Vec<&str> = entries
+            .iter()
+            .filter(|entry| entry.list == FIRST_LIST)
+            .map(|entry| entry.name.as_str())
+            .collect();
+        assert_eq!((first.len(), first[0]), (51, "/aim"));
+        assert_eq!(members("/bell").len(), 25);
+        let jobs = members("/jobemote");
+        assert_eq!(jobs.len(), 22);
+        assert_eq!(jobs[0].lock, Some(EmoteLock::Job(0)));
+        assert_eq!(jobs[21].lock, Some(EmoteLock::Job(21)));
+        let chairs = members("/sitchair");
+        assert_eq!(chairs.len(), 13);
+        assert_eq!(chairs[0].lock, None);
+        assert_eq!(chairs[1].lock, Some(EmoteLock::Chair(0)));
+        assert_eq!(chairs[12].lock, Some(EmoteLock::Chair(11)));
+        let mut keys: Vec<u8> = entries.iter().map(|entry| entry.emote_id).collect();
+        keys.sort_unstable();
+        keys.dedup();
+        assert_eq!(keys.len(), entries.len(), "every row has its own key");
     }
 
     #[test]

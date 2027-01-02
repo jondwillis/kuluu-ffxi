@@ -73,6 +73,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         status_icons: s.status_icons.clone(),
 
         party_invite: s.party_invite.clone(),
+        party_invite_alliance: s.party_invite_alliance,
         player_trade: s.player_trade.clone(),
 
         status_icon_expiries: s.status_icon_expiries.clone(),
@@ -114,6 +115,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         monster_roster: crate::self_monster::monster_roster(&s.monstrosity),
         room_login: s.room_login,
         mog_house_music: s.mog_house_music,
+        moogle_menu_held: s.moogle_menu_held,
         received_clistatus_main_job: s.received_clistatus_main_job,
         received_self_status_effects: s.received_self_status_effects,
         party_status_effects: s.party_status_effects.clone(),
@@ -147,6 +149,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         currencies_2: s.currencies_2.clone(),
         party_member_list: party_member_list_to_wire(&s.party_member_list),
         party_requests: s.party_requests.clone(),
+        party_quartermaster: s.party_quartermaster.clone(),
         linkshell_roster: linkshell_roster_to_wire(&s.linkshell_roster),
         player_search: player_search_to_wire(&s.player_search),
         player_comment: s.player_comment.clone(),
@@ -253,6 +256,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         mh_2f_unlocked: s.mh_2f_unlocked,
         mh_guest: s.mh_guest,
+        mh_open: s.mh_open,
 
         emote_jobs: s.emote_jobs,
         emote_chairs: s.emote_chairs,
@@ -385,6 +389,7 @@ fn auction_to_wire(a: &crate::state::AuctionState) -> wire::AuctionUi {
             crate::state::AuctionBusy::Downloading => wire::AuctionBusy::Downloading,
             crate::state::AuctionBusy::PlacingBid => wire::AuctionBusy::PlacingBid,
         }),
+        bid_unanswered: a.bid_unanswered,
     }
 }
 
@@ -722,6 +727,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         }),
         AgentEvent::EventMusicRestart => Some(wire::ViewerEvent::EventMusicRestart),
         AgentEvent::ItemNamesLookedUp { ids } => Some(wire::ViewerEvent::ItemNamesLookedUp { ids }),
+        AgentEvent::GmAnswerReceived { text, .. } => Some(wire::ViewerEvent::GmAnswer { text }),
         AgentEvent::EventSoundVolume {
             mask,
             permille,
@@ -762,6 +768,12 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
         }),
         AgentEvent::MogHouseExitRequested => Some(wire::ViewerEvent::MogHouseExitRequested),
         AgentEvent::GmTellPrompt { prompt } => Some(wire::ViewerEvent::GmTellPrompt(prompt)),
+        AgentEvent::EquipSetChecked { pieces } => {
+            Some(wire::ViewerEvent::EquipSetChecked { pieces })
+        }
+        AgentEvent::RequestRefused { packet_id } => {
+            Some(wire::ViewerEvent::RequestRefused { packet_id })
+        }
         AgentEvent::Knockbacks { actor_id, hits } => Some(wire::ViewerEvent::Knockbacks {
             actor_id,
             hits: hits.iter().map(|h| (h.target_id, h.level)).collect(),
@@ -888,6 +900,10 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }
         AgentEvent::AuctionMenuOpened => Some(wire::ViewerEvent::AuctionMenuOpened),
+        // The viewer prints the bid line, which some results do not have.
+        AgentEvent::AuctionBidResult { result, .. } if !crate::auction::prints_bid_line(result) => {
+            None
+        }
         AgentEvent::AuctionBidResult {
             ok,
             item_no,

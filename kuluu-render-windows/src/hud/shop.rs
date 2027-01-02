@@ -20,11 +20,9 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::input::mouse::MouseWheel;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use bevy::ui::RelativeCursorPosition;
 use kuluu_render_ui::row_budget::{
     BudgetCard, BudgetFixed, BudgetFrame, BudgetSlot, RowBudget, UncutCard,
 };
@@ -43,6 +41,7 @@ use crate::hud::list_view::{self, name_color, row_color, ListViewport, LIST_ROWS
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
+use kuluu_render_core::audio_state::MenuCue;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_core::target_state::TargetMarksHidden;
 
@@ -360,8 +359,8 @@ impl ShopScreenState {
         );
     }
 
-    /// Put the cursor on a row the player named outright (a click, a wheel
-    /// notch), dragging the page after it.
+    /// Put the cursor on a row the player named outright (a click),
+    /// dragging the page after it.
     pub fn set_cursor(&mut self, cursor: usize, len: usize) {
         if len == 0 {
             return;
@@ -729,8 +728,7 @@ pub(crate) struct ShopDetailPlate;
 #[derive(Component)]
 pub(crate) struct ShopRankColumn;
 
-/// The framed box the ware list lives in; the wheel scrolls the list under the
-/// pointer, so it has to know where that box is.
+/// The framed box the ware list lives in.
 #[derive(Component)]
 pub(crate) struct ShopListBox;
 
@@ -789,42 +787,35 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
         .with_children(|root| {
             let (mut n, bg, bd) = list_view::scrolled_list_box_frame();
             n.width = PLAIN_LIST_WIDTH.val();
-            root.spawn((
-                n,
-                bg,
-                bd,
-                ShopListBox,
-                BudgetFrame,
-                RelativeCursorPosition::default(),
-            ))
-            .with_children(|p| {
-                list_view::spawn_scrolled_rows(p, ShopScrollTrack, ShopScrollThumb, |list| {
-                    for i in 0..LIST_ROWS {
-                        list_view::spawn_compact_item_row(
-                            list,
-                            placeholder.clone(),
-                            ShopHotRow {
-                                region: ShopRegion::List,
-                                slot: i,
-                            },
-                            ShopRowBar(i),
-                            ShopRowIcon(i),
-                            (),
-                            ShopText(ShopTextRole::RowName(i)),
-                        )
-                        .insert(BudgetSlot(i))
-                        .with_children(|row| {
-                            row.spawn(list_view::slanted_value(ShopText(ShopTextRole::RowPrice(
-                                i,
-                            ))));
-                            row.spawn((ShopRankColumn, rank_column()))
-                                .with_children(|cell| {
-                                    cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
-                                });
-                        });
-                    }
+            root.spawn((n, bg, bd, ShopListBox, BudgetFrame))
+                .with_children(|p| {
+                    list_view::spawn_scrolled_rows(p, ShopScrollTrack, ShopScrollThumb, |list| {
+                        for i in 0..LIST_ROWS {
+                            list_view::spawn_compact_item_row(
+                                list,
+                                placeholder.clone(),
+                                ShopHotRow {
+                                    region: ShopRegion::List,
+                                    slot: i,
+                                },
+                                ShopRowBar(i),
+                                ShopRowIcon(i),
+                                (),
+                                ShopText(ShopTextRole::RowName(i)),
+                            )
+                            .insert(BudgetSlot(i))
+                            .with_children(|row| {
+                                row.spawn(list_view::slanted_value(ShopText(
+                                    ShopTextRole::RowPrice(i),
+                                )));
+                                row.spawn((ShopRankColumn, rank_column()))
+                                    .with_children(|cell| {
+                                        cell.spawn(rank_text(ShopText(ShopTextRole::RowRank(i))));
+                                    });
+                            });
+                        }
+                    });
                 });
-            });
 
             root.spawn((
                 BudgetFixed(list_view::UNDER_LIST_ROW_GAP.pt()),
@@ -1309,6 +1300,7 @@ impl Plugin for ShopPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
         crate::hud::item_screen::add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         app.init_resource::<ShopScreenState>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
@@ -1326,13 +1318,13 @@ impl Plugin for ShopPresentationPlugin {
                 (
                     hide_target_marks_over_lists,
                     follow_shop_budget,
+                    drag_shop_grip,
                     update_shop_panel_system,
                     size_shop_list,
                     show_detail_plate,
                     update_shop_scrollbar,
                     shop_mouse_hover_system,
                     shop_mouse_click_system,
-                    shop_wheel_scroll_system,
                 )
                     .chain()
                     .in_set(ShopPresentationSet),
@@ -1423,6 +1415,7 @@ pub(crate) fn shop_mouse_hover_system(
     mut screen: ResMut<ShopScreenState>,
     mut hover: ListHover,
     hot: Query<(Entity, &Hovered, &ShopHotRow)>,
+    cues: Option<ResMut<Messages<MenuCue>>>,
 ) {
     let pointed = hover.take(hot.iter().map(|(row, hovered, _)| (row, hovered.0)));
     if !shop_open(&state, &screen) {
@@ -1430,6 +1423,8 @@ pub(crate) fn shop_mouse_hover_system(
     }
     let len = screen_rows(&screen, &state.snapshot).len();
     let start = screen.viewport.start;
+    let spot = |screen: &ShopScreenState| (screen.menu_cursor, screen.cursor, screen.confirm_yes);
+    let before = spot(&screen);
     if let Some((_, _, row)) = pointed.and_then(|row| hot.get(row).ok()) {
         match (row.region, screen.focus) {
             (ShopRegion::Menu, ShopFocus::Menu) => {
@@ -1447,6 +1442,11 @@ pub(crate) fn shop_mouse_hover_system(
             _ => {}
         }
     }
+    if spot(&screen) != before {
+        if let Some(mut cues) = cues {
+            cues.write(MenuCue::Move);
+        }
+    }
 }
 
 pub(crate) fn shop_mouse_click_system(
@@ -1454,10 +1454,10 @@ pub(crate) fn shop_mouse_click_system(
     screen: Res<ShopScreenState>,
     hot: Query<&ShopHotRow>,
     mut out: MessageWriter<ShopRowActivated>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &hot, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &hot, &parents);
     if !shop_open(&state, &screen) {
         return;
     }
@@ -1471,32 +1471,25 @@ pub(crate) fn shop_mouse_click_system(
     }
 }
 
-/// The wheel walks the ware list under the pointer a row at a time. It moves the
-/// cursor rather than the page on its own: the page follows the cursor every
-/// frame, so a page scrolled away from it would snap straight back. Wheel away
-/// from the player walks toward the top of the list, where the row index is
-/// lowest.
-pub(crate) fn shop_wheel_scroll_system(
-    mut wheel: MessageReader<MouseWheel>,
+/// Scrolls the ware list by the pointer.
+fn drag_shop_grip(
     state: Res<SceneState>,
     mut screen: ResMut<ShopScreenState>,
-    list_q: Query<&RelativeCursorPosition, With<ShopListBox>>,
-    mut accum: Local<f32>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<ShopScrollThumb>>,
 ) {
-    let delta: f32 = wheel.read().map(|ev| ev.y).sum();
-    if delta == 0.0 || !shop_open(&state, &screen) {
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    if !shop_open(&state, &screen) || screen.focus != ShopFocus::List {
         return;
     }
-    if !matches!(screen.focus, ShopFocus::List) {
-        return;
+    let total = screen_rows(&screen, &state.snapshot).len();
+    let (start, cursor) = (screen.viewport.start, screen.cursor);
+    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, total, screen.rows()) {
+        screen.viewport.start = start;
+        screen.cursor = cursor;
     }
-    if !list_q.iter().any(|rel| rel.cursor_over()) {
-        return;
-    }
-    let len = screen_rows(&screen, &state.snapshot).len();
-    let (cursor, frac) = list_view::apply_wheel_delta(screen.cursor, *accum, -delta, len);
-    *accum = frac;
-    screen.set_cursor(cursor, len);
 }
 
 /// The per-unit price the server quoted for the focused sell row, once its
@@ -1568,8 +1561,7 @@ mod plugin_tests {
         let mut app = App::new();
         app.add_plugins(bevy::asset::AssetPlugin::default());
         app.init_asset::<Image>();
-        app.add_message::<PointerPress>()
-            .add_message::<MouseWheel>()
+        app.add_message::<PointerRelease>()
             .init_resource::<SceneState>()
             .insert_resource(InputMode::World);
         app.init_schedule(EnterGame);
@@ -1670,8 +1662,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(bevy::asset::AssetPlugin::default());
         app.init_asset::<Image>();
-        app.add_message::<PointerPress>()
-            .add_message::<MouseWheel>()
+        app.add_message::<PointerRelease>()
             .insert_resource(kuluu_render_ui::input_mode::InputMode::World)
             .insert_resource(SceneState {
                 snapshot,

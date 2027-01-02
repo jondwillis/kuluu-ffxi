@@ -975,8 +975,11 @@ pub(super) fn mount_rows_follow_mount_number_order_with_help() {
     };
     // Chocobo has its own icon; Tiger has none in this table.
     let icon = |id: u8| [Some(86), Some(87), None][usize::from(id).min(2)];
-    // Unsorted, repeated and uninstalled mount numbers.
-    let built = mount_rows(text, icon, &[2, 0, 1, 0, 60]);
+    // Unsorted, repeated and uninstalled mount numbers, as the list takes them in.
+    let mut order = Vec::new();
+    reconcile_order(&mut order, &[2, 0, 1, 0, 60]);
+    let owned: Vec<u8> = order.iter().map(|&id| id as u8).collect();
+    let built = mount_rows(text, icon, &owned);
     let rows = &built.rows;
     let shown: Vec<_> = rows
         .iter()
@@ -995,6 +998,8 @@ pub(super) fn mount_rows_follow_mount_number_order_with_help() {
         [0, 1, 2].map(|id| MenuRowAction::Domain(MenuActionId(id)))
     );
     assert!(rows.iter().all(|r| r.enabled));
+    let moved = mount_rows(text, icon, &[1, 0]);
+    assert_eq!(moved.rows[0].label, "Raptor", "a manual order stays");
     let icons: Vec<_> = built
         .icons
         .iter()

@@ -41,6 +41,28 @@ pub struct SfxEvent {
 
     /// Set when the generator of this cue follows its attach frame while the sound plays.
     pub follow: Option<SfxFollow>,
+
+    /// Set on the sound of a routine's 0x8A stage.
+    pub scene: Option<SceneSound>,
+}
+
+/// The voice of a routine's 0x8A stage, which a 0x8B stage can end by its slot.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SceneSound {
+    /// Unique for each start, so that a stop does not end a later sound of the same slot.
+    pub handle: u32,
+    /// The sound repeats until something ends it.
+    pub loops: bool,
+}
+
+/// A routine's 0x8B stage.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SceneSoundStop {
+    /// The voice that the slot holds. A slot that never started a sound gives `None`, which ends
+    /// every voice of `se_id`.
+    pub handle: Option<u32>,
+    /// The sound that the stage names.
+    pub se_id: u32,
 }
 
 /// What a playing voice takes its point from again, on each update.
@@ -102,7 +124,13 @@ impl SfxEvent {
             release_frames: 0.0,
             aimed_at: None,
             follow: None,
+            scene: None,
         }
+    }
+
+    /// Whether the voice repeats its loop until something ends it.
+    pub fn loops(&self) -> bool {
+        self.scene.is_some_and(|scene| scene.loops)
     }
 
     pub fn at(se_id: u32, emitter: Vec3) -> Self {
@@ -144,6 +172,117 @@ pub fn party_invitation_sound(choice: u16) -> Option<u32> {
 /// same system run. The menu cue observer then stays silent once and clears it.
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MenuCueClaimed(pub bool);
+
+/// The row under the menu cursor, as the player sees it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CursorRowState {
+    Open,
+    Dim,
+}
+
+impl CursorRowState {
+    pub fn of(enabled: bool) -> Self {
+        if enabled {
+            Self::Open
+        } else {
+            Self::Dim
+        }
+    }
+}
+
+/// The cursor row of the drawn menu list that takes input. `None` while no list,
+/// or more than one that disagree, is drawn with a cursor. The list painter
+/// writes it.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuCursorRow(pub Option<CursorRowState>);
+
+/// What one key did in a window that reads its own keys. The window plays nothing. The menu cue
+/// observer plays these and then ignores the mode and level changes of the same frame.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MenuCue {
+    Move,
+    Confirm,
+    Refuse,
+    Cancel,
+    /// The focus went to another pane of the window.
+    Switch,
+}
+
+impl MenuCue {
+    /// The answer to a confirm on `row`.
+    pub fn of_row(row: CursorRowState) -> Self {
+        match row {
+            CursorRowState::Open => Self::Confirm,
+            CursorRowState::Dim => Self::Refuse,
+        }
+    }
+
+    pub fn sound(self, table: &SystemSfxTable) -> Option<u32> {
+        match self {
+            Self::Move => table.ui_menu_move,
+            Self::Confirm => table.ui_menu_confirm,
+            Self::Refuse => table.ui_menu_error,
+            Self::Cancel => table.ui_menu_cancel,
+            Self::Switch => table.ui_window_switch,
+        }
+    }
+}
+
+/// A confirm key pressed in a menu, for the few frames in which its owner can answer.
+///
+/// The menu input owner calls [`Self::press`] and the menu cue observer calls
+/// [`Self::step`] once a frame. A level that closes meanwhile closed by the confirm,
+/// so it plays the confirm cue and not the cancel cue.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuConfirmRecent {
+    frames: u8,
+    /// The row the key confirmed, until something has sounded for it.
+    row: Option<CursorRowState>,
+    /// Frames left in which a window's own report stands for the key.
+    window_answered: u8,
+}
+
+/// What [`MenuConfirmRecent`] says about the current frame.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MenuConfirmFrame {
+    pub confirmed: bool,
+    /// The row that nothing has sounded for, on the last frame an owner could answer.
+    pub unanswered: Option<CursorRowState>,
+}
+
+impl MenuConfirmRecent {
+    /// The frame of the key press, and one more for an owner that answers later.
+    const FRAMES: u8 = 2;
+
+    pub fn press(&mut self, row: Option<CursorRowState>) {
+        self.frames = Self::FRAMES;
+        self.row = row.filter(|_| self.window_answered == 0);
+    }
+
+    /// A window inside a menu reported its own cues for the key. It runs before the menu keys, so
+    /// [`Self::press`] can follow in the same frame, before or after the sounds.
+    pub fn answer_from_window(&mut self) {
+        self.window_answered = Self::FRAMES;
+        self.row = None;
+    }
+
+    /// Something sounded for the confirm.
+    pub fn settle(&mut self) {
+        self.row = None;
+    }
+
+    pub fn step(&mut self) -> MenuConfirmFrame {
+        self.window_answered = self.window_answered.saturating_sub(1);
+        if self.frames == 0 {
+            return MenuConfirmFrame::default();
+        }
+        self.frames -= 1;
+        MenuConfirmFrame {
+            confirmed: true,
+            unanswered: self.row.filter(|_| self.frames == 0),
+        }
+    }
+}
 
 #[derive(Resource, Debug, Clone, Default)]
 pub struct SystemSfxTable {
@@ -198,6 +337,24 @@ pub struct SystemSfxTable {
     /// The target cycle key moved the target, after the set or change cue.
     pub target_cycle: Option<u32>,
 
+    /// The Commands list opened from the world, on a target or on none.
+    pub ui_commands_open: Option<u32>,
+
+    /// The key that switches between the first-person and the chase camera.
+    pub view_toggle: Option<u32>,
+
+    /// The player's screenshot key, before the picture is written.
+    pub screenshot: Option<u32>,
+
+    /// A confirm advanced an event message page that waits for a key.
+    pub event_page: Option<u32>,
+
+    /// A furnishing being placed moved to another cell or wall slot.
+    pub layout_step: Option<u32>,
+
+    /// The Layout placed the furnishing.
+    pub layout_place: Option<u32>,
+
     /// The target window accepted a confirm: a sub-target pick, or a talk to
     /// an actor in the world (also one the range or mount check refuses).
     pub target_confirm: Option<u32>,
@@ -208,6 +365,22 @@ pub struct SystemSfxTable {
 }
 
 impl SystemSfxTable {
+    /// Whether `event` is the sound that a menu window gives a confirm by itself:
+    /// a confirm, cancel, error, window or target cue, or an Alarm Type preview.
+    pub fn answers_a_confirm(&self, event: &SfxEvent) -> bool {
+        let id = event.se_id;
+        event.emitter.is_none()
+            && ([
+                self.ui_menu_confirm,
+                self.ui_menu_cancel,
+                self.ui_menu_error,
+                self.ui_window_switch,
+                self.target_confirm,
+            ]
+            .contains(&Some(id))
+                || PARTY_INVITATION_SOUNDS.contains(&id))
+    }
+
     /// The sounds of one target change. A request that leaves the target alone or drops it is
     /// silent. A cycle key adds its own cue after the set or change cue.
     pub fn target_cues(
@@ -241,6 +414,8 @@ impl SystemSfxTable {
     /// binary's cue functions load (FFXiMain 2026-11-02, 0x10037c50 and
     /// 0x10037e90). The target cues are system sounds 9 and 10, observed at the reference's sound
     /// wrappers (docs/world-target-sounds-paired-implement-084c-w18-20261223.json).
+    /// The chat line, Commands list, view, screenshot, event page and Layout cues are read from
+    /// the callers of those wrappers (docs/charts/audio-system-sound-triggers.md).
     /// Other cues stay unmapped until observed.
     pub fn reference_baseline() -> Self {
         Self {
@@ -250,6 +425,14 @@ impl SystemSfxTable {
             ui_menu_cancel: Some(3),
             ui_menu_error: Some(4),
             ui_window_switch: Some(13),
+            ui_chat_send: Some(2),
+            ui_chat_cancel: Some(3),
+            ui_commands_open: Some(11),
+            view_toggle: Some(14),
+            screenshot: Some(16),
+            event_page: Some(15),
+            layout_step: Some(8058),
+            layout_place: Some(8060),
             target_set: Some(9),
             target_change: Some(10),
             target_cycle: Some(10),

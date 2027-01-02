@@ -54,6 +54,14 @@ Phase:
 - A closed panel gets no update. The pulse stops; it does not run on in the background.
 - Each opening sets the previous TP to 0. So a second engage at 1000 TP or more restarts the pulse at level 1.0, rising.
 
+### Events
+
+- While an event runs, a closed panel does not open, also when the event sets the player's state to engaged.
+- The state change is not lost: the panel opens after the event when the player is still engaged.
+- An open panel is not closed by the event itself. It closes when the player's state leaves engaged.
+- Observed in zone 51, event 518: the event puts the player in the fighting stance, and the reference shows no panel
+  (`artifacts/implement-2d89/s82/zoneroutine/zoom.png`). The other two rules are read from the code at `0x10160684`.
+
 ### Inputs
 
 - The player's TP, the player's engaged state, and the main-loop frame count, and so the frame rate.
@@ -76,5 +84,4 @@ Phase:
 - How the steady bar blends with the pulsing bar below it. The blend mode comes from the element data, which was not decoded.
   Recorded trial colours have more red than the tints alone give, so an additive blend is likely. The screen colour is then not the tint.
 - Whether the one or two full-opacity frames at the bottom of the fade are visible as a flash.
-- Whether an event or cutscene during combat closes the panel, and what opens it again.
 - When the client's TP value changes on a TP gain, weapon skill or disengage.

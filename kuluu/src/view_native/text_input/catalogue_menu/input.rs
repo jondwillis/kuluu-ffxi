@@ -1,6 +1,8 @@
 use super::*;
+use crate::view_native::command_surface::error_message;
+use refusals::AbilityRefusalRow;
 
-/// Manual sort of the Job Abil. list and its group lists. The Option box
+/// Manual sort of the Job Abil. list, its group lists and the Mount list. The Option box
 /// offers Manual only. A group list moves its members within the Job Abil.
 /// order; whether the reference keeps that order is unverified.
 pub(super) fn ability_sort_actions(
@@ -12,6 +14,7 @@ pub(super) fn ability_sort_actions(
     mut navigation: MessageWriter<CatalogueSortNavigation>,
 ) {
     let starts: Vec<_> = starts.read().copied().collect();
+    let window = starts.iter().any(|request| request.window);
     let actions: Vec<_> = actions.read().copied().collect();
     let AbilitySortContext {
         scene,
@@ -77,6 +80,7 @@ pub(super) fn ability_sort_actions(
             cursor,
             sync_list,
             list_cursor,
+            window,
         });
         Some(())
     };
@@ -141,7 +145,10 @@ pub(super) fn ability_sort_actions(
                     continue;
                 };
                 let ids: Vec<u16> = base.rows.iter().filter_map(row_ability).collect();
-                let Some(order) = state.order.get_mut(&ABILITY_SORT_LIST.page()) else {
+                let Some(category) = manual_category(list) else {
+                    continue;
+                };
+                let Some(order) = state.order.get_mut(&category.page()) else {
                     continue;
                 };
                 if !insert_magic_category(order, &ids, picked, request.action.0 as u16) {
@@ -251,6 +258,7 @@ pub(super) fn magic_sort_actions(
     art: CatalogueArtAccess,
 ) {
     let starts: Vec<_> = starts.read().copied().collect();
+    let window = starts.iter().any(|request| request.window);
     let actions: Vec<_> = actions.read().copied().collect();
     let (Some(scene), Some(catalog), Some(text), Some(InputMode::Menu(stack))) = (
         scene.as_deref(),
@@ -339,6 +347,7 @@ pub(super) fn magic_sort_actions(
             cursor,
             sync_list,
             list_cursor,
+            window,
         });
     }
     for request in actions {
@@ -439,6 +448,7 @@ pub(super) fn magic_sort_actions(
             } else {
                 list_cursor
             },
+            window: false,
         });
     }
 }
@@ -487,8 +497,10 @@ pub(super) fn magic_actions(
             continue;
         }
         let id = request.action.0 as u16;
-        if let Some(refusal) = super::super::spell_admission_refusal(&scene.snapshot) {
-            feedback.write(crate::view_native::command_feedback::CommandFeedbackEmitted(refusal));
+        let job_refuses =
+            super::super::spell_refused_for_job(&scene.snapshot, catalog.as_deref(), id);
+        if let Some(entry) = refusals::by_spell(&scene.snapshot, id, job_refuses) {
+            feedback.write(refusals::line(entry));
             continue;
         }
         let cost = catalog
@@ -501,16 +513,19 @@ pub(super) fn magic_actions(
             push_system_chat_line(&mut scene, "Not enough MP.".into());
             continue;
         }
+        if let Some(entry) = refusals::by_blue_set(&scene.snapshot, id) {
+            feedback.write(refusals::line(entry));
+            continue;
+        }
         let Some(target) = target.as_deref().filter(|_| cmd.is_some()) else {
             continue;
         };
-        if let Some(next) = open_action(
-            &mode,
-            request.selection,
-            kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: id },
-            target.id,
-            &mut scene,
-        ) {
+        let cast = kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: id };
+        if let Some(entry) = refusals::by_target(&scene, cast, target.id) {
+            feedback.write(refusals::line(entry));
+            continue;
+        }
+        if let Some(next) = open_action(&mode, request.selection, cast, target.id, &mut scene) {
             *mode = next;
         }
     }
@@ -561,6 +576,13 @@ pub(super) fn ability_actions(
             continue;
         }
         if page == AbilityCategory::Mount.page() {
+            let now = kuluu_snapshot::recast_now_unix();
+            if let Some(entry) =
+                refusals::by_ability_row(&scene.snapshot, AbilityRefusalRow::Mount, now)
+            {
+                feedback.write(refusals::line(entry));
+                continue;
+            }
             if let (Some(cmd), Ok(mount_id)) = (cmd.as_deref(), u8::try_from(request.action.0)) {
                 request_mount(&mut state.mount, &mut scene, &cmd.0, mount_id);
             }
@@ -571,43 +593,34 @@ pub(super) fn ability_actions(
         };
         let monster_skill =
             page == AbilityCategory::Weapon.page() && scene.snapshot.is_monipulator();
-        // The reference refuses a monster skill in the Feretory with this line.
-        if monster_skill
-            && scene.snapshot.zone_id
-                == Some(crate::view_native::text_input::monstrosity_edit::FERETORY_ZONE)
-        {
-            feedback.write(
-                crate::view_native::command_feedback::CommandFeedbackEmitted(
-                    crate::view_native::command_surface::CommandFeedback::game_message(
-                        crate::view_native::command_surface::MessageResource::Errors,
-                        crate::view_native::command_surface::error_message::CANNOT_USE_HERE,
-                    ),
-                ),
+        let refusal = if request.action.0 == RANGED {
+            refusals::by_state(&scene.snapshot)
+        } else {
+            // Group pages hold members of the Job Abil. list.
+            let category = [AbilityCategory::Weapon, AbilityCategory::Pet]
+                .into_iter()
+                .find(|category| category.page() == page)
+                .unwrap_or(AbilityCategory::Job);
+            let row = refusals::ability_refusal_row(
+                category,
+                monster_skill,
+                request.action.0 as u16,
+                &art,
             );
+            refusals::by_ability_row(&scene.snapshot, row, kuluu_snapshot::recast_now_unix())
+        };
+        if refusal == Some(error_message::ABILITY_ON_RECAST) {
+            scene.push_local_toast(kuluu_snapshot::ChatLine {
+                channel: kuluu_snapshot::ChatChannel::GameMessage {
+                    log_mode: Some(ABILITY_RECAST_LOG_MODE),
+                },
+                sender: String::new(),
+                ..kuluu_render::snapshot::system_chat_line(ABILITY_RECAST_REFUSAL.into())
+            });
             continue;
         }
-        // The reference refuses a weapon skill outside battle with the
-        // slash path's line; the list stays open and no target step starts.
-        if page == AbilityCategory::Weapon.page()
-            && !monster_skill
-            && !crate::view_native::slash_commands::self_in_battle(
-                match scene.snapshot.current_goal {
-                    Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(target_id),
-                    _ => None,
-                },
-                scene.snapshot.self_char_id,
-                &scene.snapshot.entities,
-                scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK,
-            )
-        {
-            feedback.write(
-                crate::view_native::command_feedback::CommandFeedbackEmitted(
-                    crate::view_native::command_surface::CommandFeedback::game_message(
-                        crate::view_native::command_surface::MessageResource::Errors,
-                        crate::view_native::command_surface::error_message::ONLY_DURING_BATTLE,
-                    ),
-                ),
-            );
+        if let Some(entry) = refusal {
+            feedback.write(refusals::line(entry));
             continue;
         }
         // The reference refuses Ranged Atk. on the category menu when the
@@ -641,36 +654,8 @@ pub(super) fn ability_actions(
         if cmd.is_none() {
             continue;
         }
-        // The reference refuses an ability that is still on its recast: the
-        // list stays open and no target step starts
-        // (docs/mighty-strikes-menu-observations.json).
-        let on_recast = match action {
-            kuluu_render::hud::menu::DynamicMenuAction::JobAbility { ability_id } => {
-                unavailable_secs(
-                    &scene.snapshot,
-                    ability_id,
-                    kuluu_snapshot::recast_now_unix(),
-                )
-                .is_some()
-            }
-            kuluu_render::hud::menu::DynamicMenuAction::PetAbility { .. } => {
-                kuluu_render::hud::menu::action_recast_remaining(
-                    &scene.snapshot.ability_recasts,
-                    &action,
-                    kuluu_snapshot::recast_now_unix(),
-                )
-                .is_some()
-            }
-            _ => false,
-        };
-        if on_recast {
-            scene.push_local_toast(kuluu_snapshot::ChatLine {
-                channel: kuluu_snapshot::ChatChannel::GameMessage {
-                    log_mode: Some(ABILITY_RECAST_LOG_MODE),
-                },
-                sender: String::new(),
-                ..kuluu_render::snapshot::system_chat_line(ABILITY_RECAST_REFUSAL.into())
-            });
+        if let Some(entry) = refusals::by_target(&scene, action, target.id) {
+            feedback.write(refusals::line(entry));
             continue;
         }
         if let Some(next) = open_action(&mode, request.selection, action, target.id, &mut scene) {

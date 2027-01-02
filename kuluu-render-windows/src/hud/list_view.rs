@@ -4,7 +4,8 @@
 
 mod grip;
 mod plates;
-pub(crate) use grip::{add_scroll_grip, ScrollGripDrag, ScrollGripKey};
+pub use grip::ScrollGripDrag;
+pub(crate) use grip::{add_scroll_grip, ScrollGripKey, ScrollStep};
 #[cfg(test)]
 pub(crate) use plates::CompactSlot;
 pub(crate) use plates::{

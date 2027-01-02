@@ -1452,6 +1452,17 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
     assert_eq!(u32::from_le_bytes(*b"zmrq"), ZMRQ_LE);
 }
 
+/// The only bytes the reference writes for a crossed zone line are the header and the line id
+/// (docs/charts/packet-request-bytes.md, Zone line request).
+#[test]
+fn a_zone_line_request_holds_the_line_id_only() {
+    let packet = codec::build_subpacket_maprect(0x50, u32::from_le_bytes(*b"z2s4"));
+    assert_eq!(
+        packet,
+        b"\x5e\x0c\x50\x00z2s4\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"
+    );
+}
+
 /// The three c2s 0x05E payloads the reference sent from a San d'Oria Mog House
 /// (docs/mog-house-change-floors-c2s-observations-20261215.json), byte for byte.
 #[test]
@@ -2442,6 +2453,46 @@ fn zone_name_placeholders_out_of_range_or_unfilled_print_nothing() {
         ),
         "Petras from  and recovers 300 HP!"
     );
+}
+
+#[test]
+fn a_zone_line_names_a_party_member_by_number() {
+    let msg = tnw(23 | decode::MESNUM_HIDE_NAME_FLAG, [0; 4], "");
+    let player = crate::event_dialog::DialogPlayer {
+        numbered_names: vec![(1, "Volker".into())],
+        ..crate::event_dialog::DialogPlayer::named("Zeid")
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("{NumberedMemberName:0} meets {NumberedMemberName:1}.".to_string()),
+        ChatChannel::System,
+        &player,
+        &crate::event_dialog::ItemWording::default(),
+    );
+    assert_eq!(line.text, "Zeid meets Volker.");
+}
+
+/// The learned-Trust line. Bits above the low 16 do not belong to the spell id.
+#[test]
+fn a_zone_line_names_the_spell_of_its_parameter() {
+    let line = |spell: i32| {
+        let msg = tnw(7030 | decode::MESNUM_HIDE_NAME_FLAG, [spell, 0, 0, 0], "");
+        zone_message_chat_line(
+            &msg,
+            &msg.nums,
+            Some("You learned Trust: {SpellName:0}!".to_string()),
+            ChatChannel::System,
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        )
+        .text
+    };
+    let trust = ffxi_vocab::spell_names::lookup(896).expect("a built-in Trust name");
+    let expected = format!("You learned Trust: {trust}!");
+    assert_eq!(line(896), expected);
+    assert_eq!(line(0x1_0000 + 896), expected);
+    assert_eq!(line(0xffff), "You learned Trust: !");
 }
 
 #[test]
@@ -4381,6 +4432,8 @@ fn substitute_battle_x_marker_respects_token_boundary() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         7,
@@ -4443,6 +4496,8 @@ fn battle2_self_ja_uses_ability_line_resolves_from_override() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         39,
@@ -4487,6 +4542,8 @@ fn a_job_ability_line_is_composed_from_the_installed_table() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         BOOST,
@@ -4615,10 +4672,16 @@ fn a_roe_start_message_names_the_objective_on_mode_121() {
 /// One Records of Eminence BATTLE_MESSAGE2 body: `message` with `record` in
 /// the first parameter word.
 fn roe_message_lines(tables: &MesBasicTables, message: u16, record: u32) -> Vec<ChatLine> {
+    basic_message_lines(tables, message, [record, 0])
+}
+
+/// The lines of one BATTLE_MESSAGE body with both parameter words given.
+fn basic_message_lines(tables: &MesBasicTables, message: u16, words: [u32; 2]) -> Vec<ChatLine> {
     let mut data = vec![0u8; 24];
     data[0..4].copy_from_slice(&23u32.to_le_bytes());
     data[4..8].copy_from_slice(&23u32.to_le_bytes());
-    data[8..12].copy_from_slice(&record.to_le_bytes());
+    data[8..12].copy_from_slice(&words[0].to_le_bytes());
+    data[12..16].copy_from_slice(&words[1].to_le_bytes());
     data[20..22].copy_from_slice(&message.to_le_bytes());
     super::decode_battle_message(
         &data,
@@ -4629,6 +4692,46 @@ fn roe_message_lines(tables: &MesBasicTables, message: u16, record: u32) -> Vec<
         23,
         &super::PartyRoster::default(),
     )
+}
+
+/// Messages 706, 758 and 759 name key item 1 (the Zeruhn report) from their own
+/// parameter, and 782 names row 1974 of the augment text. Self-skips without
+/// game files.
+#[test]
+fn reward_and_condition_messages_print_their_names() {
+    let Some(root) = test_dat_root() else {
+        eprintln!("skipping: no FFXI install");
+        return;
+    };
+    let Some(tables) = MesBasicTables::open(&root) else {
+        eprintln!("skipping: install has no basic-message table");
+        return;
+    };
+    let text = |message, words| -> Vec<String> {
+        basic_message_lines(&tables, message, words)
+            .into_iter()
+            .map(|line| line.text)
+            .collect()
+    };
+    assert_eq!(
+        text(706, [1, 0]),
+        ["You have obtained the Zeruhn report as a special reward!"]
+    );
+    assert_eq!(
+        text(758, [4112, 1])[1],
+        "\u{2192}Obtained key item: Zeruhn report."
+    );
+    let lines = basic_message_lines(&tables, 759, [0, 1]);
+    assert_eq!(lines[0].text, "You already have key item: Zeruhn report.");
+    assert!(lines[0]
+        .spans
+        .iter()
+        .any(|span| span.text == "Zeruhn report" && span.kind == ChatSpanKind::KeyItem));
+    assert_eq!(
+        text(782, [1974, 0]),
+        ["The bonus condition for increasing the Craftsmanship has changed to Craft on Darksday!"]
+    );
+    assert!(text(782, [60000, 0]).is_empty(), "a row past the table");
 }
 
 /// Messages 690 (record 1 and timed record 4017), 697 and 698 name the record
@@ -4750,6 +4853,8 @@ fn a_two_clause_entry_becomes_two_chat_lines() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         DAMAGE,
         BOOST,
@@ -4792,6 +4897,8 @@ fn an_id_the_scrape_does_not_know_still_composes_from_the_install() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         BOOST,
@@ -4837,6 +4944,8 @@ fn an_item_use_line_names_the_item_from_the_item_dat() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         HATCHLING_SHIELD,
         HATCHLING_SHIELD,
@@ -4961,6 +5070,8 @@ fn substitute_status_placeholder_resolves_effect_name() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         40,
         0,
@@ -4992,6 +5103,65 @@ fn battle_message_43_readies_weaponskill_substitutes_entity() {
     );
 }
 
+/// The modifier field of a 0x028 result prints its words before that result,
+/// once for each result. Self-skips without game files.
+#[test]
+fn battle2_result_words_print_before_their_own_result() {
+    let Some(tables) = test_dat_root().and_then(|root| MesBasicTables::open(&root)) else {
+        eprintln!("skipping: no basic-message table");
+        return;
+    };
+    const CASTER: u32 = 7;
+    const TARGET: u32 = 8;
+    const STONE: u64 = 159;
+    const CASTS_FOR_DAMAGE: u64 = 2;
+    const RESIST: u64 = 0b10;
+    let mut w = BattleBitWriter::new(8);
+    w.write(u64::from(CASTER), 32);
+    w.write(1, 6);
+    w.write(0, 4);
+    w.write(u64::from(ffxi_vocab::magic::CATEGORY_MAGIC_FINISH), 4);
+    w.write(STONE, 32);
+    w.write(0, 32);
+    w.write(u64::from(TARGET), 32);
+    w.write(2, 4);
+    for modifier in [RESIST, 0] {
+        w.write(0, 3 + 2 + 12 + 5 + 5);
+        w.write(9, 17);
+        w.write(CASTS_FOR_DAMAGE, 10);
+        w.write(modifier, 31);
+        w.write(0, 1);
+        w.write(0, 1);
+    }
+    let names = std::collections::HashMap::from([
+        (CASTER, "Daisy".to_string()),
+        (TARGET, "Oldman".to_string()),
+    ]);
+    let kinds = std::collections::HashMap::from(
+        [CASTER, TARGET].map(|id| (id, CachedEntityKind::from(EntityKind::Pc))),
+    );
+    let lines = super::decode_battle2_action(
+        &w.into_bytes(),
+        &names,
+        &kinds,
+        Some(&tables),
+        0,
+        &super::PartyRoster::default(),
+    );
+    let results: Vec<&str> = lines
+        .iter()
+        .map(|line| line.text.as_str())
+        .filter(|text| text.contains("9 points"))
+        .collect();
+    assert_eq!(
+        results,
+        [
+            "Resist! Oldman takes 9 points of damage.",
+            "Oldman takes 9 points of damage."
+        ]
+    );
+}
+
 /// Monster TP move names come from the install's ROM/27/80.DAT entry
 /// `skill id - 256`, keyed by the action packet's skill id. Self-skips
 /// without game files.
@@ -5012,6 +5182,8 @@ fn battle2_mob_tp_move_names_come_from_the_install_table() {
         tar_articleless: true,
         cas_female: false,
         tar_female: false,
+        cas_plural: false,
+        tar_plural: false,
     };
     // MobSkillFinish (11) carries the skill id in cmd_arg and the damage in
     // param, so a Goobbue's Uppercut (mob skill 584) for 160 damage must not
@@ -5062,6 +5234,8 @@ fn battle2_mob_tp_move_without_an_install_does_not_print_a_server_name() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         3840,
         0,
@@ -5089,6 +5263,8 @@ fn battle2_mob_magic_start_says_starts_casting() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         4,
         0,
@@ -5115,6 +5291,8 @@ fn battle2_plain_job_ability_names_the_ability() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         44,
@@ -5136,6 +5314,8 @@ fn battle2_ability_start_readies_names_the_ability() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         52,
         0,
@@ -6316,7 +6496,7 @@ fn std_message_reads_its_string_parameters() {
 
 #[test]
 fn dice_request_is_the_header_and_one_zero_word() {
-    let packet = build_subpacket_dice(0x2e);
+    let packet = build_subpacket_dice(0x2e, 0);
     assert_eq!(packet, [0xa2, 0x04, 0x2e, 0x00, 0, 0, 0, 0]);
 }
 
@@ -6572,6 +6752,17 @@ fn abil_recast_decodes_running_timers() {
     // (gate + display) reads.
     assert!(recasts[0].1 >= before + TIMER_SECS as u32);
     assert!(recasts[0].1 <= after + TIMER_SECS as u32);
+}
+
+#[test]
+fn abil_recast_keeps_the_mount_wait_under_its_own_group() {
+    use ffxi_proto::decode::AbilRecast;
+    let mut data = vec![0u8; AbilRecast::COMPLETE_SOURCE_SIZE];
+    assert_eq!(super::decode_abil_recast(&data), []);
+    data[AbilRecast::MOUNT_RECAST_OFFSET] = 60;
+    let recasts = super::decode_abil_recast(&data);
+    assert_eq!(recasts.len(), 1);
+    assert_eq!(recasts[0].0, AbilRecast::MOUNT_RECAST_GROUP);
 }
 
 #[test]
@@ -7254,6 +7445,13 @@ fn record(time: u32, byte: u8) -> crate::search_record::SearchRecord {
     crate::search_record::SearchRecord { time, byte }
 }
 
+/// What `/seacomup` without a word registers.
+const BARE_SEACOMUP: ffxi_proto::map::search_comment::Origin =
+    ffxi_proto::map::search_comment::Origin::Slash {
+        genre: ffxi_proto::map::search_comment::Genre::Others,
+        subtype: ffxi_proto::map::search_comment::Subtype::Other,
+    };
+
 /// The search comment packets of the reference trial, sync and session time
 /// included (docs/social-status-observations.json).
 #[test]
@@ -7264,6 +7462,7 @@ fn search_comment_packets_equal_the_reference_bytes() {
         &Default::default(),
         full_login(),
         record(0x6af5_de13, 1),
+        BARE_SEACOMUP,
     );
     assert_eq!(hex(&empty), format!("e04c0001{}{tail}", "00".repeat(124)));
 
@@ -7272,8 +7471,13 @@ fn search_comment_packets_equal_the_reference_bytes() {
         String::new(),
         "ccc".to_owned(),
     ];
-    let packet =
-        codec::build_subpacket_search_comment(0x0100, &lines, full_login(), record(0x6af5_de13, 1));
+    let packet = codec::build_subpacket_search_comment(
+        0x0100,
+        &lines,
+        full_login(),
+        record(0x6af5_de13, 1),
+        BARE_SEACOMUP,
+    );
     let mut text = format!("{:<40}{:<40}{:<43}", lines[0], "", "ccc").into_bytes();
     text.push(0);
     assert_eq!(hex(&packet), format!("e04c0001{}{tail}", hex(&text)));
@@ -7298,6 +7502,7 @@ fn search_comment_carries_the_login_masks() {
             &Default::default(),
             login,
             record(0x6ad8_1341, 8),
+            BARE_SEACOMUP,
         );
         assert_eq!(packet[139], 8, "the byte does not follow the features");
         assert_eq!(packet[140..144], registered.to_le_bytes());
@@ -7316,49 +7521,56 @@ fn menu_search_comment_packets_equal_the_reference_bytes() {
     };
     let after_escape = "e04c7e0120202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020207468726565202020202020202020202020202020202020202020202020202020202020202020202020202000000000004113d86a57494e08ff0f0000ff0f000011000000";
     let lines = [String::new(), String::new(), "three".to_owned()];
-    let packet = codec::build_subpacket_search_comment_for(
+    let packet = codec::build_subpacket_search_comment(
         0x017e,
         &lines,
         full_login(),
         record(0x6ad8_1341, 8),
         origin,
-    )
-    .expect("observed origin");
+    );
     assert_eq!(hex(&packet), after_escape);
 
     let cleanup = "e04cc20100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004113d86a57494e08ff0f0000ff0f000011000000";
-    let empty = codec::build_subpacket_search_comment_for(
+    let empty = codec::build_subpacket_search_comment(
         0x01c2,
         &Default::default(),
         full_login(),
         record(0x6ad8_1341, 8),
         origin,
-    )
-    .expect("observed origin");
+    );
     assert_eq!(hex(&empty), cleanup);
 }
 
+/// The type each genre and subtype row carries, per
+/// docs/charts/packet-requests-not-sent.md#search-comment-types.
 #[test]
-fn unobserved_menu_origins_have_no_search_comment_packet() {
+fn each_menu_origin_carries_its_comment_type() {
     use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
+    let kind = |origin| {
+        let lines = Default::default();
+        let packet =
+            codec::build_subpacket_search_comment(1, &lines, full_login(), record(0, 1), origin);
+        u32::from_le_bytes(packet[148..152].try_into().unwrap())
+    };
+    let mut kinds = Vec::new();
     for genre in Genre::ALL {
-        for subtype in Subtype::ALL {
-            if genre == Genre::ExpParty && subtype == Subtype::SeekParty {
-                continue;
-            }
-            assert!(
-                codec::build_subpacket_search_comment_for(
-                    1,
-                    &Default::default(),
-                    full_login(),
-                    record(0, 1),
-                    Origin::Menu { genre, subtype },
-                )
-                .is_none(),
-                "{genre:?} {subtype:?} is unobserved"
-            );
+        let subtypes = genre
+            .only_subtype()
+            .map_or(Subtype::ALL.to_vec(), |only| vec![only]);
+        for subtype in subtypes {
+            let sent = kind(Origin::Menu { genre, subtype });
+            assert_eq!(Genre::from_comment_type(sent), Some(genre));
+            kinds.push(sent);
         }
     }
+    assert_eq!(
+        kinds,
+        [
+            0x11, 0x12, 0x13, 0x21, 0x22, 0x23, 0x31, 0x32, 0x33, 0x41, 0x42, 0x43, 0x51, 0x52,
+            0x53, 0x61, 0x73
+        ]
+    );
+    assert_eq!(kind(BARE_SEACOMUP), 0x73);
 }
 
 /// The reference sent `ea 04 <sync> <mode>` with mode 0 for `/sit`, 1 for
@@ -12998,8 +13210,9 @@ fn weapon_skill_names_come_from_the_install_command_table() {
         return;
     };
     assert_eq!(
-        super::mes_basic_resource_name(&table, sysmes::MesBasicResource::WeaponSkill, 147),
-        "Tachi: Kagero"
+        super::mes_basic_resource_name(&table, sysmes::MesBasicResource::WeaponSkill, 147)
+            .as_deref(),
+        Some("Tachi: Kagero")
     );
 }
 
@@ -13045,6 +13258,8 @@ fn enfeeble_landed_lines_use_the_status_adjective_form() {
                     tar_articleless: false,
                     cas_female: false,
                     tar_female: false,
+                    cas_plural: false,
+                    tar_plural: false,
                 },
                 status as u32,
                 PARALYZE,
@@ -13084,6 +13299,8 @@ fn resist_and_effect_gain_lines_are_unchanged() {
                 tar_articleless: false,
                 cas_female: false,
                 tar_female: false,
+                cas_plural: false,
+                tar_plural: false,
             },
             12,
             216,
@@ -13141,6 +13358,8 @@ fn gain_lines_use_the_install_status_noun() {
                 tar_articleless: true,
                 cas_female: false,
                 tar_female: false,
+                cas_plural: false,
+                tar_plural: false,
             },
             numbers,
             "Surveynat",
@@ -13179,6 +13398,8 @@ fn job_point_result_line_names_the_category() {
             tar_articleless: true,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         data1,
         data2,
@@ -13791,6 +14012,27 @@ fn battle_articles_follow_the_proper_name_bit_and_the_player_id_range() {
     ));
 }
 
+/// The General update of an NPC or a character sets the plural mark; an update
+/// without that part keeps it.
+#[test]
+fn the_plural_name_bit_follows_the_general_update() {
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let id = 0x0112_0042_u32;
+    let mut kinds = std::collections::HashMap::new();
+    let mut plural_after = |send_flag: u8, flags2: u32| {
+        let mut body = [0_u8; 72];
+        body[..4].copy_from_slice(&id.to_le_bytes());
+        body[6] = send_flag;
+        body[32..36].copy_from_slice(&flags2.to_le_bytes());
+        let op = ffxi_proto::map::s2c::CHAR_NPC;
+        sub_packet_events_with_kind_cache(op, &body, &names, 0, &mut kinds);
+        is_plural(id, &kinds)
+    };
+    assert!(plural_after(0x07, PosHead::PLURAL_NAME));
+    assert!(plural_after(0x01, 0));
+    assert!(!plural_after(0x04, PosHead::PROPER_NAME));
+}
+
 #[test]
 fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
     let mut kinds = std::collections::HashMap::new();
@@ -13812,6 +14054,8 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         0,
@@ -13828,6 +14072,8 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         0,
@@ -13863,6 +14109,8 @@ fn trust_defeat_uses_installed_article_controls() {
             tar_articleless: battle_name_is_articleless(20, "", &kinds),
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0,
         0,
@@ -14351,6 +14599,8 @@ fn battle_articles_drop_for_wyvern_and_avatar_but_not_jug_pets() {
                 tar_articleless: battle_name_is_articleless(tar, tar_name, &kinds),
                 cas_female: false,
                 tar_female: false,
+                cas_plural: false,
+                tar_plural: false,
             },
             0,
             0,
@@ -14597,6 +14847,8 @@ fn substitute_merit_message_names_category_and_level() {
             tar_articleless: false,
             cas_female: false,
             tar_female: false,
+            cas_plural: false,
+            tar_plural: false,
         },
         0x20,
         1,
@@ -14930,6 +15182,7 @@ fn installed_gardening_lines_carry_the_moogle_as_speaker() {
         sysmes
             .moogle_line(MoogleLine::Entry(entry))
             .expect("line")
+            .0
             .text
     };
     for (entry, want) in [
@@ -14982,6 +15235,64 @@ fn a_zone_line_draws_its_colour_five_run_highlighted() {
     );
 }
 
+/// Zone 246 entry 9441 of game 30261102_0 sets the catalyst name in colour 2.
+#[test]
+fn a_zone_line_draws_its_colour_two_run_as_an_item() {
+    use crate::state::ChatSpanKind;
+    let msg = ZoneMessage {
+        message_index: 9441,
+        speaker: None,
+        actor: None,
+        nums: Vec::new(),
+        chat_mode: 146,
+    };
+    let line = zone_message_chat_line(
+        &msg,
+        &msg.nums,
+        Some("The {SetColor:2}MC-I-SR01{SetColor:1} will be used.".into()),
+        ChatChannel::GameMessage {
+            log_mode: Some(146),
+        },
+        &crate::event_dialog::DialogPlayer::named("Zeid"),
+        &crate::event_dialog::ItemWording::default(),
+    );
+    let spans: Vec<_> = line
+        .spans
+        .iter()
+        .map(|span| (span.text.as_str(), span.kind))
+        .collect();
+    assert_eq!(
+        spans,
+        [
+            ("The ", ChatSpanKind::Text),
+            ("MC-I-SR01", ChatSpanKind::Item),
+            (" will be used.", ChatSpanKind::Text)
+        ]
+    );
+}
+
+#[test]
+fn event_speech_draws_its_colour_two_and_three_runs_as_names() {
+    use crate::state::ChatSpanKind;
+    let run = |start, end, code| kuluu_snapshot::ChoiceColorRun { start, end, code };
+    let spans = event_speech_spans(
+        "a red b blue",
+        &[],
+        &crate::event_dialog::ItemWording::default(),
+        &[run(2, 5, 2), run(8, 12, 3)],
+    );
+    let kinds: Vec<_> = spans.iter().map(|s| (s.text.as_str(), s.kind)).collect();
+    assert_eq!(
+        kinds,
+        [
+            ("a ", ChatSpanKind::Text),
+            ("red", ChatSpanKind::Item),
+            (" b ", ChatSpanKind::Text),
+            ("blue", ChatSpanKind::KeyItem),
+        ]
+    );
+}
+
 #[test]
 fn zone_text_stays_behind_chat_and_ahead_of_battle_and_system_messages() {
     use ffxi_proto::map::s2c;
@@ -15016,19 +15327,8 @@ fn an_empty_zone_zero_event_start_prints_no_line() {
 }
 
 #[test]
-fn party_request_received_and_removed_lines_read_as_the_reference() {
-    use super::battle_text::{party_request_received_line, party_request_removed_line};
-    let line = party_request_received_line("Shadecheck");
-    assert_eq!(
-        line.text,
-        "You have received a request to join your party from Shadecheck."
-    );
-    assert!(matches!(
-        line.channel,
-        ChatChannel::GameMessage {
-            log_mode: Some(135)
-        }
-    ));
+fn party_request_removed_lines_read_as_the_reference() {
+    use super::battle_text::party_request_removed_line;
     assert_eq!(
         party_request_removed_line(false).text,
         "The request has been deleted."

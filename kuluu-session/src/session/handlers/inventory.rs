@@ -20,6 +20,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::ITEM_SEARCH_RESULT,
     s2c::EQUIP_CLEAR,
     s2c::EQUIP_LIST,
+    s2c::EQUIPSET_VALID,
 ];
 
 /// s2c 0x026: the gear of a placed mannequin.
@@ -415,6 +416,12 @@ pub(super) fn handle(
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
+        s2c::EQUIPSET_VALID => match decode_equipset_valid(sub.data) {
+            Some(pieces) => {
+                let _ = event_tx.send(AgentEvent::EquipSetChecked { pieces });
+            }
+            None => tracing::warn!(len = sub.data.len(), "short 0x116 EQUIPSET_VALID"),
+        },
         s2c::EQUIP_CLEAR => {
             let _ = event_tx.send(AgentEvent::EquipCleared);
         }

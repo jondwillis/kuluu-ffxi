@@ -26,6 +26,7 @@ pub mod config_submenus;
 pub mod connection_lost;
 pub mod conquest;
 pub mod conquest_area_notice;
+mod count_pointer;
 pub mod currencies;
 pub mod cutscene_session;
 mod dat_roots;
@@ -66,11 +67,13 @@ pub mod model_viewer;
 mod motion_trace;
 mod navmesh;
 pub mod navmesh_overlay;
+mod pane_pointer;
 mod particle_census;
 pub mod party_slots;
 pub mod perf_hud;
 pub mod player_screenshot;
 pub mod qos;
+pub mod refused_requests;
 pub mod screenshot;
 pub mod screenshot_album;
 mod session_bridge;
@@ -731,13 +734,16 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         ));
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.
-    app.add_plugins(command_feedback::CommandFeedbackPlugin)
-        .configure_sets(
-            Update,
-            command_feedback::CommandFeedbackSet
-                .after(text_input::text_input_system)
-                .before(kuluu_render::hud::chat_panel::update_chat_panel),
-        );
+    app.add_plugins((
+        command_feedback::CommandFeedbackPlugin,
+        refused_requests::RefusedRequestsPlugin,
+    ))
+    .configure_sets(
+        Update,
+        command_feedback::CommandFeedbackSet
+            .after(text_input::text_input_system)
+            .before(kuluu_render::hud::chat_panel::update_chat_panel),
+    );
     // The dispatcher writes these whether or not their plugins are selected.
     app.add_message::<command_feedback::CommandFeedbackEmitted>()
         .add_message::<client_options::OptionCommandIssued>()
@@ -746,6 +752,7 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         action_names::ActionNamesPlugin,
         client_options::OptionCommandsPlugin,
         text_input::MenuKeyRepeatPlugin,
+        text_input::PaneSwitchSoundPlugin,
     ))
     .configure_sets(
         Update,
@@ -848,7 +855,13 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         kuluu_render::hud::casting_time::CastingTimePlugins,
         HudPlugins,
         MousePlugin,
-        menu_right_click::MenuRightClickCancelPlugin,
+        (
+            menu_right_click::MenuRightClickCancelPlugin,
+            (
+                count_pointer::CountPointerPlugin,
+                pane_pointer::PanePointerPlugin,
+            ),
+        ),
         chord_nav::ChordNavPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
         kuluu_render::hud::downloading_indicator::DownloadingIndicatorPlugin,

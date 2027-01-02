@@ -606,8 +606,8 @@ mod tests {
         let tell = ChatChannel::Tell;
         let log = ChatLogSettings {
             routes: [
-                LogRoute::new(|c| c == ChatChannel::Say, false),
-                LogRoute::new(|c| c == ChatChannel::Tell, false),
+                LogRoute::new(|row| row.channels.contains(&ChatChannel::Say), false),
+                LogRoute::new(|row| row.channels.contains(&ChatChannel::Tell), false),
             ],
             ..Default::default()
         };

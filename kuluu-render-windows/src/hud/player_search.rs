@@ -9,8 +9,9 @@
 //! another zone (docs/slash-command-november-followup-observations.json
 //! `player_search`).
 //!
-//! The area list carries three scope rows and then one row per region the
-//! character has visited a zone of, with that count. Enter on a region row
+//! The area list carries the scope rows and then one row per region the
+//! character has visited a zone of, with that count. Current Region is one of
+//! them only when the player's region holds more than one zone. Enter on a region row
 //! opens its zone list in place of the area list. The five-row list scrolls
 //! with its cursor. The regions and zone names are read from the install
 //! ([`SearchAreaTable`]); the visited zones come from the zone-in packet.
@@ -30,13 +31,16 @@
 //! and clears them; this module only draws.
 
 use bevy::ecs::system::SystemParam;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use ffxi_dat::main_dll::PassageZone;
 use ffxi_dat::search_regions::SearchAreas;
 use kuluu_render_ui::list_cursor::ListViewport;
 use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, RowBudget, UncutCard};
-use kuluu_snapshot::{PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot};
+use kuluu_snapshot::{
+    AreaPickList, PlayerSearchRow, PlayerSearchState, PlayerSearchView, SceneSnapshot,
+};
 
 use super::layout::{HudPlace, HudRegion};
 use super::list_hover::ListHover;
@@ -234,7 +238,7 @@ pub enum SearchArea {
 }
 
 impl SearchArea {
-    /// The scope rows in the reference's order. The region rows follow.
+    /// Every scope row in the reference's order. [`scope_rows`] gives those a list holds.
     pub const ROWS: [Self; 3] = [Self::CurrentArea, Self::CurrentRegion, Self::AllAreas];
 
     pub fn label(self) -> &'static str {
@@ -242,6 +246,14 @@ impl SearchArea {
             Self::CurrentArea => "Current Area",
             Self::CurrentRegion => "Current Region",
             Self::AllAreas => "All Areas",
+        }
+    }
+
+    pub fn help(self) -> &'static str {
+        match self {
+            Self::CurrentArea => AREA_HELP,
+            Self::CurrentRegion => CURRENT_REGION_HELP,
+            Self::AllAreas => ALL_AREAS_HELP,
         }
     }
 
@@ -255,9 +267,25 @@ impl SearchArea {
 }
 
 /// The loaded Search area tables, or `None` without an install. Without
-/// them the area list holds only its scope rows.
+/// them the area list holds only its scope rows, all three.
 #[derive(Resource, Default)]
 pub struct SearchAreaTable(pub Option<SearchAreas>);
+
+/// The install's Odyssean Passage zone table, which the Monstrosity list of Search filters by.
+/// Empty without an install.
+#[derive(Resource, Default)]
+pub struct PassageTable(pub Vec<PassageZone>);
+
+/// A zone's Belligerency cap, or `None` for a zone without one.
+pub fn belligerency_cap(passage: &[PassageZone], zone: u16) -> Option<u8> {
+    let row = passage.iter().find(|row| row.zone == zone)?;
+    (row.belligerency_cap > 0).then_some(row.belligerency_cap)
+}
+
+/// The note of a zone row that shows the Belligerency cap.
+pub fn cap_note(cap: u8) -> String {
+    format!("~Lv{cap:>2}")
+}
 
 /// A row of the Search > Area list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -268,25 +296,131 @@ pub enum AreaRow {
         region: usize,
         count: usize,
     },
+    Zone(u16),
+}
+
+/// What the area list shows under its scope rows: regions, or the zones of every region.
+/// The window key changes it, and it stays for the next time the list opens
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AreaListView {
+    #[default]
+    Regions,
+    Zones,
+}
+
+impl AreaListView {
+    /// The view of an event's zone window. Its Belligerency list has no region rows
+    /// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+    pub fn for_event(self, belligerency: bool) -> Self {
+        if belligerency {
+            Self::Zones
+        } else {
+            self
+        }
+    }
+
+    pub fn other(self) -> Self {
+        match self {
+            Self::Regions => Self::Zones,
+            Self::Zones => Self::Regions,
+        }
+    }
+}
+
+/// The scope rows of the area list for a player in `zone`. Current Region stands only when the
+/// region of `zone` holds more than one zone, visited or not
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list). Without the tables all three stand.
+pub fn scope_rows(table: Option<&SearchAreas>, zone: Option<u16>) -> Vec<SearchArea> {
+    let has_region = table.is_none_or(|table| {
+        zone.and_then(|zone| table.region_of(zone))
+            .is_some_and(|region| table.regions()[region].zones.len() > 1)
+    });
+    SearchArea::ROWS
+        .into_iter()
+        .filter(|area| has_region || *area != SearchArea::CurrentRegion)
+        .collect()
 }
 
 /// The rows of the area list: the scope rows, then every region with a
-/// visited zone in the reference's order.
-pub fn area_rows(table: Option<&SearchAreas>, snapshot: &SceneSnapshot) -> Vec<AreaRow> {
-    let mut rows: Vec<AreaRow> = SearchArea::ROWS
-        .iter()
-        .copied()
+/// visited zone in the reference's order, or the zones of those regions.
+pub fn area_rows(
+    table: Option<&SearchAreas>,
+    snapshot: &SceneSnapshot,
+    view: AreaListView,
+) -> Vec<AreaRow> {
+    let mut rows: Vec<AreaRow> = scope_rows(table, snapshot.zone_id)
+        .into_iter()
         .map(AreaRow::Scope)
         .collect();
     if let Some(table) = table {
-        rows.extend(
-            table
-                .listed_regions(|zone| snapshot.zone_visited(zone))
-                .into_iter()
-                .map(|(region, count)| AreaRow::Region { region, count }),
-        );
+        rows.extend(region_or_zone_rows(table, view, |zone| {
+            snapshot.zone_visited(zone)
+        }));
     }
     rows
+}
+
+/// Every region with a `listed` zone, or the listed zones of every region, in region order.
+fn region_or_zone_rows(
+    table: &SearchAreas,
+    view: AreaListView,
+    listed: impl Fn(u16) -> bool + Copy,
+) -> Vec<AreaRow> {
+    let regions = table.listed_regions(listed).into_iter();
+    match view {
+        AreaListView::Regions => regions
+            .map(|(region, count)| AreaRow::Region { region, count })
+            .collect(),
+        AreaListView::Zones => regions
+            .flat_map(|(region, _)| table.listed_zones(region, listed))
+            .map(AreaRow::Zone)
+            .collect(),
+    }
+}
+
+/// The rows of Search > Monstrosity: the scope rows, then each visited zone with a Belligerency
+/// cap, in region order. The window key does not change them
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+pub fn monstrosity_rows(
+    table: Option<&SearchAreas>,
+    passage: &[PassageZone],
+    snapshot: &SceneSnapshot,
+) -> Vec<AreaRow> {
+    let mut rows: Vec<AreaRow> = scope_rows(table, snapshot.zone_id)
+        .into_iter()
+        .map(AreaRow::Scope)
+        .collect();
+    if let Some(table) = table {
+        rows.extend(region_or_zone_rows(table, AreaListView::Zones, |zone| {
+            snapshot.zone_visited(zone) && belligerency_cap(passage, zone).is_some()
+        }));
+    }
+    rows
+}
+
+/// The rows of an event's zone window: those of the area list without its scope rows, over the
+/// zones the event offers. `opened` is the region whose zones it shows
+/// (docs/charts/ui-menus-window-key-panes.md#search-area-list).
+pub fn event_area_rows(
+    table: Option<&SearchAreas>,
+    offered: &AreaPickList,
+    view: AreaListView,
+    opened: Option<usize>,
+    visited: impl Fn(u16) -> bool,
+) -> Vec<AreaRow> {
+    let Some(table) = table else {
+        return Vec::new();
+    };
+    let listed = |zone: u16| visited(zone) && offered.level(zone).is_some();
+    match opened {
+        Some(region) => table
+            .listed_zones(region, listed)
+            .into_iter()
+            .map(AreaRow::Zone)
+            .collect(),
+        None => region_or_zone_rows(table, view.for_event(offered.belligerency), listed),
+    }
 }
 
 /// The zones of `region`'s zone list: the visited ones, in table order.
@@ -316,23 +450,13 @@ pub fn area_list_open(mode: &InputMode) -> bool {
     search_stack(mode).is_some_and(|stack| stack.search_area.is_some())
 }
 
-/// The help line of row `cursor` in a list that opens with the scope rows
-/// (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json
-/// `monstrosity_rows`).
-pub fn scope_help(cursor: usize) -> &'static str {
-    match SearchArea::ROWS.get(cursor) {
-        Some(SearchArea::CurrentRegion) => CURRENT_REGION_HELP,
-        Some(SearchArea::AllAreas) => ALL_AREAS_HELP,
-        Some(SearchArea::CurrentArea) | None => AREA_HELP,
-    }
-}
-
 /// The help line while the area list is open: the cursor row's, and a zone list's own.
-pub fn area_help(mode: &InputMode) -> &'static str {
+pub fn area_help(mode: &InputMode, table: Option<&SearchAreas>, zone: Option<u16>) -> &'static str {
     search_stack(mode)
         .filter(|stack| stack.search_zones.is_none())
         .and_then(|stack| stack.search_area)
-        .map_or(AREA_HELP, |focus| scope_help(focus.cursor))
+        .and_then(|focus| scope_rows(table, zone).get(focus.cursor).copied())
+        .map_or(AREA_HELP, SearchArea::help)
 }
 
 /// True while a list opened from the Search rows takes the keys beside them. Those rows then
@@ -637,9 +761,12 @@ impl Plugin for PlayerSearchPresentationPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
+        super::list_view::add_scroll_grip(app);
         app.init_resource::<MuteRemoveGate>()
-            .add_message::<PointerPress>()
+            .init_resource::<ResultsList>()
+            .add_message::<PointerRelease>()
             .add_message::<AreaRowPressed>()
+            .init_resource::<AreaListView>()
             .add_systems(Update, (area_list_hover, area_list_press))
             .add_systems(
                 self.spawn_schedule,
@@ -649,7 +776,9 @@ impl Plugin for PlayerSearchPresentationPlugin {
                 Update,
                 (
                     update_area_list.before(MenuListSet),
-                    update_results_window.before(super::item_screen::yield_compass_and_clock),
+                    (drag_results_grip, update_results_window)
+                        .chain()
+                        .before(super::item_screen::yield_compass_and_clock),
                     update_remove_option.before(MenuListSet),
                     update_remove_question.before(MenuListSet),
                 ),
@@ -788,6 +917,7 @@ fn pointed_list(
     mode: &InputMode,
     table: Option<&SearchAreas>,
     snapshot: &SceneSnapshot,
+    view: AreaListView,
 ) -> Option<(usize, usize)> {
     let stack = search_stack(mode)?;
     if !holds_results_level(stack)
@@ -803,7 +933,7 @@ fn pointed_list(
             zones.list.top,
             zone_rows(table, zones.region, snapshot).len(),
         ),
-        _ => (focus.top, area_rows(table, snapshot).len()),
+        _ => (focus.top, area_rows(table, snapshot, view).len()),
     })
 }
 
@@ -811,6 +941,7 @@ fn area_list_hover(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
+    view: Option<Res<AreaListView>>,
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &AreaListSlot)>,
 ) {
@@ -819,7 +950,8 @@ fn area_list_hover(
         return;
     };
     let table = table.as_deref().and_then(|table| table.0.as_ref());
-    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+    let view = view.as_deref().copied().unwrap_or_default();
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot, view) else {
         return;
     };
     let cursor = top + slot.0;
@@ -843,14 +975,16 @@ fn area_list_press(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
+    view: Option<Res<AreaListView>>,
     rows: Query<&AreaListSlot>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     mut pressed: MessageWriter<AreaRowPressed>,
 ) {
-    let slots = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let slots = super::primary_released_rows(&mut releases, &rows, &parents);
     let table = table.as_deref().and_then(|table| table.0.as_ref());
-    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot) else {
+    let view = view.as_deref().copied().unwrap_or_default();
+    let Some((top, len)) = pointed_list(&mode, table, &scene.snapshot, view) else {
         return;
     };
     for slot in slots {
@@ -872,11 +1006,22 @@ fn visible_window(rows: Vec<MenuListRow>, focus: ListFocus) -> (Vec<MenuListRow>
     (shown, focus.cursor - focus.top)
 }
 
+/// A zone's row, or `None` for a zone without a name.
+fn zone_row(table: &SearchAreas, zone: u16) -> Option<MenuListRow> {
+    let label = table.label(zone)?;
+    Some(area_row(
+        &label.name,
+        format!("({})", label.short),
+        AREA_TAG_COLUMN,
+    ))
+}
+
 /// The list the area or zone rows draw, or `None` while both are closed.
 fn area_list(
     mode: &InputMode,
     table: Option<&SearchAreas>,
     snapshot: &SceneSnapshot,
+    view: AreaListView,
 ) -> Option<MenuList> {
     let stack = search_stack(mode)?;
     let focus = stack.search_area?;
@@ -884,23 +1029,23 @@ fn area_list(
         (Some(zones), Some(table)) => {
             let rows = zone_rows(table, zones.region, snapshot)
                 .into_iter()
-                .filter_map(|zone| table.label(zone))
-                .map(|label| area_row(&label.name, format!("({})", label.short), AREA_TAG_COLUMN))
+                .filter_map(|zone| zone_row(table, zone))
                 .collect();
             (rows, zones.list)
         }
         _ => {
-            let rows = area_rows(table, snapshot)
+            let rows = area_rows(table, snapshot, view)
                 .into_iter()
-                .map(|row| match row {
+                .filter_map(|row| match row {
                     AreaRow::Scope(area) => {
-                        area_row(area.label(), area.tag().into(), AREA_TAG_COLUMN)
+                        Some(area_row(area.label(), area.tag().into(), AREA_TAG_COLUMN))
                     }
-                    AreaRow::Region { region, count } => area_row(
+                    AreaRow::Region { region, count } => Some(area_row(
                         table.map_or("", |t| t.regions()[region].name),
                         format!("[{count}]"),
                         AREA_COUNT_COLUMN,
-                    ),
+                    )),
+                    AreaRow::Zone(zone) => zone_row(table?, zone),
                 })
                 .collect();
             (rows, focus)
@@ -919,6 +1064,7 @@ pub(super) fn update_area_list(
     mode: Res<InputMode>,
     scene: Res<SceneState>,
     table: Option<Res<SearchAreaTable>>,
+    view: Option<Res<AreaListView>>,
     mut lists: Query<(&mut Node, &mut MenuList), With<AreaList>>,
 ) {
     let Ok((mut node, mut list)) = lists.single_mut() else {
@@ -928,6 +1074,7 @@ pub(super) fn update_area_list(
         &mode,
         table.as_deref().and_then(|table| table.0.as_ref()),
         &scene.snapshot,
+        view.as_deref().copied().unwrap_or_default(),
     );
     menu_list::present_with_min_width(
         &mut node,
@@ -1043,10 +1190,48 @@ fn results_min_height(rows: usize) -> Val {
         .val()
 }
 
+/// The page of the results window. The pointer scrolls it.
+#[derive(Resource, Debug, Default)]
+struct ResultsList {
+    viewport: ListViewport,
+    total: usize,
+    visible: usize,
+}
+
+/// Scrolls the results by the pointer.
+fn drag_results_grip(
+    mut mode: ResMut<InputMode>,
+    mut list: ResMut<ResultsList>,
+    mut drag: ResMut<super::list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<ResultsThumb>>,
+) {
+    let focus = search_stack(&mode).and_then(|stack| stack.search_results);
+    let Some(focus) = focus.filter(|focus| focus.awaiting.is_none() && focus.removal.is_none())
+    else {
+        return;
+    };
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    // The cursor counts the title row, and the page does not.
+    let row = focus.cursor.saturating_sub(1);
+    let start = list.viewport.start;
+    let next = drag.page_for_own_cursor(thumb, start, row, list.total, list.visible);
+    let Some((start, row)) = next else {
+        return;
+    };
+    list.viewport.start = start;
+    if let InputMode::Menu(stack) = &mut *mode {
+        if let Some(focus) = stack.search_results.as_mut() {
+            focus.cursor = row + 1;
+        }
+    }
+}
+
 /// The first drawn result row and the bar over it.
 #[derive(SystemParam)]
 struct ResultsPage<'w, 's> {
-    viewport: Local<'s, ListViewport>,
+    list: ResMut<'w, ResultsList>,
     budgets: Query<'w, 's, &'static RowBudget, With<ResultsWindow>>,
     tracks: Query<
         'w,
@@ -1244,7 +1429,7 @@ fn update_results_window(
         window.display = want;
     }
     let Some(focus_state) = focus_state else {
-        *page.viewport = ListViewport::default();
+        *page.list = ResultsList::default();
         return;
     };
     let visible = page.budgets.single().map_or(MAX_ROWS, RowBudget::visible);
@@ -1253,9 +1438,12 @@ fn update_results_window(
         window.min_height = min_height;
     }
     let total = view.as_ref().map_or(0, |view| view.rows.len());
-    page.viewport
+    page.list.total = total;
+    page.list.visible = visible;
+    page.list
+        .viewport
         .follow_rows(focus_state.cursor.saturating_sub(1), total, visible);
-    let start = page.viewport.start;
+    let start = page.list.viewport.start;
     if let (Ok(mut track), Ok(mut thumb)) = (page.tracks.single_mut(), page.thumbs.single_mut()) {
         super::list_view::apply_scrollbar_page(&mut track, &mut thumb, start, total, visible);
     }
@@ -1702,7 +1890,7 @@ mod tests {
     fn the_area_list_help_follows_its_cursor_row() {
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Search);
-        let help = |stack: &MenuStack| area_help(&InputMode::Menu(stack.clone()));
+        let help = |stack: &MenuStack| area_help(&InputMode::Menu(stack.clone()), None, None);
         for (cursor, want) in [
             (0, AREA_HELP),
             (1, "Search current region."),
@@ -1769,6 +1957,7 @@ mod tests {
             bits[usize::from(*zone) / 8] |= 1 << (zone % 8);
         }
         SceneSnapshot {
+            zone_id: Some(107),
             zones_visited: bits,
             ..Default::default()
         }
@@ -1791,9 +1980,21 @@ mod tests {
         let snapshot = SceneSnapshot::default();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Search);
-        assert!(area_list(&InputMode::Menu(stack.clone()), None, &snapshot).is_none());
+        assert!(area_list(
+            &InputMode::Menu(stack.clone()),
+            None,
+            &snapshot,
+            AreaListView::Regions
+        )
+        .is_none());
         stack.search_area = Some(ListFocus { cursor: 1, top: 0 });
-        let list = area_list(&InputMode::Menu(stack), None, &snapshot).expect("open");
+        let list = area_list(
+            &InputMode::Menu(stack),
+            None,
+            &snapshot,
+            AreaListView::Regions,
+        )
+        .expect("open");
         assert_eq!(list.cursor, Some(1));
         assert_eq!(list.rows[1].note.as_deref(), Some("(Region)"));
     }
@@ -1856,7 +2057,7 @@ mod tests {
     fn regions_follow_the_scope_rows_with_their_visited_counts() {
         let table = table();
         let snapshot = snapshot_with(&[230, 232, 107]);
-        let rows = area_rows(Some(&table), &snapshot);
+        let rows = area_rows(Some(&table), &snapshot, AreaListView::Regions);
         assert_eq!(
             rows,
             [
@@ -1875,9 +2076,117 @@ mod tests {
         );
         assert_eq!(zone_rows(&table, 0, &snapshot), [230, 232]);
         assert_eq!(
-            area_rows(None, &snapshot).len(),
+            area_rows(None, &snapshot, AreaListView::Regions).len(),
             3,
             "no install, no regions"
+        );
+    }
+
+    #[test]
+    fn the_monstrosity_list_adds_each_visited_zone_with_a_cap_to_the_scope_rows() {
+        let passage = |zone, belligerency_cap| PassageZone {
+            zone,
+            size: 2,
+            level: 1,
+            belligerency_cap,
+        };
+        let zones = [passage(230, 30), passage(231, 0), passage(232, 40)];
+        let rows = monstrosity_rows(Some(&table()), &zones, &snapshot_with(&[230, 231, 107]));
+        assert_eq!(
+            rows,
+            [
+                AreaRow::Scope(SearchArea::CurrentArea),
+                AreaRow::Scope(SearchArea::CurrentRegion),
+                AreaRow::Scope(SearchArea::AllAreas),
+                AreaRow::Zone(230),
+            ]
+        );
+        assert_eq!(cap_note(9), "~Lv 9");
+        assert_eq!(
+            monstrosity_rows(None, &zones, &snapshot_with(&[230])).len(),
+            3,
+            "no install, no zones"
+        );
+    }
+
+    #[test]
+    fn current_region_is_listed_only_for_a_region_of_more_than_one_zone() {
+        let table = table();
+        let full = SearchArea::ROWS.to_vec();
+        let short = [SearchArea::CurrentArea, SearchArea::AllAreas];
+        assert_eq!(scope_rows(Some(&table), Some(233)), full, "nothing visited");
+        assert_eq!(scope_rows(Some(&table), Some(301)), short, "one zone");
+        assert_eq!(scope_rows(Some(&table), Some(999)), short, "no region");
+        assert_eq!(scope_rows(Some(&table), None), short);
+        assert_eq!(scope_rows(None, Some(301)), full);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        stack.search_area = Some(ListFocus { cursor: 1, top: 0 });
+        let mode = InputMode::Menu(stack);
+        assert_eq!(area_help(&mode, Some(&table), Some(301)), ALL_AREAS_HELP);
+        assert_eq!(
+            area_help(&mode, Some(&table), Some(107)),
+            CURRENT_REGION_HELP
+        );
+    }
+
+    #[test]
+    fn an_event_zone_window_lists_regions_or_zones_and_belligerency_only_zones() {
+        let table = table();
+        let mut offered = AreaPickList {
+            zones: [(230, 3), (232, 5), (233, 8), (107, 1)]
+                .map(|(zone, level)| kuluu_snapshot::AreaPickZone { zone, level })
+                .to_vec(),
+            belligerency: false,
+        };
+        let visited = |zone: u16| zone != 233;
+        let rows = |offered: &AreaPickList, view, opened| {
+            event_area_rows(Some(&table), offered, view, opened, visited)
+        };
+        let regions = [
+            AreaRow::Region {
+                region: 0,
+                count: 2,
+            },
+            AreaRow::Region {
+                region: 11,
+                count: 1,
+            },
+        ];
+        let zones = [AreaRow::Zone(230), AreaRow::Zone(232), AreaRow::Zone(107)];
+        assert_eq!(rows(&offered, AreaListView::Regions, None), regions);
+        assert_eq!(rows(&offered, AreaListView::Zones, None), zones);
+        assert_eq!(
+            rows(&offered, AreaListView::Regions, Some(0)),
+            zones[..2],
+            "one region's zones"
+        );
+        offered.belligerency = true;
+        assert_eq!(rows(&offered, AreaListView::Regions, None), zones);
+    }
+
+    #[test]
+    fn the_flat_area_list_holds_the_zones_of_every_region_and_no_region_row() {
+        let table = table();
+        let snapshot = snapshot_with(&[230, 232, 107]);
+        let rows = area_rows(Some(&table), &snapshot, AreaListView::Zones);
+        assert_eq!(
+            rows[SearchArea::ROWS.len()..],
+            [AreaRow::Zone(230), AreaRow::Zone(232), AreaRow::Zone(107)]
+        );
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Search);
+        stack.search_area = Some(ListFocus { cursor: 5, top: 1 });
+        let mode = InputMode::Menu(stack);
+        let list = area_list(&mode, Some(&table), &snapshot, AreaListView::Zones).unwrap();
+        let last = list.rows.last().unwrap();
+        assert_eq!(
+            (last.label.as_str(), last.note.as_deref()),
+            ("Zone 107", Some("(Z107)"))
+        );
+        assert_eq!(
+            pointed_list(&mode, Some(&table), &snapshot, AreaListView::Zones),
+            Some((1, 6))
         );
     }
 
@@ -1889,7 +2198,7 @@ mod tests {
         stack.push(MenuKind::Search);
         stack.search_area = Some(ListFocus { cursor: 3, top: 0 });
         let mode = InputMode::Menu(stack.clone());
-        let regions = area_list(&mode, Some(&table), &snapshot).unwrap();
+        let regions = area_list(&mode, Some(&table), &snapshot, AreaListView::Regions).unwrap();
         assert_eq!(regions.rows.len(), AREA_VISIBLE_ROWS);
         assert_eq!(regions.rows[3].label, "San d'Oria");
         assert_eq!(regions.rows[3].note.as_deref(), Some("[2]"));
@@ -1897,7 +2206,13 @@ mod tests {
             region: 0,
             list: ListFocus { cursor: 1, top: 0 },
         });
-        let zones = area_list(&InputMode::Menu(stack), Some(&table), &snapshot).unwrap();
+        let zones = area_list(
+            &InputMode::Menu(stack),
+            Some(&table),
+            &snapshot,
+            AreaListView::Regions,
+        )
+        .unwrap();
         let rows: Vec<_> = zones
             .rows
             .iter()
@@ -1950,6 +2265,7 @@ mod tests {
     fn the_window_draws_title_and_rows_while_open() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         scene.snapshot.zone_id = Some(107);
@@ -2024,6 +2340,7 @@ mod tests {
     fn the_window_shortens_only_a_name_too_wide_for_its_column() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         scene.snapshot.player_search = answer(
@@ -2059,6 +2376,7 @@ mod tests {
     fn a_waiting_window_is_an_empty_frame_until_its_answer() {
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         // The rows of an older query must not show under the new one.
@@ -2127,6 +2445,7 @@ mod tests {
         let count = rows.len();
         let mut app = App::new();
         app.add_systems(Startup, spawn_results_window)
+            .init_resource::<ResultsList>()
             .add_systems(Update, update_results_window);
         let mut scene = SceneState::default();
         scene.snapshot.player_search = answer(rows, count as u16);
@@ -2160,10 +2479,12 @@ mod tests {
         use super::super::item_screen::{yield_compass_and_clock, CompassClockCluster};
 
         let mut app = App::new();
-        app.add_systems(Startup, spawn_results_window).add_systems(
-            Update,
-            (update_results_window, yield_compass_and_clock).chain(),
-        );
+        app.init_resource::<ResultsList>()
+            .add_systems(Startup, spawn_results_window)
+            .add_systems(
+                Update,
+                (update_results_window, yield_compass_and_clock).chain(),
+            );
         let mut scene = SceneState::default();
         scene.snapshot.player_search = answer(vec![hidden("Surveyref", 107)], 1);
         app.insert_resource(scene).insert_resource(InputMode::World);
@@ -2203,7 +2524,7 @@ mod tests {
         stack.search_area = Some(ListFocus { cursor: 1, top: 1 });
         let mut app = App::new();
         app.add_message::<PointerInput>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<AreaRowPressed>()
             .insert_resource(InputMode::Menu(stack))
             .init_resource::<SceneState>()
@@ -2224,7 +2545,7 @@ mod tests {
             panic!("menu");
         };
         assert_eq!(stack.search_area, Some(ListFocus { cursor: 2, top: 1 }));
-        app.world_mut().write_message(PointerPress {
+        app.world_mut().write_message(PointerRelease {
             entity: row,
             pointer: Pointer::new(
                 PointerId::Mouse,
@@ -2238,7 +2559,6 @@ mod tests {
             ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
         });
         app.update();
         let pressed: Vec<AreaRowPressed> = app
@@ -2263,6 +2583,7 @@ mod tests {
             };
             laid.insert_resource(scene)
                 .add_systems(Startup, spawn_results_window)
+                .init_resource::<ResultsList>()
                 .add_systems(Update, update_results_window);
             for cursor in [1, MAX_ROWS, 1] {
                 let mut stack = MenuStack::root();

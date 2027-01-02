@@ -1179,7 +1179,7 @@
    "owner_bead": "kuluu-next-7m8.45",
    "confidence": "exists",
    "residual_of": "chat: Typed chat line with non-ASCII characters and over the byte limit: sent bytes, truncation point and unrepresentable-character result",
-   "basis": "survey-b64a-w20 2026-12-27: SDL text and key-drive text routes send 0x3f for kana in both",
+   "basis": "No check can decide it here: the reference platform layer posts no IME message, answers every IMM call as closed and turns characters above U+00FF into 0x3F (docs/charts/chat-ime-text.md). It needs an IMM shim in the reference or a host whose IME posts WM_IME_COMPOSITION (kuluu-next-7m8.45, deferred).",
    "reachability": "docs/runsheets/gap-unplanned-survey-b64a-w34-20261227.md section X1.",
    "evidence": "docs/two-client-paired-observations-survey-b64a-w20-20261227.json",
    "chart": "docs/charts/chat-ime-text.md#ime-composed-text-in-the-chat-line",
@@ -1265,6 +1265,40 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "chat",
+   "scenario": "Command refusals that name the open screen: chat log view, player trade, delivery box, moogle away",
+   "feature_id": "chat.command-refusals-that-name-the-open-scre-88c949",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.15",
+   "confidence": "exists",
+   "basis": "Static read of game 30261102_0 (implement-2d89-w302): the ids have no text and no id in Kuluu source; not confirmed by a run.",
+   "reachability": "Put both clients in the named screen or state, give the same input and compare the new chat lines.",
+   "chart": "docs/charts/chat-client-side-lines.md#refusals-by-the-open-screen",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "writer of the chat log view state"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "chat",
+   "scenario": "Chat log frame: 0.33 s fade out after the last row leaves and 0.33 s fade in with the next line",
+   "feature_id": "chat.chat-log-frame-0-33-s-fade-out-after-the-320031",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#chat-log-frame",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu cut the frame; fixed, uncompiled.",
+   "reachability": "Hide the log with Escape, then send /echo; g568_hud_timing.py part B.",
+   "confidence": "likely",
+   "scorecard_rows": [
+    "chat: Chat log frame fades out after the last row leaves and fades in with the next line"
+   ]
   }
  ]
 }

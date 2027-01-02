@@ -559,6 +559,82 @@
     "party: Party row cursor marker colour beyond the command's range and at its limit"
    ],
    "evidence": "artifacts/survey-b64a-w131/cure-cursor-20-21-22.png"
+  },
+  {
+   "family": "party",
+   "scenario": "Distribution > Quartermaster and /pcmd looter: request, menu and party lines",
+   "feature_id": "party.distribution-quartermaster-and-pcmd-loot-047c7d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Paired party of two on the shared server; checks g397 and g398.",
+   "chart": "docs/charts/packet-requests-not-sent.md#treasure-distribution",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "which party line follows a quartermaster change"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "party",
+   "scenario": "Distribution > Lottery in a party with a quartermaster: request and setting line",
+   "feature_id": "party.distribution-lottery-in-a-party-with-a-q-299b9a",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Paired party of two with a quartermaster set first; check g398.",
+   "chart": "docs/charts/packet-requests-not-sent.md#treasure-distribution",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "the line Distribution prints in a quartermaster party"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "party",
+   "scenario": "/partyrequestcmd remove <name>: request and lines",
+   "feature_id": "party.partyrequestcmd-remove-name-request-and-197bb6",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.7",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Two characters, the target with a listed party; check g401.",
+   "chart": "docs/charts/packet-requests-not-sent.md#party-request-removal",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "alter ego target line in Kuluu"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "party",
+   "scenario": "Distribution setting line, repeated and ended requests to join, linkshell message level answers",
+   "feature_id": "party.distribution-setting-line-repeated-and-e-69975a",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.8",
+   "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#direct-prints. No client ran. Built uncompiled; checks g460_request_to_join, g461_treasure_setting and g462_lsmes_answers.",
+   "chart": "docs/charts/chat-client-side-lines.md#direct-prints",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "party",
+   "scenario": "/vote for a poll whose proposer is on the blacklist: no vote, the command error",
+   "feature_id": "party.vote-for-a-poll-whose-proposer-is-on-the-da2582",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "basis": "Static read of the vote sender (0x100798E0, 0x100E0A50). Kuluu refuses too, uncompiled, also until the whole blacklist has arrived. Left: the reference then asks for the list with c2s 0x03C, and Kuluu does not. Check g481_repeat_typed.py covers the blacklisted name and a vote that leaves. No check covers the wait: the server sends the list with the zone-in.",
+   "reachability": "Shared server; check g481.",
+   "chart": "docs/charts/packet-request-bytes.md#polls",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
   }
  ]
 }

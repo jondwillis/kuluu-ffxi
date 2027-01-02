@@ -66,6 +66,10 @@ fn default_fps() -> u32 {
     60
 }
 
+fn poll_audience_say() -> u8 {
+    ffxi_proto::map::poll_audience::SAY
+}
+
 fn default_true() -> bool {
     true
 }
@@ -669,6 +673,9 @@ pub struct SessionState {
     /// Cleared when the player answers, joins, or changes zone.
     #[serde(default)]
     pub party_invite: Option<String>,
+    /// The pending invitation asks to form an alliance.
+    #[serde(default)]
+    pub party_invite_alliance: bool,
 
     /// Player-to-player trade (s2c 0x021-0x025); cleared on zone change.
     #[serde(default)]
@@ -1076,7 +1083,8 @@ pub struct SessionState {
 
     /// The map number whose model an event scene map (opcode 0x34 or 0x35)
     /// shows in place of the current zone's. Cleared by a scene start of the
-    /// event's own zone, event end and zone change.
+    /// event's own zone and by a zone change. It outlasts an event that ends
+    /// before that scene start.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
     /// Where a running event draws the player, apart from its own position.
@@ -1090,7 +1098,7 @@ pub struct SessionState {
 
     /// The sub-area interior an event opened (opcode 0x75 case 0), shown in
     /// place of its shell. Cleared with the scene map: by any 0x34 or 0x35
-    /// scene start, event end and zone change.
+    /// scene start and by a zone change. Event end clears one without a scene map.
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
 
@@ -1162,6 +1170,10 @@ pub struct SessionState {
     #[serde(default)]
     pub mog_house_music: bool,
 
+    /// [`kuluu_snapshot::SceneSnapshot::moogle_menu_held`].
+    #[serde(default)]
+    pub moogle_menu_held: bool,
+
     #[serde(default)]
     pub job_info: Option<JobInfoState>,
 
@@ -1174,6 +1186,11 @@ pub struct SessionState {
     /// 0x067 CharSync; `None` until one lands.
     #[serde(default)]
     pub mh_guest: Option<bool>,
+
+    /// Whether the player's own Mog House is open to visitors; `None` until a
+    /// self 0x067 CharSync lands in the zone.
+    #[serde(default)]
+    pub mh_open: Option<bool>,
 
     #[serde(default)]
     pub storage_access: Option<kuluu_snapshot::StorageAccessFacts>,
@@ -1224,6 +1241,12 @@ pub struct SessionState {
     /// Received party requests, newest last. It outlives a zone change and
     /// is cleared on disconnect; the reference's own retention is unobserved.
     pub party_requests: Vec<kuluu_snapshot::PartyRequestRow>,
+    /// When each listed sender last asked, in [`process_monotonic_ms`] time.
+    #[serde(skip)]
+    pub party_request_times: Vec<(u32, u64)>,
+    /// Who collects the treasure of the own party or the alliance.
+    #[serde(default)]
+    pub party_quartermaster: Option<String>,
     pub linkshell_roster: LinkshellRoster,
     /// The player search of this zone. A zone change or a disconnect drops it.
     #[serde(default)]
@@ -1291,6 +1314,10 @@ pub struct AuctionState {
     /// Last AskCommit fee quote; consumed by `AgentCommand::AhSellConfirm`.
     pub fee_quote: Option<AhFeeQuote>,
     pub busy: Option<AuctionBusy>,
+    /// A bid went out and its result has not arrived. A result held for its
+    /// line counts as arrived.
+    #[serde(default)]
+    pub bid_unanswered: bool,
 }
 
 /// Price-history lookup state for the item being priced. The search server
@@ -2097,11 +2124,24 @@ pub enum CutsceneCue {
     CameraSeat {
         at_end: bool,
     },
+    /// The server released the running event (s2c 0x052 case 2) while the script held the
+    /// camera, which stays held.
+    CameraKept,
     /// The script put the local player at the event ground position `x`, `z` without a walk.
     SelfPlaced {
         x: i32,
         z: i32,
     },
+    /// 0xCC case 0x20: show the examine page of a key item, or close it with `None`.
+    KeyItemView {
+        id: Option<u16>,
+    },
+    /// 0xB4 cases 2 and 3: show a name and a gauge in the target window, or close it.
+    TargetGauge {
+        gauge: Option<kuluu_snapshot::EventTargetGauge>,
+    },
+    /// 0xAB case 0x11: the event end rebuilds every actor model but the own player's.
+    ActorModelsReleased,
 }
 
 /// Number of music slots [`AgentEvent::MusicVolumeChanged::slot`] can name
@@ -2717,11 +2757,14 @@ impl SessionState {
             ChatChannel::Say | ChatChannel::Tell | ChatChannel::Shout | ChatChannel::Yell
         ) && {
             // A yell's sender carries its area: "Name[SSandOria]".
-            let speaker = line.sender.split('[').next().unwrap_or_default();
-            self.blacklist
-                .iter()
-                .any(|entry| entry.name.eq_ignore_ascii_case(speaker))
+            self.blacklist_names(line.sender.split('[').next().unwrap_or_default())
         }
+    }
+
+    fn blacklist_names(&self, name: &str) -> bool {
+        self.blacklist
+            .iter()
+            .any(|entry| entry.name.eq_ignore_ascii_case(name))
     }
 
     /// The one append path for chat, so `chat_dropped` cannot drift from the
@@ -2896,6 +2939,7 @@ impl SessionState {
         let changed = self.clear_pet_ownership() | changed;
         let changed = std::mem::take(&mut self.room_login) | changed;
         let changed = std::mem::take(&mut self.mog_house_music) | changed;
+        let changed = std::mem::take(&mut self.moogle_menu_held) | changed;
         self.control_lock_kept = false;
         let changed = (std::mem::take(&mut self.control_lock) != Default::default()) | changed;
         let changed = self.event_wind.take().is_some()
@@ -3144,6 +3188,8 @@ impl SessionState {
             | AgentEvent::MapGroupMember { .. }
             | AgentEvent::MogHouseExitRequested
             | AgentEvent::GmTellPrompt { .. }
+            | AgentEvent::EquipSetChecked { .. }
+            | AgentEvent::RequestRefused { .. }
             | AgentEvent::ChatLine { .. }
             | AgentEvent::LogoutCountdown { .. }
             | AgentEvent::LogoutCountdownCancelled
@@ -3156,6 +3202,7 @@ impl SessionState {
             | AgentEvent::MogHouseMusic
             | AgentEvent::SubAreaSynced { .. }
             | AgentEvent::ArrivalEntitiesAwaited { .. }
+            | AgentEvent::MoogleMenuHeld { .. }
             | AgentEvent::ZoneAreaSynced { .. }
             | AgentEvent::WeatherUpdated { .. }
             | AgentEvent::StyleLockSet { .. }
@@ -3206,6 +3253,7 @@ impl SessionState {
             | AgentEvent::ObjectiveUtilityReceived { .. }
             | AgentEvent::ChatFilterWordsReceived { .. }
             | AgentEvent::ConfigWordReceived { .. }
+            | AgentEvent::GmAnswerReceived { .. }
             | AgentEvent::PartyLanguagesReceived { .. }
             | AgentEvent::SearchCommentUpdated { .. } => self.apply_client_event(event),
             AgentEvent::EntityUpserted { .. }
@@ -3235,8 +3283,15 @@ impl SessionState {
             | AgentEvent::LinkshellMessage { .. }
             | AgentEvent::PartyMemberListResults { .. }
             | AgentEvent::PartyMemberListUnavailable { .. } => self.apply_party_event(event),
-            AgentEvent::PartyRequestReceived { .. } | AgentEvent::PartyRequestsRemoved { .. } => {
-                self.apply_party_requests(event)
+            AgentEvent::PartyRequestReceived { .. }
+            | AgentEvent::PartyRequestStopped { .. }
+            | AgentEvent::PartyRequestsRemoved { .. } => {
+                self.apply_party_requests(event, process_monotonic_ms())
+            }
+            AgentEvent::PartyQuartermasterChanged { name } => {
+                let changed = self.party_quartermaster != *name;
+                self.party_quartermaster.clone_from(name);
+                changed
             }
             AgentEvent::TradeRequested { .. }
             | AgentEvent::TradeResult { .. }
@@ -3283,6 +3338,7 @@ impl SessionState {
             | AgentEvent::SelfAutomatonUpdated { .. }
             | AgentEvent::MogHouse2fUnlockUpdated { .. }
             | AgentEvent::MogHouseGuestUpdated { .. }
+            | AgentEvent::MogHouseOpenUpdated { .. }
             | AgentEvent::StorageAccessUpdated { .. }
             | AgentEvent::MountsKnownUpdated { .. }
             | AgentEvent::SpellsKnownUpdated { .. }
@@ -3386,6 +3442,7 @@ impl SessionState {
             | AgentEvent::AuctionSellQuote { .. }
             | AgentEvent::AuctionSellRequested
             | AgentEvent::AuctionSellResult { .. }
+            | AgentEvent::AuctionBidAnswered
             | AgentEvent::AuctionBidResult { .. }
             | AgentEvent::AuctionSalesStatusReset { .. }
             | AgentEvent::AuctionSalesSlot { .. }
@@ -3430,9 +3487,20 @@ pub enum MissionLogUpdate {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
-    /// A sound effect that a shown message's `0x0E` cue requests.
+    /// A sound effect that a shown message's `0x0E` cue requests, or the cancel of an event
+    /// with no message window.
     MessageSound {
         se_id: u32,
+    },
+    /// An s2c 0x116: the checked pieces of the set in the equipment set editor.
+    EquipSetChecked {
+        pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
+    },
+    /// The session did not send a request, and the player sees that: a request of the same
+    /// packet id left under 1 s ago, or a `/vote` named a blacklisted player or came before
+    /// the blacklist.
+    RequestRefused {
+        packet_id: u16,
     },
     /// An s2c 0x017 kind 0x0C prompt that offers at least one choice.
     GmTellPrompt {
@@ -3556,6 +3624,11 @@ pub enum AgentEvent {
     /// [`AgentEvent::ZoneChanged`] of a 0x00A with a `SendCount`.
     ArrivalEntitiesAwaited {
         remaining: u16,
+    },
+    /// The hold on the Moogle menu, the house commands and the storage windows after a job
+    /// choice started or ended.
+    MoogleMenuHeld {
+        held: bool,
     },
     /// `MapNumber` out of 0x00A LOGIN when it names another zone's area than
     /// `ZoneNo`, emitted right after the [`AgentEvent::ZoneChanged`] that clears
@@ -3927,6 +4000,11 @@ pub enum AgentEvent {
     MogHouseGuestUpdated {
         guest: bool,
     },
+    /// The self CharSync said whether the player's own Mog House is open to
+    /// visitors, or the session sent the request that changes it.
+    MogHouseOpenUpdated {
+        open: bool,
+    },
     StorageAccessUpdated {
         facts: kuluu_snapshot::StorageAccessFacts,
     },
@@ -3974,7 +4052,7 @@ pub enum AgentEvent {
         routine: [u8; 4],
     },
 
-    /// A job pick in the Mog House job grid starts the job-change effect on the local
+    /// A job pick in the job grid of a Moogle starts the job-change effect on the local
     /// player. The session sends it with the c2s 0x100 request, not on the server reply.
     JobChangeEffectStart {
         player_id: u32,
@@ -4169,6 +4247,14 @@ pub enum AgentEvent {
         index: u16,
         name: String,
     },
+    /// s2c 0x11D with status 1: `name` took the request to join back.
+    PartyRequestStopped {
+        name: String,
+    },
+    /// Another member collects the treasure, or nobody does.
+    PartyQuartermasterChanged {
+        name: Option<String>,
+    },
     /// The search server sent a player's search comment.
     PlayerCommentReceived {
         comment: kuluu_snapshot::PlayerCommentView,
@@ -4246,7 +4332,8 @@ pub enum AgentEvent {
         target_id: Option<u32>,
     },
 
-    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static. The
+    /// session also sends false when a job change took the lock off.
     StyleLockSet {
         on: bool,
     },
@@ -4700,6 +4787,12 @@ pub enum AgentEvent {
         word: u32,
     },
 
+    /// A GM's answer to a call, whole (s2c 0x0B6).
+    GmAnswerReceived {
+        id: u32,
+        text: String,
+    },
+
     /// The party search language mask from s2c 0x0B4.
     PartyLanguagesReceived {
         mask: u8,
@@ -4847,6 +4940,10 @@ pub enum AgentEvent {
         ok: bool,
         result: u8,
     },
+
+    /// The s2c result of an own bid arrived. [`Self::AuctionBidResult`] follows
+    /// when its line is due.
+    AuctionBidAnswered,
 
     /// s2c Bid echo. `ok` on Result 1; 0xC5 = outbid/none cheap enough ("You
     /// were unable to buy the X for N gil."), 0xE5 = no space / Rare dupe
@@ -5047,6 +5144,7 @@ fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_inde
 pub enum MogMenuRow {
     Layout,
     Gardening,
+    Remodel,
 }
 
 /// One slot of an equipment set request: the item instance to wear, or index 0
@@ -5280,6 +5378,12 @@ pub enum AgentCommand {
         carrying: bool,
     },
 
+    /// The Select Active Window key in a mannequin's Equip window: the keys go to the other
+    /// pane. `cursor` is the row or cell that the viewer leaves.
+    SwitchMannequinPane {
+        cursor: u32,
+    },
+
     /// Answer a GM tell prompt. The session builds the reply tell to `sender`.
     GmTellAnswer {
         sender: String,
@@ -5295,8 +5399,13 @@ pub enum AgentCommand {
 
     Snapshot,
 
-    /// Refresh the authoritative local character stats and related status blocks.
-    RequestCharacterStatus,
+    /// Refresh the authoritative local character stats and related status blocks, because the
+    /// Status or the Equipment window opened.
+    RequestCharacterStatus {
+        /// Equipment opened: it asks once more for itself, before its status pane does.
+        #[serde(default)]
+        equipment_opened: bool,
+    },
 
     /// Set one automaton slot (0 head, 1 frame, 2..13 attachments) to `value`, or clear it
     /// with zero. `previous`, `sub` and `opaque_prefix` come from the receipt being edited.
@@ -5466,8 +5575,11 @@ pub enum AgentCommand {
     RequestMapMarkers,
 
     /// c2s 0x0A2: roll the `/random` dice. The server answers every player in
-    /// range with message 88.
-    RollDice,
+    /// range with message 88. `number` is the number after the command.
+    RollDice {
+        #[serde(default)]
+        number: u32,
+    },
 
     /// c2s 0x01E: offer to join a party. The text already holds the target
     /// suffix the reference adds.
@@ -5527,6 +5639,14 @@ pub enum AgentCommand {
     /// Wear a stored equipment set: one request for all its slots.
     EquipSet {
         entries: Vec<EquipSetEntry>,
+    },
+
+    /// The equipment set editor asks whether `piece` goes with the rest of the
+    /// set in `equip_slot` (c2s 0x052). `pieces` is the set without it.
+    CheckEquipSetPiece {
+        equip_slot: u8,
+        piece: kuluu_snapshot::EquipSetPiece,
+        pieces: [kuluu_snapshot::EquipSetPiece; kuluu_snapshot::EQUIP_SET_SLOTS],
     },
 
     /// Ask the server to consolidate same-id partial stacks in a container
@@ -5785,17 +5905,42 @@ pub enum AgentCommand {
         name: String,
     },
 
+    /// Give a member of the own party the treasure (c2s 0x077). The name goes
+    /// to the server as typed.
+    PartyQuartermaster {
+        name: String,
+    },
+
+    /// End the quartermaster setting of the own party (c2s 0x077, once for
+    /// each member that has it). A party without one sends nothing.
+    PartyLottery,
+
+    /// [`Self::PartyQuartermaster`] for the alliance.
+    AllianceQuartermaster {
+        name: String,
+    },
+
+    /// Withdraw the request to join the party of `name` (c2s 0x11C).
+    PartyRequestRemove {
+        name: String,
+    },
+
     /// `/nominate` and `/propose`: open a poll with the argument text, or
     /// close the active one when the text is empty (c2s 0x0A0). The server
     /// decides which; the client does not parse the text.
     PartyPollPropose {
         text: String,
+        /// Who the poll is for ([`ffxi_proto::map::poll_audience`]).
+        #[serde(default = "poll_audience_say")]
+        audience: u8,
     },
 
-    /// `/vote [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
-    /// The request names the proposer of the last s2c 0x078 received.
+    /// `/vote [name] [n]`: cast choice `n` (0 asks for the current poll) (c2s 0x0A1).
+    /// Without a name the request names the proposer of the last s2c 0x078 received.
     PartyPollVote {
         choice: u8,
+        #[serde(default)]
+        proposer: Option<String>,
     },
 
     /// Party > Member List: ask the map server for the party id (c2s 0x078).
@@ -5844,6 +5989,31 @@ pub enum AgentCommand {
 
     /// Ask for the alter ego point table (c2s 0x0C2); the answer is s2c 0x08E.
     RequestAlterEgoPoints,
+    /// Ask for the player's abilities again (c2s 0x01C); the answer is s2c 0x0AC. The
+    /// session drops a request that follows another within one second.
+    RequestAbilityList,
+    /// The Unity menu opened: ask for the rankings that arrived since the last request
+    /// (c2s 0x116).
+    RequestUnityRankings,
+    /// The Quests window opened: ask for the Records of Eminence totals if they arrived since
+    /// the last request (c2s 0x117).
+    RequestRoeTotals,
+    /// Report that the Help Desk's support request window opened (c2s 0x0D4).
+    ReportSupportOpened,
+    /// Report the visited support questions, or call a GM (c2s 0x0D3).
+    /// `report_type` is one of [`ffxi_proto::map::support_report`]; a call also
+    /// prints its queue line.
+    ReportSupport {
+        report_type: u8,
+        data_set: u32,
+        visited: Vec<u32>,
+        page_keys: Vec<String>,
+        input: String,
+    },
+    /// Delete the shown GM answer (c2s 0x0D5).
+    DeleteGmAnswer,
+    /// Ask the server to move a stuck character (c2s 0x0F0).
+    RequestRescue,
     /// Ask for the Celestite table (c2s 0x0C6); the answer is s2c 0x08F.
     RequestCelestite,
     /// Register one type's Celestite slot list (c2s 0x0C5). `kind` is 0 to 5.
@@ -5957,6 +6127,8 @@ pub enum AgentCommand {
 
     /// Open Sales Status (c2s 0x04E Info; the server re-streams the 7 slots).
     AhSalesStatus,
+    /// The player closed the Auction House. Nothing goes to the server.
+    AhWindowClosed,
 
     /// Cancel the sale in sales-status `slot` (c2s 0x04E LotCancel).
     AhCancelSale {
@@ -5987,8 +6159,11 @@ pub enum AgentCommand {
         text: String,
     },
 
-    /// Send the search comment (c2s 0x0E0).
-    RegisterSearchComment,
+    /// Send the search comment (c2s 0x0E0) under one genre and subtype.
+    RegisterSearchComment {
+        genre: ffxi_proto::map::search_comment::Genre,
+        subtype: ffxi_proto::map::search_comment::Subtype,
+    },
 
     /// Send one typed search comment from the Edit Comment menu (c2s 0x0E0).
     SubmitSearchComment {
@@ -6042,8 +6217,11 @@ pub enum AgentCommand {
     },
 
     /// Create a linkpearl from the shell equipped as No.1, or as No.2 when `second` (c2s 0x0C3).
+    /// `number` is the number after the command.
     LinkshellCreatePearl {
         second: bool,
+        #[serde(default)]
+        number: u8,
     },
 
     /// Ask for the message of the shell at inventory `index`, equipped as No.1
@@ -6066,6 +6244,14 @@ pub enum AgentCommand {
     LinkshellSetMessage {
         index: u8,
         text: String,
+    },
+
+    /// Store who may write the message of the shell at inventory `index`,
+    /// equipped as No.1 (c2s 0x0E2), or ask for it with no `level` (c2s 0x0E4).
+    LinkshellMessageLevel {
+        index: u8,
+        #[serde(default)]
+        level: Option<LinkshellPostLevel>,
     },
 
     /// Give the named member of the No.1 linkshell a new item kind (c2s 0x077).
@@ -6227,6 +6413,15 @@ pub enum AgentCommand {
 pub enum LinkshellMemberRank {
     Pearlsack = 2,
     Linkpearl = 3,
+}
+
+/// The lowest item kind whose holders may write the linkshell message. The
+/// discriminant is the level c2s 0x0E2 carries.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum LinkshellPostLevel {
+    Linkshell = 0,
+    Pearlsack = 1,
+    Linkpearl = 2,
 }
 
 impl AgentCommand {
@@ -6476,6 +6671,12 @@ pub enum MogHouseExit {
         slot: u8,
     },
 
+    /// A district of the second floor's list while the login's exit bit is 0. The bit on the
+    /// wire stays 0 (docs/charts/slash-commands-mog-house-words.md, "The exit list").
+    DistrictWithoutBit {
+        slot: u8,
+    },
+
     /// The floor and garden exits echo the room's MyRoomExitBit, as "Area you
     /// entered from" does: the reference sends bit 1 with mode 126 for 2F to 1F
     /// in a San d'Oria house (docs/mog-house-change-floors-c2s-observations-20261215.json).
@@ -6530,6 +6731,7 @@ impl MogHouseExit {
             MogHouseExit::Jeuno { slot } => (4, slot),
             MogHouseExit::Whitegate { slot } => (5, slot),
             MogHouseExit::Adoulin { slot } => (9, slot),
+            MogHouseExit::DistrictWithoutBit { slot } => (0, slot),
             MogHouseExit::Mog1F { exit_bit } => (exit_bit, 126),
             MogHouseExit::Mog2F { exit_bit } => (exit_bit, 125),
             MogHouseExit::MogGarden { exit_bit } => (exit_bit, 127),

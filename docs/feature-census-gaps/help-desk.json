@@ -130,6 +130,34 @@
     "help-desk: Adventuring Primer page view: the pad left stick pans the page and the character stays",
     "help-desk: Adventuring Primer page view: the pad right stick zooms the page and the camera stays"
    ]
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk support tree: requests to the server (open, GM call, GM answer, rescue)",
+   "feature_id": "help-desk.help-desk-support-tree-requests-to-the-s-7e056f",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.9",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7), read further by kuluu-next-dwfc.6.9. Kuluu sends 0x0D3, 0x0D4, 0x0D5 and 0x0F0, without a client trial.",
+   "reachability": "Shared server, outbound tap in both clients. The rescue moves the character; record and restore its place.",
+   "chart": "docs/charts/packet-requests-not-sent.md#help-desk",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "the language numbers and version words in the 0x0D3 properties"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Primer entries: a held trigger, Ctrl or Alt makes Left and Right page the list",
+   "feature_id": "help-desk.primer-entries-a-held-trigger-ctrl-or-al-794bdb",
+   "state": "charted",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right turn the topic. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
   }
  ]
 }

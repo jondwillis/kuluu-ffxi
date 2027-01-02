@@ -60,6 +60,7 @@ use kuluu_render::snapshot::SceneState;
 use kuluu_render::{Action, Bindings};
 
 use crate::config_store::ConfigStore;
+use crate::deferred_write::DeferredWrite;
 
 use super::client_options::{
     ChatFilterSwitched, ClientOptions, OptionConsumers, OptionSwitchSet, Switch,
@@ -260,8 +261,9 @@ impl PageInput<'_> {
 }
 
 /// Applies the pointer to the open field page through the same cursor and
-/// keys as the keyboard: a clicked choice applies, and a pressed slider track
-/// grabs the slider without moving its level.
+/// keys as the keyboard: a release on a choice applies it, and one on a slider track grabs
+/// the slider without moving its level. While a slider is grabbed, any release lets it go
+/// (docs/charts/input-window-pointer.md#config-sliders-and-macro-windows).
 fn config_page_pointer_system(
     mut pointers: MessageReader<ConfigPagePointer>,
     mut page: PageInput,
@@ -275,6 +277,10 @@ fn config_page_pointer_system(
             continue;
         }
         let cursor = page.cursors.get_mut(open);
+        if cursor.grabbed {
+            page.press(PageKey::Confirm, &mut edits);
+            continue;
+        }
         match *pointer {
             ConfigPagePointer::Choose { field, option } => {
                 (cursor.field, cursor.option, cursor.grabbed) = (field, option, false);
@@ -767,6 +773,8 @@ pub struct ConfigStoreRes {
     /// own takes them. A character with nothing stored is new or was reset, so
     /// it gets the initial values, stored so that it never takes these later.
     inherited: BTreeMap<ConfigKey, u16>,
+    /// The character and values that the persistence member has still to write.
+    pending: Option<(u32, BTreeMap<ConfigKey, u16>)>,
 }
 
 impl ConfigStoreRes {
@@ -777,6 +785,7 @@ impl ConfigStoreRes {
             values: BTreeMap::new(),
             saved: BTreeMap::new(),
             inherited: BTreeMap::new(),
+            pending: None,
         }
     }
 
@@ -791,6 +800,7 @@ impl ConfigStoreRes {
         self.loaded = StoreLoad::Idle;
         self.values.clear();
         self.saved.clear();
+        self.pending = None;
     }
 
     /// No config dir: the values stay session-only.
@@ -809,16 +819,29 @@ impl ConfigStoreRes {
     }
 }
 
-/// Loads the character's values on login or switch, then saves each change.
+impl DeferredWrite for ConfigStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, values)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
+            return;
+        };
+        if let Err(e) = store.save_for(id, &values) {
+            tracing::warn!(path = %store.path().display(), error = %e, "Config: save failed");
+        }
+    }
+}
+
+/// Loads the character's values on login or switch, then records each change for writing.
 pub(super) fn sync_config_store(
     scene: Res<SceneState>,
     mut res: ResMut<ConfigStoreRes>,
     mut received_filters: Local<Option<(u32, u64, [u32; 2], Option<u32>)>>,
     mut map: Option<ResMut<kuluu_render::hud::map_screen::MapScreenState>>,
     mode: Option<Res<InputMode>>,
+    mut area_view: Option<ResMut<kuluu_render::hud::player_search::AreaListView>>,
 ) {
-    use crate::config_store::MAP_ZOOM;
+    use crate::config_store::{MAP_ZOOM, SEARCH_AREA_ZONES};
     use kuluu_render::hud::map_screen::{map_open, MapZoom};
+    use kuluu_render::hud::player_search::AreaListView;
     let Some(id) = scene.snapshot.self_char_id else {
         *received_filters = None;
         return;
@@ -868,6 +891,12 @@ pub(super) fn sync_config_store(
                 map.zoom = zoom;
             }
         }
+        if let Some(area_view) = area_view.as_deref_mut() {
+            *area_view = match res.values.get(&SEARCH_AREA_ZONES) {
+                Some(1) => AreaListView::Zones,
+                _ => AreaListView::Regions,
+            };
+        }
         *received_filters = None;
     }
     let server_filters = scene.snapshot.chat_filter_words.map(|words| {
@@ -900,16 +929,17 @@ pub(super) fn sync_config_store(
             res.values.insert(MAP_ZOOM, value);
         }
     }
+    if let Some(area_view) = area_view {
+        let value = u16::from(*area_view == AreaListView::Zones);
+        if value != res.values.get(&SEARCH_AREA_ZONES).copied().unwrap_or(0) {
+            res.values.insert(SEARCH_AREA_ZONES, value);
+        }
+    }
     if res.loaded != StoreLoad::Loaded(id) || res.values == res.saved {
         return;
     }
     res.saved = res.values.clone();
-    let Some(store) = res.store.clone() else {
-        return;
-    };
-    if let Err(e) = store.save_for(id, &res.values) {
-        tracing::warn!(path = %store.path().display(), error = %e, "Config: save failed");
-    }
+    res.pending = Some((id, res.values.clone()));
 }
 
 #[cfg(test)]

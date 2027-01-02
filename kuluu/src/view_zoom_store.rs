@@ -12,6 +12,8 @@ use kuluu_render::camera::{apply_view_fov_system, ViewFov};
 use kuluu_render::snapshot::SceneState;
 use serde::{Deserialize, Serialize};
 
+use crate::deferred_write::DeferredWrite;
+
 pub const VIEW_ZOOM_FILE_VERSION: u32 = 1;
 
 /// Seconds a changed zoom must hold still before it is written. Zone entry writes at once.
@@ -112,6 +114,8 @@ pub struct ViewZoomStoreRes {
     quiet_secs: f32,
     last_seen: f32,
     save_issue_notified: bool,
+    /// The character and focal that the persistence member has still to write.
+    pending: Option<(u32, f32)>,
 }
 
 impl ViewZoomStoreRes {
@@ -124,6 +128,21 @@ impl ViewZoomStoreRes {
             quiet_secs: 0.0,
             last_seen: 0.0,
             save_issue_notified: false,
+            pending: None,
+        }
+    }
+}
+
+impl DeferredWrite for ViewZoomStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, focal)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
+            return;
+        };
+        if let Err(e) = store.save_for(id, focal) {
+            if !self.save_issue_notified {
+                tracing::warn!(path = %store.path().display(), error = %e, "view zoom: save failed");
+                self.save_issue_notified = true;
+            }
         }
     }
 }
@@ -140,7 +159,8 @@ pub fn load_or_default() -> ViewZoomStoreRes {
 }
 
 /// Seeds [`ViewFov`] from the character's saved focal at login or a character switch, and at every
-/// zone entry (a camera reset). Writes the live focal after it holds still, and at once on zone entry.
+/// zone entry (a camera reset). Records the live focal for writing after it holds still, and at
+/// once on zone entry.
 pub fn sync_view_zoom(
     scene_state: Res<SceneState>,
     time: Res<Time>,
@@ -210,19 +230,11 @@ fn flush(res: &mut ViewZoomStoreRes, id: u32, focal: f32) {
         return;
     }
     res.saved = focal;
-    let Some(store) = res.store.clone() else {
-        return;
-    };
-    if let Err(e) = store.save_for(id, focal) {
-        if !res.save_issue_notified {
-            tracing::warn!(path = %store.path().display(), error = %e, "view zoom: save failed");
-            res.save_issue_notified = true;
-        }
-    }
+    res.pending = Some((id, focal));
 }
 
-/// Persists the third-person zoom per character. Host-side storage for the reference's per-character
-/// config value; omit it to start every session at the default focal.
+/// Loads the third-person zoom per character from the host-side storage for the reference's
+/// per-character config value. Omit its persistence member to keep zoom changes session-only.
 pub struct ViewZoomStorePlugin;
 
 impl Plugin for ViewZoomStorePlugin {
@@ -239,6 +251,7 @@ impl Plugin for ViewZoomStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deferred_write::StorePersistencePlugin;
     use bevy::prelude::*;
     use kuluu_snapshot::SceneSnapshot;
     use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -256,6 +269,12 @@ mod tests {
     }
 
     fn app(path: PathBuf, char_id: u32) -> App {
+        let mut app = loading_app(path, char_id);
+        app.add_plugins(StorePersistencePlugin::<ViewZoomStoreRes>::default());
+        app
+    }
+
+    fn loading_app(path: PathBuf, char_id: u32) -> App {
         let mut app = App::new();
         app.insert_resource(SceneState {
             snapshot: SceneSnapshot {
@@ -387,5 +406,17 @@ mod tests {
         tick(&mut app, 2.0);
         assert_eq!(std::fs::read(&path).unwrap(), b"not json");
         std::fs::remove_file(&path).ok();
+    }
+
+    #[test]
+    fn without_the_persistence_member_a_held_zoom_writes_nothing() {
+        let path = tmp_path();
+        let mut app = loading_app(path.clone(), 7);
+        tick(&mut app, 0.1);
+        app.world_mut().resource_mut::<ViewFov>().focal_length = 530.0;
+        tick(&mut app, 0.1);
+        tick(&mut app, SAVE_DEBOUNCE_SECS * 2.0);
+        assert!(!path.exists());
+        assert_eq!(focal(&app), 530.0);
     }
 }

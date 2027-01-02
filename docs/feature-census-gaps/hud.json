@@ -457,6 +457,51 @@
   },
   {
    "family": "hud",
+   "scenario": "Empty help bar: 3.0 s hold, 0.33 s fade out, and a 0.33 s fade in when a help line returns",
+   "feature_id": "hud.empty-help-bar-3-0-s-hold-0-33-s-fade-ou-bfd671",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#empty-help-bar",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu held 3.05 s, faded in 0.3 s and came back at once; fixed, uncompiled.",
+   "reachability": "Close a menu to the world, wait 4 s, open a menu; film the help bar.",
+   "confidence": "likely"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass hide and show: 0.4 s scale, opacity and half-turn transition",
+   "feature_id": "hud.compass-hide-and-show-0-4-s-scale-opacit-6b2c85",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#compass-hide-and-show",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu cut the cluster in one frame; one owner now drives the transition, uncompiled.",
+   "reachability": "Open and close /sack; film the compass; g569_compass_presence.py.",
+   "confidence": "likely",
+   "scorecard_rows": [
+    "hud: Compass hide and show: scale, opacity and half-turn transition, and the clock cuts"
+   ]
+  },
+  {
+   "family": "hud",
+   "scenario": "Objective line in the help bar: returns 4.5 s after another line has left the bar",
+   "feature_id": "hud.objective-line-in-the-help-bar-returns-4-3dd297",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#objective-line-return",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu showed the line again at once; fixed, uncompiled.",
+   "reachability": "Injected s2c 0x075 with help ids; open and close a menu; film the help bar.",
+   "confidence": "likely"
+  },
+  {
+   "family": "hud",
    "scenario": "Compass and clock while the fishing ranking board is open",
    "feature_id": "hud.compass-and-clock-while-the-fishing-rank-f0211e",
    "state": "open",

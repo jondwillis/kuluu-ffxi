@@ -481,24 +481,31 @@ pub(crate) fn landscape_lighting(
         rec.sunlight_diffuse_landscape[2],
     ]);
 
-    if rec.indoors {
-        let land_dir = ffxi_dir_to_bevy(rec.indoor_light_dir_landscape);
-        return LandscapeLighting {
-            sun_dir: land_dir,
-            sun_color: s_hue,
-            sun_k: if land_dir == Vec3::ZERO { 0.0 } else { s_k },
-            moon_dir,
-            moon_color: Vec3::ZERO,
-            moon_k: 0.0,
-            ambient,
-        };
-    }
-
     let (m_hue, m_k) = diffuse_to_light([
         rec.moonlight_diffuse_landscape[0],
         rec.moonlight_diffuse_landscape[1],
         rec.moonlight_diffuse_landscape[2],
     ]);
+
+    if rec.indoors {
+        let land_dir = ffxi_dir_to_bevy(rec.indoor_light_dir_landscape);
+        // The moon slot is free indoors, so it carries the zone's light where a record has one.
+        let zone_dir = rec.zone_light_dir_landscape.map(ffxi_dir_to_bevy);
+        let (moon_dir, moon_color, moon_k) = match zone_dir {
+            Some(dir) if dir != Vec3::ZERO => (dir, m_hue, m_k),
+            _ => (moon_dir, Vec3::ZERO, 0.0),
+        };
+        return LandscapeLighting {
+            sun_dir: land_dir,
+            sun_color: s_hue,
+            sun_k: if land_dir == Vec3::ZERO { 0.0 } else { s_k },
+            moon_dir,
+            moon_color,
+            moon_k,
+            ambient,
+        };
+    }
+
     let (sun_dir, moon_dir) = if rec.overhead_light {
         (Vec3::Y, Vec3::Y)
     } else {
@@ -1792,6 +1799,48 @@ mod tests {
         lit.ambient
             + n.dot(lit.sun_dir).max(0.0) * lit.sun_color * lit.sun_k
             + n.dot(lit.moon_dir).max(0.0) * lit.moon_color * lit.moon_k
+    }
+
+    /// The stone floor of zone 182 lies in the `subl` area, whose own light shines up. The zone's
+    /// light reaches it from above. The recorded frames show it 3.17, 3.16 and 2.50 times as
+    /// bright as its ambient alone (docs/charts/world-render-zone-lit-area.md).
+    #[test]
+    fn a_floor_in_the_zone_lit_area_takes_the_zone_light_from_above() {
+        use ffxi_dat::weather::{
+            ambient_to_color, diffuse_to_color, indoor_light_direction, sample_weather_at,
+            sample_zone_lit_area, ZoneLitActorSun,
+        };
+        let record = |sun: u32, direction: u32, ambient: u32| {
+            [WeatherRecord {
+                indoors: true,
+                diffuse_mul_landscape: 2.0,
+                sunlight_diffuse_landscape: diffuse_to_color(sun, 2.0),
+                indoor_light_dir_landscape: indoor_light_direction(direction),
+                ambient_landscape: ambient_to_color(ambient),
+                ..WeatherRecord::default()
+            }]
+        };
+        let zone = record(0x80_67_3F_54, 0x80_00_28_0C, 0x808F_5264);
+        let area = record(0x80_40_80_FF, 0x80_00_80_00, 0x80A3_5164);
+        let irradiance = |rec: WeatherRecord, n: Vec3| {
+            terrain_irradiance(&landscape_lighting(&rec, Vec3::X, Vec3::NEG_X), n)
+        };
+        let own = sample_weather_at(&area, 0.0).unwrap();
+        let lit = sample_zone_lit_area(&area, &zone, 0.0, ZoneLitActorSun::Zone).unwrap();
+
+        let ratio = irradiance(lit, Vec3::Y) / irradiance(own, Vec3::Y);
+        let measured = Vec3::new(3.17, 3.16, 2.50);
+        assert!(
+            ((ratio - measured) / measured).abs().max_element() < 0.06,
+            "{ratio}"
+        );
+        // The underside still takes the area's own light, and none of the zone's.
+        let underside =
+            irradiance(lit, Vec3::NEG_Y) - Vec3::from_slice(&lit.ambient_landscape[..3]);
+        assert!(
+            underside.distance(Vec3::from_slice(&own.sunlight_diffuse_landscape[..3])) < 1e-5,
+            "{underside}"
+        );
     }
 
     /// The sun and moon cross the horizon together at 06:00 and 18:00. With one record on

@@ -51,6 +51,8 @@ use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod additional_effect;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod body_stage;
 mod costume_entry;
 #[cfg(not(target_arch = "wasm32"))]
 mod counter_swing;
@@ -83,9 +85,15 @@ mod object_close;
 #[cfg(not(target_arch = "wasm32"))]
 mod routine_light;
 #[cfg(not(target_arch = "wasm32"))]
+mod scene_sound;
+#[cfg(not(target_arch = "wasm32"))]
 pub use object_close::close_opened_objects;
 #[cfg(not(target_arch = "wasm32"))]
 pub use routine_light::RoutineLightPlugin;
+#[cfg(not(target_arch = "wasm32"))]
+mod weapon_trace;
+#[cfg(not(target_arch = "wasm32"))]
+pub use weapon_trace::RoutineWeaponTracePlugin;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod cast_finish_tests;
 #[cfg(all(test, not(target_arch = "wasm32")))]
@@ -1327,8 +1335,18 @@ fn start_cutscene_camera_tasks(
     for stage in active
         .stages
         .iter()
-        .filter(|t| t.stage.kind == StageKind::CameraRoute)
+        .filter(|t| t.stage.kind.is_camera_route())
     {
+        let wait_secs = stage.frame as f32 * ratio / ROUTINE_FPS;
+        if stage.stage.kind == StageKind::CameraRouteEnd {
+            let id = stage.stage.id;
+            if wait_secs > 0.0 {
+                tasks.queue_end(crate::cutscene_camera::QueuedRouteEnd { wait_secs, id });
+            } else {
+                tasks.end_route(id);
+            }
+            continue;
+        }
         let Some(cam) = parsed.cameras.get(&stage.stage.id) else {
             tracing::debug!(
                 target: "kuluu_render::scheduler_runtime",
@@ -1339,7 +1357,7 @@ fn start_cutscene_camera_tasks(
             continue;
         };
         let route = crate::cutscene_camera::QueuedCameraRoute {
-            wait_secs: stage.frame as f32 * ratio / ROUTINE_FPS,
+            wait_secs,
             routine: active.name(),
             id: stage.stage.id,
             camera: cam.clone(),
@@ -1536,7 +1554,7 @@ fn start_camera_route(
         attached = attach.is_some(),
         "cutscene camera route started"
     );
-    tasks.start(task);
+    tasks.start_route(route.id, task);
 }
 
 /// Starts each queued camera route stage when its fire frame comes, on the routine clock that
@@ -1568,12 +1586,13 @@ pub fn fire_queued_camera_routes(
         return;
     }
     let dt = routine_delta_secs(&time, routine_clock.as_deref());
+    let mut ends = tasks.take_due_ends(dt).into_iter().peekable();
     let due = tasks.take_due(dt);
-    if due.is_empty() {
-        return;
-    }
     let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.drawn_self_pos());
     for route in &due {
+        while let Some(end) = ends.next_if(|end| end.wait_secs <= route.wait_secs) {
+            tasks.end_route(end.id);
+        }
         start_camera_route(
             route,
             &q_cam,
@@ -1585,6 +1604,9 @@ pub fn fire_queued_camera_routes(
             &q_children,
             &q_actors,
         );
+    }
+    for end in ends {
+        tasks.end_route(end.id);
     }
 }
 
@@ -1897,9 +1919,7 @@ pub fn poll_action_dat_tasks(
                         &q_children,
                         &q_actors,
                     );
-                    active
-                        .stages
-                        .retain(|t| t.stage.kind != StageKind::CameraRoute);
+                    active.stages.retain(|t| !t.stage.kind.is_camera_route());
                 }
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
@@ -2018,9 +2038,7 @@ pub fn poll_action_dat_tasks(
                         &q_children,
                         &q_actors,
                     );
-                    active
-                        .stages
-                        .retain(|t| t.stage.kind != StageKind::CameraRoute);
+                    active.stages.retain(|t| !t.stage.kind.is_camera_route());
                 }
                 active.cutscene_motion_actor = cutscene_actor;
                 if !flinch {
@@ -2066,7 +2084,7 @@ fn drop_camera_stages(active: &mut ActiveScheduler) {
         let guard = guards.next();
         let keep = !matches!(
             t.stage.kind,
-            StageKind::CameraRoute | StageKind::ActorCamera
+            StageKind::CameraRoute | StageKind::CameraRouteEnd | StageKind::ActorCamera
         );
         if keep {
             kept_guards.extend(guard);
@@ -2291,7 +2309,7 @@ pub fn dispatch_motion_stages(
         });
         // The `dead` routine's last Motion stage is the corpse pose a dead actor keeps
         // (actor_state::corpse_idle): `cor?` for a PC, `1cr?` for a mode-0 iron giant.
-        let corpse_motion = ev.scheduler == actor_state::death_routine_id().0
+        let corpse_motion = actor_state::is_death_routine(ev.scheduler)
             && q_scheds.get(ev.actor).is_ok_and(|s| {
                 s.plays_final_motion(ev.identity.routine_instance, ev.identity.stage_slot)
             });
@@ -2331,7 +2349,7 @@ pub fn dispatch_motion_stages(
                 actor.set_routine_stance_gates_waist(stance_gates_waist);
                 // A `dead` stage that names a clip the model lacks starts nothing, so it must
                 // not replace the motion the actor dies in (selh 3094: `ded?`, `cor?`).
-                if ev.scheduler == actor_state::death_routine_id().0
+                if actor_state::is_death_routine(ev.scheduler)
                     && !actor.ships_motion_clip(clip, local_clips)
                 {
                     continue;
@@ -2783,7 +2801,6 @@ pub fn dispatch_knockback_stages(
         let Some(source) = knockback_position(snap, caster.id) else {
             continue;
         };
-        let animation_frames = ev.stage.stage.flinch_duration.unwrap_or(0.0);
         for (target_id, level) in hits {
             let Some(target) = knockback_position(snap, target_id) else {
                 continue;
@@ -2812,8 +2829,8 @@ pub fn dispatch_knockback_stages(
             // A reversed stage swaps the front and rear clips
             // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
             let rear = behind != ev.stage.stage.knockback.is_some_and(|k| k.reverse);
-            tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} frames={} rear={}", caster.id, target_id, level, animation_frames, rear);
-            actor.begin_knockback(shove, animation_frames, rear);
+            tracing::debug!(target: "combat", "KNOCKBACK caster={} target={} level={} rear={}", caster.id, target_id, level, rear);
+            actor.begin_knockback(shove, rear);
         }
     }
 }
@@ -2957,7 +2974,7 @@ pub fn tick_knockbacks(
             if settings.as_deref().is_none_or(self_knockback_travels) {
                 self_kb.pending += shove.truncate();
             }
-            self_active |= actor.knockback_shoving();
+            self_active |= actor.knockback_active();
         }
     }
     if self_kb.active != self_active {
@@ -3488,7 +3505,10 @@ fn look_race(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
 pub fn dispatch_action_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
-    q_look: Query<&kuluu_render_core::components::LookComp>,
+    q_look: Query<(
+        &kuluu_render_core::components::LookComp,
+        Option<&body_stage::BodyRace>,
+    )>,
     q_children: Query<&Children>,
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     global: Option<Res<GlobalEffectDir>>,
@@ -3565,7 +3585,7 @@ pub fn dispatch_action_started(
         let race = q_look
             .get(actor_entity)
             .ok()
-            .and_then(|l| skeleton_race_byte(&l.0));
+            .and_then(|(look, race)| body_stage::action_race(&look.0, race));
         let executor = CompletionExecutor::for_action(action_kind, animation);
         let action_result = ActionResultFields {
             info: outcome.map(|(info, _, _)| u32::from(info)),
@@ -3752,6 +3772,19 @@ fn cutscene_motion_lookup<'a>(
     lookup
 }
 
+/// The routine an actor owns under the `key` of a LOADEXTSCHEDULER cue. Its sub-routines may come
+/// from the global tree: the cast routine `cabk` of a race holds the pose, and the global tree
+/// holds the light around the caster (zone 238 event 884).
+#[cfg(not(target_arch = "wasm32"))]
+fn owned_ext_routine(
+    own: &HashMap<ffxi_dat::datid::DatId, Scheduler>,
+    global: Option<&[Scheduler]>,
+    key: &[u8; 4],
+) -> Option<ActiveScheduler> {
+    cutscene_motion_lookup(Some(own), None).get(key)?;
+    ActiveScheduler::from_routine(&cutscene_motion_lookup(Some(own), global), key)
+}
+
 // Cutscene motion cues (research/XiEvents/OpCodes/0x002C.md, 0x0045.md, 0x005B.md):
 // the event script's actor choreography. 0x2C names a routine in the actor's own model DAT,
 // so it plays straight off the render component; 0x45 (non-fade) and 0x5B/0x66 name a
@@ -3795,6 +3828,17 @@ pub fn dispatch_cutscene_motion(
         let resolve = |a: kuluu_snapshot::CutsceneActor| -> Option<u32> {
             cutscene_actor_server_id(self_id, a)
         };
+        let searches_global = |actor_id: u32| {
+            let record = table.get(actor_id);
+            actor_searches_global(
+                record.and_then(|r| r.entity.look.as_ref()),
+                record.is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc),
+            )
+        };
+        let global_for = |actor_id: u32| {
+            let global = global.as_deref().map(|g| g.schedulers.as_slice());
+            global.filter(|_| searches_global(actor_id))
+        };
         match cue {
             // The SCHEDULOR cue (ffxi-event/src/cue.rs): the routine is in the actor's own
             // model DAT, then in the global Scheduler tree when the actor's model class
@@ -3822,21 +3866,11 @@ pub fn dispatch_cutscene_motion(
                     continue;
                 };
                 let own = actor_render_routines(actor_entity, &q_children, &q_render);
-                let record = table.get(actor_id);
-                let searches_global = actor_searches_global(
-                    record.and_then(|r| r.entity.look.as_ref()),
-                    record.is_some_and(|r| r.entity.kind == kuluu_snapshot::EntityKind::Pc),
-                );
-                if own.is_none() && !searches_global {
+                if own.is_none() && !searches_global(actor_id) {
                     motion_done.write(CutsceneMotionDone { actor, key });
                     continue;
                 }
-                let lookup = cutscene_motion_lookup(
-                    own,
-                    searches_global
-                        .then(|| global.as_deref().map(|g| g.schedulers.as_slice()))
-                        .flatten(),
-                );
+                let lookup = cutscene_motion_lookup(own, global_for(actor_id));
                 let Some(mut active) = ActiveScheduler::from_routine(&lookup, &key) else {
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
@@ -3923,12 +3957,7 @@ pub fn dispatch_cutscene_motion(
                 let owned = ext_scheduler_tries_owned_first(motion)
                     .then(|| actor_render_routines(actor_entity, &q_children, &q_render))
                     .flatten()
-                    .and_then(|routines| {
-                        ActiveScheduler::from_routine(
-                            &RoutineLookup::new().with_actor(routines),
-                            &key,
-                        )
-                    });
+                    .and_then(|own| owned_ext_routine(own, global_for(actor_id), &key));
                 match (owned, motion) {
                     (Some(mut active), _) => {
                         tracing::debug!(
@@ -4301,14 +4330,21 @@ fn apply_idle_motion_cue(
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_actor_event_field(
     commands: &mut Commands,
+    state: &mut CutsceneActorState,
     tracked: &kuluu_render_actors::scene::TrackedEntities,
     self_id: Option<u32>,
     actor: kuluu_snapshot::CutsceneActor,
     change: ActorFieldChange,
 ) {
-    let Some(&entity) =
-        cutscene_actor_server_id(self_id, actor).and_then(|id| tracked.by_id.get(&id))
-    else {
+    let Some(id) = cutscene_actor_server_id(self_id, actor) else {
+        return;
+    };
+    match change {
+        ActorFieldChange::Rotation(axes) => state.turn_model(id, axes),
+        ActorFieldChange::ResetRotation => state.reset_model_turn(id),
+        _ => {}
+    }
+    let Some(&entity) = tracked.by_id.get(&id) else {
         return;
     };
     let leader = match change {
@@ -4333,6 +4369,7 @@ fn apply_actor_event_field(
             }
             ActorFieldChange::MotionTag(tag) => fields.motion_tag = Some(tag),
             ActorFieldChange::Word20c(word) => fields.word_20c = word,
+            ActorFieldChange::LightAreaHeld(held) => fields.light_area_held = held,
             ActorFieldChange::Follow(_) | ActorFieldChange::Unfollow => fields.leader = leader,
             ActorFieldChange::Rotation(axes) => {
                 for (held, axis) in fields.rotation.iter_mut().zip(axes) {
@@ -4373,6 +4410,16 @@ pub fn event_model_rotation(operands: [i32; 3]) -> Quat {
 /// The turn the reference's 0xD8 handler scales by, which is short of 2 pi.
 #[allow(clippy::approx_constant)]
 pub const EVENT_ROTATION_TURN_RADIANS: f32 = 6.283;
+
+/// Gives each actor the light area of its floor again, as the reference event end does.
+#[cfg(not(target_arch = "wasm32"))]
+fn clear_event_light_areas(world: &mut World) {
+    let mut actors = world.query::<&mut EventActorFields>();
+    for mut fields in actors.iter_mut(world) {
+        fields.light_area_held = false;
+        fields.word_20c = 0;
+    }
+}
 
 /// Clears the leader link of an actor whose leader despawned.
 #[cfg(not(target_arch = "wasm32"))]
@@ -4426,6 +4473,7 @@ fn apply_heading_cue(
     let Some(id) = named.filter(|id| Some(*id) != self_id) else {
         return;
     };
+    state.turn_model(id, [None, Some(heading), None]);
     let Some(&entity) = tracked.by_id.get(&id) else {
         return;
     };
@@ -4549,6 +4597,9 @@ pub fn apply_cutscene_actor_cues(
     };
     let mut self_target = SelfLookTarget::new(self_placement.as_deref(), snapshot);
     for ev in events.recent.iter().rev().take(new_count).rev() {
+        if matches!(ev, kuluu_snapshot::ViewerEvent::CutsceneEnded) {
+            commands.queue(clear_event_light_areas);
+        }
         event_turn::observe(event_turns.as_deref_mut(), ev);
         let Some(cue) = self_target.observe(ev, self_id) else {
             continue;
@@ -4604,14 +4655,15 @@ pub fn apply_cutscene_actor_cues(
                 let Some(id) = moved(actor) else {
                     continue;
                 };
-                let Some(&entity) = tracked.by_id.get(&id) else {
-                    continue;
-                };
                 // The event VM grounds an 0x5A spatial walk itself, so its steps keep their height.
                 let translation = if state.is_spatial_walk(id) {
                     event_to_world(x, y, z)
                 } else {
                     placed(&state, id, x, y, z)
+                };
+                state.place_model(id, translation, heading);
+                let Some(&entity) = tracked.by_id.get(&id) else {
+                    continue;
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
                     state.walks_mut().step(id, t.translation, translation);
@@ -4630,10 +4682,11 @@ pub fn apply_cutscene_actor_cues(
                 let Some(id) = moved(actor) else {
                     continue;
                 };
+                let translation = placed(&state, id, x, y, z);
+                state.place_model(id, translation, heading);
                 let Some(&entity) = tracked.by_id.get(&id) else {
                     continue;
                 };
-                let translation = placed(&state, id, x, y, z);
                 if let Ok(mut t) = q_xform.get_mut(entity) {
                     t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
@@ -4681,7 +4734,14 @@ pub fn apply_cutscene_actor_cues(
                 );
             }
             CutsceneCue::ActorEventField { actor, change } => {
-                apply_actor_event_field(&mut commands, &tracked, self_id, actor, change);
+                apply_actor_event_field(
+                    &mut commands,
+                    &mut state,
+                    &tracked,
+                    self_id,
+                    actor,
+                    change,
+                );
             }
             CutsceneCue::ActorStopAction { actor, key } => {
                 let Some(id) = cutscene_actor_server_id(self_id, actor) else {
@@ -8870,6 +8930,25 @@ mod tests {
         );
         let bare = cutscene_motion_lookup(None, Some(&global));
         assert!(bare.get(b"wash").is_some());
+    }
+
+    #[test]
+    fn an_owned_event_routine_takes_its_sub_routines_from_the_global_tree() {
+        let pose = make_scheduler(
+            *b"cabk",
+            vec![stage(0, StageKind::SubRoutine, 0x57, *b"aura")],
+        );
+        let own = HashMap::from([(ffxi_dat::datid::DatId::from_name(b"cabk"), pose)]);
+        let light =
+            |name| make_scheduler(name, vec![stage(0, StageKind::Particle, 0x02, *b"bk00")]);
+        let global = [light(*b"aura"), light(*b"wash")];
+        let has_light = |routine: Option<ActiveScheduler>| {
+            let stages = routine.expect("the actor owns the key").stages;
+            stages.iter().any(|t| t.stage.kind == StageKind::Particle)
+        };
+        assert!(has_light(owned_ext_routine(&own, Some(&global), b"cabk")));
+        assert!(!has_light(owned_ext_routine(&own, None, b"cabk")));
+        assert!(owned_ext_routine(&own, Some(&global), b"wash").is_none());
     }
 
     // The model class picks the routine start: standard and equipped models (look types 0 and 1,
@@ -13690,6 +13769,7 @@ mod tests {
         for (id, change) in [
             (FOLLOWER, ActorFieldChange::NameColour(0)),
             (FOLLOWER, ActorFieldChange::Word20c(7)),
+            (FOLLOWER, ActorFieldChange::LightAreaHeld(true)),
             (FOLLOWER, ActorFieldChange::Follow(actor(LEADER))),
             (LEADER, ActorFieldChange::Follow(actor(0x0100_0003))),
             (0x0100_0004, ActorFieldChange::NameColour(1)),
@@ -13710,11 +13790,20 @@ mod tests {
                 name_colour: 0,
                 motion_tag: None,
                 word_20c: 7,
+                light_area_held: true,
                 leader: Some(LEADER),
                 rotation: [0; 3],
             })
         );
         assert!(app.world().get::<EventActorFields>(leader).is_none());
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        let after = app.world().get::<EventActorFields>(follower).unwrap();
+        assert_eq!((after.word_20c, after.light_area_held), (0, false));
+        assert_eq!(after.leader, Some(LEADER));
 
         app.world_mut()
             .resource_mut::<kuluu_render_actors::scene::TrackedEntities>()
@@ -13948,6 +14037,54 @@ mod tests {
         push_cue(&mut app, snap_place(1.0));
         app.update();
         assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+    }
+
+    /// Actor 17781060 of zone 245 event 20089: a place, then 0xD8 on each axis.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn place_and_0xd8_cues_pose_a_model_until_the_event_ends() {
+        use kuluu_render_actors::cutscene_actor_state::EventModelPose;
+        let (mut app, _) = floor_snap_app();
+        let pose = |app: &App| {
+            app.world()
+                .resource::<CutsceneActorState>()
+                .model_pose(SNAP_NPC)
+        };
+        push_cue(&mut app, snap_place(1.5));
+        for (axis, value) in [1024, 2040, 432].into_iter().enumerate() {
+            let mut axes = [None; 3];
+            axes[axis] = Some(value);
+            push_cue(
+                &mut app,
+                CutsceneCue::ActorEventField {
+                    actor: snap_actor(),
+                    change: ActorFieldChange::Rotation(axes),
+                },
+            );
+        }
+        app.update();
+        let EventModelPose { translation, turn } = pose(&app).expect("the event posed it");
+        assert_eq!(turn, [Some(1024), Some(2040), Some(432)]);
+        let on_floor = Vec3::new(SNAP_X as f32, FLOOR_Y, -(SNAP_Z as f32));
+        assert!(translation.unwrap().abs_diff_eq(on_floor, 1e-3));
+
+        push_cue(
+            &mut app,
+            CutsceneCue::ActorFace {
+                actor: snap_actor(),
+                heading: 512,
+            },
+        );
+        app.update();
+        let faced = pose(&app).unwrap();
+        assert_eq!(faced.turn, [Some(1024), Some(512), Some(432)]);
+        assert_eq!(faced.translation, translation);
+
+        app.world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        assert_eq!(pose(&app), None);
     }
 
     /// The hold is read at the placement, so a hold set after it in the same
@@ -15565,7 +15702,6 @@ mod tests {
             .expect("the remote's render actor")
             .begin_knockback(
                 KnockbackShove::new(None, 4, Vec3::ZERO, Vec3::X).expect("a level 4 shove"),
-                12.0,
                 false,
             );
         run(&mut app);

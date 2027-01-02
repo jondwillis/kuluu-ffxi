@@ -4,6 +4,7 @@ use ab_glyph::{Font as _, FontArc, PxScale};
 use bevy::ecs::component::Mutable;
 use bevy::prelude::*;
 use bevy::text::{Font, FontSource, TextFont};
+use ffxi_proto::assist_channel::RankIcon;
 
 // DejaVu Sans Mono (DejaVu license — see assets/fonts/DejaVu-LICENSE.txt). Bevy's
 // built-in default is a FiraMono *subset* with no geometric shapes / arrows /
@@ -325,21 +326,25 @@ impl StateMark {
 const NO_BREAK_SPACE: char = '\u{00A0}';
 
 /// A piece of game text after [`drawable_runs`]: drawable text, one element
-/// icon that the HUD draws in its own colour, or one ON or OFF mark.
+/// icon that the HUD draws in its own colour, one ON or OFF mark, or one mentor
+/// rank flag.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TextRun {
     Text(String),
     Element(ElementIcon),
     Mark(StateMark),
+    Rank(RankIcon),
 }
 
 impl TextRun {
-    /// The run as laid-out text.
+    /// The run as laid-out text. A rank flag has no stand-in glyph and keeps its
+    /// marker, so a sink with icon boxes still finds it.
     pub fn drawn(&self) -> std::borrow::Cow<'_, str> {
         match self {
             Self::Text(text) => text.as_str().into(),
             Self::Element(icon) => icon.cell().into(),
             Self::Mark(mark) => mark.word().into(),
+            Self::Rank(rank) => rank.marker().to_string().into(),
         }
     }
 }
@@ -448,7 +453,7 @@ fn push_folded(out: &mut String, ch: char) {
     }
 }
 
-/// `text` split at its element icons and ON and OFF marks, with each other
+/// `text` split at its element icons, ON and OFF marks and rank flags, with each other
 /// form that the bundled font lacks replaced by characters it draws. Game text
 /// uses these in English lines: an ideographic space becomes two spaces, a
 /// full-width ASCII form becomes its ASCII character at single width, and a katakana
@@ -479,6 +484,11 @@ pub fn drawable_runs(text: &str) -> Vec<TextRun> {
                 runs.push(TextRun::Text(std::mem::take(&mut current)));
             }
             runs.push(TextRun::Mark(mark));
+        } else if let Some(rank) = RankIcon::from_marker(ch) {
+            if !current.is_empty() {
+                runs.push(TextRun::Text(std::mem::take(&mut current)));
+            }
+            runs.push(TextRun::Rank(rank));
         } else {
             push_folded(&mut current, ch);
         }
@@ -860,6 +870,19 @@ mod tests {
         );
         assert_eq!(tint_runs(&text), drawable_runs(&text));
         assert_eq!(drawable_text(&text), "drink: OFF");
+    }
+
+    #[test]
+    fn a_rank_flag_is_its_own_run_and_survives_the_fold() {
+        let flag = RankIcon::new(3, 1);
+        let text = format!("A {} marker\u{FF01}", flag.marker());
+        let runs = [
+            TextRun::Text("A ".to_string()),
+            TextRun::Rank(flag),
+            TextRun::Text(" marker!".to_string()),
+        ];
+        assert_eq!(drawable_runs(&text), runs);
+        assert_eq!(tint_runs(&drawable_text(&text)), runs);
     }
 
     #[test]

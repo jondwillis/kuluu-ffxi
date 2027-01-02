@@ -1,3 +1,4 @@
+mod actor_light;
 mod attach_light;
 mod census;
 mod child_frame;
@@ -5,12 +6,20 @@ mod child_links;
 use child_frame::{
     rebuild_own_frames, refresh_child, AnchorState, FrameTrail, OwnAttach, REFERENCE_TICK_FRAMES,
 };
+mod day_turn;
 mod distortion_mesh;
+mod distortion_strength;
 mod draw_runs;
 mod element_draws;
+mod element_follow;
 mod emit_gate;
+mod generator_tracks;
 mod ground_snap;
+mod look_target;
 mod mesh_parts;
+mod occlusion;
+mod order_scale;
+pub use occlusion::{apply_visible_shares, request_visible_shares};
 pub mod position_proxy;
 pub use element_draws::attach_particle_element_draws;
 pub(crate) use element_draws::SortPoint;
@@ -18,10 +27,15 @@ pub use mesh_parts::attach_particle_mesh_parts;
 pub(crate) mod draw_filter;
 mod haze;
 mod projected;
+mod rate_tracks;
+mod reference_bearing;
 mod ring;
 pub mod rumble_source;
 mod screen_flash;
 mod specular;
+mod trace_frame;
+mod turn_bank;
+mod two_point_frame;
 mod velocity_tracks;
 mod voyage;
 mod weighted;
@@ -874,6 +888,11 @@ struct GeneratorTracks {
     // The sec2 0x2E/0x2F texture U/V offset tracks, resolved only for the channels section 3
     // arms (`ParticleGeneratorDef::uv_tracks`).
     uv: [Option<KeyFrameTrack>; 2],
+    rate: rate_tracks::RateCurves,
+    day_turn: day_turn::DayTurnCurves,
+    haze_offset: distortion_strength::Curve,
+    velocity: velocity_tracks::VelocityCurves,
+    specular: specular::SpecularCurves,
     // The sec2 0x2A..0x2C red, green and blue tracks. FFXiMain.dll (reference-november)
     // samples each at life progress and writes it into that byte of the element colour.
     color: [Option<KeyFrameTrack>; 3],
@@ -887,8 +906,9 @@ struct GeneratorTracks {
     emission_rate: Option<KeyFrameTrack>,
     // The section-1 0x17 emission-rate curve, sampled at the Vana'diel day fraction.
     clock_emission_rate: Option<KeyFrameTrack>,
-    // The section-1 0x12..0x14 birth-velocity curves, sampled at the generator's life progress.
-    velocity: [Option<KeyFrameTrack>; 3],
+    // The section-1 curves of the generator's own life. A named track that does not resolve is
+    // empty, so it writes 0.
+    generator: ffxi_dat::particle_gen::GeneratorChannels<KeyFrameTrack>,
 }
 
 impl GeneratorTracks {
@@ -906,6 +926,15 @@ impl GeneratorTracks {
             resolve(id).map(|mut track| {
                 track.curve = curve;
                 track
+            })
+        };
+        let resolve_ref = |track: Option<ffxi_dat::particle_gen::TrackRef>| {
+            track.and_then(|t| resolve_curve(Some(t.name), t.curve))
+        };
+        let resolve_or_empty = |track: ffxi_dat::particle_gen::TrackRef| {
+            resolve_ref(Some(track)).unwrap_or(KeyFrameTrack {
+                points: Vec::new(),
+                curve: track.curve,
             })
         };
         GeneratorTracks {
@@ -926,7 +955,11 @@ impl GeneratorTracks {
                     .point_lists
                     .get(&key)
                     .or_else(|| global.and_then(|tier| tier.point_lists.get(&key)))?;
-                Some((spline.clone(), resolve(Some(track))))
+                // 0x54 skips an empty track name; the other bindings take the first track for it
+                // (docs/charts/effects-stages-and-commands-ignored.md, "A command without a name").
+                let track =
+                    Some(track).filter(|name| *name != kuluu_render_gfx::action_assets::NO_NAME);
+                Some((spline.clone(), resolve(track)))
             }),
             rotation: std::array::from_fn(|i| {
                 resolve_curve(def.rotation_tracks[i], def.rotation_track_curves[i])
@@ -943,6 +976,10 @@ impl GeneratorTracks {
                 .flatten(),
             alpha: resolve_curve(def.alpha_track, def.alpha_track_curve),
             uv: std::array::from_fn(|i| resolve_curve(def.uv_tracks[i], def.uv_track_curves[i])),
+            rate: rate_tracks::RateCurves::resolve(&def.rate_tracks, resolve_ref),
+            day_turn: day_turn::DayTurnCurves::resolve(&def.day_turn_tracks, resolve_ref),
+            haze_offset: distortion_strength::Curve::resolve(def.haze_offset_track, resolve_ref),
+            velocity: def.velocity_tracks.map(|track| track.map(resolve_or_empty)),
             color: std::array::from_fn(|i| {
                 let id = [def.color_r_track, def.color_g_track, def.color_b_track][i];
                 resolve_curve(id, def.color_track_curves[i])
@@ -962,9 +999,8 @@ impl GeneratorTracks {
                 def.clock_emission_rate_track,
                 def.clock_emission_rate_curve,
             ),
-            velocity: std::array::from_fn(|axis| {
-                resolve_curve(def.velocity_tracks[axis], def.velocity_track_curves[axis])
-            }),
+            specular: specular::SpecularCurves::resolve(&def.specular_tracks, resolve_or_empty),
+            generator: def.generator_tracks.map(|track| resolve_or_empty(*track)),
         }
     }
 
@@ -979,6 +1015,13 @@ impl GeneratorTracks {
     ) -> Self {
         self.spawn_points = def.point_spawn.and_then(|spawn| {
             let tiers = std::iter::once(assets).chain(shared);
+            if spawn.list == kuluu_render_gfx::action_assets::NO_NAME {
+                return tiers
+                    .clone()
+                    .find_map(|tier| tier.unnamed.point_sets.get(def_dir))
+                    .filter(|points| !points.is_empty())
+                    .cloned();
+            }
             tiers
                 .clone()
                 .find_map(|tier| tier.point_sets.get(&(def_dir, spawn.list)))
@@ -1003,6 +1046,7 @@ enum ChildPayload {
         far: f32,
         vertical_weight: f32,
         release_frames: f32,
+        keep_audible: bool,
     },
     Rumble {
         envelope: ffxi_dat::particle_gen::KeyFrameTrack,
@@ -1125,6 +1169,12 @@ struct LiveGenerator {
     awaits_camera_test: bool,
     // This step's zone light term, set by `take_zone_light` for a def that reads it.
     environment_light: Option<Vec3>,
+    /// The light of the area under the attached actor, for new `actor_lit` elements.
+    actor_light: Option<Vec3>,
+    // The latest measured share of an element of an `occlusion_box` generator.
+    last_share: Option<f32>,
+    /// The generator started at the feet of its actor, which it does not name otherwise.
+    at_actor_feet: bool,
     // The zone collision, set by `take_ground` for a def that reads it.
     ground: Option<kuluu_render_gfx::dat_mzb::MzbCollisionGeometry>,
     // The Vana'diel day fraction of this step, set by `advance_simulator`.
@@ -1566,6 +1616,9 @@ impl LiveGenerator {
             emit_culled: false,
             awaits_camera_test: false,
             environment_light: None,
+            actor_light: None,
+            last_share: None,
+            at_actor_feet: false,
             ground: None,
             day_fraction: 0.0,
             weather_container: false,
@@ -1692,6 +1745,8 @@ pub struct ZoneGeneratorOptions {
     pub resolve_alpha_dither: bool,
     /// The generator chunk's own id. The particle census reports it with `directory`.
     pub name: Option<[u8; 4]>,
+    /// The generator starts at the feet of an actor, whose area lights it.
+    pub at_actor_feet: bool,
 }
 
 impl Default for ZoneGeneratorOptions {
@@ -1703,6 +1758,7 @@ impl Default for ZoneGeneratorOptions {
             weather_container: false,
             resolve_alpha_dither: false,
             name: None,
+            at_actor_feet: false,
         }
     }
 }
@@ -1765,6 +1821,9 @@ struct Particle {
     rel_vel: Vec3,
     // Movement billboards only: the displacement of the last update, in the mesh frame.
     motion: Option<Vec3>,
+    bank: turn_bank::Bank,
+    // The sec3 0x53 factor (`occlusion`). `None` while nothing measures the visible share.
+    occlusion_alpha: Option<f32>,
     // The sec2 0x19 color transform for this element (base plus one 0x1A variance draw per
     // rgb channel), drifted by the sec3 0x0C modifier and applied to the element colour by the
     // sec3 0x0B applier. None while the generator carries no setup.
@@ -1796,10 +1855,11 @@ struct Particle {
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
     // The generator frame this element captured at emission (`ParticleGeneratorDef::birth_frame`).
+    // `element_follow` moves it.
     birth: Option<BirthFrame>,
 }
 
-// The generator frame an element keeps for its whole life: world = rotation * (local * fit) +
+// The generator frame of one element: world = rotation * (local * fit) +
 // origin, with the size fit scaling its quad.
 #[derive(Clone, Copy)]
 struct BirthFrame {
@@ -1930,6 +1990,7 @@ pub struct AttachQueries<'w, 's> {
     gate: kuluu_render_core::effect_filter::EffectGate<'w, 's>,
     draw: Option<Res<'w, kuluu_render_gfx::dat_mzb::DrawDistance>>,
     proxies: Option<Res<'w, PositionProxies>>,
+    look: look_target::LookTargets<'w, 's>,
 }
 
 impl AttachQueries<'_, '_> {
@@ -2225,21 +2286,10 @@ fn fit_vector(nibble: u8, caster: &AttachActor<'_>, target: &AttachActor<'_>) ->
     Vec3::new(horizontal, vertical, horizontal)
 }
 
-// The two-point basis: X along `span`, pitch and yaw taken from it and no roll, so Z stays
-// horizontal. A zero span has no direction and leaves the frame unturned.
-fn two_point_rotation(span: Vec3) -> Quat {
-    let Some(x) = span.try_normalize() else {
-        return Quat::IDENTITY;
-    };
-    let z = x.cross(Vec3::Y).try_normalize().unwrap_or(Vec3::Z);
-    let y = z.cross(x);
-    Quat::from_mat3(&Mat3::from_cols(x, y, z))
-}
-
 // The placement the legacy attach type gave the modes whose frame the record leaves open
-// (11, 12 and 16-31): the caster's source reference, or for a target-side type the target's ring
-// entry nearest the caster unless the source reference is itself a selector; the celestial and
-// unattached types sit at the caster's feet.
+// (7, 8, 17, 22-25 and 27-31): the caster's source reference, or for a target-side type the
+// target's ring entry nearest the caster unless the source reference is itself a selector; the
+// celestial and unattached types sit at the caster's feet.
 fn legacy_attach_point(
     def: &ParticleGeneratorDef,
     caster: &AttachActor<'_>,
@@ -2331,10 +2381,11 @@ fn reference_matrix_frame(actor: Option<&AttachActor<'_>>, eid: u8) -> (Vec3, Qu
 
 // Attach frame:
 // modes 1/5 translate to the caster's source reference, 2/4 to the target's target reference,
-// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3/6 span the two points, the span
-// length replacing the X position fit. 9 and 10 take the full matrix of the caster's source
-// reference and of the target's target reference (`reference_matrix_frame`). An untracked target stands in as the caster so a routine
-// never loses its effect; an identity frame for a missing actor is not reproduced.
+// turned by the caster's (1, 4) or the target's (2, 5) yaw; 3, 6, 13, 16, 18 and 26 span two points
+// (`two_point_frame`). 11, 12 and 19 stand upright at one point (`reference_bearing`). 9 and 10
+// take the full matrix of the caster's source reference and of the target's target reference
+// (`reference_matrix_frame`). An untracked target stands in as the caster so a routine never loses
+// its effect; an identity frame for a missing actor is not reproduced.
 // Unverified: read the reference's generator frame for each mode, with and without a target.
 /// The frame a generator spawns in. An unattached generator has no attach frame, so its authored
 /// position is its zone position, whichever file it is from and wherever the actor of its routine
@@ -2397,7 +2448,10 @@ fn attach_frame(
         });
     }
     let caster = q.attach_caster(owner, target.scope)?;
-    let target = q.attach_target(target, owner, caster);
+    let target = (def.attach_mode == mode::SOURCE_TO_LOOK_TARGET_UNSCALED)
+        .then(|| attach_actor(q.look.of(owner)?, q))
+        .flatten()
+        .unwrap_or_else(|| q.attach_target(target, owner, caster));
     let source_point = || reference_point(&caster, def.attach_eid, Some(target.world), camera_eye);
     let target_point = || {
         reference_point(
@@ -2412,15 +2466,38 @@ fn attach_frame(
         mode::SOURCE_WITH_TARGET_YAW => (source_point(), target.yaw, None),
         mode::TARGET => (target_point(), target.yaw, None),
         mode::TARGET_WITH_SOURCE_YAW => (target_point(), caster.yaw, None),
-        mode::SOURCE_TO_TARGET | mode::TARGET_TO_SOURCE => {
-            let (start, end) = if def.attach_mode == mode::SOURCE_TO_TARGET {
-                (source_point(), target_point())
-            } else {
-                (target_point(), source_point())
-            };
-            let span = end - start;
-            (start, two_point_rotation(span), Some(span.length()))
+        mode::SOURCE_TO_TARGET
+        | mode::TARGET_TO_SOURCE
+        | mode::SOURCE_TO_TARGET_UNSCALED
+        | mode::SOURCE_TO_LOOK_TARGET_UNSCALED
+        | mode::TARGET_TO_SOURCE_UNSCALED => two_point_frame::place(
+            def,
+            source_point() + two_point_frame::offset(&caster, def.attach_offsets.source),
+            target_point() + two_point_frame::offset(&target, def.attach_offsets.target),
+        ),
+        mode::SOURCE_TO_SOURCE => {
+            let point = |eid| reference_point(&caster, eid, Some(caster.world), camera_eye);
+            two_point_frame::place(
+                def,
+                point(def.attach_eid),
+                point(def.attach_target_reference),
+            )
         }
+        mode::SOURCE_REFERENCE_BEARING => (
+            source_point(),
+            reference_bearing::turn(&caster, def.attach_eid),
+            None,
+        ),
+        mode::TARGET_REFERENCE_BEARING => (
+            target_point(),
+            reference_bearing::turn(&target, def.attach_target_reference),
+            None,
+        ),
+        mode::TARGET_NAMEPLATE => (
+            reference_bearing::under_nameplate(&target),
+            Quat::IDENTITY,
+            None,
+        ),
         mode::TARGET_REFERENCE_MATRIX => {
             let (point, turn) = reference_matrix_frame(Some(&target), def.attach_target_reference);
             (point, turn, None)
@@ -2486,10 +2563,12 @@ fn actor_auto_run_frame(
     def: &ParticleGeneratorDef,
     owner: Entity,
     q: &AttachQueries<'_, '_>,
+    turn: Option<Quat>,
 ) -> Option<(AttachFrame, bool)> {
     let (actor, _) = render_holder(owner, q)?;
     let root = attach_pose(owner, q)?.root;
     let world = attach_frame(def, owner, AttachTarget::default(), q)?;
+    let world = turn.map_or(world, |turn| generator_tracks::turned(turn, world));
     Some((
         actor_root_frame(world, root),
         actor.current_clip_id().is_some(),
@@ -2510,14 +2589,15 @@ fn place_actor_auto_run(
         .def
         .association
         .filter(|a| a.follow_position || a.follow_facing);
-    if placement.posed && follow.is_none() {
+    let turn = generator_tracks::frame_turn(g);
+    if placement.posed && follow.is_none() && turn.is_none() {
         return;
     }
-    let Some((frame, posed)) = actor_auto_run_frame(&g.def, placement.owner, q) else {
+    let Some((frame, posed)) = actor_auto_run_frame(&g.def, placement.owner, q, turn) else {
         return;
     };
     let (blend, position, facing) = match follow {
-        Some(f) if placement.posed => (
+        Some(f) if placement.posed && turn.is_none() => (
             follow_blend(f.rate(), frames),
             f.follow_position,
             f.follow_facing,
@@ -2529,6 +2609,9 @@ fn place_actor_auto_run(
     }
     if facing {
         g.frame_rot = g.frame_rot.slerp(frame.rotation, blend);
+    }
+    if let Some(follow) = follow {
+        element_follow::apply(g, follow, &frame, blend);
     }
     g.position_fit = frame.position_fit;
     g.model_fit = frame.model_fit;
@@ -2581,6 +2664,9 @@ fn generator_se_id(
 // mode 0 builds no frame is a static read
 // (docs/unattached-generator-sound-position-static-read-implement-2d89-w269-20261230.json).
 fn sound_vertical_weight(sound: &ffxi_dat::particle_gen::SoundGeneratorDef) -> f32 {
+    if let Some(weight) = sound.height_weight {
+        return weight;
+    }
     if sound.attach_type == ffxi_dat::particle_gen::AttachType::None {
         crate::audio::UNATTACHED_VERTICAL_WEIGHT
     } else {
@@ -2700,6 +2786,7 @@ fn play_generator_sound(
     far: f32,
     vertical_weight: f32,
     release_frames: f32,
+    keep_audible: bool,
     origin_pos: Vec3,
     follow: Option<crate::audio::SfxFollow>,
     sfx_writer: &mut MessageWriter<crate::audio::SfxEvent>,
@@ -2709,6 +2796,7 @@ fn play_generator_sound(
         source,
         aimed_at,
         release_frames,
+        keep_audible,
         follow,
         ..crate::audio::SfxEvent::at_ranged(se_id, origin_pos, near, far, vertical_weight)
     });
@@ -2974,6 +3062,7 @@ pub fn spawn_particle_generators(
                             sound.far,
                             sound_vertical_weight(sound),
                             sound.max_life_frames,
+                            sound.keep_audible,
                             origin,
                             follow,
                             &mut sfx_writer,
@@ -3222,6 +3311,8 @@ pub fn spawn_particle_generators(
             }
             continue;
         };
+        let target_size = order_scale::target_size(ev.actor, target, &attach);
+        let def = order_scale::scaled(&def, target_size);
         let frame = generator_frame(&def, ev.actor, target, &attach, actor_xf.translation);
         let origin = frame.translation;
         let specular = specular_layer(
@@ -3282,6 +3373,7 @@ pub fn spawn_particle_generators(
             assets,
             global.as_ref().map(|g| &g.assets),
             def_dir,
+            target_size,
             &mut images,
             &mut mats,
         );
@@ -3356,6 +3448,7 @@ pub fn spawn_particle_generators(
             assets,
             global_assets,
             NO_DAT_ORDER,
+            target_size,
             |dir, def, images| resolve_routine_mesh(assets, global_assets, dir, def, images),
             &mut meshes,
             &mut mats,
@@ -3375,6 +3468,7 @@ fn spawn_immediate_links(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     dat_order: usize,
+    target_size: Option<f32>,
     mut resolve: impl FnMut([u8; 4], &ParticleGeneratorDef, &mut Assets<Image>) -> Option<RoutineMesh>,
     meshes: &mut Assets<Mesh>,
     mats: &mut Assets<FfxiParticleMaterial>,
@@ -3386,8 +3480,8 @@ fn spawn_immediate_links(
         return;
     };
     let mut seen = vec![(def_dir, gen_id)];
-    let mut queue = std::collections::VecDeque::from([(root, def_dir)]);
-    while let Some((parent_index, linked_from)) = queue.pop_front() {
+    let mut queue = std::collections::VecDeque::from([(root, def_dir, target_size)]);
+    while let Some((parent_index, linked_from, parent_size)) = queue.pop_front() {
         let links = sim.generators[parent_index].def.immediate_generators;
         for id in links.into_iter().flatten() {
             let Some((dir, linked_def)) = assets.particle_def_scoped(linked_from, &id) else {
@@ -3397,7 +3491,8 @@ fn spawn_immediate_links(
                 continue;
             }
             seen.push((dir, id));
-            let linked_def = *linked_def;
+            let size = order_scale::copied_size(linked_def, parent_size);
+            let linked_def = order_scale::scaled(linked_def, size);
             let Some((template, sprite_frames, texture, linked_path)) =
                 resolve(dir, &linked_def, images)
             else {
@@ -3426,7 +3521,7 @@ fn spawn_immediate_links(
             linked.tracks = GeneratorTracks::resolve(&linked_def, dir, assets, None)
                 .with_point_spawn(&linked_def, dir, assets, global);
             linked.child_factories =
-                resolve_child_factories(&linked_def, assets, global, dir, images, mats);
+                resolve_child_factories(&linked_def, assets, global, dir, size, images, mats);
             linked.bound_radius = template_bound_radius(&template, &sprite_frames);
             linked.template = template;
             linked.sprite_frames = sprite_frames;
@@ -3451,7 +3546,7 @@ fn spawn_immediate_links(
                 ))
                 .id();
             linked.emit_rng = emit_seed(linked.entity);
-            queue.push_back((sim.generators.len(), dir));
+            queue.push_back((sim.generators.len(), dir, size));
             sim.generators.push(linked);
         }
     }
@@ -3663,6 +3758,7 @@ pub fn spawn_actor_auto_run_particles(
         Has<NoModelLoadStarts>,
     )>,
     q_parent: Query<&ChildOf>,
+    q_off: Query<(), With<crate::scheduler_runtime::body_stage::AutoRunStartsOff>>,
     suspension: AutoRunSuspension,
     global: Option<Res<GlobalEffectDir>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -3702,7 +3798,7 @@ pub fn spawn_actor_auto_run_particles(
                     actor_root,
                     owner,
                     resuming,
-                    skip_model_load,
+                    skip_model_load: skip_model_load || q_off.contains(owner),
                 },
                 global.as_deref(),
                 &mut meshes,
@@ -3732,7 +3828,7 @@ struct ActorAutoRunStart<'a> {
     owner: Entity,
     /// Rerun only the model-load starts.
     resuming: bool,
-    /// The actor carries [`NoModelLoadStarts`].
+    /// The actor carries [`NoModelLoadStarts`], or a routine set the 0x9A flag.
     skip_model_load: bool,
 }
 
@@ -3915,7 +4011,9 @@ pub fn spawn_actor_local_generator(
         def.blend,
     );
 
-    let child_factories = resolve_child_factories(&def, assets, global, def_dir, images, mats);
+    // The reference gives a generator that a model starts no target.
+    let child_factories =
+        resolve_child_factories(&def, assets, global, def_dir, None, images, mats);
     let setup = Vec3::from_array(def.base_position);
     // Until `track_attached_origins` finds the actor's pose, an attached generator emits from
     // its setup position in the root's frame, where an unattached one stays.
@@ -4069,7 +4167,7 @@ fn spawn_zone_generator(
         .id();
 
     let child_factories =
-        resolve_child_factories(&def, assets, global, opts.directory, images, mats);
+        resolve_child_factories(&def, assets, global, opts.directory, None, images, mats);
     let bounds_half_extent = match link.map(|l| &l.mesh) {
         Some(LinkedMesh::Mmb(mmb)) => Vec3::from_array(mmb.bounds_half_extent),
         Some(_) => Vec3::ZERO,
@@ -4086,6 +4184,7 @@ fn spawn_zone_generator(
         emit_culled: camera_gated,
         awaits_camera_test: camera_gated,
         weather_container: opts.weather_container,
+        at_actor_feet: opts.at_actor_feet,
         child_factories,
         chunk_label: opts.name.map(|name| ChunkLabel {
             directory: opts.directory,
@@ -4113,6 +4212,7 @@ fn spawn_zone_generator(
         assets,
         global,
         opts.dat_offset,
+        None,
         |dir, linked_def, images| {
             resolve_zone_mesh(assets, dir, linked_def, images, undither).or_else(|| {
                 global.and_then(|g| resolve_zone_mesh(g, dir, linked_def, images, undither))
@@ -4164,8 +4264,13 @@ pub(crate) fn euler_in_order(zyx: bool, x: f32, y: f32, z: f32) -> Quat {
 // A rotation track's keys are half turns, and the angle the element spawned with replaces key 0
 // (docs/point-list-spawn-observations-20261222.json, rotation_track).
 fn rotation_track_angle(track: &KeyFrameTrack, progress: f32, seed: f32) -> f32 {
+    half_turns(track.sample_from(progress, Some(seed / std::f32::consts::PI)))
+}
+
+/// A track value in half turns as an angle of at most half a turn in either direction.
+fn half_turns(value: f32) -> f32 {
     use std::f32::consts::{PI, TAU};
-    let angle = (track.sample_from(progress, Some(seed / PI)) % 2.0) * PI;
+    let angle = (value % 2.0) * PI;
     if angle > PI {
         angle - TAU
     } else if angle < -PI {
@@ -4459,13 +4564,14 @@ pub fn track_attached_origins(
         let Some(origin_routine) = g.origin_routine else {
             continue;
         };
-        let Some(follow) = g
+        let turn = generator_tracks::frame_turn(g);
+        let follow = g
             .def
             .association
-            .filter(|a| a.follow_position || a.follow_facing)
-        else {
+            .filter(|a| a.follow_position || a.follow_facing);
+        if follow.is_none() && turn.is_none() {
             continue;
-        };
+        }
         // xim's AttachType.None branch updates nothing; Sun/Moon ride
         // `set_celestial_origins` instead.
         match g.def.attach_type {
@@ -4481,7 +4587,19 @@ pub fn track_attached_origins(
         let Some(frame) = attach_frame(&g.def, origin_routine.owner, target, &attach) else {
             continue;
         };
+        if let Some(turn) = turn {
+            let frame = generator_tracks::turned(turn, frame);
+            g.place_in(&frame);
+            if let Some(follow) = follow {
+                element_follow::apply(g, follow, &frame, follow_blend(follow.rate(), frames));
+            }
+            continue;
+        }
+        let Some(follow) = follow else {
+            continue;
+        };
         let blend = follow_blend(follow.rate(), frames);
+        element_follow::apply(g, follow, &frame, blend);
         if follow.follow_position {
             g.origin = g.origin.lerp(frame.translation, blend);
         }
@@ -4507,6 +4625,7 @@ pub fn tick_particle_simulator(
     attach: AttachQueries,
     q_action_target: Query<&crate::scheduler_runtime::ActionTarget>,
     routine_clock: Option<Res<RoutineClock>>,
+    area_records: actor_light::AreaRecords,
 ) {
     // Box kill switches, applied as a per-entity marker diff (live both ways): glow billboards
     // hide while the box's lamps row is set; wash volumes hide when their box row is unchecked.
@@ -4536,6 +4655,7 @@ pub fn tick_particle_simulator(
     sim.ground = ground.as_deref().cloned();
     sim.sample_mean_frames(frames);
     rebuild_own_frames(&mut sim, &attach);
+    actor_light::sync_from_zone(&mut sim, &attach, ground.as_deref(), &area_records);
     advance_simulator(&mut sim, frames);
     sim.record_expired_elements();
     detach_expired_parent_children(&mut sim);
@@ -4971,6 +5091,7 @@ fn instantiate_child_generators(
                 far,
                 vertical_weight,
                 release_frames,
+                keep_audible,
             } => {
                 if tracing {
                     let line = format!(
@@ -4998,6 +5119,7 @@ fn instantiate_child_generators(
                     *far,
                     *vertical_weight,
                     *release_frames,
+                    *keep_audible,
                     r.pos,
                     None,
                     sfx_writer,
@@ -5160,6 +5282,8 @@ fn instantiate_child_generators(
                     sim.generators[new_idx].day_fraction = sim.clock.day_fraction;
                     let light = sim.clock.environment_light;
                     sim.generators[new_idx].take_zone_light(light);
+                    sim.generators[new_idx].actor_light =
+                        sim.generators[r.factory_owner].actor_light;
                     sim.generators[new_idx].take_ground(sim.ground.as_ref());
                     advance_generator_clocked(&mut sim.generators[new_idx], clock, first);
                     child_links::emit_linked_births(sim, new_idx);
@@ -5180,11 +5304,21 @@ fn resolve_child_factories(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     def_dir: [u8; 4],
+    target_size: Option<f32>,
     images: &mut Assets<Image>,
     mats: &mut Assets<FfxiParticleMaterial>,
 ) -> Vec<ChildFactory> {
     let mut visited = std::collections::HashSet::new();
-    resolve_child_bindings(def, assets, global, def_dir, images, mats, &mut visited)
+    resolve_child_bindings(
+        def,
+        assets,
+        global,
+        def_dir,
+        target_size,
+        images,
+        mats,
+        &mut visited,
+    )
 }
 
 fn resolve_child_bindings(
@@ -5192,6 +5326,7 @@ fn resolve_child_bindings(
     assets: &ActionAssets,
     global: Option<&ActionAssets>,
     def_dir: [u8; 4],
+    target_size: Option<f32>,
     images: &mut Assets<Image>,
     mats: &mut Assets<FfxiParticleMaterial>,
     visited: &mut std::collections::HashSet<([u8; 4], [u8; 4])>,
@@ -5234,6 +5369,7 @@ fn resolve_child_bindings(
                             far: sound.far,
                             vertical_weight: sound_vertical_weight(sound),
                             release_frames: sound.max_life_frames,
+                            keep_audible: sound.keep_audible,
                         },
                         children: Vec::new(),
                     });
@@ -5304,6 +5440,11 @@ fn resolve_child_bindings(
             continue;
         }
         visited.insert((child_dir, id));
+        let size = if on_expiry {
+            order_scale::copied_size(child_def, target_size)
+        } else {
+            target_size
+        };
         let child = child_links::drawable_child(
             child_def,
             tier,
@@ -5312,6 +5453,7 @@ fn resolve_child_bindings(
                 directory: child_dir,
                 name: id,
             },
+            size,
             images,
             mats,
             visited,
@@ -5478,18 +5620,21 @@ fn emitter_position(g: &LiveGenerator) -> Vec3 {
         }
 }
 
-// Where each movement element is before an update, in its frame's axes. Empty for other billboard
-// types and for an update of no time.
+fn is_movement_billboard(g: &LiveGenerator) -> bool {
+    matches!(
+        g.def.billboard,
+        ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
+    )
+}
+
+// Where each movement or banking element is before an update, in its frame's axes. Empty for any
+// other element and for an update of no time.
 fn movement_positions(
     g: &LiveGenerator,
     elements: std::ops::Range<usize>,
     frames: f32,
 ) -> Vec<Vec3> {
-    let movement = matches!(
-        g.def.billboard,
-        ParticleBillboard::Movement | ParticleBillboard::MovementHorizontal
-    );
-    if !movement || frames <= 0.0 {
+    if !(is_movement_billboard(g) || g.def.turn_bank.is_some()) || frames <= 0.0 {
         return Vec::new();
     }
     g.particles[elements]
@@ -5572,6 +5717,7 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         if position_updater {
             p.pos += p.vel * frames;
         }
+        velocity_tracks::apply(&g.tracks.velocity, g.vel_basis, p);
         // sec3 0x2F follows the sec3 0x02 position step, so the new direction moves the element
         // from the next update.
         if g.def.velocity_rotation_updater {
@@ -5619,6 +5765,8 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         p.scale += p.scale_vel * frames;
         p.scale_z += p.scale_z_vel * frames;
         p.rotation += p.spin * frames;
+        g.tracks.rate.advance(p, frames);
+        g.tracks.day_turn.advance(p, g.day_fraction, frames);
         let progress = (p.age_frames / p.life_frames).clamp(0.0, 1.0);
         for (axis, track) in g.tracks.rotation.iter().enumerate() {
             if let Some(track) = track {
@@ -5670,7 +5818,10 @@ fn update_elements(g: &mut LiveGenerator, elements: std::ops::Range<usize>, fram
         relight(p, g.environment_light);
     }
     roll_by_order_key(g, elements.clone());
-    store_motion(g, elements.start, positions_before);
+    turn_bank::advance(g, elements.start, &positions_before, frames);
+    if is_movement_billboard(g) {
+        store_motion(g, elements.start, positions_before);
+    }
 }
 
 // sec3 0x59 replaces the Z rotation from the ordering key. The key reads the camera of the last
@@ -5768,7 +5919,7 @@ fn advance_generator_clocked(g: &mut LiveGenerator, frames: f32, element_frames:
     // sweep it before it ever renders.
     let pre_emit_len = g.particles.len();
 
-    velocity_tracks::apply(g, pre_age);
+    generator_tracks::apply(g, pre_age);
 
     // An ordinary item clock samples its own rate track in `advance_ordinary_emission`.
     if matches!(g.emission, EmissionClock::Legacy) {
@@ -6003,9 +6154,11 @@ fn is_batched_sheet(def: &ParticleGeneratorDef) -> bool {
 // scalar (1.0 by default) on the unbatched arm only.
 const WEATHER_COUNT_SCALE: f32 = 0.3;
 
-// An unscaled burst emits ppe + 1 (Unverified outside weat/: count the elements of one burst), so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
-// particle every period. Under weat/ the inclusive loop runs to trunc(ppe * 0.3), so a burst emits
-// that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
+// An unscaled burst emits ppe + 1, so a ppe=0 def (hit2's g020/g022 spark emitters) fires one
+// particle every period. Identified binary: a burst has count + 1 elements once a rate track sets the
+// count field (docs/charts/effects-generator-emission-and-blend.md); unverified for the header count of a
+// generator with no track outside weat/ (count the elements of one burst). Under weat/ the inclusive
+// loop runs to trunc(ppe * 0.3), so a burst emits that plus one (docs/particle-weather-sheet-population-observations-20261129.json). A batched
 // sheet emits one element per period (FFXiMain.dll 30261102_0 Idle VA 0x1004A6BE), which draws
 // the population itself.
 fn emission_count(g: &LiveGenerator) -> u32 {
@@ -6384,6 +6537,9 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
     if let Some(term) = g.environment_light.filter(|_| g.def.environment_lit) {
         rgb = environment_lit(rgb, term);
     }
+    if let Some(term) = g.actor_light.filter(|_| g.def.actor_lit) {
+        rgb = environment_lit(rgb, term);
+    }
     // sec2 0x19 ColorTransformSetup + 0x1A ColorTransformVariance (handler 0x10051e4f): the
     // per-element transform is the base plus a signed symmetric integer draw in (-|v|, |v|)
     // (helper 0x1006bf40) on the R, G and B words only; the alpha word takes no draw.
@@ -6462,6 +6618,8 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         spin,
         rel_vel: rel_vel * g.vel_basis,
         motion: None,
+        bank: Default::default(),
+        occlusion_alpha: None,
         osc,
         id,
         child_gens: Vec::new(),
@@ -6886,6 +7044,8 @@ struct ParticleDraw {
     factor_alpha: f32,
     // The time-of-day alpha sample times the weather weight. See `drawn_alpha`.
     fade: f32,
+    // What the hidden share of the element leaves of its alpha.
+    unhidden: f32,
     world: Vec3,
     // The actor fit of the particle's attach frame, which multiplies the drawn mesh.
     model_fit: Vec3,
@@ -7064,6 +7224,7 @@ fn particle_draw(g: &LiveGenerator, p: &Particle, clock: &CelestialClock) -> Par
         factor_rgb: rgb,
         factor_alpha,
         fade: tod_alpha * g.alpha_scale,
+        unhidden: p.occlusion_alpha.unwrap_or(1.0),
         world,
     }
 }
@@ -7254,6 +7415,9 @@ struct ParticleKey {
     factor_rgb: [i32; 3],
     factor_alpha: i32,
     rotation: [i32; 3],
+    // The turn of the frame that places the element: it moves an element at the frame's centre
+    // that `world` does not.
+    frame: [i32; 4],
     // A movement billboard's direction: an element that stops turns without moving.
     heading: Option<[i32; 3]>,
     // A batched element's age: its sub-particles move with it while the element stays put.
@@ -7261,6 +7425,8 @@ struct ParticleKey {
     // The element's own UV-translate: it scrolls per element, so it keys per element.
     uv: [i32; 2],
     weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
+    // The highlight angles and colour that a life track gives the element.
+    specular: Option<([i32; 3], [u8; 4])>,
     // The lights an attach frame turned: they move with the camera and with that frame.
     attach_light: Option<[i32; 15]>,
 }
@@ -7272,7 +7438,8 @@ fn quantized(v: f32, quantum: f32) -> i32 {
 // sec3 0x2E DrawDistanceUpdater's per-frame alpha multiplier from camera-to-particle distance;
 // 1.0 for a generator that carries no updater (research/xim ParticleUpdaters.kt
 // DrawDistanceUpdater — the multiplier lands on the element's colour alpha).
-/// The sec3 0x2E and 0x48 fades of one element at `world_pos`. The reference distance is the
+/// The sec3 0x2E and 0x48 fades of one element at `world_pos`, times its sec3 0x53 factor. The
+/// reference distance is the
 /// camera distance plus the linked resource's bounding radius after the element's drawn scale
 /// (docs/port-water-draw-observations-20261129.json, observations.distance_fade;
 /// docs/actor-prop-lantern-paired-observations-implement-1462-w27-20261222.json).
@@ -7289,10 +7456,11 @@ fn draw_distance_alpha(
         }
         _ => 1.0,
     };
-    fade * g
-        .def
-        .draw_distance_band
-        .map_or(1.0, |band| band.alpha(distance))
+    draw.unhidden
+        * fade
+        * g.def
+            .draw_distance_band
+            .map_or(1.0, |band| band.alpha(distance))
 }
 
 /// The sec3 0x2E kill flag: each element beyond `far` has its life run out, so the next update
@@ -7367,11 +7535,13 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     factor_rgb: draw.factor_rgb.to_array().map(color),
                     factor_alpha: color(drawn_alpha(&draw, m)),
                     rotation: p.rotation.to_array().map(spatial),
+                    frame: particle_frame(g, p).rotation.to_array().map(spatial),
                     heading: p
                         .motion
                         .map(|m| m.normalize_or_zero().to_array().map(spatial)),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
                     uv: p.uv.to_array().map(spatial),
+                    specular: specular::key(g, p),
                     attach_light: attach_light::turned(g, p, &clock.element_light)
                         .map(|light| light.key()),
                 }
@@ -7756,16 +7926,16 @@ fn element_orient(
 }
 
 fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh: &mut Mesh) {
-    rebuild_mesh_shifted(g, cam, clock, Vec2::ZERO, mesh);
+    rebuild_mesh_shifted(g, cam, clock, |_| Vec2::ZERO, mesh);
 }
 
-/// [`rebuild_mesh`] with every template vertex moved by `shift` in the element's local x and y,
-/// before the element's scale and orientation. Only the distortion-model mesh shifts its mesh.
+/// [`rebuild_mesh`] with the template vertices of each element moved by its `shift` in its local x
+/// and y, before its scale and orientation. Only the distortion-model mesh shifts its mesh.
 fn rebuild_mesh_shifted(
     g: &LiveGenerator,
     cam: CameraView,
     clock: &CelestialClock,
-    shift: Vec2,
+    shift: impl Fn(&Particle) -> Vec2,
     mesh: &mut Mesh,
 ) {
     let verts_per = g.template.positions.len();
@@ -7782,6 +7952,7 @@ fn rebuild_mesh_shifted(
         .map(|_| Vec::with_capacity(n * verts_per));
     // The specular layer reads the vertex normal in the element's mesh frame.
     let mut normals = is_specular_element(&g.def).then(|| Vec::with_capacity(n * verts_per));
+    let mut highlights = specular::TrackedVertices::default();
     let axial = is_axial_camera_billboard(g);
     // A local-frame generator aims at the eye seen from that frame.
     let eye = if g.actor_local {
@@ -7850,7 +8021,7 @@ fn rebuild_mesh_shifted(
                     }
                     None => (*tp, tpl.normals.get(i).copied()),
                 };
-                let mut oriented = orient_map.element(tp + shift.extend(0.0), element_scale);
+                let mut oriented = orient_map.element(tp + shift(p).extend(0.0), element_scale);
                 if let Some(footprint) = &g.footprint {
                     if let Some(squares) = squares.as_mut() {
                         squares.push(footprint.square(&g.entity_world, oriented).to_array());
@@ -7900,6 +8071,7 @@ fn rebuild_mesh_shifted(
                 }
             }
         }
+        highlights.fill(g, p, positions.len());
     }
 
     if positions.is_empty() {
@@ -7919,6 +8091,7 @@ fn rebuild_mesh_shifted(
         squares.resize(positions.len(), [0.0; 2]);
         mesh.insert_attribute(Mesh::ATTRIBUTE_UV_1, squares);
     }
+    highlights.insert(mesh, positions.len());
 
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
@@ -8402,6 +8575,9 @@ mod tests {
     // Tests use Duration directly; non-test code does not import it at the file root.
     use std::time::Duration;
 
+    mod actor_light;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod attach_frames;
     mod attach_light;
     mod batched_orientation;
     mod birth_frame;
@@ -8412,12 +8588,15 @@ mod tests {
     mod child_links;
     mod cleanup_capture;
     mod clock_emission_rate;
+    mod day_turn;
     #[cfg(not(target_arch = "wasm32"))]
     mod distortion_ring;
+    mod distortion_strength;
     mod element_draw_order;
     #[cfg(not(target_arch = "wasm32"))]
     mod expiry_cleanup;
     mod generator_hand_off;
+    mod generator_tracks;
     #[cfg(not(target_arch = "wasm32"))]
     mod ground_snap;
     #[cfg(not(target_arch = "wasm32"))]
@@ -8425,6 +8604,9 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod keyframe_scope;
     mod mesh_entries;
+    mod occlusion;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod order_scale;
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
@@ -8437,6 +8619,7 @@ mod tests {
     mod position_track;
     #[cfg(not(target_arch = "wasm32"))]
     mod projected_ground;
+    mod rate_tracks;
     mod relit_colour;
     #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
@@ -8451,12 +8634,17 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod specular_element;
     mod surf_draw_order;
+    mod turn_bank;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod two_point_frame;
     #[cfg(not(target_arch = "wasm32"))]
     mod unattached_frame;
     mod velocity_tracks;
     mod view_basis_depth;
     mod voyage_frame;
     mod wall_wash_capture;
+    #[cfg(not(target_arch = "wasm32"))]
+    mod weapon_trace;
     mod weighted_colour;
     #[cfg(not(target_arch = "wasm32"))]
     mod weighted_mesh_scope;
@@ -8524,6 +8712,7 @@ mod tests {
             continuous: false,
             auto_run: false,
             batched: false,
+            elements_follow: false,
             attach_type: ffxi_dat::particle_gen::AttachType::SourceActor,
             tod_color_tracks: [None; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
             tod_color_driven: [false; ffxi_dat::particle_gen::TOD_COLOR_CHANNELS],
@@ -8588,6 +8777,12 @@ mod tests {
             uv_scroll: [0.0, 0.0],
             uv_tracks: [None; 2],
             uv_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 2],
+            rate_tracks: Default::default(),
+            day_turn_tracks: Default::default(),
+            haze_offset_track: None,
+            turn_bank: None,
+            occlusion_box: None,
+            attach_offsets: Default::default(),
             accel: None,
             rotation_accel: None,
             scale_accel: None,
@@ -8597,8 +8792,7 @@ mod tests {
             emission_rate_track: None,
             clock_emission_rate_track: None,
             clock_emission_rate_curve: ffxi_dat::particle_gen::KeyFrameCurve::Linear,
-            velocity_tracks: [None; 3],
-            velocity_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
+            generator_tracks: Default::default(),
             foot_mark: false,
             oscillation: false,
             parent_position_copy: false,
@@ -8629,7 +8823,7 @@ mod tests {
             ground_blend_word: None,
             fixed_blend_alpha: None,
             chunk_rank: 0,
-            specular_rot_y_track: None,
+            specular_tracks: Default::default(),
             rumble_track: None,
             rumble_scale: None,
             rumble_falloff: None,
@@ -8651,6 +8845,7 @@ mod tests {
             haze_offset: None,
             ring: None,
             environment_lit: false,
+            actor_lit: false,
             environment_relit: false,
             parent_rotate: false,
             parent_color: false,
@@ -8673,8 +8868,6 @@ mod tests {
             child_emit_basic: false,
             child_emit_full: false,
             child_emit_billboard: false,
-            specular_rot_z_track: None,
-            specular_color_a_track: None,
             parent_rotate_add: false,
             parent_scale_add: false,
             parent_life: false,
@@ -8683,9 +8876,7 @@ mod tests {
             parent_tex_coord: false,
             point_list_position: None,
             point_list_updater: false,
-            velocity_y_track: None,
-            specular_rot_x_track: None,
-            specular_color_g_track: None,
+            velocity_tracks: [None; 3],
         }
     }
 
@@ -8859,6 +9050,9 @@ mod tests {
             emit_culled: false,
             awaits_camera_test: false,
             environment_light: None,
+            actor_light: None,
+            last_share: None,
+            at_actor_feet: false,
             ground: None,
             day_fraction: 0.0,
             weather_container: false,
@@ -10961,6 +11155,8 @@ mod tests {
                 spin: Vec3::ZERO,
                 rel_vel: Vec3::ZERO,
                 motion: None,
+                bank: Default::default(),
+                occlusion_alpha: None,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -12258,6 +12454,8 @@ mod tests {
             spin: Vec3::ZERO,
             rel_vel: Vec3::ZERO,
             motion: None,
+            bank: Default::default(),
+            occlusion_alpha: None,
             color_transform: None,
             unlit_rgb: None,
             copied_alpha: None,
@@ -12428,6 +12626,8 @@ mod tests {
                 spin: Vec3::ZERO,
                 rel_vel: Vec3::ZERO,
                 motion: None,
+                bank: Default::default(),
+                occlusion_alpha: None,
                 osc: None,
                 id: 0,
                 child_gens: Vec::new(),
@@ -13720,6 +13920,8 @@ mod tests {
             spin: Vec3::ZERO,
             rel_vel: Vec3::ZERO,
             motion: None,
+            bank: Default::default(),
+            occlusion_alpha: None,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -15935,6 +16137,8 @@ mod tests {
             spin: Vec3::ZERO,
             rel_vel: Vec3::ZERO,
             motion: None,
+            bank: Default::default(),
+            occlusion_alpha: None,
             osc: None,
             id: 0,
             child_gens: Vec::new(),
@@ -20033,16 +20237,16 @@ mod tests {
     }
 
     // A mode the record leaves open keeps the single-point placement its legacy attach type
-    // gave it: here mode 18 (bit 16 plus type 2) still lands on the target's ring entry
+    // gave it: here mode 22 (bit 16 plus type 6) still lands on the target's ring entry
     // nearest the caster, unturned.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn modes_outside_the_record_keep_the_legacy_single_point_placement() {
-        const LEGACY_TWO_POINT_MODE: u8 = 18;
+        const LEGACY_TWO_POINT_MODE: u8 = 22;
         let skeleton = synthetic_skeleton();
         let mut d = synthetic_attached_def();
         d.attach_mode = LEGACY_TWO_POINT_MODE;
-        d.attach_type = ffxi_dat::particle_gen::AttachType::TargetActor;
+        d.attach_type = ffxi_dat::particle_gen::AttachType::TargetToSourceBasis;
         d.attach_eid = 0;
         d.attach_target_reference = SYNTHETIC_CHEST_REFERENCE as u8;
         let mut scene = two_posed_actors(&skeleton);
@@ -20473,8 +20677,15 @@ mod tests {
         let mut images = Assets::<Image>::default();
         let mut mats = Assets::<FfxiParticleMaterial>::default();
 
-        let factories =
-            resolve_child_factories(&parent, &assets, None, NO_LOCAL_DIR, &mut images, &mut mats);
+        let factories = resolve_child_factories(
+            &parent,
+            &assets,
+            None,
+            NO_LOCAL_DIR,
+            None,
+            &mut images,
+            &mut mats,
+        );
         assert!(
             factories.is_empty(),
             "an unresolved envelope drops the child"
@@ -20491,8 +20702,15 @@ mod tests {
                 points: vec![(0.0, HELD), (1.0, HELD)],
             },
         );
-        let factories =
-            resolve_child_factories(&parent, &assets, None, NO_LOCAL_DIR, &mut images, &mut mats);
+        let factories = resolve_child_factories(
+            &parent,
+            &assets,
+            None,
+            NO_LOCAL_DIR,
+            None,
+            &mut images,
+            &mut mats,
+        );
         let [ChildFactory {
             payload: ChildPayload::Rumble { envelope, .. },
             ..
@@ -20720,6 +20938,7 @@ mod tests {
                 far: 30.0,
                 vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
                 release_frames: 0.0,
+                keep_audible: false,
             },
             children: Vec::new(),
         });
@@ -20760,6 +20979,7 @@ mod tests {
                 far: 30.0,
                 vertical_weight: crate::audio::UNATTACHED_VERTICAL_WEIGHT,
                 release_frames: 0.0,
+                keep_audible: false,
             },
             children: Vec::new(),
         });

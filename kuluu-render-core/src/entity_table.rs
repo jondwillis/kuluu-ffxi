@@ -703,21 +703,23 @@ mod tests {
     }
 
     #[test]
-    fn a_status_seven_actor_is_drawn_only_while_an_event_shows_it() {
-        let npc = Entity {
-            kind: kuluu_snapshot::EntityKind::Npc,
-            status: status_type::STATUS_7,
-            ..ent(1, 0.0)
-        };
-        let mut t = EntityTable::default();
-        t.upsert(&npc);
-        assert!(t.get(1).unwrap().is_invisible());
+    fn a_status_four_five_or_seven_actor_is_drawn_only_while_an_event_shows_it() {
+        for &status in status_type::HIDDEN_UNLESS_SHOWN {
+            let npc = Entity {
+                kind: kuluu_snapshot::EntityKind::Npc,
+                status,
+                ..ent(1, 0.0)
+            };
+            let mut t = EntityTable::default();
+            t.upsert(&npc);
+            assert!(t.get(1).unwrap().is_invisible(), "status {status}");
 
-        t.set_cutscene_shown(1, true);
-        assert!(!t.get(1).unwrap().is_invisible());
+            t.set_cutscene_shown(1, true);
+            assert!(!t.get(1).unwrap().is_invisible(), "status {status}");
 
-        t.clear_cutscene_shown();
-        assert!(t.get(1).unwrap().is_invisible(), "the event end hides it");
+            t.clear_cutscene_shown();
+            assert!(t.get(1).unwrap().is_invisible(), "the event end hides it");
+        }
     }
 
     #[test]

@@ -1,12 +1,13 @@
 use super::*;
 
+use crate::view_native::client_options::ClientOptions;
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 
 use kuluu_render::audio::{SfxEvent, SystemSfxTable};
 use kuluu_render::hud::dialog::{DialogChoiceActivated, DialogPresentationSet};
 use kuluu_render::hud::event_item_help::{row_item, EventItemHelpPage};
-use kuluu_render::hud::map_screen::ChangeMapCatalog;
 use kuluu_render::mog_house_exit_hold::{release_mog_house_exit_hold, MogHouseExitHold};
+use kuluu_render::mog_layout_view::LayoutControl;
 use kuluu_render::zone_doors::MogHouseExitChosen;
 
 use super::inventory_menu::is_card_page_key;
@@ -324,8 +325,9 @@ pub(crate) fn dialog_input_system(
     layout_view: Option<Res<kuluu_render::mog_layout_view::MogLayoutView>>,
     mut cues: DialogCues,
     exit_hold: Option<Res<MogHouseExitHold>>,
-    change_map: Option<Res<ChangeMapCatalog>>,
+    mut area_window: area_picker::AreaWindow,
     mut help_page: Option<ResMut<EventItemHelpPage>>,
+    options: Option<Res<ClientOptions>>,
 ) {
     // The door menu stays drawn into the exit fade and takes no input, so one
     // confirm sends one exit request.
@@ -369,11 +371,7 @@ pub(crate) fn dialog_input_system(
         }
         let on_item_row = choice_list(scene_state.snapshot.dialog.as_ref())
             .is_some_and(|dialog| row_item(dialog, cursor.cursor as usize).is_some());
-        if on_item_row
-            && !ev.repeat
-            && !ctrl_or_alt_held(events.held.as_deref())
-            && is_card_page_key(ev, &bindings)
-        {
+        if on_item_row && is_card_page_key(ev, events.held.as_deref(), &bindings) {
             if let Some(page) = help_page.as_deref_mut() {
                 page.request_turn();
             }
@@ -381,6 +379,7 @@ pub(crate) fn dialog_input_system(
         }
         if let Some(layout) = layout.as_deref_mut() {
             let view = layout_view.as_deref().copied().unwrap_or_default();
+            let before = layout_spot(layout);
             if layout_placing_key(
                 &ev.logical_key,
                 ctrl_or_alt_held(events.held.as_deref()),
@@ -388,23 +387,75 @@ pub(crate) fn dialog_input_system(
                 &scene_state,
                 layout,
                 view,
+                options
+                    .as_deref()
+                    .map_or_else(Default::default, ClientOptions::layout_control),
                 &cmd_tx.0,
             ) {
+                if let Some(cue) = layout_cue(
+                    &scene_state,
+                    before != layout_spot(layout),
+                    bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
+                    layout.target().is_some(),
+                ) {
+                    cues.play(cue);
+                }
                 continue;
             }
         }
-        if area_picker::area_picker_key(
-            &ev.logical_key,
+        if is_window_key(&bindings, ev, events.held.as_deref())
+            && mannequin_window_key(scene_state.snapshot.dialog.as_ref())
+        {
+            if !ev.repeat {
+                let cursor = cursor.cursor;
+                let _ = cmd_tx
+                    .0
+                    .try_send(AgentCommand::SwitchMannequinPane { cursor });
+                cues.play(|t| t.ui_window_switch);
+            }
+            continue;
+        }
+        match area_picker::area_picker_key(
+            ev,
+            events.held.as_deref(),
             &bindings,
             cursor,
             &scene_state.snapshot,
-            change_map.as_deref(),
+            &mut area_window,
             &cmd_tx.0,
         ) {
-            continue;
+            area_picker::AreaKey::Ignored => {}
+            area_picker::AreaKey::Used => continue,
+            area_picker::AreaKey::Switched => {
+                cues.play(|t| t.ui_window_switch);
+                continue;
+            }
+            area_picker::AreaKey::Moved => {
+                cues.play(|t| t.ui_menu_move);
+                continue;
+            }
+            area_picker::AreaKey::Confirmed => {
+                cues.play(|t| t.ui_menu_confirm);
+                continue;
+            }
+            area_picker::AreaKey::Cancelled => {
+                cues.play(|t| t.ui_menu_cancel);
+                continue;
+            }
         }
         let row_before = cursor.cursor;
-        let list = choice_list(scene_state.snapshot.dialog.as_ref()).cloned();
+        let filter_row_before = cursor.list.filter_cursor;
+        let list = sounding_rows(scene_state.snapshot.dialog.as_ref()).cloned();
+        let answer = event_answer_cue(
+            scene_state.snapshot.dialog.as_ref(),
+            bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
+            bindings.matches_logical(Action::NavCancel, &ev.logical_key),
+        );
+        let listing = scene_state
+            .snapshot
+            .dialog
+            .as_ref()
+            .is_some_and(|dialog| dialog.concierge_list && !dialog.text_entry);
         let next = handle_dialog_key(
             &ev.logical_key,
             &bindings,
@@ -413,6 +464,18 @@ pub(crate) fn dialog_input_system(
             &cmd_tx.0,
             moogle_storage.as_deref_mut().unwrap_or(&mut unowned),
         );
+        if let Some(cue) = answer {
+            cues.play(cue);
+        }
+        if listing {
+            if let Some(cue) = list_window_cue(
+                cursor.cursor != row_before || cursor.list.filter_cursor != filter_row_before,
+                bindings.matches_logical(Action::NavConfirm, &ev.logical_key),
+                bindings.matches_logical(Action::NavCancel, &ev.logical_key),
+            ) {
+                cues.play(cue);
+            }
+        }
         if let Some(list) = &list {
             if cursor.cursor != row_before {
                 cues.play(|t| t.ui_menu_move);
@@ -473,6 +536,7 @@ fn layout_placing_key(
     scene_state: &SceneState,
     layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
     view: kuluu_render::mog_layout_view::MogLayoutView,
+    control: LayoutControl,
     cmd_tx: &Sender<AgentCommand>,
 ) -> bool {
     let level = scene_state
@@ -498,7 +562,7 @@ fn layout_placing_key(
             let (east, north) = view.mode.screen_arrow(columns, rows);
             layout.step_object(east, north);
         } else if !ctrl_or_alt {
-            let (east, north) = view.placement_arrow(columns, rows);
+            let (east, north) = view.placement_arrow(control, columns, rows);
             layout.step(east, north);
         }
         return true;
@@ -586,16 +650,140 @@ impl DialogCues<'_> {
 
     /// The row `choice` of `dialog` was confirmed.
     fn confirmed(&mut self, dialog: Option<&kuluu_snapshot::DialogState>, choice: u32) {
-        if choice_list(dialog).is_none() {
+        let Some(rows) = sounding_rows(dialog) else {
             return;
+        };
+        if refuses_held_item(rows, choice) || refuses_floor_change(rows, choice) {
+            self.play(|table| table.ui_menu_confirm);
         }
-        self.play(|t| t.ui_menu_confirm);
+        self.play(row_confirm_cue(rows, choice));
         if dialog.is_some_and(|d| leaves_through_mog_house_door(d, choice)) {
             if let Some(exits) = self.exits.as_deref_mut() {
                 exits.write(MogHouseExitChosen);
             }
         }
     }
+}
+
+type CuePick = fn(&SystemSfxTable) -> Option<u32>;
+
+/// The cue of a key that answers an event frame, apart from the row cues of a choice list.
+///
+/// A confirm turns a message page that waits for a key; a timed page turns by itself and is
+/// silent. A cancel sounds while the event allows it. While the event refuses it, a choice list
+/// plays the error cue and a message page is silent
+/// (docs/charts/audio-system-sound-triggers.md).
+fn event_answer_cue(
+    dialog: Option<&kuluu_snapshot::DialogState>,
+    confirm: bool,
+    cancel: bool,
+) -> Option<CuePick> {
+    let dialog = dialog.filter(|d| !d.text_entry && !d.concierge_list && !silent_grid(d))?;
+    let rows = !dialog.choices.is_empty();
+    if confirm {
+        let waits =
+            !rows && dialog.auto_advance.is_none() && dialog.mog_house_menu_level().is_none();
+        return waits.then_some(|table| table.event_page);
+    }
+    if !cancel {
+        return None;
+    }
+    if dialog.cancel_armed {
+        return Some(|table| table.ui_menu_cancel);
+    }
+    rows.then_some(|table| table.ui_menu_error)
+}
+
+/// The cue of a key in an event's list window or its filter box. A confirm sounds on the header
+/// row too, and a cancel while the event refuses it
+/// (docs/charts/ui-menus-window-key-panes.md, "Filter box of an event list").
+fn list_window_cue(moved: bool, confirm: bool, cancel: bool) -> Option<CuePick> {
+    if confirm {
+        Some(|table| table.ui_menu_confirm)
+    } else if cancel {
+        Some(|table| table.ui_menu_cancel)
+    } else {
+        moved.then_some(|table| table.ui_menu_move)
+    }
+}
+
+/// What a placement arrow moves: the footprint's cell or the wall slot.
+fn layout_spot(
+    layout: &kuluu_render::mog_layout::MogLayoutCursor,
+) -> (Option<kuluu_render::mog_layout::Footprint>, Option<u8>) {
+    (layout.footprint, layout.wall.as_ref().map(|wall| wall.slot))
+}
+
+/// The cue of a key that the Layout grid or the view with no menu took. `fits` tells whether
+/// Enter had a free cell. The view sounds for each arrow, also when the cursor finds no other
+/// furnishing (docs/charts/audio-system-sound-triggers.md).
+fn layout_cue(scene_state: &SceneState, moved: bool, confirm: bool, fits: bool) -> Option<CuePick> {
+    let level = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .and_then(|dialog| dialog.mog_house_menu_level());
+    match level {
+        Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing) => {}
+        Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlace) => {
+            return Some(if confirm {
+                |table| table.ui_menu_confirm
+            } else {
+                |table| table.ui_menu_move
+            });
+        }
+        _ => return None,
+    }
+    if confirm {
+        return Some(if fits {
+            |table| table.layout_place
+        } else {
+            |table| table.ui_menu_error
+        });
+    }
+    moved.then_some(|table| table.layout_step)
+}
+
+/// Whether the window key moves the keys to the other pane of a mannequin's Equip window. It does
+/// nothing in the list of one slot and while an item waits
+/// (docs/charts/mog-house-mannequin-equip.md, "The two orders").
+fn mannequin_window_key(dialog: Option<&kuluu_snapshot::DialogState>) -> bool {
+    use kuluu_snapshot::MogHouseMenuLevel::{MannequinEquip, MannequinList};
+    matches!(
+        dialog.and_then(|dialog| dialog.mog_house_menu_level()),
+        Some(MannequinEquip | MannequinList)
+    )
+}
+
+/// Whether `choice` is a slot that does not take the item waiting for it. The confirm cue plays
+/// before the error cue then.
+fn refuses_held_item(dialog: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    dialog.mog_house_menu_level() == Some(kuluu_snapshot::MogHouseMenuLevel::MannequinPlace)
+        && dialog.refuses_choice(choice as usize)
+}
+
+/// Whether `choice` is the dim "Change floors." of the Mog House door. The confirm cue plays
+/// before the error cue then (docs/charts/slash-commands-mog-house-words.md, "The exit list").
+fn refuses_floor_change(dialog: &kuluu_snapshot::DialogState, choice: u32) -> bool {
+    use kuluu_session::local_menu::{CHANGE_FLOORS_ROW, MH_DOOR_NAME};
+    let row = choice as usize;
+    dialog.npc_name.as_deref() == Some(MH_DOOR_NAME)
+        && dialog
+            .choices
+            .get(row)
+            .is_some_and(|label| label == CHANGE_FLOORS_ROW)
+        && dialog.choice_unavailable(row)
+}
+
+/// Whether `dialog` draws a grid that cues none of its keys. The job grid and
+/// the mannequin's slot grid cue them as a row list does.
+fn silent_grid(dialog: &kuluu_snapshot::DialogState) -> bool {
+    use kuluu_snapshot::MogHouseMenuLevel::{JobGrid, MannequinEquip, MannequinPlace};
+    dialog.grid.is_some()
+        && !matches!(
+            dialog.mog_house_menu_level(),
+            Some(JobGrid | MannequinEquip | MannequinPlace)
+        )
 }
 
 /// `dialog` when it draws a list of choice rows. The grid, text entry and
@@ -607,6 +795,46 @@ fn choice_list(
         .filter(|d| !d.text_entry && !d.concierge_list && d.grid.is_none() && !d.choices.is_empty())
 }
 
+/// `dialog` when its rows play the menu cues: a choice list, or a grid that is not [`silent_grid`].
+fn sounding_rows(
+    dialog: Option<&kuluu_snapshot::DialogState>,
+) -> Option<&kuluu_snapshot::DialogState> {
+    choice_list(dialog).or_else(|| dialog.filter(|d| d.grid.is_some() && !silent_grid(d)))
+}
+
+/// The cue of a confirm on row `choice`. A dim row of a Mog House menu plays the error cue. The
+/// job menus have a dim mark of their own: a job that is not unlocked and the locked Support Job.
+/// No changes of the Remodel list plays the cancel cue
+/// (docs/charts/slash-commands-mog-house-words.md).
+fn row_confirm_cue(dialog: &kuluu_snapshot::DialogState, choice: u32) -> CuePick {
+    use kuluu_snapshot::{MogHouseMenuLevel, JOB_RUN_DIM};
+    let row = choice as usize;
+    let keeps_style = dialog.mog_house_menu_level() == Some(MogHouseMenuLevel::RemodelStyles)
+        && dialog
+            .choices
+            .get(row)
+            .is_some_and(|label| label == kuluu_session::local_menu::NO_CHANGES_ROW);
+    if keeps_style {
+        return |table| table.ui_menu_cancel;
+    }
+    let dim = match dialog.mog_house_menu_level() {
+        Some(MogHouseMenuLevel::JobGrid) => dialog
+            .choices
+            .get(row)
+            .is_some_and(|cell| cell == kuluu_session::local_menu::LOCKED_JOB_CELL),
+        Some(MogHouseMenuLevel::JobType) => dialog
+            .choice_colors
+            .get(row)
+            .is_some_and(|runs| runs.iter().any(|run| run.code == JOB_RUN_DIM)),
+        _ => dialog.refuses_choice(row) || refuses_floor_change(dialog, choice),
+    };
+    if dim {
+        |table| table.ui_menu_error
+    } else {
+        |table| table.ui_menu_confirm
+    }
+}
+
 /// Whether `choice` leaves through the Mog House door to the entry town or to
 /// the other floor. Only an owner's list was observed, so a visitor's rows,
 /// which have no home row, do not count.
@@ -616,6 +844,7 @@ fn leaves_through_mog_house_door(dialog: &kuluu_snapshot::DialogState, choice: u
     dialog.npc_name.as_deref() == Some(MH_DOOR_NAME)
         && dialog.choices.iter().any(|c| c == HOME_ROW)
         && matches!(row, Some(HOME_ROW | CHANGE_FLOORS_ROW))
+        && !refuses_floor_change(dialog, choice)
 }
 
 /// Whether a key-repeat event is dropped before it reaches a choice frame.
@@ -767,8 +996,12 @@ mod plugin_tests {
     /// list and leaves the mode to its owner; the other rows do not.
     #[test]
     fn the_mog_menu_storage_row_requests_the_moogle_storage_list() {
-        for (row, requested) in [(0, true), (1, false)] {
+        for (row, held, requested) in [(0, false, true), (1, false, false), (0, true, false)] {
             let (mut app, _commands) = app(true);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .moogle_menu_held = held;
             app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
                 npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
                 prompt: Some(kuluu_snapshot::MOG_MENU_ROOT_PROMPT.into()),
@@ -786,7 +1019,7 @@ mod plugin_tests {
             assert_eq!(
                 app.world().resource::<MoogleStorageRequest>().0.is_some(),
                 requested,
-                "row {row}"
+                "row {row}, held {held}"
             );
         }
     }
@@ -1382,6 +1615,26 @@ mod plugin_tests {
         (dialog, listing)
     }
 
+    /// The cue of the window key belongs to `pane_switch_sound`, which does not run here.
+    #[test]
+    fn the_list_window_and_its_filter_box_cue_moves_confirms_and_cancels() {
+        let (dialog, _) = concierge_list(&[]);
+        let window = Key::Character("f".into());
+        let boxed = [
+            window,
+            Key::ArrowUp,
+            Key::ArrowDown,
+            Key::Enter,
+            Key::Enter,
+            Key::Escape,
+        ];
+        assert_eq!(
+            cues_of(dialog, &boxed),
+            [1, 1, 2, 2, 3],
+            "the box: wrap, wrap back, confirm; the list: header confirm, cancel"
+        );
+    }
+
     /// The pick answers with the row's list slot, which the script stores.
     #[test]
     fn a_list_window_pick_answers_with_the_list_slot() {
@@ -1632,11 +1885,108 @@ mod plugin_tests {
             .map(|row| leaves_through_mog_house_door(&owner, row))
             .collect();
         assert_eq!(leaves, [false, true, true, false]);
+        let mut locked = owner.clone();
+        locked.choice_colors = vec![Vec::new(); 3];
+        locked.choice_colors[2].push(kuluu_snapshot::ChoiceColorRun {
+            start: 0,
+            end: CHANGE_FLOORS_ROW.len() as u32,
+            code: kuluu_snapshot::CHOICE_RUN_UNAVAILABLE,
+        });
+        assert!(!leaves_through_mog_house_door(&locked, 2));
+        locked.default_choice = Some(2);
+        assert_eq!(cues_of(locked, &[Key::Enter]), [2, 4]);
         let visitor = door_list(&[STAY_ROW, LEAVE_ROW, CHANGE_FLOORS_ROW]);
         assert!((0..3).all(|row| !leaves_through_mog_house_door(&visitor, row)));
         let mut other = owner;
         other.npc_name = Some("Moogle".into());
         assert!(!leaves_through_mog_house_door(&other, 1));
+    }
+
+    #[test]
+    fn event_answers_cue_the_page_turn_and_the_cancel() {
+        let table = SystemSfxTable::reference_baseline();
+        let cue = |dialog: &DialogState, confirm: bool| {
+            event_answer_cue(Some(dialog), confirm, !confirm).and_then(|pick| pick(&table))
+        };
+        let page = DialogState {
+            prompt: Some("Welcome.".into()),
+            ..Default::default()
+        };
+        let armed = |dialog: &DialogState, cancel_armed| DialogState {
+            cancel_armed,
+            ..dialog.clone()
+        };
+        assert_eq!(cue(&page, true), Some(15));
+        let timed = DialogState {
+            auto_advance: Some(3),
+            ..page.clone()
+        };
+        assert_eq!(cue(&timed, true), None);
+        assert_eq!(cue(&armed(&page, true), false), Some(3));
+        assert_eq!(cue(&armed(&page, false), false), None);
+        let rows = door_list(&["a", "b"]);
+        assert_eq!(
+            cue(&rows, true),
+            None,
+            "the row list has its own confirm cue"
+        );
+        assert_eq!(cue(&armed(&rows, true), false), Some(3));
+        assert_eq!(cue(&armed(&rows, false), false), Some(4));
+    }
+
+    #[test]
+    fn job_menu_rows_cue_the_confirm_and_a_dim_row_the_error() {
+        use kuluu_snapshot::{ChoiceColorRun, MogHouseMenuLevel, JOB_RUN_DIM, MOG_MENU_NPC_ID};
+        let table = SystemSfxTable::reference_baseline();
+        let menu = |level: MogHouseMenuLevel, rows: [&str; 2]| DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(level.prompt().into()),
+            choices: rows.map(String::from).into(),
+            cancel_armed: true,
+            ..Default::default()
+        };
+        let mut grid = menu(MogHouseMenuLevel::JobGrid, ["Warrior L.75", "???"]);
+        grid.grid = Some(Default::default());
+        let mut chooser = menu(MogHouseMenuLevel::JobType, ["Main Job", "Support Job"]);
+        chooser.choice_colors = vec![
+            Vec::new(),
+            vec![ChoiceColorRun {
+                start: 0,
+                end: 11,
+                code: JOB_RUN_DIM,
+            }],
+        ];
+        for dialog in [grid, chooser] {
+            assert!(sounding_rows(Some(&dialog)).is_some());
+            let cues = [0, 1].map(|row| row_confirm_cue(&dialog, row)(&table));
+            assert_eq!(cues, [Some(2), Some(4)]);
+            let cancel = event_answer_cue(Some(&dialog), false, true);
+            assert_eq!(cancel.and_then(|pick| pick(&table)), Some(3));
+        }
+    }
+
+    #[test]
+    fn placement_cues_the_step_the_placing_and_the_refusal() {
+        use kuluu_snapshot::{MogHouseMenuLevel, MOG_MENU_NPC_ID};
+        let table = SystemSfxTable::reference_baseline();
+        let at = |level: MogHouseMenuLevel, moved, confirm, fits| {
+            let mut scene = SceneState::default();
+            scene.snapshot.dialog = Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                ..Default::default()
+            });
+            layout_cue(&scene, moved, confirm, fits).and_then(|pick| pick(&table))
+        };
+        let placing = MogHouseMenuLevel::LayoutPlacing;
+        assert_eq!(at(placing, true, false, true), Some(8058));
+        assert_eq!(at(placing, false, false, true), None);
+        assert_eq!(at(placing, false, true, true), Some(8060));
+        assert_eq!(at(placing, false, true, false), Some(4));
+        let view = MogHouseMenuLevel::LayoutPlace;
+        assert_eq!(at(view, false, false, false), Some(1));
+        assert_eq!(at(view, false, true, false), Some(2));
+        assert_eq!(at(MogHouseMenuLevel::LayoutList, true, true, true), None);
     }
 
     #[test]
@@ -1647,6 +1997,170 @@ mod plugin_tests {
         entry.text_entry = true;
         assert!(choice_list(Some(&entry)).is_none());
         assert!(choice_list(None).is_none());
+    }
+
+    /// The sounds of `keys` on `dialog`, in order.
+    fn cues_of(dialog: DialogState, keys: &[Key]) -> Vec<u32> {
+        let (mut app, _rx) = app(true);
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .add_message::<SfxEvent>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(dialog);
+        app.update();
+        app.update();
+        let mut heard = app.world().resource::<Messages<SfxEvent>>().get_cursor();
+        let mut sounds = Vec::new();
+        for key in keys {
+            press(&mut app, key.clone());
+            let messages = app.world().resource::<Messages<SfxEvent>>();
+            sounds.extend(heard.read(messages).map(|event| event.se_id));
+        }
+        sounds
+    }
+
+    fn mannequin_dialog(
+        level: kuluu_snapshot::MogHouseMenuLevel,
+        worn_main: Option<u16>,
+        cursor: u32,
+    ) -> DialogState {
+        use kuluu_snapshot::{
+            DialogGrid, DialogGridCell, MannequinFrame, MannequinRow, MannequinRowState,
+            MogHouseMenuLevel, MANNEQUIN_CELLS, MOG_MENU_NPC_ID,
+        };
+        let place = level == MogHouseMenuLevel::MannequinPlace;
+        let grid = place || level == MogHouseMenuLevel::MannequinEquip;
+        let mut worn = [None; 8];
+        worn[0] = worn_main;
+        let rows = [
+            (16806, MannequinRowState::Unavailable),
+            (17024, MannequinRowState::Free),
+        ];
+        let cells = MANNEQUIN_CELLS.iter().map(|(label, _)| label.to_string());
+        DialogState {
+            npc_id: MOG_MENU_NPC_ID,
+            prompt: Some(level.prompt().into()),
+            choices: if grid {
+                cells.chain(["Unequip All".to_string()]).collect()
+            } else {
+                vec!["Bronze Sword".into(), "Ash Club".into()]
+            },
+            grid: grid.then(|| DialogGrid {
+                cols: 4,
+                rows: 4,
+                cells: (0..16)
+                    .map(|cell| DialogGridCell {
+                        // The item that waits goes in Main or Sub.
+                        choice: (!place || cell < 2).then_some(cell),
+                        item_no: None,
+                        quantity: 0,
+                        sent: false,
+                    })
+                    .collect(),
+            }),
+            nums: MannequinFrame {
+                container: 1,
+                slot: 11,
+                item: 256,
+                focus: (level == MogHouseMenuLevel::MannequinPick).then_some(0),
+                held: place.then_some(1),
+                worn,
+                rows: rows
+                    .map(|(item, state)| MannequinRow { item, state })
+                    .to_vec(),
+            }
+            .to_nums(),
+            default_choice: Some(cursor),
+            cancel_armed: true,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn mannequin_confirms_sound_and_the_dim_rows_play_the_error_sound() {
+        use kuluu_snapshot::MogHouseMenuLevel::{MannequinEquip, MannequinPick};
+        let confirm = |dialog| cues_of(dialog, &[Key::Enter]);
+        assert_eq!(confirm(mannequin_dialog(MannequinEquip, None, 0)), [2]);
+        assert_eq!(
+            confirm(mannequin_dialog(MannequinEquip, None, 3)),
+            [4],
+            "a cell that is no mannequin slot"
+        );
+        assert_eq!(
+            confirm(mannequin_dialog(MannequinEquip, None, 16)),
+            [4],
+            "Unequip All with nothing worn"
+        );
+        assert_eq!(
+            confirm(mannequin_dialog(MannequinEquip, Some(17024), 16)),
+            [2]
+        );
+        assert_eq!(confirm(mannequin_dialog(MannequinPick, None, 0)), [4]);
+        assert_eq!(confirm(mannequin_dialog(MannequinPick, None, 1)), [2]);
+        assert_eq!(
+            cues_of(
+                mannequin_dialog(MannequinEquip, None, 0),
+                &[Key::ArrowRight, Key::Escape]
+            ),
+            [1, 3]
+        );
+    }
+
+    #[test]
+    fn no_changes_of_the_remodel_list_plays_the_cancel_cue_alone() {
+        let list = |cursor| DialogState {
+            npc_id: kuluu_snapshot::MOG_MENU_NPC_ID,
+            prompt: Some(
+                kuluu_snapshot::MogHouseMenuLevel::RemodelStyles
+                    .prompt()
+                    .into(),
+            ),
+            choices: vec![
+                kuluu_session::local_menu::NO_CHANGES_ROW.into(),
+                "Bastokan style".into(),
+            ],
+            default_choice: Some(cursor),
+            cancel_armed: true,
+            ..Default::default()
+        };
+        assert_eq!(cues_of(list(0), &[Key::Enter]), [3]);
+        assert_eq!(cues_of(list(1), &[Key::Enter]), [2]);
+        assert_eq!(cues_of(list(1), &[Key::Escape]), [3]);
+    }
+
+    #[test]
+    fn the_mannequin_window_key_sounds_on_the_two_panes_only() {
+        use kuluu_snapshot::MogHouseMenuLevel::{
+            MannequinEquip, MannequinList, MannequinPick, MannequinPlace,
+        };
+        let key = || Key::Character("f".into());
+        for (level, sounds) in [
+            (MannequinEquip, vec![13]),
+            (MannequinList, vec![13]),
+            (MannequinPick, vec![]),
+            (MannequinPlace, vec![]),
+        ] {
+            assert_eq!(
+                cues_of(mannequin_dialog(level, None, 0), &[key()]),
+                sounds,
+                "{level:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_held_item_steps_among_its_slots_and_a_refused_one_sounds_twice() {
+        use kuluu_snapshot::MogHouseMenuLevel::MannequinPlace;
+        let place = || mannequin_dialog(MannequinPlace, None, 0);
+        assert!(cues_of(place(), &[Key::ArrowDown, Key::ArrowUp]).is_empty());
+        assert_eq!(
+            cues_of(place(), &[Key::ArrowRight, Key::ArrowRight, Key::Enter]),
+            [1, 1, 2],
+            "it wraps from Sub to Main"
+        );
+        assert_eq!(
+            cues_of(mannequin_dialog(MannequinPlace, None, 4), &[Key::Enter]),
+            [2, 4]
+        );
+        assert_eq!(cues_of(place(), &[Key::Escape]), [3]);
     }
 
     #[test]
@@ -1681,6 +2195,7 @@ mod plugin_tests {
                 &scene,
                 &mut layout,
                 view,
+                LayoutControl::default(),
                 &cmd_tx,
             );
             assert!(taken);

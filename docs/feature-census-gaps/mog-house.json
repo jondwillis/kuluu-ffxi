@@ -603,6 +603,197 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "The Moogle speaks the Delivery Box and remaining Mog House lines",
+   "feature_id": "mog-house.the-moogle-speaks-the-delivery-box-and-r-585ad4",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.57",
+   "basis": "Static read of every call of the two message print functions: no client call has the numbers 47 to 49, 51 to 53, 55 to 57 or 60. No client ran.",
+   "reachability": "Only when the server names the number in s2c 0x053 or 0x009; LSB sends none. The text is the same; Kuluu starts no Moogle motion for such a line.",
+   "chart": "docs/charts/mog-house-moogle-lines.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "Whether the retail server names these messages in s2c 0x053"
+   ],
+   "evidence": "docs/charts/mog-house-moogle-lines.md",
+   "scorecard_rows": [
+    "mog-house: The Moogle speaks the /bank and /layout lines and the server lines 47, 53 and 57"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu",
+   "feature_id": "mog-house.gardening-a-safe-without-a-placed-flower-d9f4be",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.57",
+   "chart_kuluu": "same",
+   "reachability": "Own Mog House, Gardening or /garden, Mog Safe with no placed flowerpot.",
+   "chart": "docs/charts/mog-house-moogle-lines.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the reference. No client ran.",
+   "evidence": "docs/charts/mog-house-moogle-lines.md",
+   "scorecard_rows": [
+    "mog-house: Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin",
+   "feature_id": "mog-house.layout-the-moogle-refuses-an-eleventh-fl-370ade",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.3.59",
+   "chart_kuluu": "same",
+   "reachability": "Own Mog House with ten placed flowerpots or eight placed mannequins.",
+   "chart": "docs/charts/mog-house-moogle-lines.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the reference. Kuluu follows the read rule (not compiled yet). No client ran.",
+   "evidence": "docs/charts/mog-house-moogle-lines.md",
+   "scorecard_rows": [
+    "mog-house: Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin"
+   ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: a choice of the present main or support job plays the error sound and sends nothing",
+   "feature_id": "mog-house.change-jobs-a-choice-of-the-present-main-fb657f",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.31",
+   "chart": "docs/charts/packet-request-bytes.md#job-change-request",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the job grid (0x10146E90, 0x10146C50). Built, uncompiled: the grid refuses both present jobs in both lists, and a choice equal to the last one (kuluu-session/src/local_menu/job_grid.rs, session/job_choice.rs).",
+   "reachability": "Own Mog House or a Nomad Moogle; outbound tap and the error sound."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: c2s 0x100 leaves with the choice, in the datagram of the style lock release, and not after the effect",
+   "feature_id": "mog-house.change-jobs-c2s-0x100-leaves-with-the-ch-16e42d",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.6.31",
+   "chart": "docs/charts/packet-request-bytes.md#job-change-request",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static read of 0x101D5FF0, 0x101D6940 and 0x10057010, and the packet trace of docs/mog-house-job-change-effect-observations-20261214.json. Kuluu sends both at the confirm, in two datagrams.",
+   "reachability": "Own Mog House or a Nomad Moogle; outbound tap with times."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Change Jobs: the job change effect plays for a support job and at a Nomad Moogle",
+   "feature_id": "mog-house.change-jobs-the-job-change-effect-plays-e5f77c",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.31",
+   "chart": "docs/charts/packet-request-bytes.md#job-change-request",
+   "chart_game": "30261102_0",
+   "basis": "Static read of 0x101D4890, 0x101D68A0 and 0x100A0080: routine main of file 5038 for every choice that is sent. Kuluu played it for a main job in an own Mog House only. Built, uncompiled.",
+   "reachability": "Nomad Moogle in Mhaura (zone 249) and an own Mog House; frames during 5 s after the choice."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Moogle menu rows, house commands and storage windows are refused for 3 s after a job choice",
+   "feature_id": "mog-house.moogle-menu-rows-house-commands-and-stor-a5c580",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.35",
+   "chart": "docs/charts/packet-request-bytes.md#hold-after-a-job-choice",
+   "chart_game": "30261102_0",
+   "basis": "Static read of 0x10146E90, 0x10146860, 0x10146B60, 0x1007E490 to 0x1007E8D0, 0x101DC3E0 and 0x101DC540. The hold lasts more than 3 s and at most 4 s. Built, uncompiled (kuluu-session/src/session/moogle_hold.rs).",
+   "reachability": "Own Mog House or a Nomad Moogle; Escape to the menu and Enter within 3 s of a job choice, error sound."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin Equip grid and item list: dim cells, Unequip All with nothing worn, dim items, and the sound of each confirm",
+   "feature_id": "mog-house.mannequin-equip-grid-and-item-list-dim-c-cef066",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "chart": "docs/charts/mog-house-mannequin-equip.md#dim-rows-and-refused-confirms",
+   "chart_game": "30261102_0",
+   "basis": "Static read, and recorded reference frames of the dim Unequip All. Built, uncompiled: dim rows play 4 and open nothing, other rows play 2, the cursor 1 and cancel 3.",
+   "reachability": "Own Mog House with a placed mannequin and gear in Storage. Frames and sound log."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mannequin Equip: the item taken from the list first and then its slot",
+   "feature_id": "mog-house.mannequin-equip-the-item-taken-from-the-a5177a",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart": "docs/charts/mog-house-mannequin-equip.md#the-two-orders",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the grid and list handlers. Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Own Mog House with a placed mannequin and gear in Storage.",
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Remodel style list: sound of No changes",
+   "feature_id": "mog-house.remodel-style-list-sound-of-no-changes-db65f9",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart": "docs/charts/slash-commands-mog-house-words.md",
+   "chart_game": "30261102_0",
+   "basis": "Static read of 0x101D80F0: No changes plays 3 alone. The style list turns the generic confirm sound off (0x101F7EC0). Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Own Mog House with the second floor; sound log.",
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage windows: Left and Right to the other pane play sound 13",
+   "feature_id": "mog-house.storage-windows-left-and-right-to-the-ot-4491b7",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#storage-panes",
+   "chart_kuluu": "same",
+   "basis": "Static read of the storage list keys (0x101DCC60). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; a Mog Safe storage window with a sound log."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Storage window: a trigger or Ctrl with Left or Right pages the pane; both triggers or Alt open the next or previous container",
+   "feature_id": "mog-house.storage-window-a-trigger-or-ctrl-with-le-5ce67e",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.51",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branches implement-2d89-w338 and implement-2d89-w348, uncompiled and without a trial. Bare Left or Right carries the drawn row. The held step changes the container of the focused pane in the order 0, 1, 9, 2, 4 to 8, 10 to 16, without the container of the other pane. Check: build/implement-2d89/checks/g604_storage_panes.py.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Light of a furnishing in an Al Zahbi or Adoulin Mog House",
+   "feature_id": "mog-house.light-of-a-furnishing-in-an-al-zahbi-or-6bc161",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.33.7",
+   "confidence": "exists",
+   "basis": "Static read by implement-2d89-w349 of game 30261102_0; no client ran. A Mog House furnishing takes the light of the zone record and the lamp l_01, never the lamps of its floor. Files 314 (Al Zahbi) and 392 (Adoulin) have no l_01, so a furnishing takes no lamp there. Kuluu follows it, uncompiled. The recorded bed in a San d Oria house (kuluu-next-f6s0.24.3.3) agrees.",
+   "reachability": "Own Mog House entered from Aht Urhgan Whitegate (zone 50) or Western Adoulin (zone 256) with one placed Simple Bed, same camera and hour in both clients. Compare the median colour of the bed and of the floor beside it. Control: part C of check g391_layoutlimit.py in a San d Oria house, where the furnishing must stay as bright as before.",
+   "chart": "docs/charts/world-render-light-by-draw-class.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether a lamp left in slot 2, 3 or 4 also lights a furnishing"
+   ],
+   "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Menu: row of the cursor when the menu opens after a refused /garden",
+   "feature_id": "mog-house.mog-menu-row-of-the-cursor-when-the-menu-09ee4b",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "g381 2027-01-01 on stage 87: after the no-flowerpot line the reference menu stands on Delivery Box, a row used earlier in that visit, and Kuluu's on Gardening. One sample: whether the reference keeps the last row is not known."
   }
  ]
 }

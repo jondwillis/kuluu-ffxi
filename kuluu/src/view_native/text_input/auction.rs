@@ -1,4 +1,9 @@
+use super::window_cues::{auction_click_cue, auction_cue, WindowCues};
 use super::*;
+
+use crate::view_native::command_feedback::CommandFeedbackEmitted;
+use crate::view_native::command_surface::{error_message, CommandFeedback, MessageResource};
+use kuluu_render::audio_state::MenuCue;
 
 use kuluu_render::hud::auction::sort_memory::SortKey;
 use kuluu_render::hud::auction::{
@@ -21,6 +26,7 @@ impl Plugin for AuctionUiPlugin {
             .init_resource::<AuctionSellInventory>()
             .init_resource::<AuctionSyncCursor>()
             .add_message::<auction::AuctionRowActivated>()
+            .add_message::<CommandFeedbackEmitted>()
             .add_systems(
                 Update,
                 (
@@ -52,6 +58,8 @@ pub struct AuctionSyncCursor {
     /// Where the player stood when the screen opened; the range check
     /// measures from here, not from the counter.
     anchor: Option<kuluu_snapshot::Vec3>,
+    /// The screen was open at the last sync, so its close is reported once.
+    was_open: bool,
 }
 
 /// How far the player may walk from where the auction screen opened before
@@ -91,6 +99,8 @@ fn auction_input_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
+    mut cues: WindowCues,
+    mut feedback: MessageWriter<CommandFeedbackEmitted>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -104,14 +114,33 @@ fn auction_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        if let Some(next) = handle_auction_key(
+        if bindings.matches_logical(Action::NavConfirm, &ev.logical_key)
+            && refused_for_unanswered_bid(&screen, &scene_state.snapshot)
+        {
+            refuse_row(&mut feedback, &mut cues);
+            continue;
+        }
+        let before = screen.clone();
+        let ignored = busy_ignores(&scene_state.snapshot);
+        let next = handle_auction_key(
             &ev.logical_key,
             &bindings,
             &mut screen,
             &mut scene_state,
             &inv,
             &cmd_tx.0,
-        ) {
+        );
+        if !ignored {
+            cues.report(auction_cue(
+                &ev.logical_key,
+                &bindings,
+                &before,
+                &screen,
+                &inv,
+                &scene_state.snapshot,
+            ));
+        }
+        if let Some(next) = next {
             *mode = next;
         }
     }
@@ -125,10 +154,18 @@ fn auction_mouse_system(
     mut scene_state: ResMut<SceneState>,
     mut screen: ResMut<AuctionScreenState>,
     inv: Res<AuctionSellInventory>,
+    (mut cues, mut feedback): (WindowCues, MessageWriter<CommandFeedbackEmitted>),
 ) {
     for ev in activated.read() {
         if matches!(*mode, InputMode::Auction) {
-            if let Some(next) = auction_click(
+            let snapshot = &scene_state.snapshot;
+            if !busy_ignores(snapshot) {
+                auction::apply_hover(&mut screen, snapshot, inv.rows.len(), ev.region, ev.slot);
+                if !refused_for_unanswered_bid(&screen, snapshot) {
+                    cues.report(auction_click_cue(&screen, &inv, snapshot));
+                }
+            }
+            match auction_click(
                 ev.region,
                 ev.slot,
                 &mut screen,
@@ -136,11 +173,43 @@ fn auction_mouse_system(
                 &inv,
                 &cmd_tx.0,
             ) {
-                *mode = next;
+                Ok(Some(next)) => *mode = next,
+                Ok(None) => {}
+                Err(BidUnanswered) => refuse_row(&mut feedback, &mut cues),
             }
         }
     }
 }
+
+/// Whether Enter on the row under the cursor is refused because an own bid has
+/// no result yet: a row of the bid list or of Sales Status
+/// (docs/charts/chat-client-side-lines.md#auction-house-result-lines).
+fn refused_for_unanswered_bid(
+    screen: &AuctionScreenState,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> bool {
+    snap.auction.bid_unanswered
+        && match screen.screen {
+            AhScreen::Catalog {
+                cursor,
+                overlay: None,
+            } => auction::catalog_rows(screen, snap).get(cursor).is_some(),
+            AhScreen::SalesStatus { .. } => true,
+            _ => false,
+        }
+}
+
+fn refuse_row(feedback: &mut MessageWriter<CommandFeedbackEmitted>, cues: &mut WindowCues) {
+    feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+        MessageResource::Errors,
+        error_message::BID_UNANSWERED,
+    )));
+    cues.report([MenuCue::Refuse]);
+}
+
+/// A click that [`refused_for_unanswered_bid`] turned away.
+#[derive(Debug)]
+struct BidUnanswered;
 
 /// A screen left open across logout does not carry into the next session.
 fn reset_auction_screen(
@@ -155,6 +224,7 @@ fn reset_auction_screen(
     screen.forget_menu_rows();
     cursor.seen_generation = 0;
     cursor.anchor = None;
+    cursor.was_open = false;
 }
 
 /// Drive `InputMode` in lock-step with the AH counter:
@@ -163,6 +233,7 @@ fn reset_auction_screen(
 ///   only visible on the event stream);
 /// - zone change resets the session's auction state, closing the UI;
 /// - walking out of range closes the UI;
+/// - any close is reported to the session, which then prints a held bid line;
 /// - while the screen is open, a return to the world (chat closing) returns
 ///   to the screen instead;
 /// - a landed fee quote promotes Price Set to the fee confirm dialog.
@@ -173,6 +244,7 @@ pub fn auction_mode_sync_system(
     mut sync: ResMut<AuctionSyncCursor>,
     mut mode: ResMut<InputMode>,
     mut screen: ResMut<kuluu_render::hud::auction::AuctionScreenState>,
+    cmd_tx: Option<Res<CommandTx>>,
 ) {
     let total = events.pushed_total;
     let len = events.recent.len() as u64;
@@ -230,6 +302,12 @@ pub fn auction_mode_sync_system(
     } else if matches!(*mode, InputMode::World) {
         *mode = InputMode::Auction;
     }
+    if sync.was_open && !screen.active {
+        if let Some(cmd_tx) = cmd_tx.as_deref() {
+            send(&cmd_tx.0, &mut state, AgentCommand::AhWindowClosed);
+        }
+    }
+    sync.was_open = screen.active;
 
     let quote = state.snapshot.auction.fee_quote;
     if let Some(line) = promote_awaited_quote(&mut screen, quote.as_ref()) {
@@ -314,6 +392,14 @@ fn browse(
     );
 }
 
+/// Whether the open request takes the keys away. A bid that waits for its line takes none: the
+/// session refuses a second bid before its result
+/// (docs/charts/chat-client-side-lines.md#auction-house-result-lines). A download takes every
+/// key; the reference behaviour there is unverified.
+fn busy_ignores(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    snap.auction.busy == Some(kuluu_snapshot::AuctionBusy::Downloading)
+}
+
 /// Keyboard handling for the AH screens. Mode transitions in/out of
 /// `InputMode::Auction` are owned by [`auction_mode_sync_system`]; Esc at the
 /// root closes the UI client-side (retail keeps no server-side "closed"
@@ -328,10 +414,7 @@ fn handle_auction_key(
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
-    // Async op in flight: retail closes the panes and ignores input while the
-    // dot spinner runs.
-    // The retail behaviour is unverified here.
-    if scene_state.snapshot.auction.busy.is_some() {
+    if busy_ignores(&scene_state.snapshot) {
         return None;
     }
 
@@ -833,6 +916,10 @@ pub(super) fn auction_confirm(
             if !row.sellable {
                 return None;
             }
+            if row.depleted {
+                scene_state.push_local_toast(sell_notice(auction::CHAT_DEPLETED_ITEM.into()));
+                return None;
+            }
             let sell = SellPick {
                 inv_slot: row.inv_slot,
                 item_no: row.item_no,
@@ -840,7 +927,7 @@ pub(super) fn auction_confirm(
             };
             let stack_size = u32::from(ffxi_vocab::item_flags::stack_size(row.item_no));
             if auction::is_partial_stack(row.quantity, stack_size) {
-                scene_state.push_local_toast(partial_stack_line());
+                scene_state.push_local_toast(sell_notice(auction::partial_stack_text(stack_size)));
             }
             let unit = auction::sale_unit(row.quantity, stack_size);
             open_sell_price(screen, scene_state, cmd_tx, sell, unit == SaleUnit::Stack);
@@ -998,12 +1085,12 @@ pub(super) fn auction_confirm(
 /// Enter the Price Set screen for a sale: prefetch the item's sale history for
 /// the table and open the capped digit spinner.
 /// The reference prints this in the pink refusal colour as Price Set opens.
-fn partial_stack_line() -> kuluu_snapshot::ChatLine {
+fn sell_notice(text: String) -> kuluu_snapshot::ChatLine {
     kuluu_snapshot::ChatLine {
         channel: kuluu_snapshot::ChatChannel::GameMessage {
             log_mode: Some(auction::PARTIAL_STACK_LOG_MODE),
         },
-        text: auction::CHAT_PARTIAL_STACK.to_string(),
+        text,
         ..Default::default()
     }
 }
@@ -1038,12 +1125,15 @@ fn auction_click(
     scene_state: &mut SceneState,
     inv: &AuctionSellInventory,
     cmd_tx: &Sender<AgentCommand>,
-) -> Option<InputMode> {
-    if scene_state.snapshot.auction.busy.is_some() {
-        return None;
+) -> Result<Option<InputMode>, BidUnanswered> {
+    if busy_ignores(&scene_state.snapshot) {
+        return Ok(None);
     }
     auction::apply_hover(screen, &scene_state.snapshot, inv.rows.len(), region, slot);
-    auction_confirm(screen, scene_state, inv, cmd_tx)
+    if refused_for_unanswered_bid(screen, &scene_state.snapshot) {
+        return Err(BidUnanswered);
+    }
+    Ok(auction_confirm(screen, scene_state, inv, cmd_tx))
 }
 
 #[cfg(test)]
@@ -1085,12 +1175,14 @@ mod tests {
                     item_no: 4570,
                     quantity: 12,
                     sellable: true,
+                    depleted: false,
                 },
                 SellRow {
                     inv_slot: 2,
                     item_no: 5000,
                     quantity: 1,
                     sellable: true,
+                    depleted: false,
                 },
             ],
         };
@@ -1317,6 +1409,34 @@ mod tests {
         ));
     }
 
+    /// A charged item that is not full prints its line, and nothing opens.
+    #[test]
+    fn a_depleted_item_is_refused_and_the_list_stays_open() {
+        let (mut screen, mut scene, _, tx, mut rx) = fixture();
+        let inv = AuctionSellInventory {
+            rows: vec![SellRow {
+                inv_slot: 3,
+                item_no: 4570,
+                quantity: 6,
+                sellable: true,
+                depleted: true,
+            }],
+        };
+        screen.screen = AhScreen::SellList { cursor: 0 };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(screen.screen, AhScreen::SellList { cursor: 0 }));
+        assert!(rx.try_recv().is_err());
+        let toast = scene.local_toasts.last().unwrap();
+        assert_eq!(toast.text, auction::CHAT_DEPLETED_ITEM);
+        assert_eq!(
+            toast.channel,
+            kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(123)
+            }
+        );
+        assert_eq!(scene.local_toasts.len(), 1, "no partial stack notice");
+    }
+
     /// A partial stack opens Price Set as one item and prints the pink
     /// notice; there is no unit chooser (kuluu-next-zdd.48).
     #[test]
@@ -1328,6 +1448,7 @@ mod tests {
                 item_no: 4570,
                 quantity: 6,
                 sellable: true,
+                depleted: false,
             }],
         };
         screen.screen = AhScreen::SellList { cursor: 0 };
@@ -1612,6 +1733,7 @@ mod tests {
                     item_no: 4570,
                     quantity: 1,
                     sellable: true,
+                    depleted: false,
                 })
                 .collect(),
         };
@@ -2171,7 +2293,71 @@ mod plugin_tests {
         press(&mut app, Key::Escape);
         assert!(matches!(mode(&app), InputMode::World));
         assert!(!app.world().resource::<AuctionScreenState>().active);
-        assert!(std::iter::from_fn(|| rx.try_recv().ok()).next().is_none());
+        app.update();
+        app.update();
+        let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+        assert!(
+            matches!(sent[..], [AgentCommand::AhWindowClosed]),
+            "{sent:?}"
+        );
+    }
+
+    #[test]
+    fn the_keys_work_while_a_bid_waits_for_its_line() {
+        let (mut app, _rx) = app(true);
+        server_open(&mut app, 1);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .busy = Some(kuluu_snapshot::AuctionBusy::PlacingBid);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<AuctionScreenState>().screen,
+            AhScreen::Category { .. }
+        ));
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::Escape);
+        assert!(matches!(mode(&app), InputMode::World));
+    }
+
+    #[test]
+    fn an_unanswered_bid_refuses_a_listing_row_with_error_110() {
+        let (mut app, mut rx) = app(true);
+        app.add_message::<MenuCue>();
+        server_open(&mut app, 1);
+        app.world_mut().resource_mut::<AuctionScreenState>().screen =
+            AhScreen::SalesStatus { cursor: 0 };
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction
+            .bid_unanswered = true;
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<AuctionScreenState>().screen,
+            AhScreen::SalesStatus { cursor: 0 }
+        ));
+        let lines: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<CommandFeedbackEmitted>>()
+            .drain()
+            .map(|emitted| emitted.0)
+            .collect();
+        assert_eq!(
+            lines,
+            [CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::BID_UNANSWERED
+            )]
+        );
+        let cues: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<MenuCue>>()
+            .drain()
+            .collect();
+        assert_eq!(cues, [MenuCue::Refuse]);
+        assert!(rx.try_recv().is_err());
     }
 
     /// The next session's first open activates the screen even when its

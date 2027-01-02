@@ -18,6 +18,17 @@ use kuluu_render_gfx::action_assets::ActionAssets;
 #[derive(Component, Debug, Clone, Copy)]
 pub struct EventActorReleased;
 
+/// Where a running event stands the model of an actor that has no skeleton, such as a furnishing
+/// prop. A `None` keeps the server's value.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct EventModelPose {
+    /// The origin of the model in world space, on the floor when the placement snapped to it.
+    pub translation: Option<Vec3>,
+    /// The turn about the DAT axes x, y and z in 4096ths of a circle. The y turn is the heading:
+    /// a placement and opcode 0xD8 write the same word (reference 0x100B5DD0, 0x100BC060).
+    pub turn: [Option<i32>; 3],
+}
+
 /// Tracks actors changed by the event VM. At event end, the session snapshot
 /// supplies each actor's retained event pose or its server pose.
 #[derive(Resource, Debug, Default)]
@@ -55,6 +66,9 @@ pub struct CutsceneActorState {
     /// A placement is not travel, so the motion sampler drops the step of a
     /// frame whose count changed. Never cleared, so a count never repeats.
     placements: HashMap<u32, u32>,
+    /// The event pose of each server id. The skinned actors take theirs from the entity transform.
+    /// Cleared at CutsceneEnded.
+    model_poses: HashMap<u32, EventModelPose>,
     /// The event walks of the running cutscene. Cleared at CutsceneEnded.
     walks: crate::event_walk::EventWalks,
 }
@@ -92,6 +106,7 @@ impl CutsceneActorState {
             && self.spatial_walk.is_empty()
             && self.animation_speeds.is_empty()
             && self.event_statuses.is_empty()
+            && self.model_poses.is_empty()
     }
 
     /// Apply one ActorFlag cue to the cutscene's flag copy for `id`.
@@ -192,6 +207,32 @@ impl CutsceneActorState {
         *count = count.wrapping_add(1);
     }
 
+    /// Stands the model of `id` at `translation` with `heading`. Its x and z turns stay.
+    pub fn place_model(&mut self, id: u32, translation: Vec3, heading: i32) {
+        self.model_poses.entry(id).or_default().translation = Some(translation);
+        self.turn_model(id, [None, Some(heading), None]);
+    }
+
+    /// Writes the axes of `turn` that hold a value.
+    pub fn turn_model(&mut self, id: u32, turn: [Option<i32>; 3]) {
+        let held = &mut self.model_poses.entry(id).or_default().turn;
+        for (held, axis) in held.iter_mut().zip(turn) {
+            *held = axis.or(*held);
+        }
+    }
+
+    /// Gives the model of `id` its server heading again and no other turn.
+    pub fn reset_model_turn(&mut self, id: u32) {
+        if let Some(pose) = self.model_poses.get_mut(&id) {
+            pose.turn = [None; 3];
+        }
+    }
+
+    /// The pose that the running event gives the model of `id`, if it wrote one.
+    pub fn model_pose(&self, id: u32) -> Option<EventModelPose> {
+        self.model_poses.get(&id).copied()
+    }
+
     pub fn walks(&self) -> &crate::event_walk::EventWalks {
         &self.walks
     }
@@ -228,6 +269,7 @@ impl CutsceneActorState {
         self.spatial_walk.clear();
         self.animation_speeds.clear();
         self.event_statuses.clear();
+        self.model_poses.clear();
         self.walks.clear();
     }
 }
@@ -568,6 +610,36 @@ mod tests {
         assert_eq!(state.event_engaged(ACTOR), Some(false));
         state.clear();
         assert_eq!(state.event_engaged(ACTOR), None);
+        assert!(state.is_empty());
+    }
+
+    #[test]
+    fn a_place_keeps_the_turns_of_0xd8_and_takes_the_heading_over() {
+        const PROP: u32 = 17_781_060;
+        let mut state = CutsceneActorState::default();
+        assert_eq!(state.model_pose(PROP), None);
+        state.turn_model(PROP, [Some(1024), Some(2040), Some(432)]);
+        state.place_model(PROP, Vec3::ONE, 1376);
+        let pose = |turn| {
+            Some(EventModelPose {
+                translation: Some(Vec3::ONE),
+                turn,
+            })
+        };
+        assert_eq!(
+            state.model_pose(PROP),
+            pose([Some(1024), Some(1376), Some(432)])
+        );
+        state.turn_model(PROP, [None, Some(2040), None]);
+        assert_eq!(
+            state.model_pose(PROP),
+            pose([Some(1024), Some(2040), Some(432)])
+        );
+        state.reset_model_turn(PROP);
+        assert_eq!(state.model_pose(PROP), pose([None; 3]));
+        assert!(!state.is_empty());
+        state.clear();
+        assert_eq!(state.model_pose(PROP), None);
         assert!(state.is_empty());
     }
 

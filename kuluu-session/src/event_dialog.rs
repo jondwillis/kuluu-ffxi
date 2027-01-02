@@ -26,6 +26,7 @@ use ffxi_event::{
 use ffxi_proto::linkshell_concierge::{ConciergeEntry, ConciergePacket};
 
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
+use hide_targets::retain_participant_hides;
 
 struct ActiveEvent {
     /// The zone the event runs in. A redirected event loads its tables from another id.
@@ -459,6 +460,7 @@ impl DialogSession {
                 name: player_name,
                 race: None,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             },
             member_details: Default::default(),
             player_id: 0,
@@ -828,10 +830,11 @@ impl DialogSession {
             &mut self.pending_motion_holds,
         );
         track_actor_positions(&raw_cues, &mut self.entity_positions, unique_no);
-        let cues = raw_cues
+        let mut cues = raw_cues
             .into_iter()
             .map(|c| resolve_cue(c, unique_no, event_zone, self.player_id))
             .collect();
+        retain_participant_hides(&mut cues, self.event_dat.as_deref(), event_id, unique_no);
         let cues = self.defer_cold_emotes(cues);
         self.cues.extend(cues);
         let active = ActiveEvent {
@@ -1609,6 +1612,10 @@ impl DialogSession {
         let previous_policy = runner.cancel_armed();
         runner.set_model_residency(self.model_loader.residency());
         let outcome = step(runner, strings);
+        if runner.take_cancel_input_taken() {
+            self.cues
+                .push(ResolvedCue::MessageSound(EVENT_CANCEL_SOUND));
+        }
         self.motion_loader.request(runner.take_motion_requests());
         self.model_loader.request(runner.take_model_requests());
         if !runner.frame_displayed()
@@ -1659,10 +1666,16 @@ impl DialogSession {
             &mut self.pending_motion_holds,
         );
         track_actor_positions(&raw_cues, &mut self.entity_positions, event_entity);
-        let cues: Vec<ResolvedCue> = raw_cues
+        let mut cues: Vec<ResolvedCue> = raw_cues
             .into_iter()
             .map(|c| resolve_cue(c, event_entity, zone, self.player_id))
             .collect();
+        retain_participant_hides(
+            &mut cues,
+            self.event_dat.as_deref(),
+            active.event_id,
+            event_entity,
+        );
         let clock_frame = match &outcome {
             DialogStep::Frame(frame) => Some((**frame).clone()),
             _ => None,
@@ -1951,6 +1964,7 @@ impl DialogSession {
 
     fn publish_group(&mut self) {
         self.player.member_names = self.member_details.names(&self.group);
+        self.player.numbered_names = self.member_details.numbered_names(&self.group);
         if let Some(runner) = &mut self.runner {
             runner.set_group_roster(self.group.clone());
             runner.set_mog_visit_members(self.member_details.open_mog_houses(&self.group));
@@ -2437,6 +2451,7 @@ impl DialogSession {
         let nums = &self.zone_print_nums(nums);
         let text = substitute_weather_names(text, nums, &self.item_wording);
         let text = substitute_event_names(text, nums, &self.item_wording);
+        let text = monster_names::substitute(text, nums, &self.item_wording);
         let text = substitute_mission_names(text, nums, &self.item_wording);
         let text = substitute_area_names(text, nums, &self.item_wording);
         Some((text, dat.log_mode(index)))
@@ -2638,6 +2653,10 @@ fn note_local_mode(flags: &mut u32, cues: &[EventCue]) {
 pub fn agent_event_id(unique_no: u32, event_id: u16) -> u32 {
     ((unique_no as u64) << 16 | event_id as u64) as u32
 }
+
+/// The system sound of an event that a cancel input press ends with no message window open
+/// (docs/charts/audio-system-sound-triggers.md).
+const EVENT_CANCEL_SOUND: u32 = 3;
 
 /// The sound requests of message segments, in text order.
 fn segment_sounds<'a>(segments: impl IntoIterator<Item = &'a FrameSegment>) -> Vec<ResolvedCue> {
@@ -2894,6 +2913,10 @@ fn look_cue(cue: &EventCue, resolve: impl Fn(ActorLookup) -> CutsceneActor) -> O
             actor: resolve(actor),
             look: equipped_look(race, face, equipment),
         },
+        EventCue::ActorInitializedModel { actor, model } => ResolvedCue::ActorLook {
+            actor: resolve(actor),
+            look: ffxi_proto::decode::LookData::InitializedAppearance { modelid: model },
+        },
         EventCue::ActorFurnishing { actor, model } => ResolvedCue::ActorFurnishing {
             actor: resolve(actor),
             model,
@@ -3026,6 +3049,11 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         },
         EventCue::SoundEffectLimit { raised } => CutsceneCue::SoundEffectLimit { raised },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
+        EventCue::KeyItemView { id } => CutsceneCue::KeyItemView { id },
+        EventCue::TargetGauge { gauge } => CutsceneCue::TargetGauge {
+            gauge: gauge.map(|(name, percent)| kuluu_snapshot::EventTargetGauge { name, percent }),
+        },
+        EventCue::ActorModelsReleased => CutsceneCue::ActorModelsReleased,
         // A scene start that selects the event's own zone draws that zone's
         // map, which is the zone map without an override.
         EventCue::SceneMapLoad { map } if ffxi_dat::zone_dat::scene_map_is_zone(map, zone) => {
@@ -3149,6 +3177,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             key,
         },
         EventCue::ActorModel { .. }
+        | EventCue::ActorInitializedModel { .. }
         | EventCue::ActorLook { .. }
         | EventCue::ActorLookWord { .. }
         | EventCue::ActorFurnishing { .. }
@@ -3315,8 +3344,10 @@ pub struct CutsceneScope {
 mod area_picker;
 mod event_actors;
 pub(crate) mod group_roster;
+mod hide_targets;
 #[cfg(test)]
 mod model_load_tests;
+mod monster_names;
 
 impl CutsceneScope {
     pub(crate) fn prepare_actors(&mut self, mode: u16, dialog: &mut DialogSession) {
@@ -3631,11 +3662,20 @@ impl CutsceneScope {
         } else if self.open || self.published || self.actors.has_event() {
             self.actors.finish(event_tx);
         }
-        if self.camera_locked {
-            self.camera_locked = false;
-            let _ = event_tx.send(AgentEvent::CutsceneCue {
-                cue: CutsceneCue::CameraLock { lock: false },
-            });
+        let released_by_server = std::mem::take(&mut self.server_released)
+            && !matches!(
+                exit,
+                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
+            );
+        if std::mem::take(&mut self.camera_locked) {
+            // No event end gives the camera back in the reference. A script that runs to its
+            // end does it, so the release here covers a script that this client cut short.
+            let cue = if released_by_server {
+                CutsceneCue::CameraKept
+            } else {
+                CutsceneCue::CameraLock { lock: false }
+            };
+            let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
         }
         if seats_camera {
             let _ = event_tx.send(AgentEvent::CutsceneCue {
@@ -3650,12 +3690,7 @@ impl CutsceneScope {
         }
         self.open = false;
         self.published = false;
-        if std::mem::take(&mut self.server_released)
-            && !matches!(
-                exit,
-                EventSessionExit::ZoneChanged | EventSessionExit::Disconnected
-            )
-        {
+        if released_by_server {
             let _ = event_tx.send(AgentEvent::CutsceneCue {
                 cue: CutsceneCue::ScreenColourHold,
             });
@@ -4142,13 +4177,16 @@ fn frame_to_dialog(
             &params,
         );
         let text = substitute_entity_names(text, &params, items);
+        let text = substitute_spell_names(text, &params, items);
         let text = substitute_member_names(text, &player.member_names);
+        let text = substitute_numbered_names(text, player);
         let text = substitute_event_strings(text, &string_slots);
         let text = substitute_name_slots(text, &params, &name_slots);
         let text = substitute_concierge_names(text, &params, concierge);
         let text = substitute_title_names(text, &params, items);
         let text = substitute_roe_objective_names(text, &params, items);
         let text = substitute_naming_words(text, &params, items);
+        let text = monster_names::substitute(text, &params, items);
         let text = substitute_event_names(text, &params, items);
         let text = substitute_mission_names(text, &params, items);
         substitute_weather_names(substitute_area_names(text, &params, items), &params, items)
@@ -4369,6 +4407,8 @@ pub struct DialogPlayer {
     pub race: Option<u8>,
     /// Group member names by alliance display slot; slot 0, the player, is empty.
     pub member_names: Vec<String>,
+    /// Group member numbers and names, in display order.
+    pub numbered_names: Vec<(u8, String)>,
 }
 
 impl DialogPlayer {
@@ -4378,6 +4418,7 @@ impl DialogPlayer {
             name: name.to_string(),
             race: None,
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         }
     }
 
@@ -4496,8 +4537,17 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     let text = substitute_param_marker(text, MARKER_NUM, &|index| {
         Some(params.get(index).copied().unwrap_or(0).to_string())
     });
-    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
-        Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
+    let padded = [
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM, 2),
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM3, 3),
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM4, 4),
+        (ffxi_dat::dmsg::MARKER_PADDED_NUM5, 5),
+    ];
+    let text = padded.into_iter().fold(text, |text, (marker, width)| {
+        substitute_param_marker(text, marker, &|index| {
+            let value = params.get(index).copied().unwrap_or(0);
+            Some(format!("{value:0width$}"))
+        })
     });
     let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_GIL, &|index| {
         Some(ffxi_dat::sysmes::format_gil(i64::from(
@@ -4623,10 +4673,12 @@ pub struct ItemWording {
     titles: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     event_names: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
     naming_words: std::sync::OnceLock<ffxi_dat::MenuTextTable>,
+    monster_names: std::sync::OnceLock<monster_names::MonsterNames>,
     missions: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     quests: std::sync::OnceLock<Vec<Option<MissionMetadataTable>>>,
     roe_objectives: std::sync::OnceLock<ffxi_dat::roe_objective::RoeObjectiveTable>,
     statuses: std::sync::OnceLock<Option<ffxi_dat::sysmes::StatusNameDat>>,
+    spells: std::sync::OnceLock<Option<std::collections::HashMap<u16, String>>>,
     /// Items a message named since the last take.
     pub(crate) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
@@ -4658,10 +4710,12 @@ impl ItemWording {
             titles: std::sync::OnceLock::new(),
             event_names: std::sync::OnceLock::new(),
             naming_words: std::sync::OnceLock::new(),
+            monster_names: std::sync::OnceLock::new(),
             missions: std::sync::OnceLock::new(),
             quests: std::sync::OnceLock::new(),
             roe_objectives: std::sync::OnceLock::new(),
             statuses: std::sync::OnceLock::new(),
+            spells: std::sync::OnceLock::new(),
             item_lookups: Default::default(),
         }
     }
@@ -4673,6 +4727,18 @@ impl ItemWording {
         let wording = Self::default();
         let _ = wording.roe_objectives.set(table);
         wording
+    }
+
+    /// The install's name for a spell id, or the built-in name without an
+    /// install.
+    fn spell_name(&self, id: u16) -> Option<String> {
+        let install = self
+            .spells
+            .get_or_init(|| crate::session::install_spell_names(self.root.as_deref()?));
+        match install {
+            Some(names) => names.get(&id).cloned(),
+            None => ffxi_vocab::spell_names::lookup(id).map(str::to_string),
+        }
     }
 
     /// The install's name for a Records of Eminence objective id.
@@ -5039,6 +5105,67 @@ fn at_sentence_start(before: &str) -> bool {
     trimmed.is_empty() || trimmed.ends_with('\n') || trimmed.ends_with(['.', '!', '?'])
 }
 
+/// Append `article`. A case flag at the end of `out` applies to it ("A drover's
+/// belt", zone 100 entry 8329; kuluu-next-yxn4.62). An article at a line or
+/// sentence start is capitalised too.
+fn push_article(out: &mut String, article: &str) {
+    let (before, mode) = ffxi_dat::dmsg::split_case_marker(out);
+    let prefix_len = before.len();
+    if mode != 0 {
+        out.truncate(prefix_len);
+        out.push_str(&ffxi_dat::dmsg::apply_case_mode(mode, article));
+    } else if at_sentence_start(out) {
+        out.push_str(&capitalize_first(article));
+    } else {
+        out.push_str(article);
+    }
+}
+
+/// Resolve each `{ItemCount:N}`: the number in `params[N]`, or for a count of
+/// one the article of the counted item behind it ("You obtain a pickaxe!"). An
+/// item without a known article keeps the number.
+fn place_counts(text: String, params: &[i32], items: &ItemWording) -> String {
+    let open = format!("{{{}:", ffxi_dat::dmsg::MARKER_ITEM_COUNT);
+    if !text.contains(&open) {
+        return text;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text.as_str();
+    while let Some(start) = rest.find(&open) {
+        out.push_str(&rest[..start]);
+        let after_open = &rest[start + open.len()..];
+        let Some((index, after)) = after_open.split_once('}') else {
+            rest = after_open;
+            continue;
+        };
+        let count = index
+            .parse::<usize>()
+            .ok()
+            .and_then(|i| params.get(i).copied())
+            .unwrap_or(0);
+        let article = (count == 1)
+            .then(|| counted_item(after, index))
+            .flatten()
+            .and_then(|item| items.item_log_article(name_id(params, item)?));
+        match article {
+            Some(article) => push_article(&mut out, article),
+            None => out.push_str(&count.to_string()),
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
+/// The parameter index of the item marker that `text` opens with, when parameter
+/// `count` counts that item.
+fn counted_item(text: &str, count: &str) -> Option<usize> {
+    let number = format!(" {{{}:{count}}}", ffxi_dat::dmsg::MARKER_ITEM_NUMBER);
+    let item = text.strip_prefix(&number)?;
+    let index = item.strip_prefix(&format!("{{{MARKER_ITEM}:"))?;
+    index.split_once('}')?.0.parse().ok()
+}
+
 /// Resolve each `{ItemArticle:N}`. Where the item's article and log name are
 /// known, the slot prints the article and the item marker behind it becomes a
 /// log-name marker ("an adventurer coupon"). Otherwise the slot prints nothing.
@@ -5065,29 +5192,19 @@ fn place_articles(text: String, params: &[i32], items: &ItemWording) -> String {
             .and_then(|id| Some((items.item_log_article(id)?, items.log_name(id)?)));
         let item = format!(" {{{MARKER_ITEM}:{index}}}");
         if let (Some((article, _)), Some(tail)) = (worded, rest.strip_prefix(item.as_str())) {
-            // A capitalise flag before the slot applies to the article
-            // ("A drover's belt", zone 100 entry 8329; kuluu-next-yxn4.62).
-            // An article at a line or sentence start is capitalised too.
-            let (before, mode) = ffxi_dat::dmsg::split_case_marker(&out);
-            let prefix_len = before.len();
-            let flagged = mode != 0;
-            let capitalise = flagged || at_sentence_start(&out[..prefix_len]);
-            if flagged {
-                out.truncate(prefix_len);
-            }
-            let article = if mode != 0 {
-                ffxi_dat::dmsg::apply_case_mode(mode, article)
-            } else if capitalise {
-                capitalize_first(article)
-            } else {
-                article.to_string()
-            };
-            out.push_str(&format!("{article} {{{MARKER_ITEM_LOG}:{index}}}"));
+            push_article(&mut out, article);
+            out.push_str(&format!(" {{{MARKER_ITEM_LOG}:{index}}}"));
             rest = tail;
         }
     }
     out.push_str(rest);
     out
+}
+
+/// Resolve the counts, plural forms and articles around the item markers.
+fn place_item_words(text: String, params: &[i32], items: &ItemWording) -> String {
+    let text = place_counts(text, params, items);
+    place_articles(resolve_item_number(text, params), params, items)
 }
 
 /// The item or key-item id in `params[index]`. A parameter the message does not
@@ -5108,7 +5225,7 @@ fn name_id(params: &[i32], index: usize) -> Option<u16> {
 /// not carry ([`name_id`]).
 /// Other unresolvable markers are left as-is, like [`substitute_nums`].
 pub fn substitute_entity_names(text: String, params: &[i32], items: &ItemWording) -> String {
-    let text = place_articles(resolve_item_number(text, params), params, items);
+    let text = place_item_words(text, params, items);
     let text = substitute_status_names(text, params, items);
     let text = substitute_literal_names(text, items);
     let text = substitute_param_marker(text, MARKER_ITEM_LOG, &|i| {
@@ -5195,11 +5312,36 @@ fn substitute_literal_names(text: String, items: &ItemWording) -> String {
     })
 }
 
+/// Resolve `{SpellName:N}`: the low 16 bits of `params[N]` are the spell id. An
+/// id with no name prints nothing.
+pub fn substitute_spell_names(text: String, params: &[i32], wording: &ItemWording) -> String {
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_SPELL_NAME, &|index| {
+        let id = params.get(index).copied().unwrap_or(0) as u16;
+        Some(wording.spell_name(id).unwrap_or_default())
+    })
+}
+
 /// Resolve `{MemberName:N}`: the name of the group member in display slot N. A slot with no
 /// member prints nothing; the script hides that row.
 fn substitute_member_names(text: String, names: &[String]) -> String {
     substitute_param_marker(text, ffxi_dat::dmsg::MARKER_MEMBER_NAME, &|slot| {
         Some(names.get(slot).cloned().unwrap_or_default())
+    })
+}
+
+/// Resolve `{NumberedMemberName:N}`: the player for 0, else the first member with
+/// member number N. A number with no member prints nothing.
+pub fn substitute_numbered_names(text: String, player: &DialogPlayer) -> String {
+    let marker = ffxi_dat::dmsg::MARKER_NUMBERED_MEMBER_NAME;
+    substitute_param_marker(text, marker, &|number| {
+        if number == 0 {
+            return Some(player.name.clone());
+        }
+        let member = player
+            .numbered_names
+            .iter()
+            .find(|(member, _)| usize::from(*member) == number);
+        Some(member.map(|(_, name)| name.clone()).unwrap_or_default())
     })
 }
 
@@ -5374,7 +5516,7 @@ pub fn spanned_entity_names(
         (MARKER_ITEM_LOG, SpanKind::Item),
         (MARKER_ITEM_PLURAL_LOG, SpanKind::Item),
     ];
-    let placed = place_articles(resolve_item_number(text.to_string(), params), params, items);
+    let placed = place_item_words(text.to_string(), params, items);
     let placed = substitute_status_names(placed, params, items);
     let text = placed.as_str();
     let opens: Vec<(String, SpanKind)> = MARKERS
@@ -6403,6 +6545,7 @@ fn snapshot_actor_field(
         Vm::ResetNameColour => Snap::ResetNameColour,
         Vm::MotionTag(tag) => Snap::MotionTag(tag),
         Vm::Word20c(word) => Snap::Word20c(word),
+        Vm::LightAreaHeld(held) => Snap::LightAreaHeld(held),
         Vm::Follow(leader) => Snap::Follow(wire_actor(leader)),
         Vm::Unfollow => Snap::Unfollow,
         Vm::Rotation(axes) => Snap::Rotation(axes),
@@ -6425,6 +6568,7 @@ fn snapshot_actor_flag(
         Vm::Op2f => Snap::Op2f,
         Vm::Op61 => Snap::Op61,
         Vm::IdleSteps => Snap::IdleSteps,
+        Vm::TargetRefused => Snap::TargetRefused,
         Vm::Op7c => Snap::Op7c,
         Vm::ModelRebuild => Snap::ModelRebuild,
         Vm::Op86 => Snap::Op86,
@@ -6505,6 +6649,16 @@ pub(crate) mod tests {
     fn padded_numbers_print_two_digits_and_zero_for_absent_parameters() {
         let text = "{PaddedNum:0} {PaddedNum:1} {PaddedNum:5} {Num:0}".to_string();
         assert_eq!(super::substitute_nums(text, &[3, 120]), "03 120 00 3");
+    }
+
+    /// `7F 98`, `7F 99` and `7F 9A` print at least three, four and five digits.
+    #[test]
+    fn wide_padded_numbers_print_their_digit_count() {
+        let text = "{PaddedNum3:0} {PaddedNum4:0} {PaddedNum5:0} {PaddedNum4:1}".to_string();
+        assert_eq!(
+            super::substitute_nums(text, &[7, 12345]),
+            "007 0007 00007 12345"
+        );
     }
 
     /// `7F 95` and `7F 96` print the event parameter as `$` plus hex and `%`
@@ -9823,7 +9977,9 @@ pub(crate) mod tests {
         assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
         assert!(session.press_cancel_input());
         assert!(session.active_end().is_some(), "the press does not close");
+        assert!(message_sounds(&session).is_empty());
         assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert_eq!(message_sounds(&session), [EVENT_CANCEL_SOUND]);
         let Advance::Ended {
             end_para, error, ..
         } = session.tick(0.0)
@@ -9844,6 +10000,19 @@ pub(crate) mod tests {
             assert!(matches!(session.tick(0.0), Advance::Waiting));
         }
         assert!(session.active_end().is_some());
+        assert!(message_sounds(&session).is_empty());
+    }
+
+    /// The sounds that the session holds for the viewer.
+    fn message_sounds(session: &DialogSession) -> Vec<u32> {
+        session
+            .cues
+            .iter()
+            .filter_map(|cue| match cue {
+                ResolvedCue::MessageSound(se_id) => Some(*se_id),
+                _ => None,
+            })
+            .collect()
     }
 
     /// A 0x26 yield-forever parks the VM with nothing that can move it: past
@@ -10584,8 +10753,8 @@ pub(crate) mod tests {
     }
 
     /// The zone "You obtain" entry carries a counted item kind. The reference
-    /// prints the plural log name for a stack ("You obtain 12 pickaxes!"). A
-    /// count of one follows the system-message composer's singular rule.
+    /// prints the plural log name for a stack ("You obtain 12 pickaxes!") and the
+    /// article for a count of one. A plain number stays a number.
     #[test]
     fn counted_item_slots_take_the_plural_log_name_unless_the_count_is_one() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -10593,7 +10762,7 @@ pub(crate) mod tests {
             return;
         };
         let items = ItemWording::new(Some(Arc::new(root)));
-        let text = "You obtain {Num:1} {ItemNumber:1}{Item:0}!";
+        let text = "You obtain {ItemCount:1} {ItemNumber:1}{Item:0}!";
         let line = |params: &[i32]| {
             let text = substitute_nums(text.to_string(), params);
             let spans = spanned_entity_names(&text, params, &items);
@@ -10610,7 +10779,13 @@ pub(crate) mod tests {
         );
         assert_eq!(
             line(&[605, 1]),
-            ("You obtain 1 pickaxe!".into(), vec!["pickaxe".into()])
+            ("You obtain a pickaxe!".into(), vec!["pickaxe".into()])
+        );
+        assert_eq!(line(&[4148, 1]).0, "You obtain an antidote!");
+        assert_eq!(line(&[605]).0, "You obtain 0 pickaxes!");
+        assert_eq!(
+            substitute_nums("{Num:1} {ItemNumber:1}{Item:0}".into(), &[605, 1]),
+            "1 {ItemNumber:1}{Item:0}"
         );
         assert_eq!(line(&[4112, 3]).0, "You obtain 3 potions!");
         assert_eq!(line(&[5196, 6]).0, "You obtain 6 strips of buffalo jerky!");
@@ -10622,6 +10797,35 @@ pub(crate) mod tests {
             substitute_entity_names("Obtained: {Capitalize}{Item:0}.".into(), &[28540], &items),
             "Obtained: Warp ring."
         );
+    }
+
+    #[test]
+    fn a_numbered_member_name_follows_the_member_number() {
+        let player = DialogPlayer {
+            numbered_names: vec![(2, "Zeid".into()), (1, "Volker".into())],
+            ..DialogPlayer::named("Daisy")
+        };
+        let line = |text: &str| substitute_numbered_names(text.to_string(), &player);
+        assert_eq!(line("{NumberedMemberName:0} waits."), "Daisy waits.");
+        assert_eq!(line("{NumberedMemberName:1} waits."), "Volker waits.");
+        assert_eq!(line("{NumberedMemberName:3} waits."), " waits.");
+    }
+
+    /// Without the item table no article is known, so the count stays a digit.
+    #[test]
+    fn an_item_count_prints_its_number_without_an_article() {
+        let line = |text: &str, params: &[i32]| {
+            substitute_entity_names(text.to_string(), params, &ItemWording::default())
+        };
+        let obtain = "Got {ItemCount:1} {ItemNumber:1}{Item:0}.";
+        assert!(line(obtain, &[605, 1]).starts_with("Got 1 "));
+        assert!(line(obtain, &[605, 2]).starts_with("Got 2 "));
+        assert_eq!(line("Got {ItemCount:0}.", &[1]), "Got 1.");
+        assert_eq!(counted_item(" {ItemNumber:1}{Item:0}.", "1"), Some(0));
+        assert_eq!(counted_item(" {ItemNumber:2}{Item:0}.", "1"), None);
+        let mut out = "Got one. ".to_string();
+        push_article(&mut out, "an");
+        assert_eq!(out, "Got one. An");
     }
 
     /// The Mog House first-talk line names three items: one without an
@@ -11029,7 +11233,7 @@ pub(crate) mod tests {
         let frame = ffxi_event::DialogFrame {
             placement: None,
             speaker_index: Some(4),
-            text: "the all \u{e105}new\u{e101}, completely \u{e105}original\u{e101} game"
+            text: "the all \u{e305}new\u{e301}, completely \u{e305}original\u{e301} game"
                 .to_string(),
             choices: Vec::new(),
             params: Vec::new(),
@@ -12668,6 +12872,7 @@ pub(crate) mod tests {
                 name: "Zeid".into(),
                 race,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             };
             substitute_names(ffxi_event::clean_display(&text, &[]), &player, None)
         };
@@ -12713,6 +12918,7 @@ pub(crate) mod tests {
                 name: String::new(),
                 race,
                 member_names: Vec::new(),
+                numbered_names: Vec::new(),
             }
             .is_female()
         };
@@ -12736,11 +12942,13 @@ pub(crate) mod tests {
             name: "Surveysevr".to_string(),
             race: Some(1),
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         };
         let female = DialogPlayer {
             name: "Surveysevr".to_string(),
             race: Some(2),
             member_names: Vec::new(),
+            numbered_names: Vec::new(),
         };
         assert_eq!(
             substitute_names(line(), &male, None),
@@ -13111,6 +13319,38 @@ pub(crate) mod tests {
                 "{exit:?} must close the session last: {events:?}"
             );
             assert!(!scope.is_open(), "{exit:?}");
+        }
+    }
+
+    #[test]
+    fn a_server_release_keeps_the_camera_the_script_took() {
+        for (exit, kept) in [
+            (EventSessionExit::ScriptEnded, true),
+            (EventSessionExit::ZoneChanged, false),
+        ] {
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
+            let mut scope = CutsceneScope::default();
+            scope.start(1, &tx);
+            scope.push(
+                ResolvedCue::Scene(CutsceneCue::CameraLock { lock: true }),
+                &tx,
+            );
+            scope.server_release();
+            scope.end(exit, &tx);
+            let events = drain(&mut rx);
+            let cues = events
+                .iter()
+                .filter(|event| {
+                    matches!(
+                        event,
+                        AgentEvent::CutsceneCue {
+                            cue: CutsceneCue::CameraKept
+                        }
+                    )
+                })
+                .count();
+            assert_eq!(cues, usize::from(kept), "{exit:?}: {events:?}");
+            assert_eq!(camera_locks(&events).contains(&false), !kept, "{exit:?}");
         }
     }
 

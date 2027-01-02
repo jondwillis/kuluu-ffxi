@@ -253,6 +253,7 @@ impl Plugin for DeliveryPresentationPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
         add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         if !app.is_plugin_added::<menu_cell_art::MenuCellArtPlugin>() {
             app.add_plugins(menu_cell_art::MenuCellArtPlugin);
         }
@@ -269,6 +270,7 @@ impl Plugin for DeliveryPresentationPlugin {
                 (
                     (
                         rebuild_delivery_inventory,
+                        drag_list_grip,
                         update_delivery_screen,
                         update_list_scrollbar,
                         update_price_panel,
@@ -668,9 +670,7 @@ fn item_count(spinner: &DigitSpinner) -> StackCount {
         value: spinner.value,
         max: spinner.cap,
         min: spinner.min,
-        gil: false,
-        digitwise: false,
-        cursor: 0,
+        ..StackCount::new(spinner.cap)
     }
 }
 
@@ -1239,6 +1239,31 @@ pub fn return_dimmed(d: &DeliveryBoxState, screen: &DeliveryScreenState) -> bool
         && auction_house_sender(focused_sender(d, screen))
 }
 
+/// Scrolls the item list by the pointer.
+fn drag_list_grip(
+    mut screen: ResMut<DeliveryScreenState>,
+    inv: Res<DeliveryInventory>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<Entity, With<DeliveryScrollThumb>>,
+) {
+    let DeliveryFocus::InvRow(cursor) = screen.focus else {
+        return;
+    };
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    if screen.selector.is_some() {
+        return;
+    }
+    let total = inv.rows.len();
+    let start = list_start(&screen, total);
+    if let Some((start, cursor)) = drag.page_for(thumb, start, cursor, total, LIST_ROWS) {
+        screen.viewport.start = start;
+        screen.focus = DeliveryFocus::InvRow(cursor);
+        screen.last_inv_row = cursor;
+    }
+}
+
 /// Draws the list's scrollbar while the bag overflows the page.
 fn update_list_scrollbar(
     screen: Res<DeliveryScreenState>,
@@ -1550,6 +1575,7 @@ pub(crate) fn update_delivery_screen(
     >,
     mut bar_q: Query<(&DeliveryRowBar, &mut Visibility)>,
     pointer_ready: Option<Res<MenuPointerReady>>,
+    mut card_page: Option<ResMut<crate::hud::item_detail::WindowCardPage>>,
 ) {
     let snap = &state.snapshot;
     let Some(d) = snap.delivery_box.as_ref() else {
@@ -1612,12 +1638,13 @@ pub(crate) fn update_delivery_screen(
     };
     // The reference leaves the strip empty with no item under the cursor.
     let (detail_name, detail_rows) = match focus_item {
-        Some(_) => item_ui::focus_detail(
+        Some(_) => item_ui::focus_detail_page(
             focus_item,
             detail_instance,
             snap,
             &dat_root,
             &mut icon_cache,
+            card_page.as_deref_mut().map(|page| &mut page.0),
         ),
         None => Default::default(),
     };

@@ -629,10 +629,11 @@ pub mod status_type {
     pub const STATUS_18: u8 = 18;
     pub const SHUTDOWN: u8 = 20;
 
-    /// The statuses at which a non-player actor, of any model, is not drawn unless an event
-    /// shows it. A static reading also puts [`STATUS_4`] and [`STATUS_5`] here; no frame has
-    /// decided them (`docs/temenos-qqq-marker-research-20261202.md`).
-    pub const HIDDEN_UNLESS_SHOWN: &[u8] = &[STATUS_7];
+    /// The statuses at which a non-player body, of any model, is not drawn unless an event
+    /// shows it (`docs/charts/npc-event-opcodes-stepped-over.md`, "The server status of an
+    /// actor"). A door, lift or ship stays drawn at
+    /// [`STATUS_4`] and [`STATUS_5`].
+    pub const HIDDEN_UNLESS_SHOWN: &[u8] = &[STATUS_4, STATUS_5, STATUS_7];
 }
 
 // Retail's decode of the wire movement/animation speed bytes (research/XiPackets
@@ -790,8 +791,13 @@ impl Entity {
 
     /// A non-player at one of the [`status_type::HIDDEN_UNLESS_SHOWN`] statuses.
     pub fn hidden_unless_shown(&self) -> bool {
+        let scenery = matches!(
+            self.look,
+            Some(EntityLook::Door { .. } | EntityLook::Transport { .. })
+        );
         !matches!(self.kind, EntityKind::Pc)
             && status_type::HIDDEN_UNLESS_SHOWN.contains(&self.status)
+            && (!scenery || self.status == status_type::STATUS_7)
     }
 
     /// A server-created (dynamic) entity that the server lists before its real spawn. Its status is
@@ -2077,8 +2083,9 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub myroom: Option<MyRoom>,
 
-    /// `Some(map)` while a running event shows its own scene map (opcode 0x34):
-    /// the map number whose model DAT is drawn in place of the current zone's.
+    /// `Some(map)` while an event's own scene map (opcode 0x34) is loaded: the
+    /// map number whose model DAT is drawn in place of the current zone's. It
+    /// can outlast the event.
     /// It is a zone id, or 744 for the roster map.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
@@ -2089,8 +2096,8 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub area_zone: Option<u16>,
 
-    /// `Some(id)` while a running event shows sub-area interior `id` (opcode
-    /// 0x75 case 0) in place of its shell. It belongs to the scene map when
+    /// `Some(id)` while the interior `id` that an event opened (opcode 0x75 case 0)
+    /// is shown in place of its shell. It belongs to the scene map when
     /// [`Self::event_scene_zone`] is set, else to the current zone.
     #[serde(default)]
     pub event_scene_sub_area: Option<u16>,
@@ -2128,6 +2135,11 @@ pub struct SceneSnapshot {
     /// fresh local actor update.
     #[serde(default)]
     pub mh_guest: Option<bool>,
+
+    /// Whether the player's own Mog House is open to visitors, from the self
+    /// CharSync. Unknown after context loss until a fresh local actor update.
+    #[serde(default)]
+    pub mh_open: Option<bool>,
 
     /// `SubMapNumber` from 0x00A LOGIN (`PChar->loc.boundary`): the sub-area
     /// interior the server has the character standing in at zone-in, which the
@@ -2197,6 +2209,9 @@ pub struct SceneSnapshot {
     /// invitation icon while it is set (kuluu-next-5te).
     #[serde(default)]
     pub party_invite: Option<String>,
+    /// The pending invitation asks to form an alliance.
+    #[serde(default)]
+    pub party_invite_alliance: bool,
 
     /// Player-to-player trade state (s2c 0x021-0x025).
     #[serde(default)]
@@ -2298,6 +2313,9 @@ pub struct SceneSnapshot {
     /// Received party requests, the View Request list.
     #[serde(default)]
     pub party_requests: Vec<PartyRequestRow>,
+    /// Who collects the treasure of the own party or the alliance.
+    #[serde(default)]
+    pub party_quartermaster: Option<String>,
 
     /// Linkshell > Link List: the search server's answer for the last request.
     #[serde(default)]
@@ -2418,6 +2436,11 @@ pub struct SceneSnapshot {
     /// The event's open text roll.
     #[serde(default)]
     pub event_text_roll: Option<EventTextRoll>,
+
+    /// The Moogle menu, the house commands and the storage windows refuse the player, for a time
+    /// after a job choice. The session owns the time.
+    #[serde(default)]
+    pub moogle_menu_held: bool,
 }
 
 /// The job id of Monstrosity (MON), as `ffxi_proto::monstrosity::MONSTROSITY_JOB`.
@@ -3190,11 +3213,46 @@ impl SceneSnapshot {
             && mog_house_is_home(self.zone_id, self.stats.as_ref().map(|stats| stats.nation))
     }
 
+    /// The Mog House has its second floor: the unlock bit is set, or the
+    /// player stands there.
+    pub fn mog_house_has_second_floor(&self) -> bool {
+        const SECOND_FLOOR: u8 = 2;
+        self.mh_2f_unlocked == Some(true)
+            || self
+                .myroom
+                .as_ref()
+                .is_some_and(|room| room.sub_map == SECOND_FLOOR)
+    }
+
     /// Inside a Mog House that belongs to another character. An unknown
     /// owner counts as the player's own.
     pub fn self_in_another_mog_house(&self) -> bool {
         self.self_in_mog_house() && self.mh_guest == Some(true)
     }
+
+    /// Inside a Mog House of a gated starting city before the own s2c 0x067
+    /// type-2 record of this zone arrived. The reference refuses the house
+    /// words then; its test leaves out zones 233 and 237
+    /// (docs/charts/slash-commands-mog-house-words.md).
+    pub fn self_house_record_pending(&self) -> bool {
+        self.self_in_mog_house()
+            && self.mh_guest.is_none()
+            && self.zone_id.is_some_and(awaits_own_house_record)
+    }
+
+    /// The server id of the Moogle of the Mog House, if one is present.
+    pub fn house_moogle_id(&self) -> Option<u32> {
+        self.entities
+            .iter()
+            .find(|e| e.kind == EntityKind::Npc && e.name.as_deref() == Some("Moogle"))
+            .map(|e| e.id)
+    }
+}
+
+/// Whether the Mog House of `zone_id` waits for the own house record
+/// ([`SceneSnapshot::self_house_record_pending`]).
+pub fn awaits_own_house_record(zone_id: u16) -> bool {
+    matches!(zone_id, 230..=232 | 234..=236 | 238..=241)
 }
 
 /// The nation of a starting city zone: 0 San d'Oria, 1 Bastok, 2 Windurst.
@@ -3252,7 +3310,8 @@ pub enum ActorFieldChange {
     NameColour(u16),
     ResetNameColour,
     MotionTag(FourCc),
-    /// The word at record offset +0x20C.
+    /// The word at record offset +0x20C: the area whose light the actor takes, or 0 for the
+    /// area of its floor.
     Word20c(u32),
     /// The actor follows the motion frames of `leader`.
     Follow(CutsceneActor),
@@ -3260,6 +3319,23 @@ pub enum ActorFieldChange {
     /// Opcode 0xD8: model rotation axes x, y and z in 4096ths of a turn; `None` keeps an axis.
     Rotation([Option<i32>; 3]),
     ResetRotation,
+    /// Opcode 0xAB cases 0x19 to 0x1C: while held, the actor keeps the light area that it has.
+    LightAreaHeld(bool),
+}
+
+/// The name and the gauge that a running event shows in the target window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventTargetGauge {
+    /// Shown up to the first NUL.
+    pub name: [u8; 16],
+    pub percent: u8,
+}
+
+impl EventTargetGauge {
+    pub fn text(&self) -> String {
+        let end = self.name.iter().position(|&b| b == 0).unwrap_or(16);
+        String::from_utf8_lossy(&self.name[..end]).into_owned()
+    }
 }
 
 /// The share that a 0x59 rate percent names. The reference keeps its usual rate at 0
@@ -3279,7 +3355,7 @@ pub enum EventActorFlag {
     FloorSnapHold,
     /// 0x92: while an event runs, the actor shows no overhead name.
     ExtraA,
-    /// 0x94: a third event bit with no observed effect.
+    /// 0x94: the actor draws at any distance from the view camera, also after the event.
     ExtraB,
     /// 0x2F event bit.
     Op2f,
@@ -3327,6 +3403,10 @@ pub enum EventActorFlag {
     TurnRate { percent: i32 },
     /// 0x59 cases 2 and 3 scale the rate of the actor's head look. `set` false restores it.
     HeadLookRate { percent: i32 },
+    /// 0xB6 case 0x15 sets and case 0x14 clears +0x128 bit 0x10, which is
+    /// [`CharFlags::untargetable`]. Event end leaves it, and the next server update of the
+    /// actor writes it again.
+    TargetRefused,
 }
 
 /// The event flag bits of one actor, by server id. Most bits last until a zone
@@ -3504,6 +3584,8 @@ impl EventActorFlags {
             EventActorFlag::BlinkHeld => self.blink_held = set,
             EventActorFlag::DeferredTask => self.deferred_task = set,
             EventActorFlag::IdleSteps => self.idle_steps = set,
+            // The server writes the same bit, so the actor record holds it.
+            EventActorFlag::TargetRefused => {}
             EventActorFlag::TurnRate { percent } => {
                 self.turn_rate_percent = if set { percent } else { 0 };
             }
@@ -3772,6 +3854,10 @@ pub struct AuctionUi {
     /// Last AskCommit fee quote, awaiting the sell confirm.
     pub fee_quote: Option<AhFeeQuote>,
     pub busy: Option<AuctionBusy>,
+    /// A bid went out and its result has not arrived. A result held for its
+    /// line counts as arrived.
+    #[serde(default)]
+    pub bid_unanswered: bool,
 }
 
 /// Which spinner the in-flight AH op renders ("Downloading data .." / "Placing bid ...").
@@ -4131,6 +4217,12 @@ pub enum MogHouseMenuLevel {
     /// The items for one slot of the grid. [`DialogState::nums`] holds the
     /// [`MannequinFrame`].
     MannequinPick,
+    /// The items of every slot, with the keys, in the item-first order.
+    /// [`DialogState::nums`] holds the [`MannequinFrame`].
+    MannequinList,
+    /// The slot grid while an item waits for its slot. A cell has a choice when its slot takes
+    /// the item. [`DialogState::nums`] holds the [`MannequinFrame`].
+    MannequinPlace,
     /// The Yes / No question of Unequip All, over the grid.
     MannequinUnequipAll,
     /// The Main Job and Support Job chooser the Change Jobs row opens.
@@ -4200,7 +4292,7 @@ pub const CHOICE_RUN_KEY_ITEM: u8 = 244;
 pub const CHOICE_RUN_OBJECTIVE: u8 = 245;
 
 impl MogHouseMenuLevel {
-    pub const ALL: [Self; 29] = [
+    pub const ALL: [Self; 31] = [
         Self::Root,
         Self::GardeningSafe,
         Self::Layout,
@@ -4212,6 +4304,8 @@ impl MogHouseMenuLevel {
         Self::LayoutRemoveAll,
         Self::MannequinEquip,
         Self::MannequinPick,
+        Self::MannequinList,
+        Self::MannequinPlace,
         Self::MannequinUnequipAll,
         Self::JobType,
         Self::JobGrid,
@@ -4245,6 +4339,8 @@ impl MogHouseMenuLevel {
             Self::LayoutRemoveAll => "Mog Layout Remove All",
             Self::MannequinEquip => "Mog Mannequin Equip",
             Self::MannequinPick => "Mog Mannequin Pick",
+            Self::MannequinList => "Mog Mannequin List",
+            Self::MannequinPlace => "Mog Mannequin Place",
             Self::MannequinUnequipAll => "Mog Mannequin Unequip All",
             Self::JobType => "Mog Change Jobs",
             Self::JobGrid => "Mog Job Grid",
@@ -4314,7 +4410,11 @@ impl MogHouseMenuLevel {
     pub fn is_mannequin_view(self) -> bool {
         matches!(
             self,
-            Self::MannequinEquip | Self::MannequinPick | Self::MannequinUnequipAll
+            Self::MannequinEquip
+                | Self::MannequinPick
+                | Self::MannequinList
+                | Self::MannequinPlace
+                | Self::MannequinUnequipAll
         )
     }
 
@@ -4447,6 +4547,8 @@ pub struct MannequinFrame {
     pub item: u16,
     /// The mannequin slot whose items the list shows, on the list level.
     pub focus: Option<u8>,
+    /// The list row whose item waits for its slot, on the place level.
+    pub held: Option<u8>,
     /// The item worn in each of the eight mannequin slots.
     pub worn: [Option<u16>; 8],
     /// The listed items.
@@ -4470,14 +4572,19 @@ pub enum MannequinRowState {
 }
 
 impl MannequinFrame {
-    const NO_FOCUS: i32 = -1;
+    const NONE: i32 = -1;
+
+    pub fn wears_nothing(&self) -> bool {
+        self.worn.iter().all(Option::is_none)
+    }
 
     pub fn to_nums(&self) -> Vec<i32> {
         let mut nums = vec![
             i32::from(self.container),
             i32::from(self.slot),
             i32::from(self.item),
-            self.focus.map_or(Self::NO_FOCUS, i32::from),
+            self.focus.map_or(Self::NONE, i32::from),
+            self.held.map_or(Self::NONE, i32::from),
         ];
         nums.extend(self.worn.iter().map(|item| item.map_or(0, i32::from)));
         for row in &self.rows {
@@ -4488,7 +4595,8 @@ impl MannequinFrame {
     }
 
     pub fn from_nums(nums: &[i32]) -> Option<Self> {
-        let [container, slot, item, focus, m0, m1, m2, m3, m4, m5, m6, m7, rows @ ..] = nums else {
+        let [container, slot, item, focus, held, m0, m1, m2, m3, m4, m5, m6, m7, rows @ ..] = nums
+        else {
             return None;
         };
         let item_of = |n: i32| u16::try_from(n).ok();
@@ -4513,6 +4621,7 @@ impl MannequinFrame {
             slot: u8::try_from(*slot).ok()?,
             item: item_of(*item)?,
             focus: u8::try_from(*focus).ok(),
+            held: u8::try_from(*held).ok(),
             worn,
             rows,
         })
@@ -4575,6 +4684,42 @@ impl DialogState {
         self.choice_colors
             .get(choice)
             .is_some_and(|runs| runs.iter().any(|run| run.code == CHOICE_RUN_UNAVAILABLE))
+    }
+
+    /// Whether a confirm on row `choice` of a Mog House menu opens nothing and
+    /// plays the error sound: a dim row, a mannequin cell without a slot,
+    /// Unequip All on a bare mannequin, an item the mannequin cannot take, or a
+    /// slot that does not take the item that waits.
+    pub fn refuses_choice(&self, choice: usize) -> bool {
+        let Some(level) = self.mog_house_menu_level() else {
+            return false;
+        };
+        if self.choice_unavailable(choice) {
+            return true;
+        }
+        let mannequin = || MannequinFrame::from_nums(&self.nums);
+        match level {
+            MogHouseMenuLevel::MannequinPick | MogHouseMenuLevel::MannequinList => mannequin()
+                .is_some_and(|frame| {
+                    frame
+                        .rows
+                        .get(choice)
+                        .is_some_and(|row| row.state == MannequinRowState::Unavailable)
+                }),
+            MogHouseMenuLevel::MannequinPlace => self
+                .grid
+                .as_ref()
+                .and_then(|grid| grid.cells.get(choice))
+                .is_none_or(|cell| cell.choice.is_none()),
+            MogHouseMenuLevel::MannequinEquip => match MANNEQUIN_CELLS.get(choice) {
+                Some((_, slot)) => slot.is_none(),
+                None => {
+                    choice == MANNEQUIN_UNEQUIP_ALL as usize
+                        && mannequin().is_some_and(|frame| frame.wears_nothing())
+                }
+            },
+            _ => false,
+        }
     }
 
     /// Whether this frame is the client-local Delivery Box chooser.
@@ -4702,9 +4847,20 @@ impl DialogState {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AreaPickList {
     pub zones: Vec<AreaPickZone>,
+    /// The event opened the Belligerency list, which has no region rows.
+    pub belligerency: bool,
 }
 
-/// One zone of an [`AreaPickList`]: its id and the level its row shows.
+impl AreaPickList {
+    /// The level of `zone`'s row, or `None` when the window does not offer it.
+    pub fn level(&self, zone: u16) -> Option<u8> {
+        let row = self.zones.iter().find(|row| row.zone == zone)?;
+        Some(row.level)
+    }
+}
+
+/// One zone of an [`AreaPickList`]: its id and the level its row shows, which is the
+/// Belligerency cap in the Belligerency list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AreaPickZone {
     pub zone: u16,
@@ -5443,6 +5599,19 @@ pub enum CutsceneCue {
     /// Make `key` the idle motion of `actor` and end its held or looping motion, whichever
     /// routine started it. The name lasts to [`ViewerEvent::CutsceneEnded`].
     ActorIdleMotion { actor: CutsceneActor, key: FourCc },
+    /// Opcode 0xCC case 0x20: show the examine page of key item `id`, or close it with `None`.
+    /// [`ViewerEvent::CutsceneEnded`] closes it too.
+    KeyItemView { id: Option<u16> },
+    /// Opcode 0xB4 case 2: the target window shows a name and a gauge that the script gives.
+    /// Case 3 (`None`) and [`ViewerEvent::CutsceneEnded`] close it.
+    TargetGauge { gauge: Option<EventTargetGauge> },
+    /// Opcode 0xAB case 0x11: every actor but the own player fades in again from
+    /// [`ViewerEvent::CutsceneEnded`].
+    ActorModelsReleased,
+    /// The server released the running event (s2c 0x052 case 2) while the script held the camera.
+    /// The camera stays held past [`ViewerEvent::CutsceneEnded`], until a script's
+    /// `CameraLock { lock: false }`, a zone change or session loss.
+    CameraKept,
 }
 
 /// The text one 0x028 result shows over its target.
@@ -5498,6 +5667,25 @@ pub struct ActionTargetResult {
     pub hit_distortion: u8,
     pub value: u32,
 }
+
+/// What a stored equipment set does to one equipment slot.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub enum EquipSetPiece {
+    /// 'Keep same piece.': the slot is left as worn.
+    #[default]
+    Keep,
+    /// 'Remove piece.': the slot is emptied.
+    Remove,
+    /// One item instance, found first at its bag and index, then by id.
+    Item {
+        item_no: u16,
+        container: u8,
+        index: u8,
+    },
+}
+
+/// Slots of an equipment set, in equipment index order: Main, Sub, Range, Ammo, Head, ...
+pub const EQUIP_SET_SLOTS: usize = 16;
 
 /// The wire content of an s2c 0x017 kind 0x0C prompt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -5704,7 +5892,7 @@ pub enum ViewerEvent {
         zone_id: u16,
     },
 
-    /// A job pick in the Mog House job grid: the client starts the job-change effect on
+    /// A job pick in the job grid of a Moogle: the client starts the job-change effect on
     /// `player_id` when it sends the request, before the server answers
     /// (docs/mog-house-job-change-effect-observations-20261214.json).
     JobChangeEffectStarted {
@@ -5802,7 +5990,8 @@ pub enum ViewerEvent {
         map_id: Option<u16>,
         slot: u16,
     },
-    /// s2c 0x11B: the server set the Style Lock mode, true for Static.
+    /// s2c 0x11B: the server set the Style Lock mode, true for Static. The
+    /// session also sends false when a job change took the lock off.
     StyleLockSet {
         on: bool,
     },
@@ -5924,6 +6113,20 @@ pub enum ViewerEvent {
     /// The server wrote the name of actor `id` again after a 0xB5 rename, which ends that rename.
     ActorNameRewritten {
         id: u32,
+    },
+    /// A GM's answer to the player's call (s2c 0x0B6). The server sends it again at each
+    /// zone-in until the player deletes it.
+    GmAnswer {
+        text: String,
+    },
+    /// The server's answer to a piece chosen in the equipment set editor (s2c 0x116): the
+    /// whole set, with the pieces that cannot go together taken out.
+    EquipSetChecked {
+        pieces: [EquipSetPiece; EQUIP_SET_SLOTS],
+    },
+    /// The client did not send a request of this c2s packet id, and the player sees that.
+    RequestRefused {
+        packet_id: u16,
     },
 }
 
@@ -6509,6 +6712,7 @@ mod tests {
                 asking_price: 1_180,
             }),
             busy: Some(AuctionBusy::Downloading),
+            bid_unanswered: true,
         }
     }
 
@@ -6583,6 +6787,7 @@ mod tests {
             chat_base_seq: 0,
             treasure_pool: vec![],
             party_invite: Some("Readability".into()),
+            party_invite_alliance: false,
             player_trade: PlayerTrade::default(),
             inventory_initial_load_complete: false,
             storage_access: None,
@@ -6712,6 +6917,7 @@ mod tests {
             model_radii: Default::default(),
             item_signatures: Vec::new(),
             event_text_roll: None,
+            moogle_menu_held: false,
             stats: None,
             bazaar: None,
             auction: sample_auction(),
@@ -6756,6 +6962,7 @@ mod tests {
             }],
             mh_2f_unlocked: None,
             mh_guest: None,
+            mh_open: None,
             sub_area: None,
             voyage: None,
             emote_jobs: None,
@@ -6771,6 +6978,7 @@ mod tests {
             death_menu_offer: None,
             party_member_list: PartyMemberListView::default(),
             party_requests: Vec::new(),
+            party_quartermaster: None,
             linkshell_roster: LinkshellRosterView::default(),
             player_search: PlayerSearchView::default(),
             player_comment: PlayerCommentView::default(),
@@ -6848,6 +7056,37 @@ mod tests {
             assert!(!shown.is_invisible(), "model {modelid}");
             assert!(shown.is_targetable(), "model {modelid}");
         }
+    }
+
+    #[test]
+    fn status_four_and_five_hide_a_body_but_no_door_or_ship() {
+        let base = sample_snapshot().entities.remove(0);
+        let with_look = |kind, look, status| Entity {
+            kind,
+            look: Some(look),
+            status,
+            ..base.clone()
+        };
+        let body = EntityLook::Standard { modelid: 388 };
+        let door = EntityLook::Door {
+            size: 2,
+            door_id: None,
+        };
+        let ship = EntityLook::Transport {
+            size: 4,
+            model_id: Some(18),
+            animation_start: None,
+            travel_secs: None,
+        };
+        for status in [status_type::STATUS_4, status_type::STATUS_5] {
+            let hides = |kind, look: &EntityLook| with_look(kind, *look, status).is_invisible();
+            assert!(hides(EntityKind::Npc, &body), "status {status}");
+            assert!(hides(EntityKind::Mob, &body), "status {status}");
+            assert!(!hides(EntityKind::Pc, &body), "status {status}");
+            assert!(!hides(EntityKind::Other, &door), "status {status}");
+            assert!(!hides(EntityKind::Other, &ship), "status {status}");
+        }
+        assert!(with_look(EntityKind::Other, door, status_type::STATUS_7).is_invisible());
     }
 
     #[test]
@@ -7072,6 +7311,24 @@ mod tests {
                 assert_eq!(bytes, TRANSPORT_POSTCARD);
             }
         }
+    }
+
+    #[test]
+    fn the_house_record_is_awaited_in_the_gated_cities_only() {
+        let mut snap = sample_snapshot();
+        snap.mh_guest = None;
+        for zone in 229..=243 {
+            snap.zone_id = Some(zone);
+            let gated = matches!(zone, 230..=232 | 234..=236 | 238..=241);
+            assert_eq!(snap.self_house_record_pending(), gated, "zone {zone}");
+        }
+        snap.zone_id = Some(230);
+        snap.mh_guest = Some(false);
+        assert!(!snap.self_house_record_pending(), "the record arrived");
+        snap.mh_guest = None;
+        snap.myroom = None;
+        snap.party.clear();
+        assert!(!snap.self_house_record_pending(), "not in a Mog House");
     }
 
     #[test]
@@ -7570,6 +7827,7 @@ mod tests {
             "currencies_2",
             "party_member_list",
             "party_requests",
+            "party_quartermaster",
             "linkshell_roster",
             "player_search",
             "player_comment",
@@ -7601,6 +7859,7 @@ mod tests {
             "fish_ranking",
             "mh_2f_unlocked",
             "mh_guest",
+            "mh_open",
             "sub_area",
             "voyage",
             "emote_jobs",
@@ -7610,6 +7869,7 @@ mod tests {
             "widescan",
             "death_menu_offer",
             "party_invite",
+            "party_invite_alliance",
             "player_trade",
             "inventory_initial_load_complete",
             "storage_access",
@@ -7671,6 +7931,7 @@ mod tests {
             "model_radii",
             "item_signatures",
             "event_text_roll",
+            "moogle_menu_held",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -7825,7 +8086,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

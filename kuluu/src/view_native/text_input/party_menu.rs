@@ -28,6 +28,34 @@ use crate::view_native::AppPhase;
 
 /// The notice "Current setting: Your treasure is being pooled.".
 const NOTICE_TREASURE_POOLED: u16 = 0;
+/// The notice "All treasure obtained will be automatically pooled.".
+const NOTICE_TREASURE_ALWAYS_POOLED: u16 = 194;
+
+/// The lines Party > Distribution prints
+/// (docs/charts/chat-client-side-lines.md#party-treasure-setting).
+fn treasure_setting_lines(snapshot: &kuluu_snapshot::SceneSnapshot) -> Vec<CommandFeedback> {
+    let on_a_team = snapshot
+        .entities
+        .iter()
+        .find(|entity| Some(entity.id) == snapshot.self_char_id)
+        .is_some_and(|own| own.char_flags.team_word != 0);
+    let setting = match &snapshot.party_quartermaster {
+        Some(name) => CommandFeedback::GameMessage {
+            resource: MessageResource::Formats,
+            index: ffxi_dat::xistring::format_text::TREASURE_QUARTERMASTER as u16,
+            target_name: Some(name.clone()),
+            number: None,
+        },
+        None => CommandFeedback::game_message(MessageResource::Notices, NOTICE_TREASURE_POOLED),
+    };
+    on_a_team
+        .then(|| {
+            CommandFeedback::game_message(MessageResource::Notices, NOTICE_TREASURE_ALWAYS_POOLED)
+        })
+        .into_iter()
+        .chain([setting])
+        .collect()
+}
 
 /// Sends party commands for the Party submenu rows.
 pub struct PartyMenuActionsPlugin;
@@ -171,18 +199,29 @@ fn apply_party_request(
             }
         }
         PartyIntent::Distribution => {
-            // The reference printed this notice in each observed party. A
-            // party with the other method was not observed.
-            feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
-                MessageResource::Notices,
-                NOTICE_TREASURE_POOLED,
-            )));
+            for line in treasure_setting_lines(&scene.snapshot) {
+                feedback.write(CommandFeedbackEmitted(line));
+            }
             if PartyRole::of(&scene.snapshot).is_leader() {
                 stack.push(MenuKind::PartyDistribution);
             }
         }
-        PartyIntent::DistributionMethod => {
+        // The rows and what each sends:
+        // docs/charts/packet-requests-not-sent.md#treasure-distribution.
+        PartyIntent::DistributionLottery => {
+            if send(AgentCommand::PartyLottery) {
+                stack.pop();
+            }
+        }
+        PartyIntent::DistributionQuartermaster => {
             stack.pop();
+            open_pick(
+                stack,
+                PartyPickAction::Quartermaster,
+                &scene,
+                order.as_deref(),
+                target.as_ref().and_then(|target| target.id),
+            );
         }
         // The reference answered a target already in the party with 'You
         // cannot invite that person at this time.'; the server decides, so
@@ -197,6 +236,11 @@ fn apply_party_request(
         // (docs/charts/party-menu-actions.md#alliance-dissolve).
         PartyIntent::AllianceDissolve => {
             if !own_alliance_leader(&scene.snapshot) || send(AgentCommand::AllianceBreakup) {
+                stack.pop();
+            }
+        }
+        PartyIntent::AnswerInvitation { accept } => {
+            if send(AgentCommand::PartyRespond { accept }) {
                 stack.pop();
             }
         }
@@ -584,6 +628,7 @@ fn apply_party_pick(
             // On the own row it sent nothing and closed the picker.
             PartyPickAction::RemoveMember if own_row => None,
             PartyPickAction::RemoveMember => Some(AgentCommand::PartyKick { name }),
+            PartyPickAction::Quartermaster => Some(AgentCommand::PartyQuartermaster { name }),
             PartyPickAction::Rearrange | PartyPickAction::Focus => None,
         });
     let action = pick.action;
@@ -780,6 +825,27 @@ mod tests {
             Ok(AgentCommand::PartyBreakup)
         ));
         assert_eq!(top(&leader.app), MenuKind::Root);
+    }
+
+    #[test]
+    fn each_invitation_row_answers_once_and_closes_the_question() {
+        for accept in [true, false] {
+            let mut trial = trial(false, PartyIntent::Unobserved);
+            let world = trial.app.world_mut();
+            let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
+                panic!("menu closed");
+            };
+            stack.pop();
+            stack.push(MenuKind::PartyInvitation);
+            stack.party_request = Some(PartyIntent::AnswerInvitation { accept });
+            trial.app.update();
+            assert!(matches!(
+                trial.rx.try_recv(),
+                Ok(AgentCommand::PartyRespond { accept: sent }) if sent == accept
+            ));
+            assert!(trial.rx.try_recv().is_err());
+            assert_eq!(top(&trial.app), MenuKind::Root);
+        }
     }
 
     fn set_target_and_request(trial: &mut Trial, intent: PartyIntent, submenu: bool) {
@@ -1054,6 +1120,40 @@ mod tests {
     }
 
     #[test]
+    fn the_treasure_setting_names_the_quartermaster() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot {
+            self_char_id: Some(1),
+            party_quartermaster: Some("Two".into()),
+            ..Default::default()
+        };
+        let named = CommandFeedback::GameMessage {
+            resource: MessageResource::Formats,
+            index: 2,
+            target_name: Some("Two".into()),
+            number: None,
+        };
+        assert_eq!(
+            treasure_setting_lines(&snapshot),
+            std::slice::from_ref(&named)
+        );
+        let mut own: kuluu_snapshot::Entity = serde_json::from_value(serde_json::json!({
+            "id": 1, "act_index": 0, "kind": "pc", "name": "One",
+            "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0,
+            "speed": 0, "speed_base": 0, "hp_pct": 100, "bt_target_id": 0,
+        }))
+        .unwrap();
+        own.char_flags.team_word = 1;
+        snapshot.entities.push(own);
+        assert_eq!(
+            treasure_setting_lines(&snapshot),
+            [
+                CommandFeedback::game_message(MessageResource::Notices, 194),
+                named
+            ]
+        );
+    }
+
+    #[test]
     fn distribution_prints_the_setting_and_only_the_leader_gets_the_method_list() {
         let pooled =
             CommandFeedback::game_message(MessageResource::Notices, NOTICE_TREASURE_POOLED);
@@ -1067,14 +1167,16 @@ mod tests {
         assert_eq!(notices(&mut leader.app), [pooled]);
         assert_eq!(top(&leader.app), MenuKind::PartyDistribution);
 
-        // A method row returns to the Party rows and sends nothing.
         if let InputMode::Menu(stack) = &mut *leader.app.world_mut().resource_mut::<InputMode>() {
-            stack.party_request = Some(PartyIntent::DistributionMethod);
+            stack.party_request = Some(PartyIntent::DistributionLottery);
         }
         leader.app.update();
         assert_eq!(top(&leader.app), MenuKind::Party(PartyRole::Leader));
         assert!(notices(&mut leader.app).is_empty());
-        assert!(leader.rx.try_recv().is_err());
+        assert!(matches!(
+            leader.rx.try_recv(),
+            Ok(AgentCommand::PartyLottery)
+        ));
     }
     fn stack(app: &mut App) -> Mut<'_, MenuStack> {
         Mut::map_unchanged(
@@ -1175,6 +1277,34 @@ mod tests {
         assert!(trial.rx.try_recv().is_err());
         assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
         assert!(stack(&mut trial.app).party_pick.is_none());
+    }
+
+    /// Each party member can collect, the leader included.
+    #[test]
+    fn quartermaster_sends_the_picked_name_and_keeps_the_party_rows() {
+        for (down, wanted) in [(0, "One"), (1, "Two")] {
+            let mut trial = trial(true, PartyIntent::Distribution);
+            assert_eq!(top(&trial.app), MenuKind::PartyDistribution);
+            stack(&mut trial.app).party_request = Some(PartyIntent::DistributionQuartermaster);
+            trial.app.update();
+            assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+            assert!(trial.rx.try_recv().is_err(), "opening sends nothing");
+            {
+                let mut stack = stack(&mut trial.app);
+                let pick = stack.party_pick.as_mut().expect("picker open");
+                for _ in 0..down {
+                    pick.step(true);
+                }
+                pick.confirmed = true;
+            }
+            trial.app.update();
+            assert!(matches!(
+                trial.rx.try_recv(),
+                Ok(AgentCommand::PartyQuartermaster { name }) if name == wanted
+            ));
+            assert_eq!(top(&trial.app), MenuKind::Party(PartyRole::Leader));
+            assert!(stack(&mut trial.app).party_pick.is_none());
+        }
     }
 
     #[test]

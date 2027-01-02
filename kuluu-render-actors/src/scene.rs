@@ -9,8 +9,9 @@ use ffxi_actor::ground_tilt::{status_box_index, STATUS_BOXES};
 use kuluu_snapshot::EntityKind;
 
 use kuluu_render_core::components::{
-    CurrRenderPos, IsSelf, LookComp, MorphIn, PathPosed, PrevRenderPos, WorldEntity,
+    CurrRenderPos, IsSelf, LookComp, MorphIn, PathPosed, PrevRenderPos, ReplacedLook, WorldEntity,
 };
+use kuluu_render_core::config_values::ConfigFieldValues;
 use kuluu_render_core::entity_table::EntityTable;
 use kuluu_render_core::graphics_settings::GraphicsSettings;
 use kuluu_render_core::snapshot::SceneState;
@@ -1040,25 +1041,32 @@ pub fn ensure_self_lookcomp_system(
 pub fn sync_entity_looks_system(
     state: Res<SceneState>,
     tracked: Res<TrackedEntities>,
-    q_look: Query<&LookComp>,
+    q_look: Query<(Option<&LookComp>, Option<&ReplacedLook>, Has<IsSelf>)>,
+    values: Option<Res<ConfigFieldValues>>,
     mut commands: Commands,
 ) {
     if !state.dirty {
         return;
     }
+    let static_armor = crate::static_armor::armor_is_static(values.as_deref());
     for wire in &state.snapshot.entities {
         let Some(&bevy_e) = tracked.by_id.get(&wire.id) else {
             continue;
         };
-        let current = q_look.get(bevy_e).ok();
+        let (drawn, replaced, is_self) = q_look.get(bevy_e).unwrap_or_default();
+        // An actor that turned out to be the player's own takes its look back.
+        let current = drawn
+            .filter(|_| !(is_self && replaced.is_some()))
+            .map(|drawn| ReplacedLook::source(replaced, drawn));
         // A look the server stops reporting is not a look that changed: clearing
         // the component on None fought ensure_self_lookcomp_system re-seeding it,
         // so dispatch_look_driven_models -- scheduled between the two -- never saw
         // self hold a LookComp and never requested the model.
         match (wire.drawn_look(), current) {
-            (Some(new), Some(LookComp(old))) if new == *old => {}
+            (Some(new), Some(old)) if new == old => {}
             (Some(new), _) => {
-                commands.entity(bevy_e).try_insert(LookComp(new));
+                let mut actor = commands.entity(bevy_e);
+                crate::static_armor::apply_look(&mut actor, wire, is_self, new, static_armor);
             }
             (None, _) => {}
         }

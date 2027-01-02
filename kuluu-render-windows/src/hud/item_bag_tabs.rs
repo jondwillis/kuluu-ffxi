@@ -7,7 +7,7 @@
 //! registers no transfer or sort command of its own, so omitting it leaves the
 //! baseline window unchanged.
 
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui::px;
@@ -203,10 +203,10 @@ pub(crate) fn bag_tab_mouse_system(
     state: Res<SceneState>,
     mut active_bag: ResMut<ItemScreenContainer>,
     tabs: Query<&BagTab>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = crate::hud::primary_pressed_rows(&mut presses, &tabs, &parents);
+    let pressed_rows = crate::hud::primary_released_rows(&mut releases, &tabs, &parents);
     // A chat line over the window leaves the pointer nothing to act on.
     if !matches!(*mode, InputMode::Menu(_)) || !items_open(&mode) {
         return;
@@ -236,7 +236,7 @@ mod tests {
         app.init_resource::<SceneState>()
             .init_resource::<ItemScreenContainer>()
             .insert_resource(InputMode::World)
-            .add_message::<PointerPress>();
+            .add_message::<PointerRelease>();
         app.world_mut().spawn((ItemWindowRoot, Node::default()));
         if with_tabs {
             app.add_plugins(ItemBagTabsPlugin);

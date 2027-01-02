@@ -433,6 +433,21 @@ pub fn build_subpacket_motion(
     buf
 }
 
+/// The 0x05D of an emote at `target`, the id and index of another actor. The client names
+/// nobody for its own character, and writes the Param some emote ids fix
+/// (docs/charts/packet-request-bytes.md).
+pub(crate) fn build_emote(
+    sync: u16,
+    target: Option<(u32, u16)>,
+    emote_id: u8,
+    mode: u8,
+    param: u16,
+) -> Vec<u8> {
+    let (unique_no, act_index) = target.unwrap_or_default();
+    let param = ffxi_proto::map::emote::fixed_param(emote_id).unwrap_or(param);
+    build_subpacket_motion(sync, unique_no, act_index, emote_id, mode, param)
+}
+
 // c2s 0x119 GP_CLI_COMMAND_EMOTE_LIST — header only
 // (vendor/server/src/map/packets/c2s/0x119_emote_list.h declares no payload).
 pub fn build_subpacket_emote_list_req(sync: u16) -> Vec<u8> {
@@ -475,10 +490,12 @@ pub(crate) fn build_subpacket_sitchair(sync: u16, mode: u32, chair: u32) -> Vec<
     buf
 }
 
-/// c2s 0x0A2 dice request: the header and one zero word.
-pub fn build_subpacket_dice(sync: u16) -> Vec<u8> {
+/// c2s 0x0A2 dice request: the header and the number typed after `/random`,
+/// 0 for the bare command.
+pub fn build_subpacket_dice(sync: u16, number: u32) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(ffxi_proto::map::c2s::DICE, 2, sync));
+    buf[4..8].copy_from_slice(&number.to_le_bytes());
     buf
 }
 
@@ -766,47 +783,22 @@ pub const SEARCH_COMMENT_LINE_LEN: usize = 40;
 /// Text bytes in the search comment packet, before its zero byte.
 const SEARCH_COMMENT_TEXT_LEN: usize = 123;
 
-/// c2s 0x0E0 as the reference sent it for `/seacomup`
+/// c2s 0x0E0 for a typed origin, as the reference sent it for `/seacomup`
 /// (docs/social-status-observations.json). The three lines start at 0, 40 and
 /// 80 of a space-padded text; an empty comment is all zero bytes. The tail
 /// holds the [`crate::search_record`] time and byte, the account's expansion
 /// word from the lobby's 0x05 and the installed mask of the 0x26
 /// (docs/lock-bundle-2xn8-paired-observations-survey-2xn8-w44-20261204.json).
+///
+/// The comment type is at 148. The recorded reference packets hold EXP Party >
+/// Seek Party and Others; the other types follow docs/charts/packet-requests-not-sent.md#search-comment-types.
 pub fn build_subpacket_search_comment(
     sync: u16,
     lines: &[String; 3],
     login: crate::lobby_client::LoginMasks,
     record: crate::search_record::SearchRecord,
-) -> Vec<u8> {
-    build_subpacket_search_comment_for(
-        sync,
-        lines,
-        login,
-        record,
-        ffxi_proto::map::search_comment::Origin::Slash,
-    )
-    .expect("the slash origin has a wire form")
-}
-
-/// c2s 0x0E0 for a typed origin. The Search > Edit Comment flow with EXP Party
-/// and Seek Party sends 0x11 at 148 in the recorded reference packet. Other
-/// genre and subtype origins have no observed wire form yet.
-pub fn build_subpacket_search_comment_for(
-    sync: u16,
-    lines: &[String; 3],
-    login: crate::lobby_client::LoginMasks,
-    record: crate::search_record::SearchRecord,
     origin: ffxi_proto::map::search_comment::Origin,
-) -> Option<Vec<u8>> {
-    use ffxi_proto::map::search_comment::{Genre, Origin, Subtype};
-    let kind = match origin {
-        Origin::Slash => 0x73_u32,
-        Origin::Menu {
-            genre: Genre::ExpParty,
-            subtype: Subtype::SeekParty,
-        } => 0x11_u32,
-        Origin::Menu { .. } => return None,
-    };
+) -> Vec<u8> {
     let mut buf = vec![0u8; 152];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::SEARCH_COMMENT,
@@ -827,8 +819,8 @@ pub fn build_subpacket_search_comment_for(
     buf[139] = record.byte;
     buf[140..144].copy_from_slice(&login.server.excode_server.to_le_bytes());
     buf[144..148].copy_from_slice(&login.installed.to_le_bytes());
-    buf[148..152].copy_from_slice(&kind.to_le_bytes());
-    Some(buf)
+    buf[148..152].copy_from_slice(&origin.comment_type().to_le_bytes());
+    buf
 }
 
 /// c2s 0x11B as the reference sent it at login and every zone entry: the
@@ -1108,18 +1100,6 @@ pub fn build_subpacket_equip_set(
     buf[6] = container;
 
     buf
-}
-
-/// Query stats after applying the gear action in the same ordered datagram.
-pub(crate) fn build_equip_and_status_request(
-    sync: u16,
-    container_index: u8,
-    equip_slot: u8,
-    container: u8,
-) -> (Vec<u8>, u16) {
-    let mut payload = build_subpacket_equip_set(sync, container_index, equip_slot, container);
-    payload.extend(build_subpacket_clistatus(sync.wrapping_add(1)));
-    (payload, sync.wrapping_add(2))
 }
 
 /// GP_CLI_COMMAND_ITEM_STACK, vendor/server/src/map/packets/c2s/0x03a_item_stack.h:
@@ -1513,23 +1493,6 @@ pub(crate) fn build_subpacket_gameok(sync: u16) -> Vec<u8> {
     buf
 }
 
-// c2s 0x061 GP_CLI_COMMAND_CLISTATUS: unknown00 u8 @4 (validated 0..=1), padded
-// to a word. The server answers with SendLocalPlayerPackets — GROUP_ATTR for
-// self, CLISTATUS, ... (vendor/server/src/map/packets/c2s/0x061_clistatus.cpp).
-// Wire size is header(4) + body(4) = 8 bytes per the C++ struct
-// (0x061_clistatus.h: unknown00 u8, padding00 u8, padding01 u16), so
-// size_words must be 2 — declaring 1 makes LSB reject the packet at
-// validation before dispatch.
-pub(crate) fn build_subpacket_clistatus(sync: u16) -> Vec<u8> {
-    let mut buf = vec![0u8; 8];
-    buf[0..4].copy_from_slice(&build_subpacket_header(
-        ffxi_proto::map::c2s::CLISTATUS,
-        2,
-        sync,
-    ));
-    buf
-}
-
 pub(crate) fn build_subpacket_conquest(sync: u16) -> [u8; 4] {
     build_subpacket_header(ffxi_proto::map::c2s::CONQUEST, 1, sync)
 }
@@ -1682,8 +1645,10 @@ pub(crate) fn linkshell_requests(command: &crate::state::AgentCommand, sync: u16
                 sync, *index, *second, false,
             )]
         }
-        AgentCommand::LinkshellCreatePearl { second } => {
-            vec![build_subpacket_linkshell_create_pearl(sync, *second)]
+        AgentCommand::LinkshellCreatePearl { second, number } => {
+            vec![build_subpacket_linkshell_create_pearl(
+                sync, *second, *number,
+            )]
         }
         AgentCommand::Translate { term, from } => {
             vec![build_subpacket_translate(sync, term, *from)]
@@ -1720,14 +1685,20 @@ pub(crate) fn build_subpacket_translate(
     buf
 }
 
-/// c2s 0x0C3, 8 bytes. Body byte 1 is the slot number of the equipped shell.
-pub(crate) fn build_subpacket_linkshell_create_pearl(sync: u16, second: bool) -> Vec<u8> {
+/// c2s 0x0C3, 8 bytes. Body byte 0 is the number typed after the make command, else 0, and
+/// body byte 1 is the slot number of the equipped shell.
+pub(crate) fn build_subpacket_linkshell_create_pearl(
+    sync: u16,
+    second: bool,
+    number: u8,
+) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
     buf[0..4].copy_from_slice(&build_subpacket_header(
         ffxi_proto::map::c2s::LINKSHELL_CREATE_PEARL,
         2,
         sync,
     ));
+    buf[4] = number;
     buf[5] = linkshell_slot_number(second);
     buf
 }
@@ -1865,6 +1836,17 @@ pub(crate) fn build_subpacket_link_request_cancel(sync: u16, target_id: u32) -> 
     buf
 }
 
+/// c2s 0x11C for `/partyrequestcmd remove`: the request layout with kind 1.
+pub(crate) fn build_subpacket_party_request_remove(
+    sync: u16,
+    target_id: u32,
+    target_index: u16,
+) -> Vec<u8> {
+    let mut buf = build_subpacket_party_request(sync, target_id, target_index);
+    buf[10] = 1;
+    buf
+}
+
 /// c2s 0x11C for `/partyrequestcmd add`: the leader's character id, their
 /// entity index, then kind 0 (docs/party-request-packets-20261220.json).
 pub(crate) fn build_subpacket_party_request(
@@ -1906,24 +1888,6 @@ pub(crate) fn build_subpacket_group_checkid(sync: u16) -> Vec<u8> {
     build_subpacket_header(ffxi_proto::map::c2s::GROUP_CHECKID, 1, sync).to_vec()
 }
 
-/// Pad `body` after the 4-byte header to a multiple of 4 bytes, keeping at
-/// least one NUL after the text.
-fn build_poll_packet(opcode: u16, sync: u16, first: u8, text: &[u8]) -> Vec<u8> {
-    let len = (5 + text.len() + 1).div_ceil(4) * 4;
-    let mut buf = vec![0u8; len];
-    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, (len / 4) as u16, sync));
-    buf[4] = first;
-    buf[5..5 + text.len()].copy_from_slice(text);
-    buf
-}
-
-/// c2s 0x0A0 for `/nominate` and `/propose`: kind byte 5, then the argument
-/// text unparsed. Bare, it is 8 bytes (reference capture, kuluu-next-1yjl.12).
-pub(crate) fn build_subpacket_poll_propose(sync: u16, text: &str) -> Vec<u8> {
-    let bytes = ffxi_proto::text::encode_within(text, 400).0;
-    build_poll_packet(ffxi_proto::map::c2s::POLL_PROPOSE, sync, 5, &bytes)
-}
-
 /// c2s 0x0D2, asking for member positions in `zone` for the Full Map.
 pub(crate) fn build_subpacket_map_group(sync: u16, zone: u16) -> Vec<u8> {
     let mut buf = vec![0u8; 8];
@@ -1934,17 +1898,6 @@ pub(crate) fn build_subpacket_map_group(sync: u16, zone: u16) -> Vec<u8> {
     ));
     buf[4..8].copy_from_slice(&u32::from(zone).to_le_bytes());
     buf
-}
-
-/// c2s 0x0A1 for `/vote`: the choice byte, then the remembered proposer name.
-/// With no name it is 8 bytes (reference capture, kuluu-next-1yjl.12).
-pub(crate) fn build_subpacket_poll_vote(sync: u16, choice: u8, proposer: &str) -> Vec<u8> {
-    build_poll_packet(
-        ffxi_proto::map::c2s::POLL_VOTE,
-        sync,
-        choice,
-        &ffxi_proto::text::encode(proposer),
-    )
 }
 
 pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
@@ -2239,22 +2192,13 @@ pub(crate) fn build_subpacket_scenario_item(
 // slot (0x029_item_move.cpp process), which retail requests with 0xFF (unverified).
 pub(crate) const ITEM_MOVE_AUTO_SLOT: u8 = 0xFF;
 
-pub(crate) fn build_subpacket_maprect(
-    sync: u16,
-    rect_id: u32,
-    x: f32,
-    y: f32,
-    z: f32,
-    act_index: u16,
-) -> Vec<u8> {
+/// c2s 0x05E for a crossed zone line. The reference has one sender for this and for the Mog House
+/// exit. It writes no position and no ActIndex, and the exit bytes are 0 outside a Mog House
+/// (docs/charts/packet-request-bytes.md, Zone line request).
+pub(crate) fn build_subpacket_maprect(sync: u16, rect_id: u32) -> Vec<u8> {
     let mut buf = vec![0u8; 24];
     buf[0..4].copy_from_slice(&build_subpacket_header(0x05E, 6, sync));
     buf[4..8].copy_from_slice(&rect_id.to_le_bytes());
-    buf[8..12].copy_from_slice(&x.to_le_bytes());
-    buf[12..16].copy_from_slice(&y.to_le_bytes());
-    buf[16..20].copy_from_slice(&z.to_le_bytes());
-    buf[20..22].copy_from_slice(&act_index.to_le_bytes());
-
     buf
 }
 
@@ -2277,10 +2221,7 @@ pub(crate) const ZMRQ_LE: u32 = u32::from_le_bytes(*b"zmrq");
 /// words zero for this RectID, wherever the player stands
 /// (docs/mog-house-change-floors-c2s-observations-20261215.json).
 pub(crate) fn build_subpacket_maprect_mh_exit(sync: u16, exit_bit: u8, exit_mode: u8) -> Vec<u8> {
-    let mut buf = vec![0u8; 24];
-    buf[0..4].copy_from_slice(&build_subpacket_header(0x05E, 6, sync));
-
-    buf[4..8].copy_from_slice(&ZMRQ_LE.to_le_bytes());
+    let mut buf = build_subpacket_maprect(sync, ZMRQ_LE);
     buf[22] = exit_bit;
     buf[23] = exit_mode;
     buf
@@ -2553,21 +2494,20 @@ mod tests {
     }
 
     #[test]
-    fn equipment_batch_orders_status_after_equip_and_advances_both_sequences() {
-        for (sequence, index, slot, container) in [(12, 5, 0, 0), (u16::MAX, 0, 5, 0)] {
-            let (payload, next) = build_equip_and_status_request(sequence, index, slot, container);
-            let packets: Vec<_> = ffxi_proto::framing::walk_sub_packets(&payload)
-                .collect::<Result<_, _>>()
-                .unwrap();
-            assert_eq!(packets.len(), 2);
-            assert_eq!(packets[0].opcode, ffxi_proto::map::c2s::EQUIP_SET);
-            assert_eq!(packets[0].sequence, sequence);
-            assert_eq!(packets[0].data, &[index, slot, container, 0]);
-            assert_eq!(packets[1].opcode, ffxi_proto::map::c2s::CLISTATUS);
-            assert_eq!(packets[1].sequence, sequence.wrapping_add(1));
-            assert_eq!(packets[1].data, &[0, 0, 0, 0]);
-            assert_eq!(next, sequence.wrapping_add(2));
+    fn an_emote_writes_the_param_its_id_fixes() {
+        let bytes = |target, id, param| build_emote(0, target, id, 0, param);
+        assert_eq!(
+            bytes(Some((0x0100_0007, 0x401)), 8, 0)[..],
+            [0x5d, 8, 0, 0, 7, 0, 0, 1, 1, 4, 8, 0, 0, 0, 0, 0]
+        );
+        assert_eq!(
+            bytes(None, 65, 0)[..],
+            [0x5d, 8, 0, 0, 0, 0, 0, 0, 0, 0, 65, 0, 2, 0, 0, 0]
+        );
+        for (id, param) in [(43, 1), (66, 3), (67, 4), (68, 5), (96, 0x35)] {
+            assert_eq!(bytes(None, id, 0)[12], param, "emote {id}");
         }
+        assert_eq!(bytes(None, 73, 13)[12], 13, "a bell keeps its note");
     }
 
     /// Body bytes after the 4-byte header, from the reference capture.
@@ -2806,6 +2746,18 @@ mod tests {
         assert!(set[0][27..].iter().all(|b| *b == 0));
     }
 
+    #[test]
+    fn typed_numbers_and_the_request_removal_reach_their_bytes() {
+        assert_eq!(build_subpacket_dice(1, 0x0102_0304)[4..], [4, 3, 2, 1]);
+        assert_eq!(
+            build_subpacket_linkshell_create_pearl(1, true, 7)[4..],
+            [7, 2, 0, 0]
+        );
+        let remove = build_subpacket_party_request_remove(1, 0x0102_0304, 0x0405);
+        assert_eq!(remove[..4], [0x1c, 0x07, 1, 0]);
+        assert_eq!(remove[4..], [4, 3, 2, 1, 5, 4, 1, 0]);
+    }
+
     /// The capture of `/translate Cure` (docs/packet-handlers-paired-observations-20261205-survey-131d-w25.json).
     #[test]
     fn translate_request_matches_the_reference_capture() {
@@ -2849,11 +2801,11 @@ mod tests {
         let first = build_subpacket_linkshell_slot_request(0x02e4, 7, false);
         assert_eq!(&first[..8], hex("e148e40200000007"));
         assert_eq!(
-            build_subpacket_linkshell_create_pearl(0x0210, true),
+            build_subpacket_linkshell_create_pearl(0x0210, true, 0),
             hex("c304100200020000")
         );
         assert_eq!(
-            build_subpacket_linkshell_create_pearl(1, false)[4..],
+            build_subpacket_linkshell_create_pearl(1, false, 0)[4..],
             [0, 1, 0, 0]
         );
         // The equip command sends only 0x0C4. The reference requests the
@@ -2920,28 +2872,6 @@ mod tests {
             build_subpacket_map_group(0x00f6, 230),
             [0xd2, 0x04, 0xf6, 0x00, 0xe6, 0x00, 0x00, 0x00]
         );
-    }
-
-    #[test]
-    fn poll_requests_match_the_reference_capture() {
-        assert_eq!(
-            build_subpacket_poll_propose(0x00f2, ""),
-            [0xa0, 0x04, 0xf2, 0x00, 5, 0, 0, 0]
-        );
-        let text = "\"Pick one\" Red Blue Green";
-        let request = build_subpacket_poll_propose(0x012e, text);
-        assert_eq!(request.len(), 32);
-        assert_eq!(request[..2], [0xa0, 0x10]);
-        assert_eq!(request[4], 5);
-        assert_eq!(&request[5..5 + text.len()], text.as_bytes());
-        assert_eq!(
-            build_subpacket_poll_vote(0x00f2, 0, ""),
-            [0xa1, 0x04, 0xf2, 0x00, 0, 0, 0, 0]
-        );
-        let vote = build_subpacket_poll_vote(0x012e, 1, "Shadecheck");
-        assert_eq!(vote.len(), 16);
-        assert_eq!(vote[..5], [0xa1, 0x08, 0x2e, 0x01, 1]);
-        assert_eq!(&vote[5..15], b"Shadecheck");
     }
 
     #[test]

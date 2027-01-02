@@ -5,6 +5,8 @@
 //! shows For Self, For Others and System and no chat; Window 2 shows chat
 //! only.
 
+use std::sync::LazyLock;
+
 use kuluu_snapshot::ChatChannel;
 
 use super::{choice, field, option, COLOR_LEVELS};
@@ -30,6 +32,21 @@ impl RowGroupExt for RowGroup {
     }
 }
 
+/// The position in [`all_rows`] of the row that lists `channel`.
+pub fn row_of(channel: ChatChannel) -> Option<usize> {
+    static BY_MODE: LazyLock<[Option<u8>; 256]> = LazyLock::new(|| {
+        std::array::from_fn(|mode| u8::try_from(find_row(game(mode as u8))?).ok())
+    });
+    match channel {
+        ChatChannel::GameMessage { log_mode } => BY_MODE[usize::from(log_mode?)].map(usize::from),
+        channel => find_row(channel),
+    }
+}
+
+fn find_row(channel: ChatChannel) -> Option<usize> {
+    all_rows().position(|row| row.channels.contains(&channel))
+}
+
 /// Every row of every group.
 pub fn all_rows() -> impl Iterator<Item = &'static LogRow> {
     RowGroup::ALL.into_iter().flat_map(RowGroup::rows)
@@ -44,12 +61,11 @@ pub struct LogRow {
     pub log_label: &'static str,
     /// The Font Colors sample line, drawn in the category's colour.
     pub sample: &'static str,
-    /// The channels the row's colour and Config > Log switches apply to. A
-    /// message row lists every game-message log mode of the reference's
-    /// colour table for it
-    /// (docs/font-colors-mode-to-row-map-implement-1462-w15-20261222.json).
-    /// That the window routing uses the same groups is inference. Unlisted
-    /// modes have no row and stay in Window 1.
+    /// The channels the row's colour and Config > Log switches apply to: the
+    /// one table for both, as in the reference
+    /// (docs/charts/config-options-without-effect.md#chat-rows-that-no-line-uses,
+    /// docs/font-colors-mode-to-row-map-implement-1462-w15-20261222.json).
+    /// Unlisted channels and modes have no row and stay in Window 1.
     pub channels: &'static [ChatChannel],
     /// The initial R, G and B levels, each 0 to [`COLOR_LEVELS`]: the
     /// reference defaults read in each row's editor after Font Colors Default.
@@ -168,7 +184,7 @@ log_rows!(
             "Immediate vicinity (\"Say\")",
             "Immediate vicinity (\"Say\")",
             "Player: Color of \"say\" text",
-            &[ChatChannel::Say],
+            &[ChatChannel::Say, game(1), game(9)],
             [32, 32, 32]
         ),
         (
@@ -176,7 +192,7 @@ log_rows!(
             "Tell target only (\"Tell\")",
             "Tell target only (\"Tell\")",
             ">>Player : Color of \"tell\" text",
-            &[ChatChannel::Tell],
+            &[ChatChannel::Tell, game(4), game(12)],
             [40, 16, 40]
         ),
         (
@@ -184,7 +200,7 @@ log_rows!(
             "All party members (\"Party\")",
             "All party members (\"Party\")",
             "(Player) Color of \"party\" text",
-            &[ChatChannel::Party],
+            &[ChatChannel::Party, game(5), game(13), game(210)],
             [8, 48, 40]
         ),
         (
@@ -192,7 +208,7 @@ log_rows!(
             "Linkshell group (\"Linkshell\")",
             "Linkshell group (\"Linkshell\")",
             "<Player> Color of \"linkshell\" text",
-            &[ChatChannel::Linkshell],
+            &[ChatChannel::Linkshell, game(6), game(14), game(205)],
             [20, 63, 24]
         ),
         (
@@ -200,7 +216,7 @@ log_rows!(
             "Linkshell group 2 (\"Linkshell 2\")",
             "Linkshell group 2 (\"Linkshell 2\")",
             "<Player> Color of \"linkshell 2\" text",
-            &[ChatChannel::Linkshell2],
+            &[ChatChannel::Linkshell2, game(213), game(214), game(217)],
             [0, 51, 0]
         ),
         (
@@ -208,7 +224,7 @@ log_rows!(
             "Assistance in Japanese (\"Assist J\")",
             "Assistance in Japanese (\"Assist J\")",
             "Sample(J): AssistJ text color",
-            &[ChatChannel::AssistJ],
+            &[ChatChannel::AssistJ, game(219), game(220)],
             [0, 20, 63]
         ),
         (
@@ -216,7 +232,7 @@ log_rows!(
             "Assistance in English (\"Assist E\")",
             "Assistance in English (\"Assist E\")",
             "Sample(E): AssistE text color",
-            &[ChatChannel::AssistE],
+            &[ChatChannel::AssistE, game(221), game(222)],
             [0, 28, 63]
         ),
         (
@@ -224,7 +240,7 @@ log_rows!(
             "Unity group (\"Unity\")",
             "Unity group (\"Unity\")",
             "{Player} Color of \"unity\" text",
-            &[ChatChannel::Unity],
+            &[ChatChannel::Unity, game(211), game(212)],
             [63, 43, 15]
         ),
         (
@@ -232,7 +248,7 @@ log_rows!(
             "Emotes",
             "Emotes",
             "Player: Color of emote text",
-            &[ChatChannel::Emote],
+            &[ChatChannel::Emote, game(7), game(15), game(208)],
             [24, 20, 40]
         ),
         (
@@ -240,6 +256,7 @@ log_rows!(
             "Messages (\"Message\")",
             "Messages (\"Message\")",
             "Message: Color of Friend List messages",
+            // The reference's modes 17 and 18, which no known line uses.
             &[],
             [40, 52, 52]
         ),
@@ -248,7 +265,7 @@ log_rows!(
             "NPC conversations",
             "NPC conversations",
             "Townswoman : Color of NPC text",
-            &[],
+            &modes![142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 190],
             [32, 32, 32]
         ),
         (
@@ -256,7 +273,7 @@ log_rows!(
             "Wide area (\"Shout\")",
             "Wide area (\"Shout\")",
             "Player: Color of \"shout\" text",
-            &[ChatChannel::Shout],
+            &[ChatChannel::Shout, game(2), game(10)],
             [40, 20, 16]
         ),
         (
@@ -264,7 +281,7 @@ log_rows!(
             "Extremely wide area (\"Yell\")",
             "Extremely wide area (\"Yell\")",
             "Player: Color of \"yell\" text",
-            &[ChatChannel::Yell],
+            &[ChatChannel::Yell, game(3), game(11)],
             [40, 16, 12]
         ),
     ]

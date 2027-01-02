@@ -1,7 +1,8 @@
 //! Opcode 0x80 through the session: how long a script holds while an actor's model loads.
 //! Specification: `docs/event36-loadwait-hold-reference-implement-084c-w306-20261225.json`.
 //!
-//! Each script hides numbered marker entities. A marker's update shows when the script reached it.
+//! Each script holds the blink of numbered marker entities. A marker's update shows when the
+//! script reached it.
 
 use super::tests::contract_session;
 use super::*;
@@ -22,8 +23,8 @@ const UPDATES: usize = 60;
 
 const OP_END: u8 = 0x00;
 const OP_REQSET: u8 = 0x27;
-const OP_EVENTHIDE: u8 = 0x4E;
 const OP_LOADWAIT: u8 = 0x80;
+const OP_BLINK: u8 = 0x81;
 /// 0x26: the script stays here for the rest of the event.
 const PARK: [u8; 1] = [0x26];
 const YIELD: [u8; 1] = [0x58];
@@ -42,7 +43,7 @@ fn load_wait(actor: u32) -> Vec<u8> {
 }
 
 fn marker(number: u32) -> Vec<u8> {
-    let mut op = vec![OP_EVENTHIDE, 1];
+    let mut op = vec![OP_BLINK, 0];
     op.extend((FIRST_MARKER + number).to_le_bytes());
     op
 }
@@ -119,9 +120,10 @@ fn markers(session: &mut DialogSession) -> Vec<(u32, usize)> {
         let advance = session.tick(crate::session::EVENT_TICK_PERIOD.as_secs_f32());
         assert!(matches!(advance, Advance::Waiting));
         for cue in session.take_cues() {
-            if let ResolvedCue::Scene(CutsceneCue::ActorHide {
+            if let ResolvedCue::Scene(CutsceneCue::ActorFlag {
                 target: CutsceneActor::Entity { server_id },
-                hide: true,
+                flag: kuluu_snapshot::EventActorFlag::BlinkHeld,
+                set: true,
             }) = cue
             {
                 reached.push((server_id - FIRST_MARKER, update));

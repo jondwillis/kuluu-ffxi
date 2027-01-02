@@ -50,6 +50,11 @@ pub const NOTICE_MESSAGE_FILE_ID: u32 = 55648;
 /// (the Ballista Scout answer without a Rook).
 pub const NOTICE_NO_ROOKS_NEARBY: u16 = 223;
 
+/// The two questions of throwing a linkshell away, in
+/// [`NOTICE_MESSAGE_FILE_ID`].
+pub const NOTICE_SHELL_UNRECYCLED: u16 = 343;
+pub const NOTICE_SHELL_DISBANDED: u16 = 344;
+
 /// `You cannot perform that action on the selected target.` in [`ERROR_MESSAGE_FILE_ID`]:
 /// the line a refused `/follow` prints (retail-2026-11, observed in the reference).
 pub const ERROR_FOLLOW_REFUSED: u16 = 165;
@@ -96,6 +101,17 @@ pub const OBJECTIVE_DESCRIPTION_BASE: u16 = 19;
 /// reference binds this id as a constant, not through the client language
 /// (docs/chocobo-raising-research-20261202.md section 8.1).
 pub const NAMING_WORD_FILE_ID: u32 = 55474;
+
+/// VTABLE/FTABLE file id of the words of a Pankration monster's name
+/// (`ROM/187/95.DAT` on game 30261102_0): rows 0 to 63 are first words ("Pit"),
+/// rows 64 to 127 second words ("Monster").
+pub const MONSTER_NAME_WORD_FILE_ID: u32 = 55473;
+/// VTABLE/FTABLE file id of the monster family names (`ROM/188/38.DAT`):
+/// singular and plural by family id, 1 is "crab".
+pub const MONSTER_FAMILY_FILE_ID: u32 = 55690;
+/// VTABLE/FTABLE file id of the feral skill names (`ROM/187/70.DAT`): 1 is
+/// "Main Job: Warrior". An unused row holds ".".
+pub const FERAL_SKILL_FILE_ID: u32 = 55689;
 
 /// VTABLE/FTABLE file id of the Emote List table (`ROM/327/124.DAT` on game
 /// 30261102_0): a slash name at each even entry and its help line after it.

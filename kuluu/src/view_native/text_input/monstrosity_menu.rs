@@ -24,6 +24,7 @@ use ffxi_dat::monipulator::{
 };
 use ffxi_proto::monstrosity::{INSTINCT_ITEM_BASE, SPECIES_ITEM_BASE};
 use kuluu_render::hud::command_menu::CommandMenuContextSet;
+use kuluu_render::hud::list_view::ScrollGripDrag;
 use kuluu_render::hud::menu::DynamicMenu;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
@@ -32,8 +33,8 @@ use kuluu_render::hud::menu_navigation::{
 };
 use kuluu_render::hud::monster_grid::{MonsterCombat, MonsterGrid, MonsterGridModel, GRID_SLOTS};
 use kuluu_render::hud::monster_list::{
-    MonsterDetail, MonsterList, MonsterListModel, MonsterListPage, MonsterListRow, MonsterRowKind,
-    MONSTER_LIST_ROWS,
+    scrolled_by_pointer, MonsterDetail, MonsterList, MonsterListModel, MonsterListPage,
+    MonsterListRow, MonsterRowKind, MONSTER_LIST_ROWS,
 };
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::hud::yes_no_prompt::YesNoPrompt;
@@ -45,6 +46,7 @@ use super::monstrosity_edit::{
     cost_limit, InstinctData, MonsterEdit, FERETORY_ZONE, REMOVE_ALL_ACTION, SPECIES_CONFIRM_ACTION,
 };
 use super::monstrosity_filter::InstinctFilter;
+use super::monstrosity_order::InstinctOrder;
 use crate::view_native::{AppPhase, DatRootRes};
 
 const OWNER: MenuProviderId = MenuProviderId("native-monstrosity-customization");
@@ -124,6 +126,7 @@ impl Plugin for MonstrosityCustomizationPlugin {
                     (
                         project_grid,
                         sync_set_rows,
+                        scroll_list.before(sync_word_cursor).before(sync_page_open),
                         sync_word_cursor,
                         sync_page_open,
                         project_list
@@ -219,6 +222,52 @@ fn page_rows(page: Option<Res<MonsterListPage>>) -> usize {
     page.map_or_else(MonsterListPage::default, |page| *page).0
 }
 
+/// Scrolls the list on top by the pointer. A list that opened this frame waits for the systems
+/// that place its first cursor.
+fn scroll_list(
+    providers: Res<MenuProviders>,
+    mode: Option<ResMut<InputMode>>,
+    page_size: Option<Res<MonsterListPage>>,
+    drag: Option<ResMut<ScrollGripDrag>>,
+    mut words: ResMut<WordCursor>,
+    mut open: ResMut<PageOpen>,
+) {
+    let (Some(mut mode), Some(mut drag)) = (mode, drag) else {
+        return;
+    };
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::Customization,
+        page,
+    } = level.kind
+    else {
+        return;
+    };
+    let list = if DESCRIPTOR_PAGES.contains(&page) && words.page == Some(page) {
+        &mut *words
+    } else if page == SPECIES_PAGE && open.page == Some(page) {
+        &mut open.species
+    } else if page == FACULTIES_PAGE && open.page == Some(page) {
+        &mut open.faculties
+    } else {
+        return;
+    };
+    let total = providers
+        .projection(MenuRoute::Customization, page)
+        .map_or(0, |projection| projection.rows.len());
+    let at = (list.start, level.cursor);
+    if let Some((start, cursor)) = scrolled_by_pointer(&mut drag, at, total, page_rows(page_size)) {
+        (list.start, list.cursor) = (start, cursor);
+        level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
 fn sync_word_cursor(
     providers: Res<MenuProviders>,
     mode: Option<ResMut<InputMode>>,
@@ -312,7 +361,8 @@ fn slot_value(scene: Option<&SceneState>, edit: &MonsterEdit, slot: usize) -> Op
 
 /// The Species list opens on the current species as its first row, and each
 /// question on No. The grid opens where it was left. The instinct list opens on
-/// the instinct of the grid cell, or else on the row last under its cursor.
+/// the instinct of the grid cell, or else on the row last under its cursor. The window key opens
+/// it as it was left.
 fn sync_page_open(
     scene: Option<Res<SceneState>>,
     providers: Res<MenuProviders>,
@@ -320,8 +370,10 @@ fn sync_page_open(
     page_size: Option<Res<MonsterListPage>>,
     mode: Option<ResMut<InputMode>>,
     dynamic: Option<ResMut<DynamicMenu>>,
+    order: Option<Res<InstinctOrder>>,
     mut open: ResMut<PageOpen>,
 ) {
+    let instinct_first = order.is_some_and(|order| order.instinct_first);
     let (Some(mut mode), Some(mut dynamic)) = (mode, dynamic) else {
         return;
     };
@@ -375,6 +427,7 @@ fn sync_page_open(
             // falls back to the row last under its cursor, then to its first.
             FACULTIES_PAGE => slot.zip(edit.as_deref()).map(|(slot, edit)| {
                 slot_value(scene.as_deref(), edit, slot)
+                    .filter(|_| !instinct_first)
                     .and_then(|value| row_of(MenuRowId(u64::from(value))))
                     .or_else(|| open.faculties_row.and_then(row_of))
                     .unwrap_or(0)
@@ -406,7 +459,7 @@ fn sync_page_open(
             } else {
                 &mut open.faculties
             };
-            if opened {
+            if opened && !instinct_first {
                 *list = from_cursor;
             } else {
                 // Also follows a filter that shortens the list under the cursor.
@@ -590,8 +643,10 @@ fn project_list(
     scene: Option<Res<SceneState>>,
     edit: Option<Res<MonsterEdit>>,
     page_size: Option<Res<MonsterListPage>>,
+    order: Option<Res<InstinctOrder>>,
     mut list: ResMut<MonsterList>,
 ) {
+    let instinct_first = order.is_some_and(|order| order.instinct_first);
     let rows = page_rows(page_size);
     let model = mode.zip(dynamic).and_then(|(mode, dynamic)| {
         let shown = shown_list(&mode)?;
@@ -615,7 +670,7 @@ fn project_list(
         if let (FACULTIES_PAGE, Some(scene), Some(edit)) =
             (shown.0, scene.as_deref(), edit.as_deref())
         {
-            let slot = level_cursor(&mode, FACULTIES_GRID_PAGE);
+            let slot = level_cursor(&mode, FACULTIES_GRID_PAGE).filter(|_| !instinct_first);
             dim_unaffordable(&mut model.rows, slot, &scene.snapshot, edit, &records);
         }
         if let (Some(grid), Some(edit)) = (grid, edit.as_deref()) {
@@ -899,9 +954,9 @@ fn family_of(order: &[u16], code: u16) -> u16 {
 }
 
 /// The Species list: the family filter row, then one row per owned species with
-/// the help line of its record. The current species does nothing, another of
-/// its family is taken at once, and any other asks first.
-/// The rows are dim outside the Feretory.
+/// the help line of its record. Another species of the current family is taken
+/// at once, and any other asks first. The current species refuses in
+/// [`super::monstrosity_edit::apply_choices`]. The rows are dim outside the Feretory.
 fn species_page(
     species: &[(u16, u8)],
     order: &[u16],
@@ -920,9 +975,7 @@ fn species_page(
     let family = current.map(|code| family_of(order, code));
     rows.extend(species.iter().filter_map(|&(code, level)| {
         let record = record(code)?;
-        let action = if current == Some(code) {
-            MenuRowAction::ReadOnly
-        } else if family == Some(family_of(order, code)) {
+        let action = if family == Some(family_of(order, code)) {
             MenuRowAction::Domain(MenuActionId(u64::from(code)))
         } else {
             MenuRowAction::OpenPage(SPECIES_CONFIRM_PAGE)
@@ -2176,12 +2229,16 @@ mod tests {
     }
 
     #[test]
-    fn the_current_species_does_nothing_and_its_family_is_taken_at_once() {
+    fn the_current_species_refuses_and_its_family_is_taken_at_once() {
+        use kuluu_render::audio_state::MenuCue;
         let mut app = menu_app(SPECIES_PAGE);
+        app.add_message::<MenuCue>();
         assert_eq!(at(&app), (SPECIES_PAGE, 1));
         confirm(&mut app);
         assert_eq!(at(&app), (SPECIES_PAGE, 1));
         assert_eq!(chosen_species(&app), None);
+        let mut cues = app.world_mut().resource_mut::<Messages<MenuCue>>();
+        assert_eq!(cues.drain().collect::<Vec<_>>(), [MenuCue::Refuse]);
         down(&mut app);
         confirm(&mut app);
         assert_eq!(chosen_species(&app), Some(0x100));
@@ -2273,6 +2330,62 @@ mod tests {
         right(&mut app);
         confirm(&mut app);
         assert_eq!(at(&app), (FACULTIES_PAGE, 4));
+    }
+
+    #[test]
+    fn the_window_key_picks_the_instinct_before_its_slot() {
+        use bevy::input::keyboard::Key;
+        use kuluu_render::audio_state::MenuCue;
+        use kuluu_render::keybinds::KeyBind;
+        use kuluu_render::{Action, Bindings};
+        let mut app = menu_app(FACULTIES_GRID_PAGE);
+        app.add_message::<MenuCue>()
+            .insert_resource(Bindings::from_pairs([
+                (Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyF)),
+                (Action::NavConfirm, KeyBind::new(KeyCode::Enter)),
+                (Action::NavCancel, KeyBind::new(KeyCode::Escape)),
+                (Action::NavDown, KeyBind::new(KeyCode::ArrowDown)),
+                (Action::NavRight, KeyBind::new(KeyCode::ArrowRight)),
+            ]));
+        super::super::monstrosity_order::build(&mut app);
+        let window = |app: &mut App| press(app, Key::Character("f".into()), KeyCode::KeyF);
+        let heard = |app: &mut App| {
+            let mut cues = app.world_mut().resource_mut::<Messages<MenuCue>>();
+            cues.drain().collect::<Vec<_>>()
+        };
+        let held = |app: &App| {
+            let edit = app.world().resource::<MonsterEdit>();
+            edit.effective(&roster().instincts)[..3].to_vec()
+        };
+        right(&mut app);
+        window(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 0));
+        assert_eq!(heard(&mut app), [MenuCue::Switch]);
+        for _ in 0..4 {
+            down(&mut app);
+        }
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 1));
+        assert_eq!(heard(&mut app), [MenuCue::Confirm]);
+        assert_eq!(held(&app), [0, 0, 0], "it waits");
+        right(&mut app);
+        confirm(&mut app);
+        assert_eq!(held(&app), [0, 0, 4]);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 2));
+        assert!(heard(&mut app).is_empty(), "a placed instinct is silent");
+
+        // The list keeps its row, and the way back drops the wait.
+        window(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 4));
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 2), "the slot that has it");
+        window(&mut app);
+        window(&mut app);
+        assert_eq!(at(&app), (FACULTIES_GRID_PAGE, 2));
+        // Nothing waits, so the slot opens its list.
+        confirm(&mut app);
+        assert_eq!(at(&app), (FACULTIES_PAGE, 4));
+        assert_eq!(held(&app), [0, 0, 4]);
     }
 
     /// Publishes an instinct list of the three fixed rows and 30 instincts.

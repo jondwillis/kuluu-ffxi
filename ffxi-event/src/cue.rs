@@ -383,8 +383,12 @@ pub enum ActorFieldChange {
     ResetNameColour,
     /// Subs 3 and 4: the motion tag.
     MotionTag(FourCc),
-    /// Subs 7 and 8: the word at record offset +0x20C.
+    /// Subs 7 and 8: the word at record offset +0x20C, the area whose light the actor takes
+    /// in place of the area of its floor. Zero gives the floor area back.
     Word20c(u32),
+    /// Opcode 0xAB subs 0x19 to 0x1C: while held, the actor keeps the light area that it has,
+    /// on any floor.
+    LightAreaHeld(bool),
     /// Opcode 0xD8 subs 1 to 4: the model rotation axes x, y and z, each in 4096ths of a
     /// turn; `None` leaves the axis as it is.
     Rotation([Option<i32>; 3]),
@@ -426,6 +430,9 @@ pub enum EventActorFlag {
     /// 0xAB case 8 sets and case 7 clears +0x128 bit 0x2: while it is set, the
     /// actor's feet also step while it plays its idle motion.
     IdleSteps,
+    /// 0xB6 case 0x15 sets and case 0x14 clears +0x128 bit 0x10: while it is set, the player
+    /// cannot select the actor as a target.
+    TargetRefused,
     /// 0x7C: writes +0x128 bit 0x20000 from the sub byte. Reference actor init
     /// sets that bit and event end sets it again. While it is set, a per-frame
     /// countdown on the actor runs a model routine; a clear stops the
@@ -593,9 +600,18 @@ pub enum EventCue {
     /// 0x67/0x68 HIDE_HUD/SHOW_HUD: hide or show the entire HUD UI for the
     /// rest of the cutscene (research/XiEvents/OpCodes/0x0067.md, 0x0068.md).
     HudHide { hide: bool },
+    /// 0xCC case 0x20: show the examine page of key item `id` in the Key Items window, or close
+    /// it with `None`. The event end closes it too (docs/charts/npc-event-opcodes-stepped-over.md).
+    KeyItemView { id: Option<u16> },
+    /// 0xB4 case 2: the target window shows this name and a gauge of this percent. Case 3
+    /// closes it (`None`).
+    TargetGauge { gauge: Option<([u8; 16], u8)> },
     /// 0xAB subs 9 and 10: while held, the Weather Effects factor reads full
     /// whatever Config says.
     WeatherFactorHold { hold: bool },
+    /// 0xAB sub 0x11: the event end deletes every actor model but the own player's, and the
+    /// models build again.
+    ActorModelsReleased,
     /// 0x97: set the scene wind pair from the two work operands. The first
     /// write of an event saves the zone pair; the host restores it when the
     /// event ends (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json,
@@ -763,6 +779,9 @@ pub enum EventCue {
     /// event actor the server published with a placeholder model gets its real
     /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
     ActorModel { actor: ActorLookup, model: u16 },
+    /// 0xB6 case 0x0C: give the event actor the model that a spawn with model kind 6 names,
+    /// whose init routine chooses its parts.
+    ActorInitializedModel { actor: ActorLookup, model: u16 },
     /// 0xB6 cases 0x0B, 0x0D, 0x0E and 0x16: give the actor a whole look. `face` is the
     /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
     /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
@@ -1030,6 +1049,10 @@ impl EventCue {
                 name,
             },
             Self::ActorModel { actor, model } => Self::ActorModel {
+                actor: resolve(actor),
+                model,
+            },
+            Self::ActorInitializedModel { actor, model } => Self::ActorInitializedModel {
                 actor: resolve(actor),
                 model,
             },

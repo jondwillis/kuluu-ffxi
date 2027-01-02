@@ -66,6 +66,32 @@ pub fn focus_detail(
     (name, rows)
 }
 
+/// The name and the rows of the page that `turn` shows, for a window with a compact card. A slot
+/// item has its own rows and pages, such as its augments. Without `turn` the first page shows.
+pub(crate) fn focus_detail_page(
+    item_no: Option<u16>,
+    instance: ItemInstance,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+    turn: Option<&mut item_detail::ItemDetailPage>,
+) -> (String, Vec<String>) {
+    let slot = match instance {
+        ItemInstance::Slot { container, index } => Some((container, index)),
+        _ => None,
+    };
+    let (name, card, _) = focus_card(item_no, instance, snap, dat_root, icon_cache);
+    let focus = item_no.map(|item_no| {
+        let (container, index) = slot.unwrap_or((u8::MAX, u8::MAX));
+        (container, index, item_no)
+    });
+    let detail = instance_detail(snap, focus.filter(|_| slot.is_some()), dat_root, icon_cache);
+    let mut first = item_detail::ItemDetailPage::default();
+    let turn = turn.unwrap_or(&mut first);
+    let page = card.instance_page(turn, focus, super::style::DETAIL_ROWS_COMPACT, detail);
+    (name, page.rows_with_arrow())
+}
+
 pub(crate) fn focus_detail_with_footer(
     item_no: Option<u16>,
     instance: ItemInstance,
@@ -386,9 +412,55 @@ pub fn is_equipped_linkshell(
         })
 }
 
+/// Whether an item list draws the item dim and opens nothing on it
+/// (docs/charts/audio-system-sound-triggers.md, "Dim item rows"). `items_window` is the Items
+/// window, which keeps a spent or recharging item bright. The other lists draw it dim.
+pub fn item_row_dim(
+    items_window: bool,
+    item: &kuluu_snapshot::InventoryItem,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    now_vana: u32,
+) -> bool {
+    use ffxi_proto::decode::lock_flg;
+    let held = item.unselectable
+        || !matches!(item.lock_flg, 0 | lock_flg::NO_DROP | lock_flg::MANNEQUIN)
+        || is_equipped_linkshell(item, snap);
+    held || (!items_window && crate::hud::item_meta::item_unusable(item, now_vana))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reserved_item_is_dim_and_a_spent_one_only_where_items_are_used() {
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        let dim =
+            |window, item: &kuluu_snapshot::InventoryItem| item_row_dim(window, item, &snap, 100);
+        // Worn and mannequin items stay open. An item in use, a worn linkshell or a placed
+        // furnishing, and an item on sale do not.
+        for (lock_flg, want) in [
+            (0, false),
+            (0x05, false),
+            (0x1B, false),
+            (0x0F, true),
+            (0x13, true),
+            (0x19, true),
+        ] {
+            let held = kuluu_snapshot::InventoryItem {
+                lock_flg,
+                ..item(4112, lock_flg != 0)
+            };
+            assert_eq!(dim(true, &held), want, "lock flag {lock_flg}");
+            assert_eq!(dim(false, &held), want, "lock flag {lock_flg}");
+        }
+        let spent = kuluu_snapshot::InventoryItem {
+            charges_remaining: Some(0),
+            ..item(4112, false)
+        };
+        assert!(!dim(true, &spent));
+        assert!(dim(false, &spent));
+    }
 
     fn item(item_no: u16, locked: bool) -> kuluu_snapshot::InventoryItem {
         kuluu_snapshot::InventoryItem {

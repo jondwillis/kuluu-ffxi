@@ -466,13 +466,13 @@ fn presentation(
             ..Presentation::default()
         },
         // The mannequin module draws the grid, the list and the card.
-        MogHouseMenuLevel::MannequinEquip | MogHouseMenuLevel::MannequinUnequipAll => {
-            Presentation {
-                help: Some(("Layout".to_string(), MANNEQUIN_HELP.to_string())),
-                ..Presentation::default()
-            }
-        }
-        MogHouseMenuLevel::MannequinPick => Presentation {
+        MogHouseMenuLevel::MannequinEquip
+        | MogHouseMenuLevel::MannequinPlace
+        | MogHouseMenuLevel::MannequinUnequipAll => Presentation {
+            help: Some(("Layout".to_string(), MANNEQUIN_HELP.to_string())),
+            ..Presentation::default()
+        },
+        MogHouseMenuLevel::MannequinPick | MogHouseMenuLevel::MannequinList => Presentation {
             help: Some(("Layout".to_string(), MANNEQUIN_PICK_HELP.to_string())),
             ..Presentation::default()
         },

@@ -404,7 +404,7 @@ fn element_field(
         center: particle_world(g, p),
         half_extent,
         roll: p.rotation.z,
-        haze_offset,
+        haze_offset: g.tracks.haze_offset.at(p, haze_offset),
         started_at: now.checked_sub(age).unwrap_or(now),
         duration_secs: p.life_frames / ROUTINE_FPS,
         // A flat track holds this frame's element alpha; the next frame writes a new field.

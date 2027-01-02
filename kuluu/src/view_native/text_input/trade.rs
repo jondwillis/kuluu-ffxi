@@ -3,10 +3,13 @@
 //! kuluu-render's `TradePanelPlugin` draws the pane and closes it on zone
 //! change, target loss, or range loss.
 
+use super::window_cues::{trade_cues, WindowCues};
 use super::*;
 
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
-use crate::view_native::command_surface::{CommandFeedback, ERROR_MESSAGE_CHAT_MODE};
+use crate::view_native::command_surface::{
+    error_message, CommandFeedback, MessageResource, ERROR_MESSAGE_CHAT_MODE,
+};
 use bevy::ecs::system::SystemParam;
 use bevy::picking::{
     events::{PointerPress, PointerRelease},
@@ -430,6 +433,7 @@ pub(super) fn trade_key_system(
     mut scene_state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
     mut flow: ResMut<PlayerTradeFlow>,
+    mut cues: WindowCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     for ev in events.keyboard.read().chain(pad_synth.iter()) {
@@ -444,14 +448,26 @@ pub(super) fn trade_key_system(
         let self_pos = scene_state.snapshot.self_pos.pos;
         let mut picked = assigner.draft(&target);
         let next = match &mut *mode {
-            InputMode::Trade if trade.open => handle_trade_key(
-                &ev.logical_key,
-                &bindings,
-                &mut trade,
-                &mut scene_state,
-                &entities,
-                &cmd_tx.0,
-            ),
+            InputMode::Trade if trade.open => {
+                let before = trade.clone();
+                let next = handle_trade_key(
+                    &ev.logical_key,
+                    &bindings,
+                    &mut trade,
+                    &mut scene_state,
+                    &entities,
+                    &cmd_tx.0,
+                );
+                let rows = kuluu_render::hud::trade::trade_item_rows(&scene_state.snapshot);
+                cues.report(trade_cues(
+                    &ev.logical_key,
+                    &bindings,
+                    &before,
+                    &trade,
+                    &rows,
+                ));
+                next
+            }
             InputMode::SubTarget(state)
                 if matches!(
                     state.action,
@@ -509,6 +525,13 @@ pub(super) fn trade_request_system(
                 let InputMode::Menu(stack) = &*mode else {
                     continue;
                 };
+                if target.id.is_none() && nobody_to_trade_with(&scene_state) {
+                    feedback.write(CommandFeedbackEmitted(CommandFeedback::game_message(
+                        MessageResource::Errors,
+                        error_message::NO_TRADE_TARGETS,
+                    )));
+                    continue;
+                }
                 let stack = stack.clone();
                 let entities = scene_state.snapshot.entities.clone();
                 let self_pos = scene_state.snapshot.self_pos.pos;
@@ -588,6 +611,22 @@ pub(super) fn trade_request_system(
 /// Leaving the game drops any offer, so the next session starts closed.
 fn release_trade(mut trade: ResMut<TradeState>) {
     trade.reset();
+}
+
+/// Whether a Trade without a target has no one to put its cursor on. The client
+/// then prints a line of its own and leaves the menu open. An offer that waits for
+/// an answer comes first.
+fn nobody_to_trade_with(scene_state: &SceneState) -> bool {
+    let trade = kuluu_render::input_mode::SubTargetAction::Trade {
+        return_root_cursor: 0,
+    };
+    pending_requester(&scene_state.snapshot).is_none()
+        && crate::view_native::target_selection::sub_target::starting_candidate(
+            trade,
+            None,
+            scene_state,
+        )
+        .is_none()
 }
 
 /// Root Command menu "Trade" (17f): with a current target, in range opens the pane
@@ -796,7 +835,9 @@ fn confirm_cancel(
 /// pointer leaves; a cell under a resting pointer takes nothing. A
 /// primary release on Cancel confirms it like Enter (reference A-02..A-14).
 /// A press alone does nothing. OK release was not observed, so OK has no
-/// pointer activation.
+/// pointer activation. A locked offer keeps its cursor to OK and Cancel: a
+/// pointer on another of its cells puts it on OK
+/// (docs/charts/ui-menus-window-key-panes.md#trade-with-a-player).
 pub(super) fn trade_pointer_system(
     cells: Query<(Entity, &TradeCell, &Hovered)>,
     mut hover: ListHover,
@@ -821,13 +862,17 @@ pub(super) fn trade_pointer_system(
     if !matches!(*mode, InputMode::Trade) || !trade.open {
         return;
     }
-    // A spinner, quantity or list owns the keys; OK holds the cursor once locked.
-    let modal = trade.selector.is_some() || trade.quantity.is_some() || trade.picker.is_some();
-    if modal || (trade.player && trade.self_locked) {
+    // A spinner, quantity or list owns the keys.
+    if trade.selector.is_some() || trade.quantity.is_some() || trade.picker.is_some() {
         return;
     }
     if let Some((_, cell, _)) = pointed.and_then(|entity| cells.get(entity).ok()) {
-        trade.focus = cell.focus;
+        trade.focus = match cell.focus {
+            TradeFocus::Cancel => TradeFocus::Cancel,
+            _ if trade.offer_locked() => TradeFocus::Ok,
+            focus => focus,
+        };
+        trade.in_partner = false;
     }
     if released.contains(&TradeFocus::Cancel) {
         trade.focus = TradeFocus::Cancel;
@@ -928,19 +973,25 @@ pub(super) fn handle_trade_key(
         return None;
     }
 
-    // OK holds the cursor until a slot change unlocks it.
-    let locked = trade_state.player && trade_state.self_locked;
-    let moving = [
-        Action::NavUp,
-        Action::NavDown,
-        Action::NavLeft,
-        Action::NavRight,
-    ]
-    .into_iter()
-    .any(|action| bindings.matches_logical(action, key));
-    if locked && moving {
+    if trade_state.player && bindings.matches_logical(Action::SelectActiveWindow, key) {
+        trade::switch_offer(trade_state);
         return None;
     }
+    if trade_state.in_partner {
+        if bindings.matches_logical(Action::NavUp, key) {
+            trade::partner_up(trade_state);
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            trade::partner_down(trade_state);
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            trade::partner_left(trade_state);
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            trade::partner_right(trade_state);
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            trade::cancel_focus(trade_state);
+        }
+        return None;
+    }
+
     if bindings.matches_logical(Action::NavUp, key) {
         trade::focus_up(trade_state);
         return None;
@@ -1169,6 +1220,18 @@ mod tests {
                 response: kuluu_session::state::TradeResponse::Cancel,
             }]
         );
+    }
+
+    #[test]
+    fn trade_with_nobody_in_view_has_no_one_to_pick() {
+        let mut scene = SceneState::default();
+        assert!(nobody_to_trade_with(&scene));
+        scene.snapshot.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
+            id: PARTNER,
+            act_index: 0x403,
+        });
+        scene.snapshot.entities.push(partner());
+        assert!(!nobody_to_trade_with(&scene));
     }
 
     /// zdd.21 spec 1: root Trade on a player sends the request, posts the
@@ -1695,6 +1758,35 @@ mod tests {
         assert_eq!(
             app.world().resource::<TradeState>().focus,
             TradeFocus::Slot(3)
+        );
+    }
+
+    /// After OK the pointer on a locked cell puts the cursor on OK, and a release on Cancel
+    /// still cancels.
+    #[test]
+    fn the_pointer_on_a_locked_offer_keeps_to_ok_and_cancel() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = player_app(cmd_tx);
+        open_player_pane(&mut app);
+        app.insert_resource(InputMode::Trade);
+        app.world_mut().resource_mut::<TradeState>().self_locked = true;
+        let slot = spawn_cell(&mut app, TradeFocus::Slot(3));
+        let cancel = spawn_cell(&mut app, TradeFocus::Cancel);
+        dialog_esc_gate_tests::drain(&mut cmd_rx);
+        hover(&mut app, cancel, true);
+        assert_eq!(
+            app.world().resource::<TradeState>().focus,
+            TradeFocus::Cancel
+        );
+        hover(&mut app, cancel, false);
+        hover(&mut app, slot, true);
+        assert_eq!(app.world().resource::<TradeState>().focus, TradeFocus::Ok);
+        pointer_release(&mut app, cancel, PointerButton::Primary);
+        assert_eq!(
+            dialog_esc_gate_tests::drain(&mut cmd_rx),
+            vec![AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Cancel
+            }]
         );
     }
 

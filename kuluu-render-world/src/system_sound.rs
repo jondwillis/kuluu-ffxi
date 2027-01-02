@@ -10,7 +10,10 @@ pub use tell_chime::TellChimePlugin;
 
 use bevy::prelude::*;
 
-use kuluu_render_core::audio_state::{MenuCueClaimed, SfxEvent, SystemSfxTable};
+use bevy::ecs::message::{MessageCursor, Messages};
+use kuluu_render_core::audio_state::{
+    CursorRowState, MenuConfirmRecent, MenuCue, MenuCueClaimed, SfxEvent, SystemSfxTable,
+};
 use kuluu_render_effects::audio::{
     fire_combat_sfx_events, fire_system_sfx_events, footstep, weapon_draw, AudioPlugin, AudioSet,
     CombatSoundPlugin, MusicPlugin, SystemSfxCursor, ZoneAmbiencePlugin,
@@ -22,6 +25,7 @@ pub enum InputModeKind {
     World,
     Chat,
     Menu,
+    /// A window that reports its own cues ([`MenuCue`]). It opens and closes without a sound.
     Overlay,
     /// The sub-target cursor, which has its own cues.
     SubTarget,
@@ -35,15 +39,15 @@ impl InputModeKind {
             kuluu_render_ui::input_mode::InputMode::World => Self::World,
             kuluu_render_ui::input_mode::InputMode::Chat(_) => Self::Chat,
             kuluu_render_ui::input_mode::InputMode::Menu(_) => Self::Menu,
-            kuluu_render_ui::input_mode::InputMode::Trade => Self::Overlay,
             kuluu_render_ui::input_mode::InputMode::SubTarget(_) => Self::SubTarget,
             kuluu_render_ui::input_mode::InputMode::Dialog(_) => Self::Dialog,
             kuluu_render_ui::input_mode::InputMode::GmTell(_) => Self::Dialog,
             kuluu_render_ui::input_mode::InputMode::DeliveryBox => Self::Dialog,
-            kuluu_render_ui::input_mode::InputMode::Check
+            kuluu_render_ui::input_mode::InputMode::Trade
+            | kuluu_render_ui::input_mode::InputMode::Check
             | kuluu_render_ui::input_mode::InputMode::Bazaar
             | kuluu_render_ui::input_mode::InputMode::Auction
-            | kuluu_render_ui::input_mode::InputMode::Shop => Self::Menu,
+            | kuluu_render_ui::input_mode::InputMode::Shop => Self::Overlay,
             kuluu_render_ui::input_mode::InputMode::PassiveCursor(_) => Self::PassiveCursor,
         }
     }
@@ -71,6 +75,39 @@ impl MenuCursorSpot {
     }
 }
 
+/// The cues of a menu that opens and of a level that closes, which depend on what
+/// opened the menu and on the key that closed the level.
+#[derive(Debug, Clone, Copy, Default)]
+struct EdgeCues {
+    open: Option<u32>,
+    leave: Option<u32>,
+}
+
+impl EdgeCues {
+    fn of(
+        table: &SystemSfxTable,
+        mode: &kuluu_render_ui::input_mode::InputMode,
+        confirmed: bool,
+    ) -> Self {
+        let commands_list = matches!(
+            mode,
+            kuluu_render_ui::input_mode::InputMode::Menu(stack) if stack.commands.is_some()
+        );
+        Self {
+            open: if commands_list {
+                table.ui_commands_open
+            } else {
+                table.ui_menu_open
+            },
+            leave: if confirmed {
+                table.ui_menu_confirm
+            } else {
+                table.ui_menu_cancel
+            },
+        }
+    }
+}
+
 /// The menu sound a mode change requests, from the one place that sees every menu built on
 /// the shared stack. `prev_cursor` is the cursor spot the last frame ended on.
 ///
@@ -80,16 +117,17 @@ impl MenuCursorSpot {
 /// those requests no move sound on top of it.
 fn menu_sound(
     table: &SystemSfxTable,
+    edges: EdgeCues,
     prev: (InputModeKind, usize, Option<MenuCursorSpot>),
     new: (InputModeKind, usize, Option<MenuCursorSpot>),
 ) -> Option<u32> {
     let (prev_kind, prev_depth, prev_spot) = prev;
     let (new_kind, new_depth, new_spot) = new;
-    let in_menus = |kind| matches!(kind, InputModeKind::Menu | InputModeKind::Overlay);
     if new_kind != prev_kind {
-        return match (in_menus(prev_kind), in_menus(new_kind)) {
-            (false, true) => table.ui_menu_open,
-            (true, false) => table.ui_menu_cancel,
+        return match (prev_kind, new_kind) {
+            (InputModeKind::Overlay, _) | (_, InputModeKind::Overlay) => None,
+            (_, InputModeKind::Menu) => edges.open,
+            (InputModeKind::Menu, _) => edges.leave,
             _ => None,
         };
     }
@@ -100,7 +138,7 @@ fn menu_sound(
         return table.ui_menu_confirm;
     }
     if new_depth < prev_depth {
-        return table.ui_menu_cancel;
+        return edges.leave;
     }
     match (prev_spot, new_spot) {
         (Some(before), Some(after))
@@ -117,8 +155,8 @@ fn menu_sound(
 ///
 /// A cursor opened from the world or a typed line requests the target set and
 /// cycle cues. A cursor that leaves is silent: its confirm cue comes from the
-/// confirm itself, and a cancel has none. A cursor opened from a menu has not
-/// been observed and is silent.
+/// confirm itself, and a cancel has none. A cursor opened from a menu has no cue
+/// of its own: the menu row it was confirmed on sounds ([`row_cue`]).
 fn sub_target_sounds(
     table: &SystemSfxTable,
     prev: InputModeKind,
@@ -142,13 +180,44 @@ fn sub_target_sounds(
     })
 }
 
+/// The cue of a confirm that neither changed the menu level nor sounded by itself.
+///
+/// The reference plays it for each window from one place. Its main menu has that
+/// cue off, so a dim row there is silent (docs/charts/audio-system-sound-triggers.md).
+fn row_cue(
+    table: &SystemSfxTable,
+    row: CursorRowState,
+    menu: Option<kuluu_render_ui::input_mode::MenuKind>,
+) -> Option<u32> {
+    match row {
+        CursorRowState::Open => table.ui_menu_confirm,
+        CursorRowState::Dim if menu == Some(kuluu_render_ui::input_mode::MenuKind::Root) => None,
+        CursorRowState::Dim => table.ui_menu_error,
+    }
+}
+
+/// Plays the menu cues. A confirm sounds once: a cue its window wrote or a level
+/// change answers it, and [`row_cue`] answers it when neither came.
+/// A window that reports [`MenuCue`]s sounds each of them, in order.
 pub fn observe_ui_mode_transitions(
     mode: Res<kuluu_render_ui::input_mode::InputMode>,
-    table: Res<SystemSfxTable>,
-    mut writer: MessageWriter<SfxEvent>,
+    (table, window_cues): (Res<SystemSfxTable>, Option<Res<Messages<MenuCue>>>),
+    mut messages: ResMut<Messages<SfxEvent>>,
+    (mut heard, mut reported): (
+        Local<MessageCursor<SfxEvent>>,
+        Local<MessageCursor<MenuCue>>,
+    ),
     mut prev: Local<(InputModeKind, usize, Option<MenuCursorSpot>)>,
     claim: Option<ResMut<MenuCueClaimed>>,
+    mut recent: Option<ResMut<MenuConfirmRecent>>,
 ) {
+    let confirm = recent
+        .as_deref_mut()
+        .map(MenuConfirmRecent::step)
+        .unwrap_or_default();
+    let window_answered = heard
+        .read(&messages)
+        .any(|event| table.answers_a_confirm(event));
     let claimed = claim.is_some_and(|mut claim| std::mem::take(&mut claim.0));
     let new_kind = InputModeKind::of(&mode);
     let new_menu_depth = match &*mode {
@@ -156,24 +225,38 @@ pub fn observe_ui_mode_transitions(
         _ => 0,
     };
     let new = (new_kind, new_menu_depth, MenuCursorSpot::of(&mode));
-    let sounds = sub_target_sounds(&table, prev.0, new_kind).unwrap_or_else(|| {
-        menu_sound(&table, *prev, new)
-            .filter(|_| !claimed)
-            .into_iter()
-            .collect()
-    });
+    let cues: Vec<MenuCue> =
+        window_cues.map_or_else(Vec::new, |cues| reported.read(&cues).copied().collect());
+    let mut sounds: Vec<u32> = if cues.is_empty() {
+        sub_target_sounds(&table, prev.0, new_kind).unwrap_or_else(|| {
+            let edges = EdgeCues::of(&table, &mode, confirm.confirmed);
+            menu_sound(&table, edges, *prev, new)
+                .filter(|_| !claimed && !(confirm.confirmed && window_answered))
+                .into_iter()
+                .collect()
+        })
+    } else {
+        cues.iter().filter_map(|cue| cue.sound(&table)).collect()
+    };
+    let level_answered = sounds.iter().any(|id| table.ui_menu_move != Some(*id));
+    if claimed || window_answered || level_answered {
+        if let Some(recent) = recent.as_deref_mut() {
+            recent.settle();
+        }
+    } else if let Some(row) = confirm.unanswered {
+        let menu = prev.2.map(|spot| spot.kind);
+        sounds.extend(row_cue(&table, row, menu));
+    }
     for se_id in sounds {
-        writer.write(SfxEvent::new(se_id));
+        messages.write(SfxEvent::new(se_id));
     }
     if new_kind == InputModeKind::Chat && prev.0 != InputModeKind::Chat {
         if let Some(se_id) = table.ui_chat_open {
-            writer.write(SfxEvent::new(se_id));
-        }
-    } else if prev.0 == InputModeKind::Chat && new_kind != InputModeKind::Chat {
-        if let Some(se_id) = table.ui_chat_cancel {
-            writer.write(SfxEvent::new(se_id));
+            messages.write(SfxEvent::new(se_id));
         }
     }
+    // The next frame reads only what the windows wrote.
+    heard.clear(&messages);
     *prev = new;
 }
 
@@ -184,7 +267,9 @@ impl Plugin for SystemSoundPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(SystemSfxTable::reference_baseline())
             .init_resource::<MenuCueClaimed>()
+            .init_resource::<MenuConfirmRecent>()
             .init_resource::<SystemSfxCursor>()
+            .add_message::<MenuCue>()
             .add_systems(
                 Update,
                 (
@@ -326,6 +411,60 @@ mod tests {
         stack.active_level_mut().unwrap().cursor = cursor;
     }
 
+    /// A window with its own keys sounds what it reports, also in the frame that closes it.
+    /// Opening it and closing it without a key are silent.
+    #[test]
+    fn a_reported_window_cue_replaces_the_mode_edge_and_the_row_cue() {
+        use kuluu_render_ui::input_mode::InputMode;
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .add_message::<MenuCue>()
+            .init_resource::<MenuConfirmRecent>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .insert_resource(InputMode::World)
+            .add_systems(Update, observe_ui_mode_transitions);
+        app.update();
+        let mut heard = |mode: InputMode, enter: bool, cues: &[MenuCue]| {
+            let world = app.world_mut();
+            *world.resource_mut::<InputMode>() = mode;
+            if enter {
+                world
+                    .resource_mut::<MenuConfirmRecent>()
+                    .press(Some(CursorRowState::Dim));
+            }
+            world
+                .resource_mut::<Messages<MenuCue>>()
+                .write_batch(cues.iter().copied());
+            let mut ids = Vec::new();
+            for _ in 0..3 {
+                app.update();
+                let mut messages = app.world_mut().resource_mut::<Messages<SfxEvent>>();
+                ids.extend(messages.drain().map(|event| event.se_id));
+            }
+            ids
+        };
+        for mode in [
+            || InputMode::Trade,
+            || InputMode::Shop,
+            || InputMode::Auction,
+            || InputMode::Bazaar,
+            || InputMode::Check,
+        ] {
+            assert_eq!(heard(mode(), false, &[]), Vec::<u32>::new());
+            assert_eq!(heard(mode(), false, &[MenuCue::Move]), [1]);
+            assert_eq!(heard(mode(), false, &[MenuCue::Switch]), [13]);
+            assert_eq!(heard(mode(), true, &[MenuCue::Confirm]), [2]);
+            assert_eq!(heard(mode(), true, &[MenuCue::Refuse]), [4]);
+            assert_eq!(
+                heard(mode(), true, &[MenuCue::Confirm, MenuCue::Refuse]),
+                [2, 4]
+            );
+            assert_eq!(heard(InputMode::World, false, &[MenuCue::Cancel]), [3]);
+            assert_eq!(heard(mode(), false, &[]), Vec::<u32>::new());
+            assert_eq!(heard(InputMode::World, false, &[]), Vec::<u32>::new());
+        }
+    }
+
     #[test]
     fn menu_open_move_confirm_and_cancel_play_the_reference_ids_once() {
         let heard = menu_run(&[
@@ -381,6 +520,168 @@ mod tests {
         };
         assert!(heard(&mut app, true, true).is_empty());
         assert_eq!(heard(&mut app, false, false), vec![3]);
+    }
+
+    #[test]
+    fn a_level_a_confirm_closes_plays_the_confirm_cue() {
+        use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
+        let heard = |confirmed: bool, close: fn(&mut InputMode)| {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Status);
+            let mut app = App::new();
+            app.add_message::<SfxEvent>()
+                .insert_resource(SystemSfxTable::reference_baseline())
+                .init_resource::<MenuConfirmRecent>()
+                .insert_resource(InputMode::Menu(stack))
+                .add_systems(Update, observe_ui_mode_transitions);
+            app.update();
+            app.world_mut().resource_mut::<Messages<SfxEvent>>().clear();
+            if confirmed {
+                app.world_mut()
+                    .resource_mut::<MenuConfirmRecent>()
+                    .press(Some(CursorRowState::Open));
+            }
+            close(&mut app.world_mut().resource_mut::<InputMode>());
+            app.update();
+            let ids: Vec<u32> = app
+                .world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect();
+            ids
+        };
+        let to_world: fn(&mut InputMode) = |mode| *mode = InputMode::World;
+        let to_parent: fn(&mut InputMode) = |mode| {
+            let InputMode::Menu(stack) = mode else {
+                panic!("menu expected")
+            };
+            stack.pop();
+        };
+        for close in [to_world, to_parent] {
+            assert_eq!(heard(true, close), [2]);
+            assert_eq!(heard(false, close), [3]);
+        }
+    }
+
+    #[test]
+    fn a_confirm_explains_a_close_for_two_frames_only() {
+        let mut recent = MenuConfirmRecent::default();
+        recent.press(None);
+        assert_eq!(
+            [(); 3].map(|()| recent.step().confirmed),
+            [true, true, false]
+        );
+    }
+
+    /// The sounds can run between the window's report and the key's press.
+    #[test]
+    fn a_window_report_silences_the_row_of_its_key() {
+        let dim = Some(CursorRowState::Dim);
+        for sounds_between in [false, true] {
+            let mut recent = MenuConfirmRecent::default();
+            recent.answer_from_window();
+            if sounds_between {
+                recent.step();
+            }
+            recent.press(dim);
+            let rows = [(); 3].map(|()| recent.step().unanswered);
+            assert_eq!(rows, [None; 3], "sounds between {sounds_between}");
+            recent.press(dim);
+            assert_eq!([(); 2].map(|()| recent.step().unanswered), [None, dim]);
+        }
+    }
+
+    /// Confirms `row` in a menu of `kind`, runs `answer` in the same frame, and returns the
+    /// sounds of that frame and the three after it.
+    fn confirm_heard(
+        kind: kuluu_render_ui::input_mode::MenuKind,
+        row: Option<CursorRowState>,
+        answer: fn(&mut World),
+    ) -> Vec<u32> {
+        use kuluu_render_ui::input_mode::{InputMode, MenuStack};
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .insert_resource(SystemSfxTable::reference_baseline())
+            .init_resource::<MenuConfirmRecent>()
+            .insert_resource(InputMode::Menu(MenuStack::direct(kind)))
+            .add_systems(Update, observe_ui_mode_transitions);
+        app.update();
+        app.world_mut().resource_mut::<Messages<SfxEvent>>().clear();
+        app.world_mut()
+            .resource_mut::<MenuConfirmRecent>()
+            .press(row);
+        answer(app.world_mut());
+        let mut heard = Vec::new();
+        for _ in 0..4 {
+            app.update();
+            heard.extend(
+                app.world_mut()
+                    .resource_mut::<Messages<SfxEvent>>()
+                    .drain()
+                    .map(|event| event.se_id),
+            );
+        }
+        heard
+    }
+
+    #[test]
+    fn a_confirm_that_keeps_the_level_sounds_by_its_row() {
+        use kuluu_render_ui::input_mode::MenuKind;
+        let nothing: fn(&mut World) = |_| {};
+        let (open, dim) = (Some(CursorRowState::Open), Some(CursorRowState::Dim));
+        assert_eq!(confirm_heard(MenuKind::Status, open, nothing), [2]);
+        assert_eq!(confirm_heard(MenuKind::Status, dim, nothing), [4]);
+        assert_eq!(confirm_heard(MenuKind::Root, open, nothing), [2]);
+        assert!(confirm_heard(MenuKind::Root, dim, nothing).is_empty());
+        assert!(confirm_heard(MenuKind::Status, None, nothing).is_empty());
+    }
+
+    #[test]
+    fn a_confirm_that_already_sounded_adds_nothing() {
+        use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+        let open = Some(CursorRowState::Open);
+        let push: fn(&mut World) = |world| {
+            if let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() {
+                stack.push(MenuKind::Status);
+            }
+        };
+        assert_eq!(confirm_heard(MenuKind::Root, open, push), [2]);
+        let refuse: fn(&mut World) = |world| {
+            world.write_message(SfxEvent::new(4));
+        };
+        assert_eq!(confirm_heard(MenuKind::Status, open, refuse), [4]);
+        let preview_and_close: fn(&mut World) = |world| {
+            world.write_message(SfxEvent::new(27));
+            *world.resource_mut::<InputMode>() = InputMode::World;
+        };
+        assert_eq!(
+            confirm_heard(MenuKind::Status, open, preview_and_close),
+            [27]
+        );
+        // A clip in the world is not an answer.
+        let clip: fn(&mut World) = |world| {
+            world.write_message(SfxEvent {
+                emitter: Some(Vec3::ZERO),
+                ..SfxEvent::new(4)
+            });
+        };
+        assert_eq!(confirm_heard(MenuKind::Status, open, clip), [4, 2]);
+    }
+
+    #[test]
+    fn the_commands_list_opens_with_its_own_cue() {
+        use kuluu_render_ui::{commands_context::CommandsContext, input_mode::MenuStack};
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(1),
+            ..Default::default()
+        };
+        let context = CommandsContext::observe(&snapshot, None, false, false).unwrap();
+        let heard = menu_run(&[&|m| {
+            *m = kuluu_render_ui::input_mode::InputMode::Menu(MenuStack::commands(context));
+        }]);
+        assert_eq!(heard, [11]);
     }
 
     #[test]
@@ -454,6 +755,7 @@ mod tests {
         assert_eq!(
             menu_sound(
                 &table,
+                EdgeCues::default(),
                 (InputModeKind::World, 0, spot),
                 (InputModeKind::Menu, 1, spot)
             ),

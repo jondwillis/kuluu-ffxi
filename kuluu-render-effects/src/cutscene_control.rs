@@ -12,6 +12,7 @@ use kuluu_snapshot::{CutsceneActor, CutsceneCue, ViewerEvent};
 
 use crate::scheduler_runtime::ROUTINE_FPS;
 use kuluu_render_core::cutscene_mode::CutsceneMode;
+pub use kuluu_render_core::cutscene_mode::EventNameOverrides;
 use kuluu_render_core::snapshot::{EventLog, SceneState};
 
 /// The screen colour that leaves the scene alone, in
@@ -804,7 +805,7 @@ pub fn drain_cutscene_events(
                 } else {
                     fade.clear();
                 }
-                mode.end();
+                *mode = CutsceneMode::default();
                 frame.clear();
                 clear_screen_add(&mut add, &mut log, now, "zone_changed_or_disconnected");
                 names.clear();
@@ -926,36 +927,6 @@ fn event_name_string(name: &[u8; 16]) -> String {
     String::from_utf8_lossy(&name[..end]).into_owned()
 }
 
-/// Display names events gave actors (0xB5 case 0, fed by an inline literal or
-/// the s2c 0x005D PENDINGSTR table), keyed by entity server id. The nameplate
-/// pass reads these ahead of the entity-table record. The reference writes the
-/// name onto the actor, so the event's end keeps it. It goes when the server
-/// writes the name again, when the actor despawns, and at a zone change or
-/// session loss
-/// (docs/packet-audit-static-answers-implement-2d89-w140-20261228.json).
-#[derive(Resource, Debug, Default)]
-pub struct EventNameOverrides {
-    names: HashMap<u32, String>,
-}
-
-impl EventNameOverrides {
-    pub fn set(&mut self, id: u32, name: String) {
-        self.names.insert(id, name);
-    }
-
-    pub fn get(&self, id: u32) -> Option<&str> {
-        self.names.get(&id).map(String::as_str)
-    }
-
-    pub fn remove(&mut self, id: u32) {
-        self.names.remove(&id);
-    }
-
-    pub fn clear(&mut self) {
-        self.names.clear();
-    }
-}
-
 /// Apply the cue to the mode and fade state; actor motion and non-fade
 /// schedulers are dispatched by scheduler_runtime::dispatch_cutscene_motion.
 fn apply_cue(
@@ -965,11 +936,16 @@ fn apply_cue(
     fade: &mut ScreenFade,
 ) {
     match *cue {
-        CutsceneCue::CameraLock { lock } => mode.camera_locked = lock,
+        CutsceneCue::CameraLock { lock } => mode.lock_camera(lock),
+        CutsceneCue::CameraKept => mode.camera_kept = true,
+        // The seat needs the free camera; it holds a kept camera again when it is done.
+        CutsceneCue::CameraSeat { at_end: true } if mode.camera_kept => mode.camera_locked = false,
         CutsceneCue::WeatherFactorHold { hold } => mode.weather_factor_held = hold,
         CutsceneCue::PresentationKeep => fade.keep_after_end(),
         CutsceneCue::ScreenColourHold => fade.hold_black_after_end(),
         CutsceneCue::HudHide { hide } => mode.hud_event = Some(hide),
+        CutsceneCue::KeyItemView { id } => mode.key_item_view = id,
+        CutsceneCue::TargetGauge { gauge } => mode.target_gauge = gauge,
         CutsceneCue::Scheduler {
             dat_id,
             tag,
@@ -1220,6 +1196,40 @@ mod tests {
         assert_eq!(fade.opacity(), 1.0, "the ramp starts from black");
         fade.tick(10.0);
         assert!(fade.is_clear());
+    }
+
+    #[test]
+    fn a_key_item_cue_replaces_and_closes_the_shown_page() {
+        let (mut mode, mut fade) = (CutsceneMode::default(), ScreenFade::default());
+        let programs = synthetic_programs();
+        for id in [Some(2842), Some(2614), None] {
+            apply_cue(
+                &CutsceneCue::KeyItemView { id },
+                &programs,
+                &mut mode,
+                &mut fade,
+            );
+            assert_eq!(mode.key_item_view, id);
+        }
+    }
+
+    #[test]
+    fn a_target_gauge_cue_replaces_and_closes_the_shown_gauge() {
+        let (mut mode, mut fade) = (CutsceneMode::default(), ScreenFade::default());
+        let programs = synthetic_programs();
+        let gauge = |percent| kuluu_snapshot::EventTargetGauge {
+            name: *b"Boko\0\0\0\0\0\0\0\0\0\0\0\0",
+            percent,
+        };
+        for gauge in [Some(gauge(100)), Some(gauge(40)), None] {
+            apply_cue(
+                &CutsceneCue::TargetGauge { gauge },
+                &programs,
+                &mut mode,
+                &mut fade,
+            );
+            assert_eq!(mode.target_gauge, gauge);
+        }
     }
 
     #[test]

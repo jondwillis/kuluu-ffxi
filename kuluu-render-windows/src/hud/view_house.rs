@@ -2,8 +2,9 @@
 
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
+use crate::hud::window_pane::WindowPane;
 use bevy::ecs::schedule::InternedScheduleLabel;
-use bevy::picking::{events::PointerPress, hover::Hovered, Pickable};
+use bevy::picking::{events::PointerRelease, hover::Hovered, Pickable};
 use bevy::prelude::*;
 use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 
@@ -77,10 +78,22 @@ pub enum StorageComposition {
     Bank,
 }
 
+/// The left and right lists of a storage window. The names are the containers
+/// the two show as a window opens; [`StorageView::container_of`] gives the
+/// current ones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StoragePane {
     Storage,
     Inventory,
+}
+
+impl StoragePane {
+    pub fn other(self) -> Self {
+        match self {
+            Self::Storage => Self::Inventory,
+            Self::Inventory => Self::Storage,
+        }
+    }
 }
 
 /// How the storage window was reached. A typed container command opens the
@@ -102,6 +115,9 @@ pub struct StorageView {
     pub focused: StoragePane,
     pub storage: Vec<InventoryItem>,
     pub storage_capacity: u16,
+    /// The container of the right pane ([`StoragePane::Inventory`]), which the
+    /// `inventory*` fields show. A window opens with the inventory there.
+    pub right_container: u8,
     pub inventory: Vec<InventoryItem>,
     pub inventory_capacity: u16,
     pub storage_cursor: usize,
@@ -151,22 +167,39 @@ pub struct StorageSwitchRow {
 }
 
 impl StorageView {
-    /// Whether an inventory item can move into this container. The reference
-    /// greys every inventory name for a container of capacity 0 and for the
-    /// Recycling Bin (docs/storage-command-observations.json). A full
+    /// Whether an item of `from` can move into the other pane's container. The
+    /// reference greys every inventory name for a container of capacity 0 and
+    /// for the Recycling Bin (docs/storage-command-observations.json). A full
     /// container of nonzero capacity was not observed.
-    fn accepts_items(&self) -> bool {
-        self.storage_capacity != 0 && self.container != ffxi_proto::map::container::LOC_RECYCLEBIN
+    fn accepts_items(&self, from: StoragePane) -> bool {
+        let to = from.other();
+        self.capacity_of(to) != 0
+            && self.container_of(to) != ffxi_proto::map::container::LOC_RECYCLEBIN
     }
 
-    /// Whether an inventory item with this DAT equipment slot mask can move
-    /// into the container. A Mog Wardrobe takes only equipment: the reference
+    /// Whether an item of `from` with this DAT equipment slot mask can move
+    /// into the other pane's container. A Mog Wardrobe takes only equipment: the reference
     /// dimmed every item without an equipment slot, Linkpearl and Pickaxe
     /// included, and kept ammunition and fishing rods bright. Unknown item
     /// data does not dim the row.
-    fn accepts(&self, slot_mask: Option<u16>) -> bool {
-        self.accepts_items()
-            && (!is_wardrobe(self.container) || slot_mask.is_none_or(|mask| mask != 0))
+    fn accepts(&self, from: StoragePane, slot_mask: Option<u16>) -> bool {
+        self.accepts_items(from)
+            && (!is_wardrobe(self.container_of(from.other()))
+                || slot_mask.is_none_or(|mask| mask != 0))
+    }
+
+    pub fn container_of(&self, pane: StoragePane) -> u8 {
+        match pane {
+            StoragePane::Storage => self.container,
+            StoragePane::Inventory => self.right_container,
+        }
+    }
+
+    pub fn capacity_of(&self, pane: StoragePane) -> u16 {
+        match pane {
+            StoragePane::Storage => self.storage_capacity,
+            StoragePane::Inventory => self.inventory_capacity,
+        }
     }
 
     pub fn rows(&self, pane: StoragePane) -> (&[InventoryItem], usize, usize) {
@@ -241,13 +274,14 @@ impl Plugin for ViewHousePresentationPlugin {
         }
         add_tinted_text(app);
         crate::hud::item_screen::add_detail_icon_plates(app);
+        list_view::add_scroll_grip(app);
         app.insert_resource(ViewHousePresentationAvailable)
             .init_resource::<ViewHouseScreen>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
             .add_message::<ViewHouseRowHovered>()
             .add_message::<ViewHouseRowPressed>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuProviderHovered>()
             .add_message::<MenuRowActivated>()
             .configure_sets(
@@ -260,6 +294,11 @@ impl Plugin for ViewHousePresentationPlugin {
                 Update,
                 (
                     update_surface.before(MenuListSet),
+                    drag_pane_grip
+                        .after(fit_storage_rows)
+                        .before(update_rows)
+                        .before(update_scrollbars)
+                        .before(update_detail),
                     fit_storage_rows
                         .before(update_rows)
                         .before(update_scrollbars)
@@ -423,6 +462,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
             .spawn((
                 ChildOf(panes),
                 surface,
+                WindowPane::StorageList,
                 RowBudget::new(list_view::LIST_ROWS, list_view::ROW_HEIGHT_PX),
                 node,
                 bg,
@@ -500,6 +540,7 @@ pub(crate) fn spawn_surface(mut commands: Commands, mut images: ResMut<Assets<Im
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Surface::Options,
+            WindowPane::StorageOptions,
             HudPlace::at(HudRegion::RightMenus),
             list,
             options,
@@ -913,8 +954,8 @@ fn update_rows(
             })
             .unwrap_or_default(),
         ));
-        let blocked = tag.pane == StoragePane::Inventory
-            && active.is_some_and(|view| !view.accepts(metadata.as_ref().map(|s| s.slot_mask)));
+        let blocked = active
+            .is_some_and(|view| !view.accepts(tag.pane, metadata.as_ref().map(|s| s.slot_mask)));
         let counting = active.is_some_and(|v| {
             let (_, cursor, start) = v.rows(tag.pane);
             v.quantity.is_some()
@@ -941,6 +982,12 @@ fn update_rows(
             item_ui::PENDING_EQUIPMENT
         } else if picked {
             PICKED
+        } else if !whole_row_dim
+            && item
+                .zip(scene.as_ref())
+                .is_some_and(|(item, scene)| on_other_floor(item, &scene.snapshot))
+        {
+            theme::OTHER_FLOOR_TEXT
         } else if item.is_some_and(|item| {
             blocked
                 || whole_row_dim
@@ -952,7 +999,8 @@ fn update_rows(
                         .as_ref()
                         .is_some_and(|s| s.snapshot.self_in_mog_house()),
                 )
-                || (tag.pane == StoragePane::Inventory
+                || ((tag.pane == StoragePane::Inventory
+                    || item.container == ffxi_proto::map::container::LOC_INVENTORY)
                     && scene.as_ref().is_some_and(|s| {
                         item_ui::is_equipped(item, &s.snapshot)
                             || item_ui::is_equipped_linkshell(item, &s.snapshot)
@@ -1061,6 +1109,41 @@ fn fit_storage_rows(
     }
 }
 
+/// Scrolls the pane that has the keys by the pointer.
+fn drag_pane_grip(
+    mut screen: ResMut<ViewHouseScreen>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    thumbs: Query<(Entity, &PaneScrollThumb)>,
+    budgets: Query<&RowBudget, With<Surface>>,
+) {
+    if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
+        return;
+    }
+    let Some(view) = screen.active.as_ref().filter(|view| view.options.is_none()) else {
+        return;
+    };
+    let pane = view.focused;
+    let Some((thumb, _)) = thumbs.iter().find(|(_, thumb)| thumb.0 == pane) else {
+        return;
+    };
+    let (rows, cursor, start) = view.rows(pane);
+    let total = rows.len();
+    let Some((start, cursor)) =
+        drag.page_for_own_cursor(thumb, start, cursor, total, pane_rows(&budgets))
+    else {
+        return;
+    };
+    let Some(view) = screen.active.as_mut() else {
+        return;
+    };
+    match pane {
+        StoragePane::Storage => (view.storage_start, view.storage_cursor) = (start, cursor),
+        StoragePane::Inventory => (view.inventory_start, view.inventory_cursor) = (start, cursor),
+    }
+}
+
 /// Each pane's scrollbar reports its page; a pane that fits draws none.
 fn update_scrollbars(
     screen: Res<ViewHouseScreen>,
@@ -1096,14 +1179,32 @@ fn update_scrollbars(
 /// cursor row in the view-only View House window outside the Mog House.
 fn dim_whole_row(view: &StorageView, pane: StoragePane, row: usize, in_mog_house: bool) -> bool {
     match view.composition {
+        // The right pane dims only toward the inventory: a right pane that
+        // shows it was not observed to dim for a full container.
         StorageComposition::Bank => {
-            pane == StoragePane::Storage
-                && view.inventory.len() >= usize::from(view.inventory_capacity)
+            let to = pane.other();
+            (pane == StoragePane::Storage
+                || view.container_of(to) == ffxi_proto::map::container::LOC_INVENTORY)
+                && view.rows(to).0.len() >= usize::from(view.capacity_of(to))
         }
         StorageComposition::ReadOnly => {
             view.origin == StorageOrigin::Selector && !in_mog_house && row != view.storage_cursor
         }
     }
+}
+
+/// Whether `item` of a safe is a furnishing that stands on the other floor of
+/// the Mog House. The reference draws its row dim red, and Enter prints a line
+/// (docs/charts/chat-client-side-lines.md#refusals-of-other-menus).
+pub fn on_other_floor(item: &InventoryItem, snapshot: &SceneSnapshot) -> bool {
+    let Some(room) = snapshot.myroom else {
+        return false;
+    };
+    let floor = u8::from(room.sub_map == ffxi_proto::decode::ServerLoginMyroom::SUB_MAP_2F);
+    snapshot.furnishings.iter().any(|placed| {
+        (placed.container, placed.slot, placed.item) == (item.container, item.index, item.item_no)
+            && placed.floor != floor
+    })
 }
 
 fn dim_locked_safe_furnishing(
@@ -1239,7 +1340,7 @@ fn pointer_intents(
     mut pointing: ListHover,
     hovered_containers: Query<(Entity, &ContainerRow, &Hovered)>,
     hovered_storage: Query<(Entity, &StorageRow, &Hovered)>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
     mut container_hover: MessageWriter<MenuProviderHovered>,
     mut container_press: MessageWriter<MenuRowActivated>,
@@ -1247,12 +1348,22 @@ fn pointer_intents(
     mut row_press: MessageWriter<ViewHouseRowPressed>,
 ) {
     // Drain every frame so a modal transition cannot replay an earlier press.
-    let pressed: Vec<_> = presses.read().cloned().collect();
+    let pressed: Vec<_> = releases.read().cloned().collect();
+    // While the box beside the lists has the keys no row takes the pointer, so the row under it
+    // still answers when the keys come back.
+    let beside = screen
+        .active
+        .as_ref()
+        .is_some_and(|view| view.options.is_some());
     let pointed = pointing.take(
         hovered_containers
             .iter()
             .map(|(row, _, over)| (row, over.0))
-            .chain(hovered_storage.iter().map(|(row, _, over)| (row, over.0))),
+            .chain(
+                hovered_storage
+                    .iter()
+                    .map(|(row, _, over)| (row, over.0 && !beside)),
+            ),
     );
     if owned_projection(mode.as_deref(), dynamic.as_deref()).is_none() {
         return;
@@ -1348,6 +1459,12 @@ mod tests {
         let room = bank_view(29);
         assert!(!dim_whole_row(&room, StoragePane::Storage, 0, true));
         assert!(!dim_whole_row(&room, StoragePane::Storage, 1, true));
+        let mut swapped = bank_view(0);
+        (swapped.container, swapped.right_container) = (0, 1);
+        swapped.storage = vec![item(); 30];
+        (swapped.storage_capacity, swapped.inventory_capacity) = (30, 50);
+        assert!(dim_whole_row(&swapped, StoragePane::Inventory, 0, true));
+        assert!(!dim_whole_row(&swapped, StoragePane::Storage, 0, true));
     }
 
     #[test]
@@ -1535,6 +1652,36 @@ mod tests {
         assert!(!dim_locked_safe_furnishing(&slot, true, true));
     }
 
+    #[test]
+    fn a_furnishing_of_the_other_floor_is_told_apart() {
+        let slot = item();
+        let mut snapshot = SceneSnapshot::default();
+        let placed = |floor| kuluu_snapshot::FurnishingPlacement {
+            container: slot.container,
+            slot: slot.index,
+            item: slot.item_no,
+            floor,
+            column: 0,
+            level: 0,
+            row: 0,
+            rotation: 0,
+            growth: 0,
+            seed: 0,
+            mannequin: None,
+        };
+        snapshot.furnishings = vec![placed(1)];
+        assert!(!on_other_floor(&slot, &snapshot), "outside the Mog House");
+        snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 0,
+            sub_map: 0,
+        });
+        assert!(on_other_floor(&slot, &snapshot));
+        snapshot.furnishings = vec![placed(0)];
+        assert!(!on_other_floor(&slot, &snapshot));
+        snapshot.furnishings.clear();
+        assert!(!on_other_floor(&slot, &snapshot));
+    }
+
     fn screen() -> ViewHouseScreen {
         ViewHouseScreen {
             revision: 7,
@@ -1546,6 +1693,7 @@ mod tests {
                 focused: StoragePane::Storage,
                 storage: vec![item()],
                 storage_capacity: 50,
+                right_container: 0,
                 inventory: Vec::new(),
                 inventory_capacity: 30,
                 storage_cursor: 0,
@@ -1835,12 +1983,12 @@ mod tests {
         );
     }
 
-    fn press(entity: Entity) -> PointerPress {
+    fn press(entity: Entity) -> PointerRelease {
         use bevy::camera::NormalizedRenderTarget;
         use bevy::picking::backend::HitData;
         use bevy::picking::events::Pointer;
         use bevy::picking::pointer::{Location, PointerButton, PointerId};
-        PointerPress {
+        PointerRelease {
             entity,
             pointer: Pointer::new(
                 PointerId::Mouse,
@@ -1854,7 +2002,6 @@ mod tests {
             ),
             button: PointerButton::Primary,
             hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
         }
     }
 
@@ -2060,7 +2207,12 @@ mod tests {
             (7, Some(0), true),
         ] {
             view.container = container;
-            assert_eq!(view.accepts(mask), accepted, "{container} {mask:?}");
+            assert_eq!(
+                view.accepts(StoragePane::Inventory, mask),
+                accepted,
+                "{container} {mask:?}"
+            );
+            assert!(view.accepts(StoragePane::Storage, mask), "to the inventory");
         }
     }
 

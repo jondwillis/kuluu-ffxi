@@ -31,10 +31,11 @@
 //! An open objective detail takes the list's place, so no row shows under it.
 
 use crate::hud::list_hover::ListHover;
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use super::list_page_turn::{self, ListPageTurn};
 use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_cell_art::{self, MenuCellCursor};
@@ -267,13 +268,14 @@ impl Plugin for VanaboutListPresentationPlugin {
             .init_resource::<VanaboutWindow>()
             .add_systems(
                 Update,
-                drag_grip
+                (drag_grip, turn_page)
                     .run_if(resource_exists::<InputMode>)
                     .before(MenuNavigationSet::Presentation),
             )
             .init_resource::<VanaboutListView>()
             .init_resource::<QuestsListPages>()
-            .add_message::<PointerPress>()
+            .add_message::<ListPageTurn>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
@@ -315,6 +317,32 @@ fn drag_grip(
     };
     if let Some(level) = stack.current_mut() {
         first.0 = start;
+        level.cursor = cursor;
+    }
+}
+
+/// Turns the open list one page.
+fn turn_page(
+    mut turns: MessageReader<ListPageTurn>,
+    mut mode: ResMut<InputMode>,
+    mut first: ResMut<VanaboutWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    pages: Option<Res<QuestsListPages>>,
+) {
+    if turns.is_empty() {
+        return;
+    }
+    let open = open_page(Some(&mode), dynamic.as_deref(), pages.as_deref())
+        .map(|(_, cursor, projection)| (cursor, projection.rows.len()));
+    let Some((mut cursor, total)) = open else {
+        turns.clear();
+        return;
+    };
+    list_page_turn::apply(&mut turns, &mut first.0, &mut cursor, total, VISIBLE_ROWS);
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    if let Some(level) = stack.current_mut() {
         level.cursor = cursor;
     }
 }
@@ -784,7 +812,7 @@ fn spawn_gauge(line: &mut ChildSpawnerCommands, progress: String, fraction: f32,
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     dynamic: Option<Res<DynamicMenu>>,
     pages: Option<Res<QuestsListPages>>,
@@ -796,7 +824,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if open_page(mode.as_deref(), dynamic.as_deref(), pages.as_deref()).is_none() {
         return;
     }

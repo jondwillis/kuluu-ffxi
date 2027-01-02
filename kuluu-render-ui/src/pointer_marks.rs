@@ -7,7 +7,7 @@ use bevy::prelude::*;
 pub struct ScrollGrip;
 
 /// The thumb is a few points wide, so its hit area reaches this far past each side.
-const GRIP_HIT_MARGIN: f32 = 4.0;
+pub const GRIP_HIT_MARGIN: f32 = 4.0;
 
 /// Whether the logical `pointer` position is on a drawn scroll grip.
 pub fn over_scroll_grip(

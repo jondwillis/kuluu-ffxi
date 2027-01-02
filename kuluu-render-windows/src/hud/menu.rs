@@ -1,6 +1,6 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
@@ -924,7 +924,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Status => &[],
 
         MenuKind::ItemAction { .. } => &[],
-        MenuKind::ItemDropConfirm { .. } => DROP_CONFIRM_ENTRIES,
+        MenuKind::ItemDropConfirm { .. } | MenuKind::ItemDropQuestion { .. } => {
+            DROP_CONFIRM_ENTRIES
+        }
         MenuKind::ItemRetrieve { .. } => &[],
         MenuKind::KeyItemExamine { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::SessionExitConfirm { .. } => DROP_CONFIRM_ENTRIES,
@@ -949,6 +951,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Party(role) => role.labels(),
         MenuKind::PartyDistribution => &super::party_menu::DISTRIBUTION_LABELS,
         MenuKind::PartyAlliance => &super::party_menu::ALLIANCE_LABELS,
+        MenuKind::PartyInvitation => &super::party_menu::INVITATION_LABELS,
         MenuKind::PartyAlarmType => &super::party_menu::ALARM_TYPE_LABELS,
         MenuKind::PartyLanguages => &super::party_menu::LANGUAGE_LABELS,
         MenuKind::Search => SEARCH_ENTRIES,
@@ -968,9 +971,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipSetEdit { .. }
         | MenuKind::EquipSetPiece { .. }
         | MenuKind::EquipSetStorage { .. } => &[],
-        MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => {
-            DROP_CONFIRM_ENTRIES
-        }
+        MenuKind::EquipSetConfirm { .. }
+        | MenuKind::MacroBookConfirm { .. }
+        | MenuKind::MacroSetConfirm { .. } => DROP_CONFIRM_ENTRIES,
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -1005,7 +1008,9 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::UsableItems => "Items",
         MenuKind::TreasurePool | MenuKind::TreasureAction { .. } => TREASURE_POOL_TITLE,
         MenuKind::ItemAction { .. } => "Item",
-        MenuKind::ItemDropConfirm { .. } | MenuKind::SessionExitConfirm { .. } => "Commands",
+        MenuKind::ItemDropConfirm { .. }
+        | MenuKind::ItemDropQuestion { .. }
+        | MenuKind::SessionExitConfirm { .. } => "Commands",
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
@@ -1021,6 +1026,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         | MenuKind::PartyAlliance
         | MenuKind::PartyAlarmType
         | MenuKind::PartyLanguages => "Party",
+        MenuKind::PartyInvitation => super::party_menu::INVITATION_TITLE,
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
         MenuKind::Currencies { .. } => "Currencies",
@@ -1034,7 +1040,9 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
         MenuKind::EquipSetEdit { .. } => "Equipment",
         MenuKind::EquipSetPiece { .. } | MenuKind::EquipSetStorage { .. } => "Storage Options",
-        MenuKind::EquipSetConfirm { .. } | MenuKind::MacroBookConfirm { .. } => "Options",
+        MenuKind::EquipSetConfirm { .. }
+        | MenuKind::MacroBookConfirm { .. }
+        | MenuKind::MacroSetConfirm { .. } => "Options",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -1106,6 +1114,8 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
         || matches!(kind, MenuKind::SessionExitConfirm { .. })
         // `hud::item_drop_confirm` hangs Yes/No under the Item submenu.
         || matches!(kind, MenuKind::ItemDropConfirm { .. })
+        // The Yes | No window asks the further questions.
+        || matches!(kind, MenuKind::ItemDropQuestion { .. })
         // `hud::equip_set` hangs Options and the questions beside the set list.
         || matches!(
             kind,
@@ -1113,6 +1123,7 @@ pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> 
                 | MenuKind::EquipSetConfirm { .. }
                 | MenuKind::MacroBookOptions { .. }
                 | MenuKind::MacroBookConfirm { .. }
+                | MenuKind::MacroSetConfirm { .. }
         )
         || (dynamic.key_item_window && super::key_item_window::is_key_item_view(kind))
         || dynamic
@@ -1365,10 +1376,31 @@ pub fn equipment_race_fits(snap: &kuluu_snapshot::SceneSnapshot, races_mask: u16
     })
 }
 
+/// Whether the Equipment lists draw the item bright and let a confirm choose it. A worn item is
+/// always open. Another needs a fitting job, level, race and superior level, and no locked slot
+/// among its slots (docs/charts/ui-menus-equipment-window.md, "Rows that are open"). `needs` is
+/// the item's record in the install. A value not yet known refuses nothing.
+pub fn equipment_item_open(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    reference: kuluu_snapshot::EquippedRef,
+    item_no: u16,
+    needs: Option<super::item_name_tone::EquipNeeds>,
+) -> bool {
+    snap.equipped_refs.contains(&Some(reference))
+        || (ffxi_vocab::equip_info::lookup(item_no).is_none_or(|info| {
+            equipment_job_fits(snap, &info) && info.slot_mask & snap.equip_lock_slots == 0
+        }) && needs.is_none_or(|needs| {
+            equipment_race_fits(snap, needs.races_mask)
+                && snap
+                    .stats
+                    .is_none_or(|stats| needs.superior_level <= stats.su_level)
+        }))
+}
+
 /// Build the shared Equipment membership, exact-instance actions, and display order.
 /// With a slot, the rows keep every item that fits the slot, including items the
-/// job cannot equip or the race cannot wear; callers read `equipment_job_fits`
-/// and `equipment_race_fits` to dim those rows.
+/// job cannot equip or the race cannot wear; callers read `equipment_item_open` to dim those
+/// rows.
 pub fn equipment_item_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,
@@ -1752,9 +1784,10 @@ pub fn key_item_rows(
         .collect()
 }
 
-/// One row per emote of the catalogue, in the window's order. HELM-only ids
-/// are server-initiated and skipped; the Job row appears only when the 0x11A
-/// bitfield unlocks the current main job's gesture (bit = job id - 1).
+/// One row per entry of the open list, in the window's order. HELM-only ids
+/// are server-initiated and skipped. Without the installed row table the Job
+/// row opens no list, and appears only when the 0x11A bitfield unlocks the
+/// current main job's gesture (bit = job id - 1).
 pub fn emote_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     emotes: &super::emote_list::EmoteListState,
@@ -1762,11 +1795,11 @@ pub fn emote_rows(
     use ffxi_proto::map::emote;
     let main_job = kuluu_render_core::snapshot::self_jobs(snap).map_or(0, |jobs| jobs.main);
     emotes
-        .ordered()
-        .into_iter()
+        .open_entries()
         .filter(|entry| !emote::HELM_ONLY.contains(&entry.emote_id))
         .filter(|entry| {
             entry.emote_id != emote::JOB
+                || entry.opens
                 || snap
                     .emote_jobs
                     .is_some_and(|bits| ffxi_proto::decode::EmoteList::job_bit_set(bits, main_job))
@@ -2243,9 +2276,12 @@ fn retained_route_root(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneV
         })
 }
 
-/// The Item submenu stays drawn, without focus, above the drop confirm.
+/// The Item submenu stays drawn, without focus, under the drop questions.
 fn retained_item_action(stack: &MenuStack) -> Option<PaneView> {
-    if !matches!(stack.current()?.kind, MenuKind::ItemDropConfirm { .. }) {
+    if !matches!(
+        stack.current()?.kind,
+        MenuKind::ItemDropConfirm { .. } | MenuKind::ItemDropQuestion { .. }
+    ) {
         return None;
     }
     let level = &stack.levels[stack.levels.len().checked_sub(2)?];
@@ -2768,10 +2804,10 @@ pub fn menu_mouse_click_system(
     dynamic: Res<DynamicMenu>,
     rows: Query<&ProviderMenuRow>,
     mut out: MessageWriter<MenuRowActivated>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &rows, &parents);
     let InputMode::Menu(stack) = &*mode else {
         return;
     };
@@ -3296,7 +3332,7 @@ mod tests {
         use crate::hud::chat_panel::{ChatPanel, ChatPanelPlugin};
         use crate::hud::equipment_screen::EquipScreenRoot;
         use bevy::input::mouse::MouseWheel;
-        use bevy::picking::events::PointerPress;
+        use bevy::picking::events::{PointerPress, PointerRelease};
         use kuluu_render_core::pointer_state::MousePointer;
 
         let mut app = root_menu_app(0);
@@ -3306,6 +3342,7 @@ mod tests {
             .init_resource::<MousePointer>()
             .add_message::<MouseWheel>()
             .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_systems(PreStartup, crate::hud::spawn_bottom_left_stack)
             .add_plugins(ChatPanelPlugin::new(PreStartup));
         app.world_mut().run_schedule(PreStartup);
@@ -3604,7 +3641,7 @@ mod tests {
         app.add_message::<MenuProviderHovered>()
             .add_message::<bevy::picking::pointer::PointerInput>()
             .add_message::<MenuRowActivated>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_systems(
                 Update,
                 (menu_mouse_hover_system, menu_mouse_click_system).after(update_main_menu),
@@ -3621,8 +3658,8 @@ mod tests {
         crate::hud::list_hover::test_pointer::move_mouse(&mut app);
         let world = app.world_mut();
         world
-            .resource_mut::<Messages<PointerPress>>()
-            .write(PointerPress {
+            .resource_mut::<Messages<PointerRelease>>()
+            .write(PointerRelease {
                 entity,
                 pointer: Pointer::new(
                     PointerId::Mouse,
@@ -3636,7 +3673,6 @@ mod tests {
                 ),
                 button: PointerButton::Primary,
                 hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-                count: 1,
             });
         // Keep the press buffered across both updates so message expiry cannot hide replay.
         app.world_mut().run_schedule(Update);
@@ -3654,7 +3690,10 @@ mod tests {
         assert_eq!(stack.current().unwrap().kind, kind);
         assert_eq!(stack.current().unwrap().cursor, 0);
         assert_eq!(stack.levels[0].cursor, 19);
-        assert!(!app.world().resource::<Messages<PointerPress>>().is_empty());
+        assert!(!app
+            .world()
+            .resource::<Messages<PointerRelease>>()
+            .is_empty());
         {
             let mut mode = app.world_mut().resource_mut::<InputMode>();
             let InputMode::Menu(stack) = &mut *mode else {

@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use bevy::text::LetterSpacing;
 
 use super::config_page::{row_label, row_tracking_px};
+use super::list_page_turn::{self, ListPageTurn};
 use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::DynamicMenu;
 use super::menu_navigation::{MenuPageId, MenuProjectionKey, MenuRoute};
@@ -111,11 +112,12 @@ impl Plugin for ProgressionPresentationPlugin {
         list_view::add_scroll_grip(app);
         app.init_resource::<ProgressionPanelView>()
             .init_resource::<ListWindow>()
+            .add_message::<ListPageTurn>()
             .add_systems(
                 Update,
                 (
                     update_surface,
-                    drag_grip.run_if(resource_exists::<InputMode>),
+                    (drag_grip, turn_page).run_if(resource_exists::<InputMode>),
                     update_list,
                 )
                     .chain()
@@ -278,6 +280,49 @@ fn drag_grip(
     ) {
         window.start = start;
         level.cursor = cursor;
+        mode.set_changed();
+    }
+}
+
+/// Turns the drawn list one page. A list under a menu above it takes no turn.
+fn turn_page(
+    mut turns: MessageReader<ListPageTurn>,
+    mut mode: ResMut<InputMode>,
+    mut window: ResMut<ListWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    view: Res<ProgressionPanelView>,
+) {
+    if turns.is_empty() {
+        return;
+    }
+    let drawn = view.list && !view.is_empty() && view.levels_above == 0;
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        turns.clear();
+        return;
+    };
+    let list = stack.current_mut().filter(|_| drawn).and_then(|level| {
+        let MenuKind::Provided {
+            route: MenuRoute::Progression,
+            page,
+        } = level.kind
+        else {
+            return None;
+        };
+        let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
+        (window.page == Some(page)).then_some((level, projection.rows.len()))
+    });
+    let Some((level, total)) = list else {
+        turns.clear();
+        return;
+    };
+    let rows = view.page_rows();
+    if list_page_turn::apply(
+        &mut turns,
+        &mut window.start,
+        &mut level.cursor,
+        total,
+        rows,
+    ) {
         mode.set_changed();
     }
 }

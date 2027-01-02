@@ -326,6 +326,32 @@
     "jobs: Ready Charge row with Beastmaster as support job",
     "jobs: Ready Charge row before any Ready recast entry"
    ]
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: Remove All with nothing set asks its question and sends the change",
+   "feature_id": "jobs.blue-magic-set-spells-remove-all-with-no-35ba70",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#blue-magic-set-spells",
+   "chart_kuluu": "same",
+   "basis": "Static read of the spell list confirm and the answer (0x101E1910, 0x101E1B30). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; a Blue Mage with no spell set."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells: the window key goes between the slot list and the spell list",
+   "feature_id": "jobs.blue-magic-set-spells-the-window-key-goe-62dd8f",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#blue-magic-set-spells",
+   "chart_kuluu": "missing",
+   "basis": "Static read. Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Shared server; a Blue Mage, Set Spells, the window key in each list."
   }
  ]
 }

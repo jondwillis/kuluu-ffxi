@@ -604,6 +604,16 @@
    "bead": "kuluu-next-8k3",
    "evidence": "artifacts/implement-2d89/s73/refused-name/bo/Bo_OK_3s_ref.png; artifacts/implement-2d89/s73/refused-name/bo/Bo_OK_3s_kuluu.png; artifacts/implement-2d89/s73/refused-name/unknown_down_ref.png; artifacts/implement-2d89/s73/refused-name/unknown_down_kuluu.png; artifacts/implement-2d89/s73/refused-name/unknown_OK_3s_ref.png; artifacts/implement-2d89/s73/refused-name/unknown_OK_3s_kuluu.png",
    "identity": "implement-2d89-847b7bcac"
+  },
+  {
+   "family": "delivery",
+   "scenario": "Delivery box Return question: the empty help bar fades out and the Return button loses its tint",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g289: the empty help bar fades out in the reference and stays in Kuluu; Return is plain in the reference and stays red in Kuluu. A fix is written, not built.",
+   "bead": "kuluu-next-dwfc.6.52",
+   "evidence": "artifacts/implement-2d89/s87/returnkeys/question_ref.png; artifacts/implement-2d89/s87/returnkeys/question_kuluu.png; artifacts/implement-2d89/s87/returnkeys/k5_right_ref.png; artifacts/implement-2d89/s87/returnkeys/k5_right_kuluu.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

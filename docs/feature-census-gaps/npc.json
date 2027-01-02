@@ -1991,16 +1991,20 @@
    "state": "open",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",
-   "basis": "pin 4cb22de1: 0x00E status bits 1 and 2 reach entity+0x120 0x4000/0x40000 and 0x1008e4d0 hides on them (static); live reading 2026-12-28: injected 0x00E at status 7 is not targetable; drawing not decided; implemented uncompiled under kuluu-next-rvly.66; LSB sends NPCs only at status Normal and Update (CZoneEntities::SpawnNPCs), so only an injected packet or another server shows it; needs a paired trial"
+   "basis": "pin 4cb22de1: 0x00E status bits 1 and 2 reach entity+0x120 0x4000/0x40000 and 0x1008e4d0 hides on them (static); live reading 2026-12-28: injected 0x00E at status 7 is not targetable; drawing not decided; implemented uncompiled under kuluu-next-rvly.66; LSB sends NPCs only at status Normal and Update (CZoneEntities::SpawnNPCs), so only an injected packet or another server shows it; needs a paired trial. Check build/implement-2d89/checks/status7.py; its pictures decide the drawing."
   },
   {
    "family": "npc",
    "scenario": "An NPC with server status 4 or 5 is not drawn outside an event, and a status 5 NPC has no Compass dot",
    "feature_id": "npc.an-npc-with-server-status-4-or-5-is-not-a932ad",
-   "state": "open",
+   "state": "charted 2027-01-01",
    "priority": 3,
    "owner_bead": "kuluu-next-rvly.66",
-   "basis": "pin 4cb22de1: 0x1008e4d0 and 0x10098210 reject status bit 2 (static); live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; drawing not decided; kuluu-next-rvly.66 makes status 5 unselectable (uncompiled), Kuluu still draws 4 and 5; LSB sends NPCs only at status Normal and Update, so this needs an injected packet"
+   "basis": "Static read of game 30261102_0: status bit 2 sets bit 18 of the actor word, the visibility step (0x1008e4d0) makes hide bit 23 of it, and the actor pass (0x10095900) then frees the model of a body. A door, lift or ship stays drawn. 0x10098210 gives status 4, 5 and 7 no Compass dot. Live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; the pictures of that run show the test NPC in neither client. Kuluu follows the rule, uncompiled. Check build/implement-2d89/checks/status7.py compares body, target and Compass.",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md#the-server-status-of-an-actor",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "reachability": "LSB sends NPCs only at status Normal and Update, so this needs an injected s2c 0x00E."
   },
   {
    "family": "npc",
@@ -2088,6 +2092,30 @@
   },
   {
    "family": "npc",
+   "scenario": "event opcode 0xB6 case 0x11 gives a furnishing prop another model",
+   "feature_id": "npc.event-opcode-0xb6-case-0x11-gives-a-ship-1ed4a1",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.40",
+   "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial.",
+   "scorecard_rows": [
+    "npc: Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene"
+   ]
+  },
+  {
+   "family": "npc",
+   "scenario": "page key on the item card of an event menu row",
+   "feature_id": "npc.page-key-on-the-item-card-of-an-event-me-a71f7d",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.41",
+   "basis": "Static reading 2026-12-30: the reference turns the card with the page key, Kuluu shows the arrow only. No trial.",
+   "scorecard_rows": [
+    "npc: Zone 246 cs 440: the page key turns the item card of an event menu row and a cursor move returns it"
+   ]
+  },
+  {
+   "family": "npc",
    "scenario": "Event opcode 0xA4 holds the draw fade of an event actor at full",
    "feature_id": "npc.event-opcode-0xa4-holds-the-draw-fade-of-02a459",
    "state": "scored 2026-12-30 (implement-2d89)",
@@ -2164,14 +2192,17 @@
    "family": "npc",
    "scenario": "Event opcode 0xCC case 0x20 opens a window during an event",
    "feature_id": "npc.event-opcode-0xcc-case-0x20-opens-a-wind-144713",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": "2",
    "owner_bead": "kuluu-next-dwfc.3.34",
    "basis": "Static read by implement-2d89-w275 of game 30261102_0 and a static event scan; no client ran",
    "reachability": "!zone 130 then !cs 80 (block 0x10821b7)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "npc: Event opcode 0xCC case 0x20 opens the key item page during an event"
+   ]
   },
   {
    "family": "npc",
@@ -2299,27 +2330,146 @@
   },
   {
    "family": "npc",
-   "scenario": "event opcode 0xB6 case 0x11 gives a furnishing prop another model",
-   "feature_id": "npc.event-opcode-0xb6-case-0x11-gives-a-ship-1ed4a1",
-   "state": "scored 2026-12-30 (implement-2d89)",
+   "scenario": "Event opcode 0x4E on an actor that takes no part in the event: it hides and shows nothing",
+   "feature_id": "npc.event-opcode-0x4e-on-an-actor-that-takes-d8fb6b",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.3.40",
-   "basis": "Static audit 2026-12-30: 76 installed events run it and Kuluu steps over it. Reference rule in docs/charts/npc-event-opcodes-stepped-over.md. No trial.",
-   "scorecard_rows": [
-    "npc: Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene"
-   ]
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and a static event scan; no client ran. Kuluu hid Kiwawa in zone 242 event 257; the fix is uncompiled and unseen",
+   "reachability": "!zone 242 then !cs 257 (Kiwawa, offsets 0xE91 to 0xFBC); !zone 238 then !cs 849 (Carbuncle). Check: build/implement-2d89/checks/g377_hidetarget.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   },
   {
    "family": "npc",
-   "scenario": "page key on the item card of an event menu row",
-   "feature_id": "npc.page-key-on-the-item-card-of-an-event-me-a71f7d",
-   "state": "scored 2026-12-30 (implement-2d89)",
+   "scenario": "Event actor or door far from the player: the draw range counts from the view camera, and only opcode 0x94 lifts it",
+   "feature_id": "npc.event-actor-or-door-far-from-the-player-e535c9",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.3.41",
-   "basis": "Static reading 2026-12-30: the reference turns the card with the page key, Kuluu shows the arrow only. No trial.",
-   "scorecard_rows": [
-    "npc: Zone 246 cs 440: the page key turns the item card of an event menu row and a cursor move returns it"
-   ]
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and a static event scan; no client ran. Kuluu measured from the player and exempted every participant; the fix is uncompiled and unseen",
+   "reachability": "!zone 96 then !cs 111 or !cs 101; !zone 82 then !cs 200 is the control with 0x94. Check: build/implement-2d89/checks/g378_farpart.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Actors fade in again when an event ends with opcode 0xAB case 0x11 (the models are rebuilt)",
+   "feature_id": "npc.actors-fade-in-again-when-an-event-ends-148415",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and an event scan (1118 events); no client ran. Kuluu kept the models at full opacity; the fix is uncompiled and unseen",
+   "reachability": "!zone 230 then !cs 983, a short scene without messages. Watch the NPCs in the half second after the end. Check: build/implement-2d89/checks/g379_release.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB6 cases 0x14 and 0x15: the Mog Garden Flotsam can be selected only while its marker effect plays",
+   "feature_id": "npc.event-opcode-0xb6-cases-0x14-and-0x15-th-4cb765",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0 and an event scan (18 and 20 events, all zone 280); no client ran. Kuluu stepped over both cases; the fix is uncompiled and unseen",
+   "reachability": "Zone 280 with a Mog Garden provider: events 1066 to 1071 set the state from their parameters. LSB lists the Flotsam 17924150 hidden",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB6 case 0x0C gives an actor a model with an init routine",
+   "feature_id": "npc.event-opcode-0xb6-case-0x0c-gives-an-act-58604d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.58",
+   "basis": "Static read by implement-2d89-w295 of game 30261102_0; no client ran. Kuluu stepped over the case, so the actor kept its spawn model; the fix is uncompiled and unseen",
+   "reachability": "!zone 112 then !cs 68: actor 0x10701B8 gets model 1710. Zone 235 event 441 takes its model from a server parameter. Check: build/implement-2d89/checks/g379_release.py",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB4 cases 2 and 3 show a name and a gauge in the target window",
+   "feature_id": "npc.event-opcode-0xb4-cases-2-and-3-show-a-n-2353a8",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 230 then !cs 823, the chocobo care menu (block 0x10E6112)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x9D case 0x0C registers an operand table with a bound",
+   "feature_id": "npc.event-opcode-0x9d-case-0x0c-registers-an-7a6abc",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 230 then !cs 3610, the reward lists of the Deeds of Heroism exchange (block 0x10E62D1)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcodes 0xAB cases 0x19 to 0x1C and 0xAE cases 7 and 8 hold or name the light area of an actor",
+   "feature_id": "npc.event-opcodes-0xab-cases-0x19-to-0x1c-an-459455",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 72 then !cs 124 (block 0x1048101)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xAB case 0x12 runs the fishing sequence of the own player in an event",
+   "feature_id": "npc.event-opcode-0xab-case-0x12-runs-the-fis-85ba6c",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "!zone 48 then !cs 5 (block 0x1030206)",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB7 case 2 gives a script the server ids of party members",
+   "feature_id": "npc.event-opcode-0xb7-case-2-gives-a-script-0431bb",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "reachability": "Overlay 1003 event 10, with a party",
+   "chart_kuluu": "differs",
+   "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.27"
+  },
+  {
+   "family": "npc",
+   "scenario": "An event places and turns a ship that has a route (opcodes 0x37 and 0xD8)",
+   "feature_id": "npc.an-event-places-and-turns-a-ship-that-ha-1bdc88",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "reachability": "!zone 32 then !cs 0 (ship 16908447); also zone 246 events 10010 to 10013",
+   "chart_kuluu": "differs, fixed uncompiled",
+   "basis": "Static read by implement-2d89-w344 and w349 of game 30261102_0, a static event scan and the recorded berth poses of 2026-12-07; no client ran. Rule: a running path stage keeps the ship, and a path stage without a turn keeps its last angles. After the path the ship stands at the event place, or outside an event at the server place and heading. It eases its turn by 1/8 per frame. Kuluu follows it, uncompiled. Checks: g620_shipevent.py compares the drawn ship place in both clients during an event, and g605_shiprest.py the rest pose at the Port Jeuno berths.",
+   "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
+   "chart_game": "30261102_0",
+   "owner_bead": "kuluu-next-dwfc.3.62"
   },
   {
    "family": "npc",
@@ -2329,6 +2479,18 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.21",
    "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared."
+  },
+  {
+   "family": "npc",
+   "scenario": "A working NPC in an event that runs 0x95 or 0x96 on it stops its work and takes it up again (zone 235 event 434)",
+   "feature_id": "npc.a-working-npc-in-an-event-that-runs-0x95-bc7ef1",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.63",
+   "basis": "docs/charts/npc-event-opcodes-stepped-over.md, 0x95 and 0x96",
+   "scorecard_rows": [
+    "npc: Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)"
+   ]
   }
  ]
 }

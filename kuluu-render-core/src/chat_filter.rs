@@ -156,7 +156,9 @@ fn hides_system_notice(line: &ChatLine, system: u8) -> bool {
 }
 
 /// The `chatfilters_1` bit of the Emotes row (docs/chat-filter-option-words.md,
-/// row 9).
+/// row 9). The reference tests it where it prints a canned emote, so zone
+/// narration of log mode 15 stays, although it takes the Emotes colour and
+/// window (static reading, `FFXiMain.dll` 30261102_0 VA 0x100A0AD6).
 const EMOTE_ROW_BIT: u32 = 3;
 
 /// The observed log-mode row table, for lines without decoded result metadata.
@@ -531,6 +533,17 @@ mod tests {
         ChatFilterPolicy {
             words: Some([low, 0]),
         }
+    }
+
+    #[test]
+    fn the_emotes_row_leaves_zone_narration() {
+        let words = Some([1 << EMOTE_ROW_BIT, 0]);
+        let emote = ChatLine {
+            channel: ChatChannel::Emote,
+            ..Default::default()
+        };
+        assert!(hides_line_with_words(&emote, words, 0));
+        assert!(!hides_line_with_words(&line(Some(15)), words, 0));
     }
 
     #[test]

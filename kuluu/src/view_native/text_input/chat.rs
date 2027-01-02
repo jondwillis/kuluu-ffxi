@@ -328,6 +328,14 @@ fn chat_input_system(
         let InputMode::Chat(buffer) = &mut *mode else {
             return;
         };
+        // Escape sounds both when it empties the line and when it closes it.
+        let cancelled = match &input {
+            LineInput::Key(ev) => {
+                buffer.composition.is_empty()
+                    && bindings.matches_logical(Action::ChatExit, &ev.logical_key)
+            }
+            LineInput::Action(action) => matches!(action, TextEntryAction::Cancel),
+        };
         let action = match input {
             LineInput::Key(ev) => {
                 // The input method owns the keys while it composes.
@@ -352,6 +360,11 @@ fn chat_input_system(
                 apply_text_entry(action, buffer, picker.as_deref_mut(), &bindings)
             }
         };
+        let written = !buffer.text.is_empty();
+        let submitted = matches!(action, ChatAction::Submit);
+        if cancelled {
+            super::play_cue(&mut slash_writers, |table| table.ui_chat_cancel);
+        }
         let entities = scene_state.snapshot.entities.clone();
         let self_pos = scene_state.snapshot.self_pos.pos;
         let mut picked = assigner.draft(&target);
@@ -375,6 +388,12 @@ fn chat_input_system(
             &mut slash_writers,
             &mut outcomes,
         );
+        // The sound tests the length of the line, not what its command does: a refused or
+        // unknown command sounds as an accepted one, and an empty line is silent
+        // (docs/charts/audio-system-sound-triggers.md).
+        if submitted && written && !matches!(*mode, InputMode::Chat(_)) {
+            super::play_cue(&mut slash_writers, |table| table.ui_chat_send);
+        }
         // Editing or submitting chat asks for nothing when the selection stays unchanged.
         assigner.commit(&target, &picked);
     }
@@ -862,6 +881,36 @@ mod plugin_tests {
             assert_eq!(compose_kind(Channel::Unity, Some(facade), &current), Ok(33));
             assert_eq!(compose_kind(Channel::Shout, Some(facade), &current), Ok(1));
         }
+    }
+
+    /// Escape sounds when it empties a line and when it closes one; Enter sounds for a line
+    /// with text, whatever its command does.
+    #[test]
+    fn the_chat_line_plays_the_confirm_and_cancel_cues() {
+        use kuluu_render::audio::{SfxEvent, SystemSfxTable};
+        let (mut app, _rx) = app(true);
+        app.insert_resource(SystemSfxTable::reference_baseline());
+        let heard = |app: &mut App| -> Vec<u32> {
+            app.world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect()
+        };
+        for line in ["/say hello", "/zzzqq", "/tell", " "] {
+            submit_line(&mut app, line);
+            assert_eq!(heard(&mut app), [2], "{line:?}");
+        }
+        submit_line(&mut app, "");
+        assert!(heard(&mut app).is_empty(), "an empty line");
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix("draft"));
+        write(&mut app, Key::Escape);
+        app.update();
+        assert_eq!(heard(&mut app), [3]);
+        write(&mut app, Key::Escape);
+        app.update();
+        assert_eq!(heard(&mut app), [3]);
     }
 
     fn submit_line(app: &mut App, line: &str) {
@@ -1468,8 +1517,10 @@ mod plugin_tests {
                 description: String::new(),
                 entries: vec![1],
             };
-            let mut data = super::super::help_desk_pages::HelpDeskData::default();
-            data.primer = Some(PrimerTables::from_parts(vec![topic], vec![entry]));
+            let data = super::super::help_desk_pages::HelpDeskData {
+                primer: Some(PrimerTables::from_parts(vec![topic], vec![entry])),
+                ..Default::default()
+            };
             app.init_resource::<Time>()
                 .add_plugins(super::super::help_desk_pages::HelpDeskPagesPlugin);
             // The plugin's first frame reloads the data from the absent install.

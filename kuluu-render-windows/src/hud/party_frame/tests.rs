@@ -1157,6 +1157,23 @@ fn the_party_row_cursor_takes_the_row_marker_from_the_target() {
     assert!(shown(&app, row) && !shown(&app, targeted));
     assert!(coloured(&mut app));
 
+    // The Party menu's member picker is the same cursor.
+    let mut stack = kuluu_render_ui::input_mode::MenuStack::root();
+    stack.party_pick = Some(kuluu_render_ui::menu_nav::PartyMemberPick::open_with_rows(
+        kuluu_render_ui::menu_nav::PartyPickAction::ChangeLeader,
+        &Default::default(),
+        vec![8, 7],
+    ));
+    let held = std::mem::replace(
+        &mut *app.world_mut().resource_mut::<InputMode>(),
+        InputMode::Menu(stack),
+    );
+    app.update();
+    app.update();
+    assert!(shown(&app, row) && !shown(&app, targeted));
+    assert!(coloured(&mut app));
+    app.insert_resource(held);
+
     let InputMode::SubTarget(state) = &mut *app.world_mut().resource_mut::<InputMode>() else {
         panic!("the cursor stays open");
     };

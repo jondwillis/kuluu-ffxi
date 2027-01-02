@@ -36,6 +36,17 @@ impl LayoutViewMode {
     }
 }
 
+/// How the arrows move a carried furnishing, set by `/layoutctrl`
+/// (docs/charts/config-options-without-effect.md#layout-control-type-2).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum LayoutControl {
+    /// By the screen: they turn round while the eye is north of the target.
+    #[default]
+    Screen,
+    /// By the room, from every view.
+    Room,
+}
+
 /// Whether the Layout view is open this frame, the point it looks at and the
 /// view it is in.
 #[derive(Resource, Debug, Default, Clone, Copy, PartialEq)]
@@ -60,10 +71,9 @@ impl MogLayoutView {
     /// The world step, (east, north), of a placement arrow given as it points
     /// on the screen. The reference reverses both axes while the eye on screen
     /// is not south of its target (`FFXiMain.dll` 30261102_0).
-    /// Its Config option 0xC1 keeps them unreversed; that option was not
-    /// identified or observed.
-    pub fn placement_arrow(self, right: i8, up: i8) -> (i8, i8) {
-        if self.eye_north {
+    /// `/layoutctrl type2` keeps them unreversed (static reading, not observed).
+    pub fn placement_arrow(self, control: LayoutControl, right: i8, up: i8) -> (i8, i8) {
+        if self.eye_north && control == LayoutControl::Screen {
             (-right, -up)
         } else {
             (right, up)
@@ -113,10 +123,16 @@ mod tests {
             ..Default::default()
         };
         for arrow in [(0, 1), (0, -1), (-1, 0), (1, 0)] {
-            assert_eq!(south.placement_arrow(arrow.0, arrow.1), arrow);
+            for control in [LayoutControl::Screen, LayoutControl::Room] {
+                assert_eq!(south.placement_arrow(control, arrow.0, arrow.1), arrow);
+            }
             assert_eq!(
-                north.placement_arrow(arrow.0, arrow.1),
+                north.placement_arrow(LayoutControl::Screen, arrow.0, arrow.1),
                 (-arrow.0, -arrow.1)
+            );
+            assert_eq!(
+                north.placement_arrow(LayoutControl::Room, arrow.0, arrow.1),
+                arrow
             );
         }
     }

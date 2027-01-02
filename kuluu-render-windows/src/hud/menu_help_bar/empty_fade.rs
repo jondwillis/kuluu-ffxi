@@ -1,6 +1,7 @@
 //! The empty bar over a party member pick, over the full-screen log, and after
 //! a menu closes to the world. It holds, then fades out with the frames that
 //! follow the help bar, and does not return while the same view stays open.
+//! It fades back in when that view ends.
 //! In the pick, a cursor move during the hold starts the fade at once
 //! (docs/reference-search-lists-party-pick-mog-wall-implement-084c-w372-20261225.json).
 //! In the log it does not, and the help of the Link menu over the log stops the
@@ -23,9 +24,11 @@ use crate::hud::link_menu;
 use crate::hud::log_view::LogViewMode;
 use kuluu_render_ui::input_mode::InputMode;
 
-/// Seconds the bar stands empty before the fade.
-const HOLD_SECS: f32 = 3.05;
-const FADE_SECS: f32 = 0.3;
+/// Seconds the bar stands empty before the fade: 180 sixtieths
+/// (docs/charts/hud-animation-timing.md#empty-help-bar).
+const HOLD_SECS: f32 = 3.0;
+/// The fade out, and the fade back in when the bar has a line again: 20 sixtieths each.
+const FADE_SECS: f32 = 20.0 / 60.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum EmptyView {
@@ -67,6 +70,8 @@ struct EmptyClock {
 #[derive(Resource, Default)]
 pub struct EmptyBarFade {
     clock: Option<EmptyClock>,
+    /// Seconds into the fade back in, after a view whose bar had faded.
+    returning: Option<f32>,
     /// Whether a menu was open, and whether the bar was shown, at the last advance.
     /// A key handler can close that menu later in the same frame, before the bar updates.
     in_menu: bool,
@@ -76,13 +81,21 @@ pub struct EmptyBarFade {
 impl EmptyBarFade {
     fn advance(&mut self, view: Option<EmptyView>, delta: f32) {
         let Some(view) = view else {
-            self.clock = None;
+            if self.clock.is_some() {
+                self.end_view();
+            } else {
+                self.returning = self
+                    .returning
+                    .map(|elapsed| elapsed + delta)
+                    .filter(|elapsed| *elapsed < FADE_SECS);
+            }
             return;
         };
         let same_kind = |clock: &&mut EmptyClock| {
             std::mem::discriminant(&clock.view) == std::mem::discriminant(&view)
         };
         let Some(clock) = self.clock.as_mut().filter(same_kind) else {
+            self.returning = None;
             self.clock = Some(EmptyClock {
                 view,
                 elapsed: 0.0,
@@ -99,10 +112,17 @@ impl EmptyBarFade {
         clock.view = view;
     }
 
+    /// Leaves the empty view. A bar that had started to fade comes back from its level.
+    fn end_view(&mut self) {
+        let alpha = self.alpha();
+        self.returning = (alpha < 1.0).then_some(alpha * FADE_SECS);
+        self.clock = None;
+    }
+
     fn alpha(&self) -> f32 {
         match self.clock {
-            None
-            | Some(EmptyClock {
+            None => self.returning.map_or(1.0, |elapsed| elapsed / FADE_SECS),
+            Some(EmptyClock {
                 view: EmptyView::FullLog { link_menu: true },
                 ..
             }) => 1.0,
@@ -133,12 +153,12 @@ impl EmptyBarFade {
     /// Ends the hold after a menu, because the bar has a line to show again.
     pub fn end_after_menu(&mut self) {
         if self.left_menu() {
-            self.clock = None;
+            self.end_view();
         }
     }
 
     pub fn gone(&self) -> bool {
-        self.alpha() <= 0.0
+        self.clock.is_some() && self.alpha() <= 0.0
     }
 }
 

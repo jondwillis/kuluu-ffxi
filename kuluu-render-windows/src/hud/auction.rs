@@ -6,13 +6,13 @@
 //! client's text input layer drives focus and
 //! emits the `Ah*` `AgentCommand`s.
 
-use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::picking::events::PointerPress;
-use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
-use ffxi_proto::decode::AugmentBadges;
+pub use depleted::CHAT_DEPLETED_ITEM;
+use ffxi_proto::decode::{
+    AugmentBadges, AUCTION_RESULT_REFUSED, AUCTION_RESULT_SALES_FULL, AUCTION_RESULT_UNAVAILABLE,
+};
 use kuluu_render_ui::row_budget::{BudgetCard, BudgetFixed, BudgetFrame, RowBudget, UncutCard};
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 use std::collections::{BTreeMap, HashMap};
@@ -37,10 +37,12 @@ use crate::hud::menu_list::{self, MenuList, MenuListRow, MenuListSet};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::snapshot::{EventLog, SceneState, ToastEvent};
 
+mod depleted;
 mod list_box;
 #[path = "auction/market.rs"]
 pub mod market;
 mod menu_memory;
+mod pointer;
 pub mod sort_memory;
 pub use market::{
     sale_menu_help, same_market, zone_market, SaleMenuRows, ITEM_MENU_STOP_SALE, SALE_MENU_LEN,
@@ -345,6 +347,11 @@ pub const CHAT_SELL_FAILED: &str = "Failed to place merchandise on auction.";
 pub const SELL_FAILED_LOG_MODE: u8 = 121;
 pub const CHAT_PARTIAL_STACK: &str =
     "You can only place a single item or a set of 12 such items on auction.";
+
+/// The notice for a partial stack of an item that stacks to `stack_size`.
+pub fn partial_stack_text(stack_size: u32) -> String {
+    format!("You can only place a single item or a set of {stack_size} such items on auction.")
+}
 
 pub fn chat_bid_failed(item: &str, price: u32) -> String {
     format!("You were unable to buy the {item} for {price} gil.")
@@ -791,8 +798,8 @@ impl Plugin for AuctionPresentationPlugin {
                         .before(MenuListSet),
                     size_history_lines,
                     auction_chat_echo_system,
-                    auction_mouse_hover_system,
-                    auction_mouse_click_system,
+                    pointer::auction_mouse_hover_system,
+                    pointer::auction_mouse_click_system,
                 ),
             );
     }
@@ -998,6 +1005,8 @@ pub struct SellRow {
     pub quantity: u32,
     /// The reference lists every inventory item and dims those it cannot sell.
     pub sellable: bool,
+    /// A charged item that is not full, which Enter refuses.
+    pub depleted: bool,
 }
 
 /// The AH sell picker list, rebuilt on snapshot change while the UI is open.
@@ -1060,6 +1069,7 @@ pub fn build_sell_rows(snap: &SceneSnapshot, facts: &HashMap<u16, ItemFacts>) ->
             inv_slot: it.index,
             item_no: it.item_no,
             quantity: it.quantity,
+            depleted: depleted::charges_spent(facts.get(&it.item_no), it.charges_remaining),
             sellable: !it.locked
                 && !equipped(it.index)
                 && !LINKSHELL_ITEMS.contains(&it.item_no)
@@ -1438,6 +1448,13 @@ pub fn auction_chat_echo_system(
                     },
                 });
             }
+            // The client answers these results with a table line, which the
+            // session prints.
+            ViewerEvent::AuctionSellRefused { result }
+                if matches!(
+                    *result,
+                    AUCTION_RESULT_SALES_FULL | AUCTION_RESULT_UNAVAILABLE | AUCTION_RESULT_REFUSED
+                ) => {}
             // 197 = auctionutils SellingItems reject; the partial-stack line is
             // the observed instance (other 197 causes render the same line —
             // provisional until more codes are captured).
@@ -2276,6 +2293,8 @@ pub struct ItemFacts {
     pub flags: Option<u16>,
     /// The item DAT type word; 0 when the DAT has no record.
     pub item_type: u8,
+    /// The charges of a full item; 0 for an item without charges.
+    pub max_charges: u8,
 }
 
 impl ItemFacts {
@@ -2287,6 +2306,7 @@ impl ItemFacts {
             article: None,
             flags: Some(item.flags),
             item_type: item.item_type,
+            max_charges: item.max_charges,
         }
     }
 
@@ -2546,6 +2566,7 @@ fn update_auction_screen(
     mut bars: Query<(&AhRowBar, &mut Visibility)>,
     mut field_q: Query<(&AhText, &mut BackgroundColor), Without<Text>>,
     mut page: ResMut<list_box::AhListPage>,
+    mut card_page: Option<ResMut<crate::hud::item_detail::WindowCardPage>>,
 ) {
     let Ok(mut root_node) = root_q.single_mut() else {
         return;
@@ -2605,12 +2626,13 @@ fn update_auction_screen(
     let (detail_name, detail_rows) = if model.empty_slot {
         Default::default()
     } else {
-        item_ui::focus_detail(
+        item_ui::focus_detail_page(
             model.detail,
             item_ui::ItemInstance::from_slot(model.detail_slot),
             snap,
             &dat_root,
             &mut icon_cache,
+            card_page.as_deref_mut().map(|page| &mut page.0),
         )
     };
     let badge_input = item_ui::with_slot(
@@ -2844,29 +2866,6 @@ fn text_value(
 // Mouse
 // ---------------------------------------------------------------------------
 
-/// Hover moves the cursor of whichever region the row belongs to.
-pub fn auction_mouse_hover_system(
-    mut screen: ResMut<AuctionScreenState>,
-    inv: Res<AuctionSellInventory>,
-    state: Res<SceneState>,
-    mut hover: ListHover,
-    rows: Query<(Entity, &Hovered, &AhHotRow)>,
-) {
-    let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
-    if !screen.active {
-        return;
-    }
-    if let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) {
-        apply_hover(
-            &mut screen,
-            &state.snapshot,
-            inv.rows.len(),
-            row.region,
-            row.slot,
-        );
-    }
-}
-
 /// Drop the cursor on `(region, slot)` — shared by mouse hover and the
 /// click-to-activate path (a click selects the row it lands on, then confirms).
 pub fn apply_hover(
@@ -2945,28 +2944,6 @@ pub fn apply_hover(
             *cursor = if row.slot == 0 { YesNo::Yes } else { YesNo::No };
         }
         _ => {}
-    }
-}
-
-/// Click activates a row (the client confirms it exactly like Enter).
-pub fn auction_mouse_click_system(
-    screen: Res<AuctionScreenState>,
-    rows: Query<&AhHotRow>,
-    mut out: MessageWriter<AuctionRowActivated>,
-    mut presses: MessageReader<PointerPress>,
-    parents: Query<&ChildOf>,
-) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &rows, &parents);
-    if !screen.active {
-        return;
-    }
-    for row in pressed_rows {
-        {
-            out.write(AuctionRowActivated {
-                region: row.region,
-                slot: row.slot,
-            });
-        }
     }
 }
 

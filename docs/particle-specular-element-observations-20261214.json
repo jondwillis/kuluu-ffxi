@@ -39,7 +39,7 @@
   "uncertainty": [
     "The view-rotation term (flags bit 1) is applied to a camera-space coordinate. Kuluu maps it through the DAT frame (x, -y, -z) into Bevy world space before its view rotation. The handedness of that mapping is not checked against a live frame.",
     "Device stage count and the mesh texture byte were read statically, not live.",
-    "Specular rotation and colour keyframe tracks (sec2 0x59..0x5F) can animate the vector and colour; Kuluu does not apply them yet."
+    "Specular rotation and colour keyframe tracks (sec2 0x59..0x5E) animate the vector and colour; Kuluu applies them from a static read (docs/charts/effects-stages-and-commands-ignored.md), and no paired frame checks them yet."
   ],
   "kuluu_implementation": {
     "owner": "kuluu-render particle_sim::specular with FfxiParticleMaterial (ParticleSpecular uniform, bindings 4..6) and ffxi_particle.wesl specular_add",

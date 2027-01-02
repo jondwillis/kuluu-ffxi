@@ -116,6 +116,8 @@ impl Harness {
                     item_viewport: &mut self.item_viewport,
                     maze_request: None,
                     synthesis_request: None,
+                    drop_data: &Default::default(),
+                    retrieve_held: Default::default(),
                 },
             )
         {
@@ -131,7 +133,9 @@ impl Harness {
                     cmd_tx: &self.cmd_tx,
                     target_id: None,
                     item_boundary: None,
-                    item_races: &|_| None,
+                    item_needs: &|_| None,
+                    refusal: None,
+                    slot_refused: false,
                 },
             )
         {
@@ -251,6 +255,16 @@ fn inventory_first_harness() -> (Harness, MenuStack) {
     (harness, stack)
 }
 
+/// The status pane of the Equipment window asks again after each change made there.
+fn expect_status_request(harness: &mut Harness) {
+    assert_eq!(
+        harness._cmd_rx.try_recv().unwrap(),
+        AgentCommand::RequestCharacterStatus {
+            equipment_opened: false
+        }
+    );
+}
+
 #[test]
 fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner() {
     let (mut harness, mut stack) = inventory_first_harness();
@@ -265,7 +279,15 @@ fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner(
     assert_eq!(stack.current().unwrap().cursor, 13);
     assert!(stack.equipment_pending_item.is_some());
     assert!(harness._cmd_rx.try_recv().is_err());
-    stack.current_mut().unwrap().cursor = 14;
+    for (key, code, slot) in [
+        (Key::ArrowDown, KeyCode::ArrowDown, 13),
+        (Key::ArrowRight, KeyCode::ArrowRight, 14),
+        (Key::ArrowRight, KeyCode::ArrowRight, 13),
+        (Key::ArrowLeft, KeyCode::ArrowLeft, 14),
+    ] {
+        harness.key(&key, code, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().cursor, slot, "{key:?}");
+    }
     harness.key(
         &Key::Enter,
         KeyCode::Enter,
@@ -283,6 +305,7 @@ fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner(
             equip_slot: 14,
         }
     ));
+    expect_status_request(&mut harness);
     assert!(harness._cmd_rx.try_recv().is_err());
     assert_eq!(harness.scene_state.snapshot.equipped[14], None);
 
@@ -313,6 +336,7 @@ fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner(
             equip_slot: 14,
         }
     ));
+    expect_status_request(&mut harness);
     assert!(harness._cmd_rx.try_recv().is_err());
 }
 
@@ -482,6 +506,7 @@ fn equipment_confirm_returns_grid_before_ack_and_retains_cancel_cursor() {
             equip_slot: 0
         }
     ));
+    expect_status_request(&mut harness);
     assert!(harness._cmd_rx.try_recv().is_err());
     assert_eq!(harness.scene_state.snapshot.equipped[0], None);
     press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
@@ -569,6 +594,7 @@ fn equipment_entry_uses_equipped_source_and_confirmation_keeps_chosen_bag() {
             AgentCommand::Equip { container, container_index, equip_slot: 0 }
                 if (container, container_index) == if unequipped { (0,0) } else { (8,1) }
         ));
+        expect_status_request(&mut harness);
         assert!(harness._cmd_rx.try_recv().is_err());
         harness.scene_state.snapshot.equipped[0] = (!unequipped).then_some(16535);
         harness.scene_state.snapshot.equipped_refs[0] = (!unequipped).then_some(EquippedRef {
@@ -627,6 +653,63 @@ fn marker_world() -> World {
     world
 }
 
+#[test]
+fn the_window_key_reaches_done_in_the_pool_that_passes_on_the_undecided_items() {
+    use kuluu_render::hud::item_detail::ItemMenuFocus;
+    use kuluu_snapshot::{TreasureEntry, TreasurePoolSlot};
+    let mut harness = Harness::new();
+    harness.scene_state.snapshot.treasure_pool = [
+        TreasureEntry::None,
+        TreasureEntry::Lotted,
+        TreasureEntry::Passed,
+        TreasureEntry::None,
+    ]
+    .into_iter()
+    .zip(0u8..)
+    .map(|(own_entry, slot)| TreasurePoolSlot {
+        slot,
+        item_id: 4096,
+        own_entry,
+        ..Default::default()
+    })
+    .collect();
+    let mut world = marker_world();
+    let mut stack = MenuStack::root();
+    stack.push(MenuKind::TreasurePool);
+    let mut press = |harness: &mut Harness, stack: &mut MenuStack, key: Key, code| {
+        harness.key(&key, code, stack, world.resource_mut::<MapMarkers>());
+        harness.item_menu_focus
+    };
+    let window = || Key::Character("f".into());
+
+    let focus = press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    assert_eq!(focus, ItemMenuFocus::PoolDone);
+    let focus = press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    assert_eq!(focus, ItemMenuFocus::List);
+    press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    let focus = press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+    assert_eq!(focus, ItemMenuFocus::List);
+    assert_eq!(
+        stack.current().map(|level| level.kind),
+        Some(MenuKind::TreasurePool),
+        "Escape in the box keeps the pool open"
+    );
+    assert!(harness._cmd_rx.try_recv().is_err());
+
+    press(&mut harness, &mut stack, window(), KeyCode::KeyF);
+    let focus = press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+    assert_eq!(focus, ItemMenuFocus::List);
+    let passed: Vec<AgentCommand> =
+        std::iter::from_fn(|| harness._cmd_rx.try_recv().ok()).collect();
+    assert_eq!(
+        passed,
+        [
+            AgentCommand::TreasurePass { slot: 0 },
+            AgentCommand::TreasurePass { slot: 3 }
+        ]
+    );
+}
+
 /// Manual move picks with Enter, drops at the
 /// cursor row with Enter, stays in move mode and sends nothing.
 #[test]
@@ -674,6 +757,54 @@ fn items_manual_move_picks_and_inserts_at_the_cursor_row() {
         harness.item_menu_focus,
         ItemMenuFocus::Sort(SortOptionId::Manual)
     );
+}
+
+/// Enter on a dim Items row opens nothing. The worn item beside it opens its menu.
+#[test]
+fn a_dim_items_row_opens_no_item_menu() {
+    const NO_DROP: u8 = ffxi_proto::decode::lock_flg::NO_DROP;
+    const NO_SELECT: u8 = ffxi_proto::decode::lock_flg::NO_SELECT;
+    for (lock_flg, opens) in [(NO_DROP, true), (NO_SELECT, false)] {
+        let mut harness = Harness::new();
+        let snap = &mut harness.scene_state.snapshot;
+        snap.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![kuluu_snapshot::InventoryItem {
+                container: 0,
+                index: 5,
+                item_no: 14117,
+                quantity: 1,
+                locked: true,
+                unselectable: false,
+                lock_flg,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+                bazaar_price: 0,
+            }],
+        }];
+        harness.dynamic.rows = vec![kuluu_render::hud::menu::DynamicMenuRow {
+            label: "row".to_string(),
+            action: kuluu_render::hud::menu::DynamicMenuAction::OpenItemAction {
+                container: 0,
+                index: 5,
+                item_no: 14117,
+            },
+        }];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        let mut world = marker_world();
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        let level = stack.current().unwrap().kind;
+        assert_eq!(level != MenuKind::Items, opens, "lock flag {lock_flg}");
+    }
 }
 
 /// Items > an equipped item > Drop opens no confirm and sends nothing
@@ -1504,7 +1635,7 @@ fn nav_down_writes_the_level_it_read_even_with_left_pane_active() {
 }
 
 /// kuluu-df0x: navigating a non-Map menu must not flag MapMarkers changed
-/// (marker_store::sync_markers rewrites markers.json on is_changed).
+/// (marker_store::persist_markers rewrites markers.json on is_changed).
 #[test]
 fn non_map_menu_key_does_not_flag_markers_changed() {
     let mut harness = Harness::new();
@@ -1792,6 +1923,8 @@ fn item_use_on_a_tabula_opens_the_maze_picker() {
                 item_viewport: &mut harness.item_viewport,
                 maze_request: installed.then_some(&mut request),
                 synthesis_request: None,
+                drop_data: &Default::default(),
+                retrieve_held: Default::default(),
             },
         );
         let opened = stack

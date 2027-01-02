@@ -38,6 +38,9 @@ pub enum SceneCopyClass {
     /// The distortion-model ring (0x24 with the distortion bit): a copy of the whole scene, then
     /// the ring strips drawn over it sampling that copy.
     Ring,
+    /// A fading body that bends the scene behind it: a copy of the whole scene. The parts of the
+    /// body are phase items that follow at once and sample that copy.
+    Body,
 }
 
 /// One queued draw over a scene copy.

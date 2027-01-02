@@ -1,4 +1,5 @@
 mod face;
+pub(crate) mod presence;
 
 use crate::hud::style::pt;
 use std::collections::HashMap;
@@ -6,6 +7,7 @@ use std::collections::HashMap;
 use bevy::color::palettes::css;
 use bevy::prelude::*;
 
+use self::presence::{drawn_level, turned, CompassPresence};
 use crate::hud::style::{self, theme};
 use kuluu_render_core::components::{IsSelf, WorldEntity};
 use kuluu_render_core::entity_table::EntityTable;
@@ -422,12 +424,15 @@ pub(super) fn update_compass(
     camera: Query<&GlobalTransform, With<OperatorCamera>>,
     mut labels: Query<(&CompassLabel, &mut Node)>,
     mut rose: Query<&mut UiTransform, With<CompassRose>>,
+    presence: Query<&CompassPresence>,
 ) {
     let Some(facing) = camera.single().ok().and_then(camera_facing) else {
         return;
     };
+    let level = drawn_level(&presence);
+    let facing = turned(facing, level);
     for (label, mut node) in &mut labels {
-        let offset = radar_offset(facing, label.direction * CARDINAL_RADIUS_PX);
+        let offset = radar_offset(facing, label.direction * CARDINAL_RADIUS_PX) * level;
         let position = centered_node(offset, Vec2::splat(CARDINAL_SIZE_PX));
         if node.left != position.left || node.top != position.top {
             node.left = position.left;
@@ -438,6 +443,9 @@ pub(super) fn update_compass(
         let rotation = Rot2::radians(track_pointer_theta(facing, Vec2::NEG_Y));
         if transform.rotation != rotation {
             transform.rotation = rotation;
+        }
+        if transform.scale != Vec2::splat(level) {
+            transform.scale = Vec2::splat(level);
         }
     }
 }
@@ -695,8 +703,10 @@ pub(super) fn update_compass_dots(
         &mut BackgroundColor,
         Option<&mut ByteSpaceUiQuad>,
     )>,
+    presence: Query<&CompassPresence>,
 ) {
     let Ok(parent) = panel.single() else { return };
+    let level = drawn_level(&presence);
     let basis = camera
         .single()
         .ok()
@@ -756,7 +766,7 @@ pub(super) fn update_compass_dots(
             let Some(strength) = dot_strength(delta.length(), range, height_opacity) else {
                 continue;
             };
-            let offset = radar_offset(facing, delta) * RADAR_PX_PER_YALM;
+            let offset = radar_offset(turned(facing, level), delta) * RADAR_PX_PER_YALM * level;
             let Some(color) = radar_color(
                 entity.kind,
                 entity.id,
@@ -766,7 +776,7 @@ pub(super) fn update_compass_dots(
             ) else {
                 continue;
             };
-            pending.insert(entity.id, (offset, color.with_alpha(strength)));
+            pending.insert(entity.id, (offset, color.with_alpha(strength * level)));
         }
     }
     let mask = images
@@ -844,7 +854,9 @@ pub fn update_compass_track_pointer(
     q_self: Query<&Transform, With<IsSelf>>,
     q_entities: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
     mut ptr_q: Query<&mut Node, With<CompassTrackPointer>>,
+    presence: Query<&CompassPresence>,
 ) {
+    let level = drawn_level(&presence);
     let tracked = tracking
         .as_deref()
         .and_then(|t| t.effective(scene_state.snapshot.widescan.tracked));
@@ -859,7 +871,8 @@ pub fn update_compass_track_pointer(
     .and_then(|((target, self_t), cam)| {
         let to_target = target - self_t.translation;
         let f3 = cam.forward();
-        track_pointer_offset(Vec2::new(f3.x, f3.z), Vec2::new(to_target.x, to_target.z))
+        let facing = turned(Vec2::new(f3.x, f3.z), level);
+        track_pointer_offset(facing, Vec2::new(to_target.x, to_target.z)).map(|at| at * level)
     });
 
     for mut node in ptr_q.iter_mut() {

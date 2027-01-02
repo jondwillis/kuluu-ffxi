@@ -624,6 +624,7 @@ fn update_check_view(
     mut icon_q: Query<(&CheckIcon, &mut Node, &mut ImageNode), Without<CheckView>>,
     mut cell_q: Query<(&CheckCellFrame, &mut MenuCellFocus, &mut MenuCellCursor)>,
     mut wares_q: Query<&mut MenuList, With<CheckWaresButton>>,
+    mut card_page: Option<ResMut<crate::hud::item_detail::WindowCardPage>>,
 ) {
     let (Ok(mut view_node), Ok(mut card_node), Ok(mut bar_node)) =
         (view_q.single_mut(), card_q.single_mut(), bar_q.single_mut())
@@ -684,12 +685,13 @@ fn update_check_view(
             .and_then(|c| c.equipped.get(slot as usize).copied().flatten())
     };
     let focused_item = equipped(focused_slot);
-    let (detail_name, detail_rows) = item_ui::focus_detail(
+    let (detail_name, detail_rows) = item_ui::focus_detail_page(
         focused_item,
         item_ui::ItemInstance::InventoryItem,
         snap,
         &dat_root,
         &mut icon_cache,
+        card_page.as_deref_mut().map(|page| &mut page.0),
     );
     let mut badge_input = item_ui::badge_input(focused_item, &dat_root, &mut icon_cache);
     if focused_item.is_some() {

@@ -42,6 +42,11 @@ pub(crate) fn prop_slot_of_mesh_name(name: &str) -> Option<u8> {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct ActorModelSlot(pub u8);
 
+/// Marks a tracked actor whose routine keeps the hand weapons shown at rest: each idle, walk or
+/// run motion that starts shows them, although the actor is not engaged (routine stage 0xB6).
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RestingWeapons;
+
 type SlotFold = [Option<bool>; VISIBILITY_SLOTS];
 
 /// What the stages of one running routine set so far.
@@ -187,6 +192,7 @@ fn record_slot_toggles(
             Option<&ActiveSchedulers>,
             Option<&ModelSlotToggles>,
             Option<&FfxiRenderRoot>,
+            Has<RestingWeapons>,
         ),
         With<WorldEntity>,
     >,
@@ -202,7 +208,7 @@ fn record_slot_toggles(
             .map(|look| look.wire_entity)
             .collect()
     });
-    for (entity, scheds, current, root) in &actors {
+    for (entity, scheds, current, root, resting_weapons) in &actors {
         let model_replaced = replaced.contains(&entity);
         // A finished routine stays listed for a time, and an actor with none can still hold
         // toggles that a model change or a locomotion start ends.
@@ -242,7 +248,7 @@ fn record_slot_toggles(
             let new_start = starts != next.seen_locomotion_starts;
             let follows_load = load_ran && starts != 0 && next.load_followed != Some(root);
             if new_start || follows_load {
-                let unengaged_show = world_entities.get(entity).is_ok_and(|world| {
+                let admitted = world_entities.get(entity).is_ok_and(|world| {
                     scene.as_deref().is_some_and(|scene| {
                         scene.snapshot.entities.iter().any(|e| {
                             e.id == world.id
@@ -250,6 +256,7 @@ fn record_slot_toggles(
                         })
                     })
                 });
+                let unengaged_show = resting_weapons || admitted;
                 next.restore_on_motion_start(starts, engaged, unengaged_show, current.is_none());
                 if follows_load {
                     next.restore_after_load(root, unengaged_show);

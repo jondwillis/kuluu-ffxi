@@ -574,11 +574,9 @@ pub struct ActiveScheduler {
 }
 
 impl ActiveScheduler {
-    /// Whether any stage is a camera route, which the camera tasks run instead.
+    /// Whether any stage starts or ends a camera route, which the camera tasks run instead.
     pub fn has_camera_route(&self) -> bool {
-        self.stages
-            .iter()
-            .any(|t| t.stage.kind == StageKind::CameraRoute)
+        self.stages.iter().any(|t| t.stage.kind.is_camera_route())
     }
 
     /// Identity belongs to the running routine, not to the data it was built from. An entry enqueued here
@@ -1337,14 +1335,20 @@ impl ActiveScheduler {
     }
 
     /// Whether the event script that waits on this routine goes on. A routine wait ends with the
-    /// routine. The wait after an emote (0x99) ends once the emote has started and no busy stage
-    /// of it holds the actor, even while its clip plays
+    /// routine's own records: a routine that it calls without blocking is a task of its own and
+    /// can run on, as the 60 s light of the cast pose `cabk` does. The wait after an emote (0x99)
+    /// ends once the emote has started and no busy stage of it holds the actor, even while its
+    /// clip plays
     /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json).
     fn event_wait_over(&self) -> bool {
         if self.cutscene_motion_key.is_some() {
             self.current_frame() >= self.busy_end_frame(BusyHold::Actor).unwrap_or(0)
         } else {
             self.finished()
+                || (self.tasks.is_none()
+                    && self.calls.len() > 1
+                    && !self.holds_clock_gate()
+                    && self.current_frame() >= self.waits_end_frame())
         }
     }
 
@@ -1975,7 +1979,7 @@ impl ActiveSchedulers {
     /// flashing cor?. A `dead` routine with no Motion stage reports nothing.
     pub fn dead_fall_over_pending(&self) -> bool {
         self.routines.iter().any(|r| {
-            r.name == *b"dead"
+            ffxi_actor::actor_state::is_death_routine(r.name)
                 && r.stages
                     .iter()
                     .position(|t| t.stage.kind == StageKind::Motion)

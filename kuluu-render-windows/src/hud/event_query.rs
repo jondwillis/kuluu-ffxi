@@ -32,7 +32,7 @@ use crate::hud::event_item_help;
 use crate::hud::icon_cell::add_icon_cells;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
-use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
+use crate::hud::list_view::{self, ScrollStep, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::state_mark::StateMarkCell;
 use crate::hud::style::{self, theme, Length};
 use crate::hud::typography::list_row_face;
@@ -120,6 +120,7 @@ impl BaselineEventDialogPlugin {
 
 impl Plugin for BaselineEventDialogPlugin {
     fn build(&self, app: &mut App) {
+        list_view::add_scroll_grip(app);
         crate::hud::tinted_text::add_tinted_text(app);
         add_icon_cells(app);
         crate::hud::detail_line_fit::add_detail_line_fit(app);
@@ -140,6 +141,7 @@ impl Plugin for BaselineEventDialogPlugin {
             ))
             .init_resource::<ChatPromptLine>()
             .init_resource::<EventQueryViewport>()
+            .add_systems(Update, drag_query_bar.before(EventDialogPresentationSet))
             .init_resource::<crate::hud::event_item_help::EventItemHelpPage>()
             .init_resource::<crate::hud::yes_no_prompt::YesNoPrompt>()
             .add_systems(
@@ -277,6 +279,65 @@ impl EventQueryViewport {
     fn clear(&mut self) {
         self.start = 0;
         self.frame = None;
+    }
+}
+
+/// Choices that a page step of the bar moves the cursor by.
+const BAR_PAGE_CHOICES: usize = 3;
+
+/// The cursor after a step of the bar. It stops at the first and last choice
+/// (docs/charts/input-window-pointer.md#event-windows).
+fn bar_stepped(step: ScrollStep, cursor: usize, total: usize) -> usize {
+    match step {
+        ScrollStep::Rows(rows) => cursor.saturating_add_signed(rows),
+        ScrollStep::Page { forward: true } => cursor + BAR_PAGE_CHOICES,
+        ScrollStep::Page { forward: false } => cursor.saturating_sub(BAR_PAGE_CHOICES),
+    }
+    .min(total.saturating_sub(1))
+}
+
+/// The bar of the choice list: a press on it steps the cursor, and the grip scrolls the rows.
+/// The wheel comes in as keys.
+fn drag_query_bar(
+    state: Res<SceneState>,
+    mut mode: ResMut<InputMode>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    mut viewport: ResMut<EventQueryViewport>,
+    thumbs: Query<Entity, With<EventQueryScrollThumb>>,
+    hud_hidden: Option<Res<HudHidden>>,
+    house_menu: Option<Res<MogHouseMenuOwned>>,
+) {
+    let selection = presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
+        .filter(|dialog| !dialog.choices.is_empty());
+    let (Some(dialog), Ok(thumb)) = (selection, thumbs.single()) else {
+        return;
+    };
+    let InputMode::Dialog(dialog_cursor) = mode.bypass_change_detection() else {
+        return;
+    };
+    if dialog_cursor.list.in_filter {
+        return;
+    }
+    let total = dialog.choices.len();
+    let cursor = (dialog_cursor.cursor as usize).min(total - 1);
+    let next = if let Some(step) = drag.bar_step(thumb) {
+        let next = bar_stepped(step, cursor, total);
+        if next != cursor {
+            drag.report_move();
+        }
+        next
+    } else if let Some((start, next)) =
+        drag.grip_page(thumb, viewport.start, cursor, total, visible_rows(dialog))
+    {
+        viewport.start = start;
+        viewport.cursor = next;
+        next
+    } else {
+        return;
+    };
+    if next != cursor {
+        dialog_cursor.cursor = next as u32;
+        mode.set_changed();
     }
 }
 
@@ -679,14 +740,19 @@ fn load_event_query_pointer(
 
 /// The text colour `{SetColor:n}` selects in a selection row. Code 5 is
 /// measured in the reference's Ancestry Moogle menu and in Keturah's keyword
-/// runs, which draw about RGB 255,79,255. Other codes are unmeasured, so
-/// their runs keep the default colour. A client-local unavailable row draws
+/// runs, which draw about RGB 255,79,255. Codes 2 and 3 are the colours of item
+/// and key item names (docs/charts/chat-text-control-codes-dropped.md). Other
+/// codes are unmeasured, so their runs keep the default colour. A client-local unavailable row draws
 /// in the muted text colour, as the reference draws it dim lavender.
 fn dialog_text_color(code: u8) -> Option<Color> {
     match code {
+        2 => Some(crate::hud::chat_panel::span_color(
+            kuluu_snapshot::ChatSpanKind::Item,
+            theme::TEXT,
+        )),
         5 => Some(theme::TEXT_HIGHLIGHT),
         kuluu_snapshot::CHOICE_RUN_UNAVAILABLE => Some(theme::MUTED),
-        kuluu_snapshot::CHOICE_RUN_KEY_ITEM => Some(crate::hud::chat_panel::span_color(
+        3 | kuluu_snapshot::CHOICE_RUN_KEY_ITEM => Some(crate::hud::chat_panel::span_color(
             kuluu_snapshot::ChatSpanKind::KeyItem,
             theme::TEXT,
         )),
@@ -1350,6 +1416,19 @@ mod tests {
             crate::hud::chat_panel::span_color(kuluu_snapshot::ChatSpanKind::KeyItem, theme::TEXT)
         );
         assert_ne!(Some(color), dialog_text_color(5));
+        assert_eq!(dialog_text_color(3), Some(color));
+    }
+
+    /// Zone 246 entry 9405 of game 30261102_0 lists its catalysts in colour 2.
+    #[test]
+    fn a_colour_two_run_draws_in_the_item_colour() {
+        assert_eq!(
+            dialog_text_color(2),
+            Some(crate::hud::chat_panel::span_color(
+                kuluu_snapshot::ChatSpanKind::Item,
+                theme::TEXT
+            ))
+        );
     }
 
     #[test]
@@ -1517,6 +1596,15 @@ mod tests {
                 .size()
                 .abs_diff_eq(Vec2::new(ROW_WIDTH_PX, LINE_PX), 1.0));
         }
+    }
+
+    #[test]
+    fn a_page_step_of_the_bar_moves_three_choices_and_stops_at_the_ends() {
+        let page = |forward, cursor| bar_stepped(ScrollStep::Page { forward }, cursor, 8);
+        assert_eq!([page(true, 0), page(true, 6)], [3, 7]);
+        assert_eq!([page(false, 7), page(false, 2)], [4, 0]);
+        let row = |rows, cursor| bar_stepped(ScrollStep::Rows(rows), cursor, 8);
+        assert_eq!([row(1, 7), row(-1, 0), row(1, 2)], [7, 0, 3]);
     }
 
     /// A 15-row item list (Dremi temporary items) takes the same three-row

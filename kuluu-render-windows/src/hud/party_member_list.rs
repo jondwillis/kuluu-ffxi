@@ -52,8 +52,10 @@ impl PartyMemberListWindowPlugin {
 
 impl Plugin for PartyMemberListWindowPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_window)
-            .add_systems(Update, update_window);
+        list_view::add_scroll_grip(app);
+        app.init_resource::<MemberListViewport>()
+            .add_systems(self.spawn_schedule, spawn_window)
+            .add_systems(Update, (drag_grip, update_window).chain());
     }
 }
 
@@ -229,6 +231,7 @@ fn spawn_window(mut commands: Commands) {
         .spawn((
             kuluu_render_core::components::InGameEntity,
             Window,
+            super::item_screen::CoversCompassClock,
             RowBudget::new(MAX_ROWS, ROW_HEIGHT.pt()),
             HudPlace::at(HudRegion::LeftStack),
             node,
@@ -328,6 +331,48 @@ fn mark_node(mark: Mark, fill: Color) -> impl Bundle {
     )
 }
 
+/// The rows the open window draws.
+#[derive(Resource, Default)]
+struct MemberListViewport(ListViewport);
+
+/// Scrolls the window by the pointer. The window's cursor is not that of the Party level.
+fn drag_grip(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut drag: ResMut<list_view::ScrollGripDrag>,
+    mut viewport: ResMut<MemberListViewport>,
+    thumbs: Query<Entity, With<ScrollThumb>>,
+    budgets: Query<&RowBudget, With<Window>>,
+) {
+    let Ok(thumb) = thumbs.single() else {
+        return;
+    };
+    if !window_open(&mode) {
+        return;
+    }
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    if stack.member_options.is_some() {
+        return;
+    }
+    let cursor = match stack.level_sync.as_mut() {
+        Some(sync) => Some(&mut sync.cursor),
+        None => stack.party_member_list.as_mut(),
+    };
+    let Some(cursor) = cursor else {
+        return;
+    };
+    let total = row_count(&scene.snapshot.party_member_list);
+    let visible = budgets.single().map_or(MAX_ROWS, RowBudget::visible);
+    let next = drag.page_for_own_cursor(thumb, viewport.0.start, *cursor, total, visible);
+    if let Some((start, row)) = next {
+        viewport.0.start = start;
+        *cursor = row;
+        mode.set_changed();
+    }
+}
+
 type WindowNode = (
     With<Window>,
     Without<RowSlot>,
@@ -355,8 +400,9 @@ fn update_window(
     mut colors: Query<&mut TextColor, With<Part>>,
     children_q: Query<&Children>,
     budgets: Query<&RowBudget, With<Window>>,
-    mut viewport: Local<ListViewport>,
+    mut viewport: ResMut<MemberListViewport>,
 ) {
+    let viewport = &mut viewport.0;
     let Ok(mut window) = window_q.single_mut() else {
         return;
     };
@@ -676,9 +722,15 @@ mod tests {
     }
 
     #[test]
+    fn the_window_covers_the_compass_and_clock() {
+        crate::hud::item_screen::assert_covers_compass_clock::<Window, _>(spawn_window);
+    }
+
+    #[test]
     fn the_window_draws_rows_while_the_party_level_has_it_open() {
         let mut app = App::new();
-        app.add_systems(Startup, spawn_window)
+        app.init_resource::<MemberListViewport>()
+            .add_systems(Startup, spawn_window)
             .add_systems(Update, update_window);
         let mut scene = SceneState::default();
         scene.snapshot.party_member_list = PartyMemberListView {
@@ -742,7 +794,8 @@ mod tests {
         use crate::hud::row_budget_probe::{app, assert_rows_clear, cases, rects, settle};
         for (window, scale) in cases() {
             let mut laid = app(window, scale);
-            laid.add_systems(Startup, spawn_window)
+            laid.init_resource::<MemberListViewport>()
+                .add_systems(Startup, spawn_window)
                 .add_systems(Update, update_window)
                 .insert_resource(SceneState {
                     snapshot: kuluu_snapshot::SceneSnapshot {

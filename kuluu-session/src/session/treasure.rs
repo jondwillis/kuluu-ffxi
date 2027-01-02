@@ -66,25 +66,53 @@ impl TitleText {
     }
 }
 
-/// What a guild sale receipt reports besides the items sold.
+/// What a guild's trade receipt reports besides the items that changed hands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum GuildNotice {
+    /// Nothing was bought: no room, or no stock.
+    NothingBought,
+    /// The guild's stock of the item is full, so nothing was sold.
+    StockFull,
+    /// The purchase stopped before the whole order was filled.
+    OrderCutShort,
     /// The stock filled before the whole offer was taken.
     StockFilled,
-    /// Nothing was sold.
+    /// The next purchase comes too soon.
+    WaitLonger,
+    /// The trade did not take place.
     Refused,
+    /// The player already holds the one copy allowed.
+    HoldsOne,
 }
 
 impl GuildNotice {
     fn table_entry(self) -> usize {
         match self {
+            Self::NothingBought => 128,
+            Self::StockFull => 129,
+            Self::OrderCutShort => 130,
             Self::StockFilled => 131,
+            Self::WaitLonger => 153,
             Self::Refused => 154,
+            Self::HoldsOne => 162,
         }
     }
 
     fn fallback_text(self) -> &'static str {
         match self {
+            Self::NothingBought => {
+                "You cannot make that purchase.\nEither your inventory is full or the guild is out of stock."
+            }
+            Self::StockFull => {
+                "The guild would not buy that from you.\nIts stock of that item is full."
+            }
+            Self::OrderCutShort => {
+                "Your order could not be filled completely.\nEither your inventory became full or the guild ran out of stock."
+            }
+            Self::WaitLonger => "Please wait longer before making another purchase.",
+            Self::HoldsOne => {
+                "Transaction cancelled. You can only hold one item of that type."
+            }
             Self::StockFilled => {
                 "The guild could not purchase the full amount.\nIts stock of that item became full."
             }
@@ -346,7 +374,34 @@ impl SysMesResolver {
         )
     }
 
-    /// The lines a guild sale that did not take the whole offer prints, from
+    /// The line of an error or notice table entry that the client prints for a
+    /// server result, or `None` without the install's text.
+    pub(super) fn table_line(
+        &mut self,
+        table: crate::delivery_box::RefusalTable,
+        entry: usize,
+    ) -> Option<ChatLine> {
+        use crate::delivery_box::RefusalTable;
+        use ffxi_dat::menu_text::{MenuTextTable, ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
+        let (file_id, log_mode) = match table {
+            RefusalTable::Errors => (ERROR_MESSAGE_FILE_ID, crate::delivery_box::REFUSAL_LOG_MODE),
+            RefusalTable::Notices => (NOTICE_MESSAGE_FILE_ID, crate::delivery_box::NOTICE_LOG_MODE),
+            RefusalTable::Refusals => return None,
+        };
+        let text = MenuTextTable::open_from_root(self.root.as_deref()?, file_id);
+        let text = text.get(u16::try_from(entry).ok()?)?.trim_end_matches('\n');
+        (!text.is_empty()).then(|| {
+            ChatLine::plain(
+                ChatChannel::GameMessage {
+                    log_mode: Some(log_mode),
+                },
+                "",
+                text.to_string(),
+            )
+        })
+    }
+
+    /// The lines a guild trade that did not take the whole count prints, from
     /// the install's client strings, one chat line per text line. The
     /// reference drew them in the refusal colour
     /// (docs/npc-exchange-paired-observations-20261201.json, case guild-sale).
@@ -413,11 +468,14 @@ impl SysMesResolver {
         (!lines.is_empty()).then_some(lines)
     }
 
-    /// A Gardening line of the Moogle, from the system-message table. The
-    /// table holds the sentence alone and the reference puts the speaker
-    /// before it. `Either` picks one of its two entries at random. `None`
-    /// without the table or its entry.
-    pub(super) fn moogle_line(&mut self, line: crate::local_menu::MoogleLine) -> Option<ChatLine> {
+    /// A line of the house Moogle and the routine it plays, from the
+    /// system-message table. The table holds the sentence alone and the
+    /// reference puts the speaker before it. `Either` picks one of its two
+    /// entries at random. `None` without the table or its entry.
+    pub(super) fn moogle_line(
+        &mut self,
+        line: crate::local_menu::MoogleLine,
+    ) -> Option<(ChatLine, Option<[u8; 4]>)> {
         use crate::local_menu::MoogleLine;
         let entry = match line {
             MoogleLine::Entry(entry) => entry,
@@ -435,7 +493,7 @@ impl SysMesResolver {
                 kind: ChatSpanKind::Text,
             },
         );
-        Some(line)
+        Some((line, composed.moogle_motion))
     }
 
     fn item_table(&mut self) -> Option<&ffxi_dat::item_dat::ItemTable> {
@@ -1096,6 +1154,7 @@ mod tests {
                     kind: SpanKind::Item,
                 },
             ]],
+            moogle_motion: None,
         }
     }
 
@@ -1123,6 +1182,7 @@ mod tests {
                     kind: SpanKind::Text,
                 }],
             ],
+            moogle_motion: None,
         };
         let lines = chat_lines(&composed);
         assert_eq!(lines.len(), 2);

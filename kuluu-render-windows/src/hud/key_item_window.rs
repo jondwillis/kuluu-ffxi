@@ -10,6 +10,9 @@
 //! prompt with its Yes and No rows, and the item's name and description,
 //! replace the list inside this same window, as in the reference.
 
+mod event_view;
+mod page;
+
 use crate::hud::list_hover::ListHover;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -27,6 +30,7 @@ use super::menu_navigation::MenuNavigationSet;
 use super::style;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuStack};
+use page::KeyItemPage;
 
 /// Rows the window draws. The category list and a category's contents use
 /// the same window height.
@@ -73,12 +77,20 @@ impl Plugin for KeyItemWindowPlugin {
         list_view::add_scroll_grip(app);
         app.init_resource::<KeyItemViewport>()
             .add_message::<MenuRowActivated>()
-            .add_systems(self.spawn_schedule, spawn_key_item_window)
+            .add_systems(
+                self.spawn_schedule,
+                (spawn_key_item_window, event_view::spawn_event_key_item),
+            )
             .add_systems(Update, drag_key_item_grip.before(update_key_item_window))
             .add_systems(
                 Update,
                 (
-                    update_key_item_window.before(MenuListSet),
+                    (
+                        (update_key_item_window, event_view::update_event_key_item),
+                        page::draw,
+                    )
+                        .chain()
+                        .before(MenuListSet),
                     style_key_item_rows
                         .after(update_key_item_window)
                         .before(MenuListSet),
@@ -220,13 +232,6 @@ fn list_labels(
                 .map(|label| label.to_string())
                 .collect();
         }
-        MenuKind::KeyItemDetail { id } => {
-            return super::key_item_detail::key_item_detail_lines(id, texts)
-                .into_iter()
-                .enumerate()
-                .map(|(slot, line)| if slot == 0 { line } else { format!("  {line}") })
-                .collect();
-        }
         _ => Vec::new(),
     };
     rows.into_iter().map(|row| row.label).collect()
@@ -257,7 +262,7 @@ fn spawn_key_item_window(mut commands: Commands) {
     let (mut node, fill, border) = super::chrome::menu_frame();
     node.display = Display::None;
     node.flex_direction = FlexDirection::Row;
-    node.min_width = style::space::PANEL_WIDTH.times(3.25).val();
+    node.min_width = page::WIDTH.val();
     node.padding = UiRect::vertical(FRAME_PADDING.val());
     node.min_height = window_min_height(PAGE_ROWS);
     commands
@@ -295,6 +300,7 @@ fn spawn_key_item_window(mut commands: Commands) {
                             .and_modify(|mut node| node.height = KEY_ITEM_ROW_HEIGHT.val());
                     });
                 });
+            page::spawn(window);
             list_view::spawn_scrollbar(window, KeyItemScrollTrack, KeyItemScrollThumb);
         });
 }
@@ -329,14 +335,15 @@ fn update_key_item_window(
     scene: Res<SceneState>,
     texts: Option<Res<KeyItemDescriptions>>,
     mut viewport: ResMut<KeyItemViewport>,
-    mut window_q: Query<&mut Node, WindowNode>,
+    mut window_q: Query<(&mut Node, &Children), WindowNode>,
+    mut pages: Query<&mut KeyItemPage>,
     mut list_q: Query<(&mut MenuList, &mut Node, &mut CursorRow), ListNode>,
     mut track_q: Query<&mut Node, TrackNode>,
     mut thumb_q: Query<&mut Node, ThumbNode>,
     budgets: Query<&RowBudget, With<KeyItemWindow>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
-    let (Ok(mut window), Ok((mut list, mut list_node, mut cursor_mark))) =
+    let (Ok((mut window, parts)), Ok((mut list, mut list_node, mut cursor_mark))) =
         (window_q.single_mut(), list_q.single_mut())
     else {
         return;
@@ -347,6 +354,24 @@ fn update_key_item_window(
         }
         _ => None,
     };
+    let detail = level.as_ref().and_then(|(level, _)| match level.kind {
+        MenuKind::KeyItemDetail { id } => Some(id),
+        _ => None,
+    });
+    for part in parts.iter() {
+        if let Ok(mut page) = pages.get_mut(part) {
+            page.set_if_neq(KeyItemPage(detail));
+        }
+    }
+    // The page of one key item stands in place of the list.
+    let list_display = if detail.is_some() {
+        Display::None
+    } else {
+        Display::Flex
+    };
+    if list_node.display != list_display {
+        list_node.display = list_display;
+    }
     let Some((level, focused)) = level else {
         if window.display != Display::None {
             window.display = Display::None;
@@ -375,8 +400,7 @@ fn update_key_item_window(
     }
     let labels = list_labels(level.kind, &scene.snapshot, texts.as_deref());
     let unseen_ids = unseen_rows(level.kind, &scene.snapshot, texts.as_deref());
-    // The empty-category text, the prompt and the detail start left of the
-    // bullet column of the lists.
+    // The empty-category text and the prompt start left of the bead column of the lists.
     let is_list = is_key_item_list(level.kind);
     let examining = matches!(level.kind, MenuKind::KeyItemExamine { .. });
     let top = if examining {
@@ -412,17 +436,8 @@ fn update_key_item_window(
             cursor: Some(level.cursor).filter(|&slot| slot < labels.len()),
             focused,
         }
-    } else if let MenuKind::KeyItemDetail { .. } = level.kind {
-        // The detail has no cursor.
-        MenuList {
-            rows: labels
-                .iter()
-                .take(PAGE_ROWS)
-                .map(MenuListRow::new)
-                .collect(),
-            focused,
-            ..default()
-        }
+    } else if detail.is_some() {
+        MenuList::default()
     } else if labels.is_empty() {
         // The reference empty-category text has no cursor.
         MenuList {
@@ -483,8 +498,7 @@ fn update_key_item_window(
     }
 }
 
-/// Row pitch that follows the drawn list: the detail text uses the plain menu
-/// pitch, and the examine answers stand right of their question.
+/// Row pitch that follows the drawn list: the examine answers stand right of their question.
 fn style_key_item_rows(
     mode: Res<InputMode>,
     redrawn: Query<(), (With<KeyItemWindowList>, Changed<MenuList>)>,
@@ -498,7 +512,6 @@ fn style_key_item_rows(
         _ => None,
     };
     let (height, margin) = match kind {
-        Some(MenuKind::KeyItemDetail { .. }) => (menu_list::ROW_HEIGHT, style::Length::points(0.0)),
         Some(MenuKind::KeyItemExamine { .. }) => (EXAMINE_ROW_HEIGHT, EXAMINE_ANSWER_INDENT),
         _ => (KEY_ITEM_ROW_HEIGHT, style::Length::points(0.0)),
     };
@@ -575,11 +588,11 @@ fn key_item_window_click(
     texts: Option<Res<KeyItemDescriptions>>,
     viewport: Res<KeyItemViewport>,
     rows: Query<&KeyItemWindowRow>,
-    mut presses: MessageReader<bevy::picking::events::PointerPress>,
+    mut releases: MessageReader<bevy::picking::events::PointerRelease>,
     parents: Query<&ChildOf>,
     mut out: MessageWriter<MenuRowActivated>,
 ) {
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     let InputMode::Menu(stack) = &*mode else {
         return;
     };

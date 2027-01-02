@@ -7,7 +7,9 @@ use crate::held_look_change::{HeldLookAbsent, HeldLookBuild, HeldLooks};
 use crate::routine_colour::RoutineActorColour;
 use crate::routine_timeline::{ActionTarget, ActiveScheduler, ActiveSchedulers};
 use crate::scene::TrackedEntities;
-use kuluu_render_core::components::{BodylessLook, EntityModel, LookComp, WorldEntity};
+use kuluu_render_core::components::{
+    BodylessLook, EntityModel, LookComp, ReplacedLook, WorldEntity,
+};
 use kuluu_render_core::dat_root::{main_dll_from_env, ActionMainDll};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_gfx::action_assets::ActionAssets;
@@ -351,6 +353,78 @@ pub fn standard_init_model(
     (face != 0).then_some(face)
 }
 
+/// The body that a look draws, after the `init` of the file it names.
+struct DrawnModel {
+    look: EntityLook,
+    npc: Option<(u16, crate::ffxi_actor_render::ActorSubject)>,
+    skinned: bool,
+    redirected: bool,
+    scale_percent: Option<u16>,
+    auto_run_starts_off: bool,
+}
+
+fn drawn_model(
+    root: &ffxi_dat::DatRoot,
+    look: EntityLook,
+    graph_size: u8,
+    event_scale_percent: Option<u16>,
+    global: &[ffxi_dat::scheduler::Scheduler],
+) -> DrawnModel {
+    let mut look = monster_model_look(look).unwrap_or(look);
+    let named_model = resolve_npc_appearance(look, graph_size, None).map(|(modelid, _)| modelid);
+    // Monster/beastmen models nest the skinned mesh under a "mode" subdir
+    // (research/xim NpcModel.getMeshResources), so the gate must recurse
+    // like load_npc's collect_skel_meshes — not just scan top-level chunks.
+    let has_skinned_mesh =
+        |modelid| crate::dat_vos2::dat_has_skinned_mesh(root, npc_dat_id(modelid));
+    let mut redirected = false;
+    let mut skinned = false;
+    let mut named_has_body = true;
+    if let Some(named) = named_model {
+        let mut drawn = named;
+        if let EntityLook::Standard { .. } = look {
+            drawn = redirected_model(root, named, global);
+            redirected = drawn != named;
+        }
+        skinned = has_skinned_mesh(drawn);
+        named_has_body = if redirected {
+            has_skinned_mesh(named)
+        } else {
+            skinned
+        };
+        if let (false, EntityLook::Standard { .. }) = (skinned, look) {
+            if let Some(face_model) = standard_init_model(root, drawn, global) {
+                drawn = face_model;
+                skinned = has_skinned_mesh(drawn);
+            }
+        }
+        if let EntityLook::Standard { modelid } = &mut look {
+            *modelid = drawn;
+        }
+    }
+    // The `init` of a file without a body runs before the body that it gives the actor.
+    let kept = named_model
+        .filter(|_| !named_has_body)
+        .map(|named| {
+            crate::ffxi_actor_render::load_npc_kept_values(root, npc_dat_id(named), global)
+        })
+        .unwrap_or_default();
+    let scale_percent = event_scale_percent.or(kept.size_percent);
+    DrawnModel {
+        npc: resolve_npc_appearance(look, graph_size, scale_percent),
+        look,
+        skinned,
+        redirected,
+        scale_percent,
+        auto_run_starts_off: kept.auto_run_starts_off,
+    }
+}
+
+/// Marks a tracked actor whose model load and return from hiding start no auto-run generator.
+/// Its routines still start them. It stays over a model change and goes with the actor.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AutoRunStartsOff;
+
 /// Marks a wire entity whose server model id redirects to another drawn model. The reference
 /// reloads such an actor at the death update, so the rebuilt actor is dead from birth.
 #[derive(Component, Debug, Clone, Copy)]
@@ -604,6 +678,7 @@ pub fn dispatch_look_driven_models(
     q_changed: Query<(
         &WorldEntity,
         &LookComp,
+        Option<&ReplacedLook>,
         Option<&EntityModel>,
         Option<&crate::ffxi_actor_render::FfxiRenderRoot>,
         Option<&ActiveSchedulers>,
@@ -687,11 +762,12 @@ pub fn dispatch_look_driven_models(
             .is_some_and(|record| record.without_actor())
     };
     let mut was_held = std::mem::take(&mut *held);
-    for (we, look, current_model, render_root, routines) in q_changed.iter() {
+    for (we, look, replaced, current_model, render_root, routines) in q_changed.iter() {
         if released(we.id) {
             continue;
         }
-        if render_root.is_none() && awaits_spawn_look(we.id, &look.0) {
+        if render_root.is_none() && awaits_spawn_look(we.id, &ReplacedLook::source(replaced, look))
+        {
             continue;
         }
         let mounted = mounted_riders.contains(&we.id);
@@ -731,31 +807,22 @@ pub fn dispatch_look_driven_models(
             in_flight.cancel(we.id);
         }
 
-        // Monster/beastmen models nest the skinned mesh under a "mode" subdir
-        // (research/xim NpcModel.getMeshResources), so the gate must recurse
-        // like load_npc's collect_skel_meshes — not just scan top-level chunks.
-        let has_skinned_mesh = |npc: &Option<(u16, _)>| {
-            npc.as_ref().is_some_and(|(modelid, _)| {
-                crate::dat_vos2::dat_has_skinned_mesh(root, npc_dat_id(*modelid))
-            })
-        };
-        let mut drawn_look = monster_model_look(look.0).unwrap_or(look.0);
-        let mut redirected = false;
-        if let EntityLook::Standard { modelid } = drawn_look {
-            let target = redirected_model(root, modelid, global_schedulers);
-            if target != modelid {
-                redirected = true;
-                drawn_look = EntityLook::Standard { modelid: target };
-            }
-        }
-        let mut npc = resolve_npc_appearance(drawn_look, graph_size, signature.scale_percent);
-        let mut skinned = has_skinned_mesh(&npc);
-        if let (false, EntityLook::Standard { modelid }) = (skinned, drawn_look) {
-            if let Some(modelid) = standard_init_model(root, modelid, global_schedulers) {
-                drawn_look = EntityLook::Standard { modelid };
-                npc = resolve_npc_appearance(drawn_look, graph_size, signature.scale_percent);
-                skinned = has_skinned_mesh(&npc);
-            }
+        let DrawnModel {
+            look: drawn_look,
+            npc,
+            skinned,
+            redirected,
+            scale_percent,
+            auto_run_starts_off,
+        } = drawn_model(
+            root,
+            look.0,
+            graph_size,
+            signature.scale_percent,
+            global_schedulers,
+        );
+        if let (true, Some(&actor)) = (auto_run_starts_off, tracked.by_id.get(&we.id)) {
+            commands.entity(actor).try_insert(AutoRunStartsOff);
         }
         // An appearance-kind model with no skinned mesh can still build a PC look in its `init`; it then loads as
         // that look. A standard look never reaches the PC path this way.
@@ -780,7 +847,7 @@ pub fn dispatch_look_driven_models(
                 mounted,
                 graph_size,
                 npc_motion,
-                signature.scale_percent,
+                scale_percent,
             ) else {
                 continue;
             };
@@ -896,6 +963,32 @@ pub fn dispatch_look_driven_models(
 mod tests {
     use super::*;
     use bevy::ecs::message::Messages;
+
+    /// The files of models 471 and 760 set a size and name another body, which keeps the size.
+    #[test]
+    fn installed_bodyless_files_give_their_size_to_the_body_they_name() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let standard = |modelid| EntityLook::Standard { modelid };
+        let drawn = |modelid, event| drawn_model(&root, standard(modelid), 0, event, &[]);
+
+        let built = drawn(471, None);
+        assert_ne!(built.look, standard(471));
+        assert!(built.skinned && !built.redirected && !built.auto_run_starts_off);
+        assert_eq!(built.scale_percent, Some(125));
+        assert_eq!(drawn(471, Some(60)).scale_percent, Some(60));
+
+        let redirected = drawn(760, None);
+        assert_eq!(redirected.look, standard(790));
+        assert!(redirected.skinned && redirected.redirected && redirected.auto_run_starts_off);
+        assert_eq!(redirected.scale_percent, Some(150));
+
+        let plain = drawn(790, None);
+        assert_eq!(plain.look, standard(790));
+        assert_eq!(plain.scale_percent, None);
+        assert!(!plain.redirected && !plain.auto_run_starts_off);
+    }
 
     #[test]
     fn a_chocobo_look_that_differs_only_in_unread_words_draws_the_same_model() {
@@ -1146,6 +1239,22 @@ mod tests {
             monster_name: None,
             costume: None,
         }
+    }
+
+    #[test]
+    fn a_first_body_in_a_replaced_look_loads() {
+        use bevy::ecs::message::Messages;
+        let Some((mut app, wire)) = pc_dispatch_app("replaced-look", equipped_body(50)) else {
+            return;
+        };
+        app.world_mut()
+            .entity_mut(wire)
+            .insert((LookComp(equipped_body(8)), ReplacedLook(equipped_body(50))));
+        app.update();
+        let requests = app
+            .world()
+            .resource::<Messages<crate::ffxi_actor_render::LoadActorRequest>>();
+        assert_eq!(requests.len(), 1);
     }
 
     /// One tracked PC wire entity with `look`, in a dispatch-only app over the test install.

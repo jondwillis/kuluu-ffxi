@@ -1,6 +1,6 @@
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
-use bevy::picking::events::PointerPress;
+use bevy::picking::events::PointerRelease;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use kuluu_snapshot::DialogState;
@@ -118,7 +118,7 @@ impl Plugin for RawEventFrameDiagnosticsPlugin {
 pub struct DialogPresentationSet;
 
 /// The pointer answers on every [`DialogChoiceButton`] row: hover moves the
-/// dialog cursor, and a press writes [`DialogChoiceActivated`].
+/// dialog cursor, and a left release writes [`DialogChoiceActivated`].
 ///
 /// The centred panel, the baseline selection window and the Mog House menu all
 /// carry these rows, so each adds this plugin through
@@ -127,7 +127,7 @@ pub struct DialogChoicePointerPlugin;
 
 impl Plugin for DialogChoicePointerPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<PointerPress>()
+        app.add_message::<PointerRelease>()
             .add_message::<DialogChoiceActivated>()
             .add_systems(
                 Update,
@@ -629,10 +629,10 @@ pub fn dialog_mouse_click_system(
     mode: Res<InputMode>,
     q: Query<&DialogChoiceButton>,
     mut out: MessageWriter<DialogChoiceActivated>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
 ) {
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &q, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &q, &parents);
     if !matches!(*mode, InputMode::Dialog(_)) {
         return;
     }
@@ -720,7 +720,7 @@ mod plugin_tests {
         let mut app = App::new();
         app.add_plugins(bevy::asset::AssetPlugin::default());
         app.init_asset::<Image>();
-        app.add_message::<PointerPress>()
+        app.add_message::<PointerRelease>()
             .init_resource::<SceneState>()
             .insert_resource(InputMode::World);
         app.init_schedule(EnterGame);

@@ -49,6 +49,7 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
         },
         Cue::CameraLock { lock } => wire::CutsceneCue::CameraLock { lock },
         Cue::CameraSeat { at_end } => wire::CutsceneCue::CameraSeat { at_end },
+        Cue::CameraKept => wire::CutsceneCue::CameraKept,
         Cue::SelfPlaced { x, z } => wire::CutsceneCue::SelfPlaced { x, z },
         Cue::LocalMode { mode } => wire::CutsceneCue::LocalMode { mode },
         Cue::ServerMode { mode } => wire::CutsceneCue::ServerMode { mode },
@@ -66,6 +67,9 @@ pub(super) fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::Cuts
         },
         Cue::SoundEffectLimit { raised } => wire::CutsceneCue::SoundEffectLimit { raised },
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
+        Cue::KeyItemView { id } => wire::CutsceneCue::KeyItemView { id },
+        Cue::TargetGauge { gauge } => wire::CutsceneCue::TargetGauge { gauge },
+        Cue::ActorModelsReleased => wire::CutsceneCue::ActorModelsReleased,
         Cue::CameraOffset {
             x_milli,
             y_milli,

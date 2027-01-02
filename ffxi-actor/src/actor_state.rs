@@ -727,6 +727,14 @@ pub fn death_routine_id() -> DatId {
     DatId::from_str("dead")
 }
 
+/// The routine that a death runs after stage 0xAC chose it in place of [`death_routine_id`].
+pub const SECOND_DEATH_ROUTINE: [u8; 4] = *b"1ead";
+
+/// Whether `routine` is one of the two that a death can run.
+pub fn is_death_routine(routine: [u8; 4]) -> bool {
+    routine == death_routine_id().0 || routine == SECOND_DEATH_ROUTINE
+}
+
 /// Playback of retail's `dead` model routine: the `ded?` collapse played once,
 /// then `cor?` held (PC skeleton DATs 7072 / 10248 / 13424 / 16600 / 19776 /
 /// 23176 / 26352, via `ffxi-dat --example dat-routine-stages <id> dead`).

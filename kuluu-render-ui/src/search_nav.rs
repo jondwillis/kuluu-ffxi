@@ -454,7 +454,12 @@ impl SearchPickNav {
 
     /// One Down or Up press.
     pub fn step(&mut self, down: bool) {
-        self.focus = self.focus.step(down, self.kind.rows());
+        self.step_of(down, self.kind.rows());
+    }
+
+    /// One Down or Up press in a list of `rows` rows.
+    pub fn step_of(&mut self, down: bool, rows: usize) {
+        self.focus = self.focus.step(down, rows);
     }
 }
 
@@ -570,7 +575,10 @@ impl SearchCommentNav {
     }
 
     pub fn selected_subtype(&self) -> Subtype {
-        Subtype::from_index(self.subtype_cursor).unwrap_or(Subtype::SeekParty)
+        self.genre
+            .only_subtype()
+            .or_else(|| Subtype::from_index(self.subtype_cursor))
+            .unwrap_or(Subtype::SeekParty)
     }
 
     /// Moves the cursor in the list that takes input. The editor ignores it.
@@ -587,33 +595,34 @@ impl SearchCommentNav {
         };
     }
 
-    /// Enter on the current stage. A genre with observed subtype rows opens
-    /// the subtype list; Seek Party opens the editor on `stored`. Other rows
-    /// have no observed result and stay inert.
+    /// Enter on the current stage. A genre with subtype rows opens the subtype
+    /// list; a subtype or a genre without a list opens the editor on `stored`.
     pub fn confirm(&mut self, stored: [String; 3]) -> bool {
         match self.stage {
             SearchCommentStage::Genres => {
-                if self.selected_genre() != Genre::ExpParty {
-                    return false;
-                }
-                self.genre = Genre::ExpParty;
-                self.stage = SearchCommentStage::Subtypes;
+                self.genre = self.selected_genre();
                 self.subtype_cursor = 0;
+                if self.genre.only_subtype().is_some() {
+                    self.open_editor(stored);
+                } else {
+                    self.stage = SearchCommentStage::Subtypes;
+                }
                 true
             }
             SearchCommentStage::Subtypes => {
-                if self.genre != Genre::ExpParty || self.selected_subtype() != Subtype::SeekParty {
-                    return false;
-                }
-                self.draft = CommentDraft {
-                    lines: stored,
-                    caret_line: 0,
-                };
-                self.stage = SearchCommentStage::Editor;
+                self.open_editor(stored);
                 true
             }
             SearchCommentStage::Editor => false,
         }
+    }
+
+    fn open_editor(&mut self, stored: [String; 3]) {
+        self.draft = CommentDraft {
+            lines: stored,
+            caret_line: 0,
+        };
+        self.stage = SearchCommentStage::Editor;
     }
 
     /// Escape outside the editor steps back one stage. It returns true when
@@ -630,9 +639,17 @@ impl SearchCommentNav {
         }
     }
 
-    /// Returns from the editor to the subtype list after a submission.
+    /// Returns from the editor to the list that opened it after a submission.
     pub fn close_editor(&mut self) {
-        self.stage = SearchCommentStage::Subtypes;
+        self.stage = self.list_stage();
+    }
+
+    /// The list the editor belongs to.
+    pub fn list_stage(&self) -> SearchCommentStage {
+        match self.genre.only_subtype() {
+            Some(_) => SearchCommentStage::Genres,
+            None => SearchCommentStage::Subtypes,
+        }
     }
 
     pub fn in_editor(&self) -> bool {
@@ -651,6 +668,49 @@ impl SearchCommentNav {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_genre_without_a_subtype_list_opens_the_editor_and_returns_to_the_genres() {
+        for (genre, subtype) in [
+            (Genre::LookingForFriends, Subtype::SeekParty),
+            (Genre::Others, Subtype::Other),
+        ] {
+            let mut nav = SearchCommentNav {
+                genre_cursor: genre.index(),
+                ..Default::default()
+            };
+            assert!(nav.confirm(Default::default()));
+            assert_eq!(nav.stage, SearchCommentStage::Editor);
+            assert_eq!((nav.genre, nav.selected_subtype()), (genre, subtype));
+            nav.close_editor();
+            assert_eq!(nav.stage, SearchCommentStage::Genres);
+            assert_eq!(nav.genre_cursor, genre.index());
+        }
+    }
+
+    #[test]
+    fn every_other_genre_opens_the_editor_from_each_subtype_row() {
+        for genre in Genre::ALL {
+            if genre.only_subtype().is_some() {
+                continue;
+            }
+            for subtype in Subtype::ALL {
+                let mut nav = SearchCommentNav {
+                    genre_cursor: genre.index(),
+                    ..Default::default()
+                };
+                assert!(nav.confirm(Default::default()));
+                assert_eq!(nav.stage, SearchCommentStage::Subtypes);
+                for _ in 0..subtype.index() {
+                    nav.step(true);
+                }
+                assert!(nav.confirm(Default::default()));
+                assert_eq!((nav.genre, nav.selected_subtype()), (genre, subtype));
+                nav.close_editor();
+                assert_eq!(nav.stage, SearchCommentStage::Subtypes);
+            }
+        }
+    }
 
     #[test]
     fn stored_comment_loads_trimmed_with_the_caret_on_line_one() {

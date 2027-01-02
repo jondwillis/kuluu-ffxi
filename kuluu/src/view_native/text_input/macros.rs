@@ -1,4 +1,5 @@
 use super::phrase_picker::PhrasePicker;
+use super::window_cues::{macro_option_cue, LevelCues};
 use super::*;
 use crate::view_native::gamepad_input::NavDir;
 use kuluu_render::hud::software_keyboard::TextEntryAction;
@@ -6,13 +7,14 @@ use kuluu_render::hud::software_keyboard::TextEntryAction;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
+use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::macro_bar::{
     Macro, MacroBarState, MacroLibrary, MacroRow, BOOK_NAME_MAX, MACROS_PER_SET,
 };
 use kuluu_render::hud::macro_editor::{
-    edit_field_step, edit_window_on_top, editor_on_top, option_step, GridKey, MacroBookAsk,
-    MacroClipboard, MacroEditDraft, MacroEditorMemory, MacroOptionsFocus, FIELD_LAST, FIELD_LINE1,
-    FIELD_NAME, FIELD_PREV, LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
+    edit_field_step, edit_window_on_top, editor_on_top, option_step, set_confirm_on_top, GridKey,
+    MacroBookAsk, MacroClipboard, MacroEditDraft, MacroEditorMemory, MacroOptionsFocus, FIELD_LAST,
+    FIELD_LINE1, FIELD_NAME, FIELD_NEXT, FIELD_PREV, LINE_MAX, NAME_MAX, OPTION_COPY, OPTION_PASTE,
 };
 
 /// The macro input owners: execution of the Ctrl/Alt bar
@@ -82,7 +84,8 @@ impl Plugin for MacroEditingPlugin {
             .init_resource::<MacroEditorMemory>()
             .add_systems(
                 Update,
-                macro_grid_options_system
+                (whole_set_hold_system, macro_grid_options_system)
+                    .chain()
                     .after(handle_input_system)
                     .after(macro_edit_input_system)
                     .before(super::text_input_system)
@@ -115,14 +118,15 @@ impl Plugin for MacroEditingPlugin {
     }
 }
 
-/// The book list, its Options and its Yes/No questions, whose confirm this
-/// plugin owns.
+/// The book list, its Options, and the Yes/No questions on a book or a set,
+/// whose confirm this plugin owns.
 fn owns_macro_list(kind: MenuKind) -> bool {
     matches!(
         kind,
         MenuKind::MacroBooks { .. }
             | MenuKind::MacroBookOptions { .. }
             | MenuKind::MacroBookConfirm { .. }
+            | MenuKind::MacroSetConfirm { .. }
     )
 }
 
@@ -168,6 +172,11 @@ fn macro_list_confirm_system(
         if !stack.current().is_some_and(|l| owns_macro_list(l.kind)) {
             break;
         }
+        // The grid's Options took this key, possibly opening the set question
+        // in the same frame.
+        if claims.contains(&key) {
+            continue;
+        }
         if macro_list_key(
             &key,
             &bindings,
@@ -189,12 +198,16 @@ fn macro_list_confirm_system(
     }
 }
 
-/// The clipboard and a name edit last while the book list is open.
+/// The book and set clipboards and a name edit last while the book list is open.
 fn forget_closed_macro_editor(mode: Res<InputMode>, mut library: ResMut<MacroLibrary>) {
     let open = matches!(&*mode, InputMode::Menu(stack)
         if stack.levels.iter().any(|l| matches!(l.kind, MenuKind::MacroBooks { .. })));
-    if !open && (library.book_clipboard.is_some() || library.naming.is_some()) {
+    let kept = library.book_clipboard.is_some()
+        || library.set_clipboard.is_some()
+        || library.naming.is_some();
+    if !open && kept {
         library.book_clipboard = None;
+        library.set_clipboard = None;
         library.naming = None;
     }
 }
@@ -221,13 +234,15 @@ fn macro_list_key(
             confirm_macro_list(stack, dynamic, library);
             MacroKey::Claimed
         }
-        MenuKind::MacroBookConfirm { .. } if dx != 0 || dy != 0 => {
+        MenuKind::MacroBookConfirm { .. } | MenuKind::MacroSetConfirm { .. }
+            if dx != 0 || dy != 0 =>
+        {
             if let Some(level) = stack.current_mut() {
                 level.cursor = ConfirmShape::SideBySide.after_key(level.cursor, bindings, key);
             }
             MacroKey::Claimed
         }
-        MenuKind::MacroBookConfirm { .. } if confirm_key => {
+        MenuKind::MacroBookConfirm { .. } | MenuKind::MacroSetConfirm { .. } if confirm_key => {
             confirm_macro_list(stack, dynamic, library);
             MacroKey::Claimed
         }
@@ -348,6 +363,15 @@ fn confirm_macro_list(
                 match ask {
                     MacroBookAsk::Paste => library.paste_book(book),
                     MacroBookAsk::Delete => library.delete_book(book),
+                }
+            }
+        }
+        MenuKind::MacroSetConfirm { book, set, ask } => {
+            stack.pop();
+            if cursor == 0 {
+                match ask {
+                    MacroBookAsk::Paste => library.paste_set(book, set),
+                    MacroBookAsk::Delete => library.delete_set(book, set),
                 }
             }
         }
@@ -563,6 +587,11 @@ fn macro_runs_over(opened: &InputMode) -> bool {
     matches!(opened, InputMode::Menu(_))
 }
 
+/// Whether some command refuses to run over the screen that `mode` has open.
+fn refusing_screen(mode: &InputMode) -> bool {
+    refusal_by_screen(mode).is_some() || emote_or_mount_list_open(mode)
+}
+
 /// Runs the macro's ready lines as typed chat lines. A submitted line returns to
 /// the mode it ran from, an open event dialogue and its cursor included, unless
 /// it opens its own window. That window stays open and the later lines run over
@@ -597,10 +626,14 @@ pub(super) fn macro_run_system(
             run.lines.clear();
             return;
         }
+    } else if matches!(*mode, InputMode::SubTarget(_)) {
+        // A macro pressed over a sub-target cursor runs no line and prints none.
+        run.lines.clear();
+        return;
     }
     while let Some(line) = run.next_line(Instant::now()) {
-        // The line runs over an open window that some commands refuse.
-        let window_open = gear_window_open(&mode);
+        // The line runs over an open screen that some commands refuse.
+        let window_open = refusing_screen(&mode);
         let mut typed = kuluu_render::input_mode::ChatBuffer::with_prefix(&line);
         typed.under_menu = window_open.then(|| Box::new(mode.clone()));
         let previous = std::mem::replace(mode.bypass_change_detection(), InputMode::Chat(typed));
@@ -631,7 +664,7 @@ pub(super) fn macro_run_system(
         assigner.commit(&target, &picked);
         // A closed line answers Dialog while an event frame is up, on a fresh cursor.
         let closed = matches!(*mode, InputMode::World | InputMode::Dialog(_));
-        if closed || (window_open && gear_window_open(&mode)) {
+        if closed || (window_open && refusing_screen(&mode)) {
             *mode.bypass_change_detection() = previous;
         } else {
             mode.set_changed();
@@ -644,6 +677,17 @@ pub(super) fn macro_run_system(
                 return;
             }
         }
+    }
+}
+
+/// The edit window button of a trigger pull: Prev for the left trigger and Next for the right one
+/// (docs/charts/input-window-gamepad.md, "Macro windows").
+fn pulled_button(was: [bool; 2], down: [bool; 2]) -> Option<usize> {
+    let pulled = |i: usize| down[i] && !was[i];
+    if pulled(0) {
+        Some(FIELD_PREV)
+    } else {
+        pulled(1).then_some(FIELD_NEXT)
     }
 }
 
@@ -663,7 +707,26 @@ fn macro_edit_input_system(
     mut clipboard: ResMut<MacroClipboard>,
     mut text_actions: MessageReader<TextEntryAction>,
     mut picker: Option<ResMut<PhrasePicker>>,
+    mut cues: LevelCues,
+    pad: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
+    mut triggers: Local<[bool; 2]>,
 ) {
+    let down = pad.map_or([false; 2], |pad| pad.triggers_held());
+    let pulled = pulled_button(std::mem::replace(&mut *triggers, down), down);
+    if let (Some(button), Some((book, set, slot, _))) = (
+        pulled.filter(|_| focus.line.is_none()),
+        edit_window_on_top(&mode),
+    ) {
+        if draft.target == Some((book, set, slot)) {
+            draft.editing = None;
+            if let Some(picker) = picker.as_deref_mut() {
+                picker.close();
+            }
+            step_edit_slot(&mut mode, &mut library, &draft, button);
+            let stayed = edit_window_on_top(&mode).is_some_and(|window| window.2 == slot);
+            cues.report(stayed.then_some(MenuCue::Refuse));
+        }
+    }
     for action in text_actions.read() {
         let Some((_, _, _, field)) = edit_window_on_top(&mode) else {
             continue;
@@ -698,9 +761,21 @@ fn macro_edit_input_system(
         }
         if focus.line.is_some() {
             let focus = &mut *focus;
-            if let Some(option) = option_key(&key, &bindings, &mut focus.line, &mut focus.line_last)
-            {
-                run_line_option(option, field, &mut draft, &mut clipboard);
+            let before = focus.line;
+            let option = option_key(&key, &bindings, &mut focus.line, &mut focus.line_last);
+            let cue = macro_option_cue(
+                &key,
+                &bindings,
+                before,
+                focus.line,
+                clipboard.line.is_some(),
+            );
+            cues.report(cue.iter().copied());
+            match option {
+                // A dim Paste keeps the box.
+                Some(_) if cue == [MenuCue::Refuse] => focus.line = before,
+                Some(option) => run_line_option(option, field, &mut draft, &mut clipboard),
+                None => {}
             }
             continue;
         }
@@ -742,7 +817,13 @@ fn macro_edit_input_system(
         } else if bindings.matches_logical(Action::NavConfirm, &key) {
             if field < FIELD_NAME {
                 step_edit_slot(&mut mode, &mut library, &draft, field);
+                // The window sounds the confirm first. Prev on the first button and Next on the
+                // last one refuse after it.
+                let stayed = edit_window_on_top(&mode).is_some_and(|window| window.2 == slot);
+                cues.report([MenuCue::Confirm]);
+                cues.report(stayed.then_some(MenuCue::Refuse));
             } else {
+                cues.report([MenuCue::Confirm]);
                 let text = draft.field_text(field).to_string();
                 draft.editing = Some(kuluu_render::input_mode::ChatBuffer::with_prefix(&text));
             }
@@ -816,6 +897,38 @@ fn move_to_field(mode: &mut InputMode, field: usize) {
     }
 }
 
+/// How long Ctrl, Alt or a pad palette trigger stays down before the grid's
+/// Options act on the whole set: 30 ticks at the reference's 30 per second.
+const WHOLE_SET_HOLD: Duration = Duration::from_secs(1);
+
+/// Switches the grid's Options between the cursor button and the whole set
+/// (docs/charts/chat-client-side-lines.md, "Macro sets").
+fn whole_set_hold_system(
+    time: If<Res<Time<Real>>>,
+    keys: Res<ButtonInput<KeyCode>>,
+    pad: Option<Res<crate::view_native::gamepad_input::PadPressed>>,
+    mode: Res<InputMode>,
+    mut focus: ResMut<MacroOptionsFocus>,
+    mut held: Local<Duration>,
+) {
+    let open = editor_on_top(&mode).is_some() || set_confirm_on_top(&mode).is_some();
+    let down = keys.any_pressed([
+        KeyCode::ControlLeft,
+        KeyCode::ControlRight,
+        KeyCode::AltLeft,
+        KeyCode::AltRight,
+    ]) || pad.is_some_and(|pad| pad.macro_held());
+    *held = if open && down {
+        *held + time.delta()
+    } else {
+        Duration::ZERO
+    };
+    let whole_set = *held > WHOLE_SET_HOLD;
+    if focus.whole_set != whole_set {
+        focus.whole_set = whole_set;
+    }
+}
+
 /// Owns the grid's "+ : Button Edit" Options. The Select active window key (Numpad +)
 /// focuses the box on its reopen row; Enter runs the option and returns to
 /// the grid. Keys are claimed while the box has the cursor.
@@ -827,6 +940,7 @@ fn macro_grid_options_system(
     mut clipboard: ResMut<MacroClipboard>,
     mut library: ResMut<MacroLibrary>,
     mut claims: ResMut<WorldKeyClaims>,
+    mut cues: LevelCues,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -859,9 +973,25 @@ fn macro_grid_options_system(
         }
         claims.claim(&key);
         let focus = &mut *focus;
-        if let Some(option) = option_key(&key, &bindings, &mut focus.button, &mut focus.button_last)
-        {
-            run_button_option(option, book, set, cursor, &mut library, &mut clipboard);
+        let before = focus.button;
+        let option = option_key(&key, &bindings, &mut focus.button, &mut focus.button_last);
+        let copied = if focus.whole_set {
+            library.set_clipboard.is_some()
+        } else {
+            clipboard.button.is_some()
+        };
+        let cue = macro_option_cue(&key, &bindings, before, focus.button, copied);
+        cues.report(cue.iter().copied());
+        match option {
+            // A dim Paste keeps the box.
+            Some(_) if cue == [MenuCue::Refuse] => focus.button = before,
+            Some(option) if focus.whole_set => {
+                run_set_option(option, book, set, &mut mode, &mut library);
+            }
+            Some(option) => {
+                run_button_option(option, book, set, cursor, &mut library, &mut clipboard);
+            }
+            None => {}
         }
     }
 }
@@ -966,6 +1096,29 @@ fn run_button_option(
     };
     if next != current {
         library.store_macro(book, set, slot, next);
+    }
+}
+
+/// Copy keeps the whole set at once; Paste and Delete ask first, with the
+/// cursor on No. Paste does nothing while no set is copied.
+fn run_set_option(
+    option: usize,
+    book: u8,
+    set: u8,
+    mode: &mut InputMode,
+    library: &mut MacroLibrary,
+) {
+    let ask = match option {
+        OPTION_COPY => return library.copy_set(book, set),
+        OPTION_PASTE if library.set_clipboard.is_none() => return,
+        OPTION_PASTE => MacroBookAsk::Paste,
+        _ => MacroBookAsk::Delete,
+    };
+    if let InputMode::Menu(stack) = mode {
+        stack.push(MenuKind::MacroSetConfirm { book, set, ask });
+        if let Some(level) = stack.current_mut() {
+            level.cursor = 1;
+        }
     }
 }
 
@@ -1126,6 +1279,7 @@ fn release_macros(mut bar: ResMut<MacroBarState>, mut run: ResMut<MacroRun>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kuluu_render::hud::macro_editor::OPTION_DELETE;
     use kuluu_render::hud::software_keyboard::TextEntryAction;
 
     fn lines(list: &[&str]) -> Vec<String> {
@@ -1973,6 +2127,102 @@ mod tests {
         assert_eq!(top_kind(&app), MenuKind::MacroEditor { book: 0, set: 0 });
     }
 
+    fn hold(app: &mut App, key: KeyCode, seconds: f32) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .update_with_duration(Duration::from_secs_f32(seconds));
+        app.update();
+    }
+
+    fn whole_set_app(cursor: usize) -> App {
+        let mut app = grid_app(cursor);
+        app.init_resource::<kuluu_render::hud::menu::DynamicMenu>()
+            .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Time<Real>>()
+            .add_systems(
+                Update,
+                (
+                    whole_set_hold_system.before(macro_grid_options_system),
+                    macro_list_confirm_system
+                        .after(macro_grid_options_system)
+                        .before(text_input_system),
+                ),
+            );
+        // The first update of the real clock advances nothing.
+        app.world_mut()
+            .resource_mut::<Time<Real>>()
+            .update_with_duration(Duration::ZERO);
+        app
+    }
+
+    fn run_option(app: &mut App, option: usize) {
+        app.world_mut().resource_mut::<MacroOptionsFocus>().button = Some(option);
+        tap(app, Key::Enter);
+    }
+
+    /// The Options act on the whole set only past 30 ticks of a held Ctrl or
+    /// Alt, and act on the button again as soon as the key is up.
+    #[test]
+    fn a_long_hold_of_ctrl_or_alt_turns_the_options_to_the_whole_set() {
+        let whole = |app: &App| app.world().resource::<MacroOptionsFocus>().whole_set;
+        for key in [KeyCode::ControlLeft, KeyCode::AltRight] {
+            let mut app = whole_set_app(0);
+            hold(&mut app, key, 1.0);
+            assert!(!whole(&app));
+            hold(&mut app, key, 0.1);
+            assert!(whole(&app));
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .release(key);
+            app.update();
+            assert!(!whole(&app));
+        }
+    }
+
+    /// Copy asks nothing; Paste and Delete ask with the cursor on No, and only
+    /// Yes changes the set. The Enter that opens a question does not answer it.
+    #[test]
+    fn whole_set_options_copy_then_ask_before_paste_and_delete() {
+        let mut app = whole_set_app(3);
+        let grid = |set| MenuKind::MacroEditor { book: 0, set };
+        let ask = |set, ask| MenuKind::MacroSetConfirm { book: 0, set, ask };
+        hold(&mut app, KeyCode::ControlLeft, 1.1);
+        run_option(&mut app, OPTION_PASTE);
+        assert_eq!(top_kind(&app), grid(0), "nothing is copied yet");
+        run_option(&mut app, OPTION_COPY);
+        assert_eq!(top_kind(&app), grid(0));
+        assert_eq!(
+            library(&app).set_clipboard.as_ref().unwrap()[0].name,
+            "Find"
+        );
+
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().kind = grid(1);
+        }
+        run_option(&mut app, OPTION_PASTE);
+        assert_eq!(top(&app), (ask(1, MacroBookAsk::Paste), 1));
+        tap(&mut app, Key::Enter);
+        assert_eq!(top(&app), (grid(1), 3));
+        assert!(!library(&app).sets.contains_key(&1), "No keeps the set");
+        run_option(&mut app, OPTION_PASTE);
+        tap(&mut app, Key::ArrowLeft);
+        tap(&mut app, Key::Enter);
+        assert_eq!(library(&app).sets[&1], library(&app).sets[&0]);
+        assert_eq!(library(&app).dirty, vec![1]);
+
+        run_option(&mut app, OPTION_DELETE);
+        assert_eq!(top(&app), (ask(1, MacroBookAsk::Delete), 1));
+        tap(&mut app, Key::ArrowLeft);
+        tap(&mut app, Key::Enter);
+        assert_eq!(top_kind(&app), grid(1));
+        assert!(library(&app).sets[&1].iter().all(Macro::is_empty));
+        assert_eq!(library(&app).sets[&0][0].name, "Find");
+    }
+
     /// Copy Line, Paste Line onto another line, and
     /// Delete Line blanking in place.
     #[test]
@@ -2257,6 +2507,14 @@ mod tests {
             app.world().resource::<MacroLibrary>().sets[&0][0].name,
             "KT"
         );
+    }
+
+    #[test]
+    fn a_trigger_pull_steps_the_edit_window_once() {
+        assert_eq!(pulled_button([false; 2], [true, false]), Some(FIELD_PREV));
+        assert_eq!(pulled_button([false; 2], [false, true]), Some(FIELD_NEXT));
+        assert_eq!(pulled_button([true, false], [true, false]), None, "held");
+        assert_eq!(pulled_button([true, false], [false; 2]), None, "released");
     }
 
     /// The edit window reopens on the field the cursor was last on.

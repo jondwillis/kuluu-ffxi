@@ -387,6 +387,33 @@ impl SafeFurnishings {
         })
     }
 
+    /// The flowerpots and the mannequins placed in both safes, on any floor.
+    pub fn placed_pots_and_mannequins(&self) -> (usize, usize) {
+        let placed = || self.slots.values().filter(|slot| slot.placement.is_some());
+        (
+            placed()
+                .filter(|slot| self.kind(slot.item) == Some(GardeningKind::Flowerpot))
+                .count(),
+            placed()
+                .filter(|slot| ffxi_dat::furnishing::is_mannequin(slot.item))
+                .count(),
+        )
+    }
+
+    /// Whether `item` is a flowerpot. Only an item that a safe held is known.
+    pub fn is_flowerpot(&self, item: u16) -> bool {
+        self.kind(item) == Some(GardeningKind::Flowerpot)
+    }
+
+    /// Whether `container` holds a placed flowerpot, on any floor.
+    pub fn has_placed_pot(&self, container: u8) -> bool {
+        self.slots
+            .range((container, 0)..=(container, u8::MAX))
+            .any(|(_, slot)| {
+                slot.placement.is_some() && self.kind(slot.item) == Some(GardeningKind::Flowerpot)
+            })
+    }
+
     /// The flowerpots of `container` placed on `floor`, in slot order.
     pub fn placed_pots(&self, container: u8, floor: u8) -> Vec<GardeningPot> {
         self.slots

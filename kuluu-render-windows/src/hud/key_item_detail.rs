@@ -52,6 +52,15 @@ pub fn key_item_detail_lines(id: u16, texts: Option<&KeyItemDescriptions>) -> Ve
     lines
 }
 
+/// The description, with the line breaks the table holds. A line can be a whole paragraph, which
+/// the window wraps.
+pub fn key_item_description(id: u16, texts: Option<&KeyItemDescriptions>) -> String {
+    texts
+        .and_then(|t| t.0.get(id))
+        .map(|t| t.description.join("\n"))
+        .unwrap_or_default()
+}
+
 fn capitalise_first(name: &str) -> String {
     let mut chars = name.chars();
     match chars.next() {

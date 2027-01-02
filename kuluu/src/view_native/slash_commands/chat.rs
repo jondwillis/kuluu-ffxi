@@ -81,16 +81,16 @@ pub(crate) const CHAT_COMMANDS: &[Command] = &[
     Command {
         names: &["makelinkshell"],
         set: CommandSet::Retail,
-        usage: "",
+        usage: "[number]",
         summary: "make a linkshell pearl from the equipped shell",
-        handler: |_| SlashOutcome::LinkshellMake { slot: 0 },
+        handler: |c| parse_make_link(c, 0),
     },
     Command {
         names: &["makelinkshell2"],
         set: CommandSet::Retail,
-        usage: "",
+        usage: "[number]",
         summary: "make a linkshell pearl from the second equipped shell",
-        handler: |_| SlashOutcome::LinkshellMake { slot: 1 },
+        handler: |c| parse_make_link(c, 1),
     },
     Command {
         names: &["breaklinkshell", "breaklinkpearl", "breakli"],
@@ -225,6 +225,15 @@ pub(super) fn parse_translate(c: &SlashCtx) -> SlashOutcome {
         _ => TermLanguage::English,
     };
     SlashOutcome::Command(AgentCommand::Translate { term, from })
+}
+
+/// The request carries the low byte of the number, and 0 for a word that is none.
+fn parse_make_link(c: &SlashCtx, slot: usize) -> SlashOutcome {
+    let word = c.rest.split_whitespace().next();
+    SlashOutcome::LinkshellMake {
+        slot,
+        number: word.and_then(typed_number).unwrap_or(0) as u8,
+    }
 }
 
 /// `/breaklinkshell <name>`: the name is checked here and a valid one sends

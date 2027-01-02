@@ -257,7 +257,7 @@
    "state": "charted 2026-12-28",
    "priority": 3,
    "owner_bead": "kuluu-next-23ikd",
-   "basis": "Static read of f_100fa710 (game 30261102_0): the reference skips it, and Kuluu does the same (7de432b59, unit case). No trial; LSB never sends it.",
+   "basis": "Static read of f_100fa710 (game 30261102_0): the reference skips it, and Kuluu does the same (7de432b59, unit case). No check can run here: LSB never repeats a sub-packet number, and scripts/fault_proxy.py cannot decrypt and rewrite a datagram.",
    "chart": "docs/charts/session-datagram-order.md#sub-packet-numbered-at-or-below-the-last-accepted-datagram",
    "chart_game": "30261102_0",
    "chart_unknowns": [
@@ -267,6 +267,20 @@
    ],
    "chart_kuluu": "same",
    "reachability": "LSB never sends it. It needs a rewrite stage in the private proxy (fixture group network-private-proxy) that decrypts a datagram with the session key, lowers one sub-packet number and re-encrypts; scripts/fault_proxy.py cannot do this yet."
+  },
+  {
+   "family": "session",
+   "scenario": "Client requests of one id within 1 s: which the client refuses",
+   "feature_id": "session.client-requests-of-one-id-within-1-s-whi-27297c",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.24",
+   "confidence": "exists",
+   "basis": "Static read of the outbound queue and its senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Shared server, outbound tap in both clients.",
+   "chart": "docs/charts/packet-request-bytes.md#send-interval",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

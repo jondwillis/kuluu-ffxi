@@ -61,6 +61,7 @@ Row order:
 Marker:
 
 - While the cursor is open, the row marker takes a blue-violet gain: red and green 0.5, blue 1.625.
+  The member picks of the Party menu (Chg. Leader, Rmv. Member, Rearrange, Focus and Quartermaster) open the same cursor, so they take it too.
 - It turns red for a member that stands beyond the range of the held command, and yellow in a narrow band before that range.
   A spell takes its range from the spell record (`docs/sub-target-range-colour-research-implement-d433-w345-20261228.md`). A member with no actor in the zone keeps the blue-violet marker.
 - Without the cursor, the marker is on the current target's row and has no gain.

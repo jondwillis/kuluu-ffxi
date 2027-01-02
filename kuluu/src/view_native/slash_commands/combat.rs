@@ -561,6 +561,15 @@ pub(super) fn parse_attack(c: &SlashCtx) -> SlashOutcome {
     let Some(ent) = c.entities.iter().find(|e| e.id == id) else {
         return SILENT;
     };
+    // An argument gets this check before the client asks the server. The bare word
+    // and `on` do not.
+    let names_target = !c.rest.is_empty() && c.rest != "on";
+    if names_target && crate::view_native::engage::cannot_attack_feedback(ent).is_some() {
+        return SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            error_message::CANNOT_ATTACK,
+        ));
+    }
     if crate::view_native::engage::claimed_by_other(ent, c.self_char_id, c.party) {
         return SlashOutcome::Feedback(crate::view_native::engage::claimed_feedback());
     }
@@ -805,6 +814,14 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
             ],
         });
     }
+    if weapon_in_sub {
+        if let Some(entry) = main_weapon_refuses_sub(gear.equipped, gear.inventory) {
+            return SlashOutcome::Feedback(CommandFeedback::GameMessages {
+                resource: MessageResource::Errors,
+                indices: vec![entry, ERROR_EQUIPMENT_UNCHANGED],
+            });
+        }
+    }
     SlashOutcome::CommandWithFeedback {
         command: AgentCommand::Equip {
             container: item.container,
@@ -813,6 +830,41 @@ pub(super) fn parse_equip(ctx: &SlashCtx) -> SlashOutcome {
         },
         feedback: CommandFeedback::game_message(MessageResource::Notices, NOTICE_EQUIPMENT_CHANGED),
     }
+}
+
+/// The line that refuses a second weapon for the worn main weapon, after the Dual
+/// Wield test: no main weapon, or one that takes both hands. Without the worn
+/// record the server decides (docs/charts/chat-client-side-lines.md).
+pub(crate) fn main_weapon_refuses_sub(
+    equipped: &[Option<kuluu_snapshot::EquippedRef>],
+    inventory: &[kuluu_snapshot::InventoryItem],
+) -> Option<u16> {
+    let Some(worn) = *equipped.first()? else {
+        return Some(error_message::SUB_WEAPON_NEEDS_MAIN);
+    };
+    let main = inventory
+        .iter()
+        .find(|item| item.container == worn.container && item.index == worn.container_index)?;
+    ffxi_vocab::weapon_skill::takes_both_hands(main.item_no)
+        .then_some(error_message::SUB_WEAPON_NEEDS_ONE_HANDED_MAIN)
+}
+
+/// The line that refuses `info` in the Sub slot: a second weapon without Dual
+/// Wield, or with a main weapon that admits none. Unknown traits refuse nothing
+/// for the first test.
+pub(crate) fn sub_weapon_refusal(
+    info: &ffxi_vocab::equip_info::EquipInfo,
+    traits: Option<&[u16]>,
+    equipped: &[Option<kuluu_snapshot::EquippedRef>],
+    inventory: &[kuluu_snapshot::InventoryItem],
+) -> Option<u16> {
+    if !ffxi_vocab::equip_info::fits_slot(info, 0) {
+        return None;
+    }
+    if traits.is_some_and(|traits| !traits.contains(&TRAIT_DUAL_WIELD)) {
+        return Some(error_message::SUB_WEAPON_NEEDS_DUAL_WIELD);
+    }
+    main_weapon_refuses_sub(equipped, inventory)
 }
 
 /// Whether the item's race mask leaves out the player's race. The refusal is

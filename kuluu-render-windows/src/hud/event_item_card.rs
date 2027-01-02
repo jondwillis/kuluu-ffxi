@@ -209,6 +209,29 @@ pub(super) fn update_event_item_card(
     }
 }
 
+/// Shows one card with no item in it.
+pub(super) fn blank_item_card(node: &mut Mut<Node>, parts: &ItemCardParts, card: &mut CardText) {
+    set_display(node, true);
+    if let Ok(mut text) = card.names.get_mut(parts.name) {
+        if !text.0.is_empty() {
+            text.0.clear();
+        }
+    }
+    for &row in &parts.rows {
+        if let Ok((_, _, mut node, _, _)) = card.rows.get_mut(row) {
+            set_display(&mut node, false);
+        }
+    }
+    if let Ok(mut image) = card.icons.get_mut(parts.icon) {
+        set_icon(&mut image, None);
+    }
+    if let Ok(mut row) = card.badges.get_mut(parts.badges) {
+        if row.input != Default::default() {
+            row.input = Default::default();
+        }
+    }
+}
+
 /// Shows `item` in one card, or hides the card for `None`.
 pub(super) fn show_item_card(
     item: Option<u16>,

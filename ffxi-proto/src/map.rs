@@ -17,6 +17,25 @@ pub mod c2s {
     pub const LINKSHELL_SLOT_REQUEST: u16 = 0x0E1;
     /// Stores the shell message; the server answers with s2c 0x0CC.
     pub const LINKSHELL_SET_MESSAGE: u16 = 0x0E2;
+    /// Asks for an actor that the client holds only in part; the server sends the actor again.
+    pub const ACTOR_RESEND_REQUEST: u16 = 0x017;
+    /// Asks for the player's abilities; the server answers with s2c 0x0AC.
+    pub const ABILITY_LIST_REQUEST: u16 = 0x01C;
+    /// Asks for the Unity rankings of one period; the server answers with s2c 0x110 and the
+    /// s2c 0x063 type 7 blocks.
+    pub const UNITY_RANKING_REQUEST: u16 = 0x116;
+    /// Asks for the Records of Eminence totals; the server answers in the same way.
+    pub const ROE_TOTALS_REQUEST: u16 = 0x117;
+    /// Reports that the Help Desk's support request window opened.
+    pub const SUPPORT_OPENED: u16 = 0x0D4;
+    /// The report of the visited support questions, which is also the GM call.
+    pub const GM_CALL: u16 = 0x0D3;
+    /// The player deletes the shown GM answer.
+    pub const GM_ANSWER_DELETE: u16 = 0x0D5;
+    /// Asks the server to move a stuck character.
+    pub const RESCUE: u16 = 0x0F0;
+    /// Asks who may write the shell message.
+    pub const LINKSHELL_MESSAGE_LEVEL_REQUEST: u16 = 0x0E4;
 
     // GP_CLI_COMMAND_CLISTATUS, vendor/server/src/map/packets/c2s/0x061_clistatus.h.
     // Requests the local player's status block; the server answers with
@@ -182,6 +201,10 @@ pub mod c2s {
     // GP_CLI_COMMAND_EQUIPSET_SET, vendor/server/src/map/enums/packet_c2s.h: a
     // whole equipment set in one packet.
     pub const EQUIPSET_SET: u16 = 0x051;
+
+    /// GP_CLI_COMMAND_EQUIPSET_CHECK: the equipment set editor asks whether a chosen piece
+    /// goes with the rest of the set. The answer is [`super::s2c::EQUIPSET_VALID`].
+    pub const EQUIPSET_CHECK: u16 = 0x052;
 
     // Item search: u32 1, then the typed name, 72 bytes with the header. The
     // server answers s2c 0x049 with the item number of that name
@@ -454,6 +477,22 @@ pub mod search_comment {
             Genre::from_index((kind as usize >> 4).checked_sub(1)?)
         }
 
+        /// The subtype a genre without a subtype list stands for. Enter on such a
+        /// genre opens the editor at once.
+        pub fn only_subtype(self) -> Option<Subtype> {
+            match self {
+                Genre::LookingForFriends => Some(Subtype::SeekParty),
+                Genre::Others => Some(Subtype::Other),
+                _ => None,
+            }
+        }
+
+        /// The comment type c2s 0x0E0 carries: the genre in the high digit and
+        /// the subtype in the low digit, both counted from 1.
+        pub fn comment_type(self, subtype: Subtype) -> u32 {
+            (self.index() as u32 + 1) << 4 | (subtype.index() as u32 + 1)
+        }
+
         pub fn label(self) -> &'static str {
             match self {
                 Genre::ExpParty => "EXP Party",
@@ -465,9 +504,26 @@ pub mod search_comment {
                 Genre::Others => "Others",
             }
         }
+
+        /// The genre that the first word of `/seacomup` names, in any case
+        /// (docs/charts/packet-requests-not-sent.md#search-comment-types).
+        pub fn from_command_word(word: &str) -> Option<Genre> {
+            const WORDS: [&str; 7] = [
+                "expparty",
+                "battlecontent",
+                "mission&quest",
+                "item",
+                "linkshell",
+                "lookingforfriends",
+                "others",
+            ];
+            let row = WORDS.iter().position(|w| w.eq_ignore_ascii_case(word))?;
+            Genre::from_index(row)
+        }
     }
 
-    /// Subtypes in the order shown by the Search list for EXP Party.
+    /// Subtypes in the order shown by the Search list. The variants carry the
+    /// EXP Party names; Item and Linkshell show other rows in the same places.
     #[derive(
         Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
     )]
@@ -492,25 +548,34 @@ pub mod search_comment {
             Subtype::ALL.get(index).copied()
         }
 
-        pub fn label(self) -> &'static str {
-            match self {
-                Subtype::SeekParty => "Seek Party",
-                Subtype::FindMember => "Find Member",
-                Subtype::Other => "Other",
+        /// The row of `genre`'s list. The Item and Linkshell words follow the help
+        /// lines of the install; their drawn words were not observed.
+        pub fn label(self, genre: Genre) -> &'static str {
+            match (self, genre) {
+                (Subtype::SeekParty, Genre::Item) => "Sell",
+                (Subtype::FindMember, Genre::Item) => "Buy",
+                (Subtype::SeekParty, Genre::Linkshell) => "Seek Linkshell",
+                (Subtype::SeekParty, _) => "Seek Party",
+                (Subtype::FindMember, _) => "Find Member",
+                (Subtype::Other, _) => "Other",
             }
         }
     }
 
     /// The menu path or slash command that issued a search comment.
-    #[derive(
-        Clone, Copy, Debug, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
-    )]
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
     pub enum Origin {
-        /// `/seacomup`.
-        #[default]
-        Slash,
+        /// `/seacomup`, with the genre and subtype it names.
+        Slash { genre: Genre, subtype: Subtype },
         /// Search > Edit Comment with the chosen genre and subtype.
         Menu { genre: Genre, subtype: Subtype },
+    }
+
+    impl Origin {
+        pub fn comment_type(self) -> u32 {
+            let (Origin::Slash { genre, subtype } | Origin::Menu { genre, subtype }) = self;
+            genre.comment_type(subtype)
+        }
     }
 }
 
@@ -838,6 +903,15 @@ pub mod style_lock {
     }
 }
 
+/// Who a c2s 0x0A0 proposal addresses (docs/charts/packet-request-bytes.md).
+pub mod poll_audience {
+    pub const PARTY: u8 = 1;
+    pub const LINKSHELL: u8 = 2;
+    pub const LINKSHELL2: u8 = 3;
+    pub const SAY: u8 = 5;
+    pub const SHOUT: u8 = 6;
+}
+
 /// Emote wire vocabulary shared by c2s 0x05D MOTION and s2c 0x05A MOTIONMES.
 pub mod emote {
     // EmoteMode, vendor/server/src/map/enums/emote.h.
@@ -853,6 +927,17 @@ pub mod emote {
     // guards these against it.
     pub const BELL: u8 = 73;
     pub const JOB: u8 = 74;
+    /// The Param the client writes for an emote whose id fixes it. `/bell` and
+    /// `/jobemote` take theirs from the argument, and every other emote sends 0
+    /// (docs/charts/packet-request-bytes.md).
+    pub const fn fixed_param(id: u8) -> Option<u16> {
+        match id {
+            43 => Some(1),
+            65..=68 => Some(id as u16 - 63),
+            96 => Some(0x35),
+            _ => None,
+        }
+    }
     /// Server-initiated only ("Only used for HELM", emote.h) — no retail slash
     /// command, so keep them out of slash aliases and the emote-list menu.
     pub const HELM_ONLY: [u8; 3] = [40, 41, 42];
@@ -945,7 +1030,17 @@ pub mod chat_kind {
     pub const ASSIST_E: u8 = 35;
 }
 
+/// The report types of [`c2s::GM_CALL`].
+pub mod support_report {
+    /// The questions read, without a call.
+    pub const VISIT: u8 = 1;
+    pub const CALL: u8 = 2;
+    pub const NOTICE: u8 = 3;
+}
+
 pub mod s2c {
+    /// One part of a GM's answer to a call.
+    pub const GM_ANSWER: u16 = 0x0B6;
     pub const CONQUEST: u16 = 0x05E;
     // GP_SERV_COMMAND_DUNGEON, vendor/server/src/map/packets/s2c/0x0ad_dungeon.h:
     // the Maze voucher and rune unlock sets.
@@ -1139,6 +1234,9 @@ pub mod s2c {
     /// The items a style lock refused, vendor/server/src/map/packets/s2c/
     /// 0x11c_lockstyle_error.h.
     pub const LOCKSTYLE_ERROR: u16 = 0x11C;
+    /// GP_SERV_COMMAND_EQUIPSET_VALID: the set that answers
+    /// [`super::c2s::EQUIPSET_CHECK`], 16 pieces of four bytes.
+    pub const EQUIPSET_VALID: u16 = 0x116;
 
     // The character's whole config word, sent at zone entry and after each
     // c2s CONFIG_FLAGS (docs/social-status-observations.json). The same

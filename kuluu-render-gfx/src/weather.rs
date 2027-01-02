@@ -7,12 +7,12 @@ use std::task::Poll;
 use bevy::light::FogVolume;
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::prelude::*;
-use ffxi_dat::mzb::AreaResourceId;
+use ffxi_dat::mzb::{AreaResourceId, ZONE_LIT_AREA};
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_dat::weather::collect_zone_weather_sets;
 use ffxi_dat::weather::{
-    blend_weather_records, sample_weather, sample_weather_at, weather_type_id_or_default,
-    WeatherRecord, WeatherTypeId, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
+    blend_weather_records, sample_weather_at, sample_zone_lit_area, weather_type_id_or_default,
+    WeatherRecord, WeatherTypeId, ZoneLitActorSun, ZoneWeatherSets, WEATHER_TYPE_FALLBACK,
 };
 use kuluu_snapshot::Weather;
 
@@ -135,10 +135,15 @@ impl ZoneWeather {
             return self.current;
         }
         let (want, indoor) = self.selected?;
-        match area_records(&self.sets, want, indoor, area) {
-            Some(records) => sample_weather(records, minutes),
-            None => sample_weather(&[WeatherRecord::without_weather()], minutes),
-        }
+        let none = [WeatherRecord::without_weather()];
+        let keyframes = |area| area_records(&self.sets, want, indoor, area).unwrap_or(&none);
+        sample_area_records(
+            area,
+            keyframes(area),
+            keyframes(ZONE_WIDE_AREA),
+            minutes as f32,
+            self.file_id,
+        )
     }
 
     /// The `weat/<type>` set the zone reads for `want`: its own, else the fallback. `None` when
@@ -292,6 +297,22 @@ fn select_records(
         || vec![WeatherRecord::without_weather()],
         <[WeatherRecord]>::to_vec,
     )
+}
+
+/// Samples the `own` keyframes of `area`, with the light that the `zone` keyframes add in
+/// [`ZONE_LIT_AREA`]. `file_id` is the zone's model file.
+fn sample_area_records(
+    area: AreaResourceId,
+    own: &[WeatherRecord],
+    zone: &[WeatherRecord],
+    minutes: f32,
+    file_id: Option<u32>,
+) -> Option<WeatherRecord> {
+    if area == ZONE_LIT_AREA {
+        sample_zone_lit_area(own, zone, minutes, ZoneLitActorSun::of_zone_file(file_id))
+    } else {
+        sample_weather_at(own, minutes)
+    }
 }
 
 // Cross-plugin ordering anchor: sample_zone_weather populates ZoneWeather.current
@@ -463,8 +484,14 @@ pub fn sample_zone_weather(
     let sky = crate::sun_moon::vana_sky_from_clock(&vana_clock);
     let time_minutes = (sky.hour * 60.0).rem_euclid(1440.0);
     zone_weather.current = sample_weather_at(&zone_weather.records, time_minutes);
-    zone_weather.area_current =
-        sample_weather_at(&zone_weather.area_records, time_minutes).or(zone_weather.current);
+    zone_weather.area_current = sample_area_records(
+        area,
+        &zone_weather.area_records,
+        &zone_weather.records,
+        time_minutes,
+        zone_weather.file_id,
+    )
+    .or(zone_weather.current);
 
     match transition.as_deref().filter(|t| t.is_transitioning()) {
         Some(transition) => {
@@ -518,7 +545,14 @@ fn blend_outgoing_weather(
         };
         total += weight;
         current = blend_weather_records(&current, &rec, weight / total);
-        let area_rec = sample_weather_at(&o.area_records, time_minutes).unwrap_or(rec);
+        let area_rec = sample_area_records(
+            area,
+            &o.area_records,
+            &o.records,
+            time_minutes,
+            zone_weather.file_id,
+        )
+        .unwrap_or(rec);
         area_total += weight;
         area_current = blend_weather_records(&area_current, &area_rec, weight / area_total);
     }
@@ -973,6 +1007,7 @@ mod tests {
             sunlight_diffuse_landscape: [0.0; 4],
             moonlight_diffuse_landscape: [0.0; 4],
             indoor_light_dir_landscape: [0.0; 3],
+            zone_light_dir_landscape: None,
             ambient_landscape: [0.0; 4],
             fog_landscape,
             max_fog_dist_landscape: 0.0,
@@ -1186,6 +1221,31 @@ mod tests {
         assert_eq!(weather.shipped_set(*b"fine"), None);
         assert_eq!(weather.shipped_set(*b"clod"), Some(*b"clod"));
         assert!(weather.ambient_cues(false).is_empty());
+    }
+
+    #[test]
+    fn only_the_zone_lit_area_mixes_in_the_zone_record() {
+        let ev01 = ffxi_dat::mzb::area_resource_id_from_dir_name(b"ev01");
+        let mut sets = zone_and_area_sets();
+        let mut own = sets.by_area[&ev01].clone();
+        for set in sets.by_type.values_mut().chain(own.values_mut()) {
+            for record in &mut set.outdoor {
+                record.indoors = true;
+            }
+        }
+        sets.by_area.insert(ev01, own.clone());
+        sets.by_area.insert(ZONE_LIT_AREA, own);
+        let weather = ZoneWeather {
+            sets,
+            selected: Some((*b"suny", false)),
+            ..Default::default()
+        };
+        let sample = |area| weather.sample_for_area(area, 0).unwrap();
+        assert_eq!(sample(ZONE_LIT_AREA).fog_landscape[0], 0.5);
+        assert!(sample(ZONE_LIT_AREA).zone_light_dir_landscape.is_some());
+        assert_eq!(sample(ev01).fog_landscape[0], 0.1);
+        assert_eq!(sample(ev01).zone_light_dir_landscape, None);
+        assert_eq!(sample(ZONE_WIDE_AREA).zone_light_dir_landscape, None);
     }
 
     /// Pso'Xja ships neither `fine` nor `suny`; Tavnazian Safehold ships `suny`.

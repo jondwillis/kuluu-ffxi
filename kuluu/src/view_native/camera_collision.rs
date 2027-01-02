@@ -11,7 +11,8 @@ use kuluu_render::{
     third_person_anchor_y, yaw_for_server_heading, CameraMode, ChaseCamera, OperatorCamera,
 };
 
-use kuluu_render::ffxi_actor_render::FfxiRenderActor;
+use kuluu_render::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot};
+use kuluu_render::lock_target_anchor::{lock_point, own_lock_share, CameraPoint, LockPoint};
 use kuluu_render::mouse::{
     camera_height_pitch_rate_rad_per_sec, camera_orbit_yaw_rate_rad_per_sec,
     CAMERA_EYE_RISE_YALMS_PER_SEC,
@@ -23,7 +24,7 @@ use super::client_options::{ClientOptions, Switch};
 use super::collision_bvh::{CameraDoorBoxes, CollisionBvh, ZoneCollisionBvh};
 use super::locked_camera::{
     follow_share, lock_focal, short_of_wall, LockedCamera, LockedWorld, PLAYER_POINT_SLOT,
-    TARGET_POINT_SLOT, WALL_RAY_RISE,
+    WALL_RAY_RISE,
 };
 
 /// The Q/E catch: the rig turns after an owed turn at this rate
@@ -126,6 +127,8 @@ pub struct LeashState {
     eye_height: Option<EyeHeight>,
     /// The anchor's rise over the feet last frame, from the body estimate then available.
     anchor_rise: Option<f32>,
+    /// The anchor's rise last frame was that of the body's own [`CameraPoint`].
+    on_camera_point: bool,
     /// The standoff last asked for, so a different value now is a zoom the player made.
     distance: Option<f32>,
     yaw: Option<f32>,
@@ -355,6 +358,26 @@ fn lead_on_ride(lead: Vec3, anchor: Vec3, riding: bool) -> Vec3 {
     } else {
         lead
     }
+}
+
+/// One frame of the follow after a seat: `held` ticks toward the sent point, `seat` over the `goal`,
+/// then `rest` ticks toward the goal itself. The seat outlives its hold, so a rider's lead takes the
+/// sent height only while the hold runs.
+fn follow_after_seat(
+    (lead, focus): (Vec3, Vec3),
+    goal: Vec3,
+    seat: Vec3,
+    (held, rest): (f32, f32),
+    riding: bool,
+) -> (Vec3, Vec3) {
+    let tick = 1.0 / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let (lead, focus) = if held > 0.0 {
+        let lead = lead_on_ride(lead, goal + seat, riding);
+        follow_focus(lead, focus, goal + seat, held * tick)
+    } else {
+        (lead, focus)
+    };
+    follow_focus(lead_on_ride(lead, goal, riding), focus, goal, rest * tick)
 }
 
 /// Holds the Chase Cam swing off after a camera turn or tilt until the player leaves the spot. The
@@ -600,8 +623,7 @@ fn follow_free_eye_band(
     )
 }
 
-/// The rise of a rider's feet since last frame, or `None` when they are not on a lift ride. The test
-/// is the span of the ride, because the feet can be a terrain frame behind the deck.
+/// The rise of a rider's feet since last frame, or `None` when they are not on a lift.
 /// Positions are Bevy translations; the lift lookup takes wire coordinates, where z grows down.
 fn lift_carry(
     elevators: &kuluu_render::elevators::ZoneElevators,
@@ -825,6 +847,16 @@ type PlacementTicks = [f32; 9];
 /// placement's first frames").
 const PLACEMENT_RISE_TICKS: PlacementTicks = [4.0, 4.0, 4.0, 4.0, 2.0, 2.0, 2.0, 2.0, 2.0];
 
+/// The least clock ticks that the look point of a placement inside the zone moves on its first frame,
+/// when the body drops from the sent point on that frame. The first terrain test runs from there, so
+/// a render frame near two ticks can meet geometry beside the sent point that the next count clears.
+///
+/// A fit, not a decoded rule: the reference eye ends 2.34 to 2.35 over points sent 3 yalms above the
+/// ground at 30 FPS. Three ticks give 2.37 and two give 2.28. In the Metalworks lift shaft only
+/// three or more keep the eye 4.0 back (docs/charts/movement-lift-boarding.md, "The camera after a
+/// placement over a deck").
+const PLACEMENT_DROP_TICKS: f32 = 3.0;
+
 /// A player who walked this far from a placement has left it, so its terrain test is dropped, yalms.
 const PLACEMENT_LEFT_YALMS: f32 = 0.5;
 
@@ -900,6 +932,7 @@ pub struct CameraInputs<'w, 's> {
             Option<&'static BakedActor>,
             Option<&'static Children>,
             Option<&'static CurrRenderPos>,
+            Option<(&'static CameraPoint, &'static FfxiRenderRoot)>,
         ),
         (With<IsSelf>, Without<OperatorCamera>),
     >,
@@ -913,6 +946,7 @@ pub struct CameraInputs<'w, 's> {
             &'static Transform,
             Option<&'static BakedActor>,
             Option<&'static Children>,
+            Option<(&'static LockPoint, &'static FfxiRenderRoot)>,
         ),
         (Without<IsSelf>, Without<OperatorCamera>),
     >,
@@ -1026,7 +1060,7 @@ pub fn step_camera_on_terrain_frame(mut inputs: CameraInputs, mut rig: ResMut<Ca
     if !inputs.follows_terrain_frames(&rig) {
         return;
     }
-    let Ok((_, _, _, Some(position))) = inputs.self_q.single() else {
+    let Ok((_, _, _, Some(position), _)) = inputs.self_q.single() else {
         return;
     };
     let frame = TerrainFrame {
@@ -1168,7 +1202,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         chase.turn_owed = 0.0;
         return;
     }
-    let Ok((self_t, baked, self_children, _)) = self_q.single() else {
+    let Ok((self_t, baked, self_children, _, camera_point)) = self_q.single() else {
         *smoothed_effective = None;
         *leash_state = LeashState::default();
         chase.turn_owed = 0.0;
@@ -1228,7 +1262,11 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             previous_pose = None;
         }
     }
-    let anchor_rise = third_person_anchor_y(baked);
+    // The reference reads the posed point of the body each frame, and its look point eases to it.
+    let point_rise_now = camera_point
+        .and_then(|(point, root)| point.on(root))
+        .and_then(|slot| point_rise(self_children, render_q, slot, player_pos));
+    let anchor_rise = point_rise_now.unwrap_or_else(|| third_person_anchor_y(baked));
     // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
     // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
     // instead of the follow treating it as player motion that the eye's height hold ignores.
@@ -1236,8 +1274,10 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         .as_deref()
         .zip(leash_state.feet)
         .and_then(|(elevators, last)| lift_carry(elevators, last, player_pos));
+    let on_camera_point = point_rise_now.is_some();
     let reseat = leash_state
         .anchor_rise
+        .filter(|_| !(on_camera_point && leash_state.on_camera_point))
         .map_or(0.0, |last| anchor_rise - last);
     let state = &mut *leash_state;
     for point in [
@@ -1278,6 +1318,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
                 holdoff: 0.0,
             }),
             anchor_rise: Some(anchor_rise),
+            on_camera_point,
             distance: Some(chase.distance),
             yaw: Some(chase.yaw),
             pitch: Some(chase.pitch),
@@ -1352,12 +1393,16 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         // The placement comes before the lock: the reference moves its one camera to the seat, and a
         // lock then carries on from there.
         _ if in_zone => {
-            let frame = REFERENCE_FRAME_TICKS / super::input::RETAIL_MOVE_TICKS_PER_SEC;
+            let least = if seat.y > 0.0 {
+                PLACEMENT_DROP_TICKS
+            } else {
+                REFERENCE_FRAME_TICKS
+            };
             follow_focus(
                 requested + anchor_y,
                 placed_look,
                 player_anchor,
-                dt.max(frame),
+                dt.max(least / super::input::RETAIL_MOVE_TICKS_PER_SEC),
             )
         }
         _ if lock_on.held_target().is_some() => (player_anchor, player_anchor),
@@ -1373,10 +1418,13 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         (Some(lead), Some(focus)) => {
             let held = leash_state.seat_hold.min(ticks);
             seat_hold = leash_state.seat_hold - held;
-            let tick = 1.0 / super::input::RETAIL_MOVE_TICKS_PER_SEC;
-            let lead = lead_on_ride(lead, follow_goal + seat, ride.is_some());
-            let (lead, focus) = follow_focus(lead, focus, follow_goal + seat, held * tick);
-            follow_focus(lead, focus, follow_goal, (ticks - held) * tick)
+            follow_after_seat(
+                (lead, focus),
+                follow_goal,
+                seat,
+                (held, ticks - held),
+                ride.is_some(),
+            )
         }
         _ if chase.seat_rise > 0.0 => {
             seat_hold = SEAT_HOLD_TICKS;
@@ -1400,11 +1448,17 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
         .and_then(|id| target_q.iter().find(|(we, ..)| we.id == id))
         .filter(|_| in_zone || !chase.snap_to_anchor);
     let locked_view = match lock_target {
-        Some((target_we, target_t, target_baked, target_children)) => {
+        Some((target_we, target_t, target_baked, target_children, own_point)) => {
             let target_feet = target_t.translation;
             let target_rise = match leash_state.target_rise {
                 Some((id, rise)) if id == target_we.id => Some(rise),
-                _ => point_rise(target_children, render_q, TARGET_POINT_SLOT, target_feet),
+                _ => lock_rise(
+                    target_children,
+                    render_q,
+                    own_point.and_then(|(point, root)| point.on(root)),
+                    target_feet,
+                )
+                .map(|rise| rise * own_lock_share(&scene_state.snapshot)),
             };
             let player_rise = point_rise(self_children, render_q, PLAYER_POINT_SLOT, player_pos)
                 .unwrap_or(anchor_y.y);
@@ -1895,6 +1949,7 @@ fn solve_camera(inputs: &mut CameraInputs, rig: &mut CameraRig, frame: Option<Te
             holdoff: eye_holdoff,
         }),
         anchor_rise: Some(anchor_rise),
+        on_camera_point,
         distance: Some(chase.distance),
         yaw: Some(chase.yaw),
         pitch: Some(chase.pitch),
@@ -2342,6 +2397,21 @@ fn point_rise(
                 .map(|point| root.transform_point(point).y - feet.y)
         })
         .filter(|rise| rise.is_finite())
+}
+
+/// How far above `feet` a lock on an entity aims, by its own [`LockPoint`] when it has one; None
+/// where [`point_rise`] is.
+fn lock_rise(
+    children: Option<&Children>,
+    render_q: &Query<(&FfxiRenderActor, &GlobalTransform)>,
+    own: Option<usize>,
+    feet: Vec3,
+) -> Option<f32> {
+    let (actor, _) = children?
+        .iter()
+        .find_map(|child| render_q.get(child).ok())?;
+    let (slot, share) = lock_point(actor.movement_type(), own);
+    point_rise(children, render_q, slot, feet).map(|rise| rise * share)
 }
 
 /// `point` turned about `center` by `d` radians of chase yaw (bevy xz, the

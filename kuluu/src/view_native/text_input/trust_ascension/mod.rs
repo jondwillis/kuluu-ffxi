@@ -16,6 +16,7 @@ use ffxi_dat::item_dat::ItemTable;
 use ffxi_proto::trust_ascension::{CELESTITE_ITEM_BASE, SLOTS};
 use kuluu_render::audio_state::{SfxEvent, SystemSfxTable};
 use kuluu_render::dat_root::SharedDatRoot;
+use kuluu_render::hud::list_view::ScrollGripDrag;
 use kuluu_render::hud::menu_navigation::{
     MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
@@ -26,7 +27,8 @@ use kuluu_render::hud::status_panel::{
 };
 use kuluu_render::hud::status_text::StatusText;
 use kuluu_render::hud::trust_ascension_panel::{
-    CelestiteRow, CelestiteSlot, CelestiteTone, TrustAscensionPanelSystems, TrustAscensionPanelView,
+    scrolled_by_pointer, CelestiteRow, CelestiteSlot, CelestiteTone, TrustAscensionPanelSystems,
+    TrustAscensionPanelView,
 };
 use kuluu_render::{Action as KeyAction, Bindings, InputMode, MenuKind, MenuStack, SceneState};
 use kuluu_session::state::AgentCommand;
@@ -38,6 +40,7 @@ use model::{
 };
 
 use super::alter_ego_points::ALTER_EGO_GROUPS;
+use super::held_modifiers::{HeldModifiers, SidewaysTurn};
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use crate::view_native::command_feedback::CommandFeedbackEmitted;
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
@@ -84,15 +87,12 @@ pub struct OpenAlterEgoPoints;
 #[derive(Message, Debug, Clone, Copy)]
 pub struct TrustEditorKey(EditorInput);
 
-/// Ctrl+Alt turns Left and Right into the previous and next alter ego type.
-fn chorded(input: EditorInput, held: Option<&ButtonInput<KeyCode>>) -> EditorInput {
-    let chord = held.is_some_and(|keys| {
-        keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
-            && keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight])
-    });
+/// Alt, or both pad triggers, turns Left and Right into the previous and next alter ego type
+/// (docs/charts/input-window-gamepad.md).
+fn chorded(input: EditorInput, turn: SidewaysTurn) -> EditorInput {
     match input {
-        EditorInput::Left if chord => EditorInput::PrevType,
-        EditorInput::Right if chord => EditorInput::NextType,
+        EditorInput::Left if turn == SidewaysTurn::Step => EditorInput::PrevType,
+        EditorInput::Right if turn == SidewaysTurn::Step => EditorInput::NextType,
         other => other,
     }
 }
@@ -155,7 +155,7 @@ impl Plugin for TrustAscensionPlugin {
                 Update,
                 (
                     publish.in_set(MenuNavigationSet::Providers),
-                    (apply_actions, apply_keys)
+                    (apply_actions, apply_keys, scroll_list)
                         .chain()
                         .in_set(NativeProviderMenuSet::Effects),
                     update_panel
@@ -383,7 +383,7 @@ fn apply_keys(
         MessageWriter<SfxEvent>,
         MessageWriter<CommandFeedbackEmitted>,
     ),
-    held: Option<Res<ButtonInput<KeyCode>>>,
+    held: HeldModifiers,
 ) {
     let Some(InputMode::Menu(stack)) = mode.as_deref_mut() else {
         keys.clear();
@@ -405,7 +405,7 @@ fn apply_keys(
         let Some(open) = editor.0.as_mut() else {
             continue;
         };
-        for effect in open.input(chorded(input, held.as_deref()), &context) {
+        for effect in open.input(chorded(input, held.sideways()), &context) {
             let sound = match effect {
                 EditorEffect::MoveSound => table.and_then(|t| t.ui_menu_move),
                 EditorEffect::ConfirmSound => table.and_then(|t| t.ui_menu_confirm),
@@ -435,6 +435,29 @@ fn apply_keys(
                 sfx.write(SfxEvent::new(se_id));
             }
         }
+    }
+}
+
+/// Scrolls the Celestite list by the pointer while it has the keys.
+fn scroll_list(
+    mode: Option<Res<InputMode>>,
+    scene: Option<Res<SceneState>>,
+    catalogue: Res<Catalogue>,
+    drag: Option<ResMut<ScrollGripDrag>>,
+    mut editor: ResMut<OpenEditor>,
+) {
+    let on_top = matches!(mode.as_deref(), Some(InputMode::Menu(stack))
+        if stack.current().is_some_and(|level| level.kind == kind(EDITOR)));
+    let (true, Some(scene), Some(mut drag)) = (on_top, scene, drag) else {
+        return;
+    };
+    let Some(open) = editor.0.as_ref().filter(|open| open.focus == Focus::List) else {
+        return;
+    };
+    let total = context(&scene.snapshot, &catalogue.0).owned().len();
+    let next = scrolled_by_pointer(&mut drag, (open.top, open.row), total, LIST_ROWS);
+    if let (Some((top, row)), Some(open)) = (next, editor.0.as_mut()) {
+        (open.top, open.row) = (top, row);
     }
 }
 

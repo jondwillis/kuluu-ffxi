@@ -183,11 +183,11 @@
    "family": "effects",
    "scenario": "Routine colour stage clor on a monster caster under strong scene ambient (outdoor day): body colour during the 0.8 s stage",
    "feature_id": "effects.routine-colour-stage-clor-on-a-monster-c-a47d6c",
-   "state": "charted 2026-12-27",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 4,
    "basis": "Player caster in dim cave ambient shows no tint in either client (2026-12-27). The reference writes RGB/128 into material ambient, so strong ambient is the case that could show.",
-   "reachability": "Outdoor zone at noon; a monster model that carries routine set mjn_; inject mob skill 1456 from it; sample body colour during clor in both clients.",
-   "owner_bead": "kuluu-next-dwfc.15.1",
+   "reachability": "build/implement-2d89/checks/g577_clor_outdoor.py (--timing pair, own server, synmob 268 in zone 100, Vana 12:00, synthetic provider).",
+   "owner_bead": "kuluu-next-dwfc.33.3",
    "confidence": "exists",
    "evidence": "docs/effects-paired-observations-survey-b64a-w22-20261227.json",
    "chart": "docs/charts/effects-routine-colour-stage.md#routine-colour-stage-on-an-actor-body",
@@ -200,7 +200,10 @@
     "Server target list and file mapping of mob skill 1456",
     "Measured screen colour"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "effects: Routine colour stage clor on a monster caster outdoors by day: the caster keeps its colour"
+   ]
   },
   {
    "family": "effects",
@@ -393,18 +396,32 @@
    "family": "effects",
    "scenario": "Event SCHEDULOR (0x2C) and s2c 0x038 on a standard-look NPC search the global Scheduler tree; other model classes do not",
    "feature_id": "effects.event-schedulor-0x2c-and-s2c-0x038-on-a-2ed96a",
-   "state": "charted 2026-12-29",
+   "state": "scored 2026-12-30 (implement-2d89-w336)",
    "priority": 3,
    "owner_bead": "kuluu-next-uku6f",
-   "basis": "docs/s2c-038-routine-lookup-research-20261206.md; implement-5f9d-w56 paired event 148 on an unmerged build",
+   "basis": "1b6ed77f5 is in main; the paired event 148 row is matched. No trial ran a door or transport actor with a global-only routine.",
    "reachability": "Local server, zone 52, !cs 148",
    "chart": "docs/charts/effects-event-scheduler-lookup.md#global-scheduler-search-by-model-class",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "No build of main was compared; the paired run used an unmerged build",
     "No trial ran a door or transport actor with a global-only routine"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "effects: Event SCHEDULOR (0x2C) on a standard-look NPC searches the global Scheduler tree: Bhaflau Thickets event 148 fades the Moogle out with kesu"
+   ]
+  },
+  {
+   "family": "effects",
+   "scenario": "Batched sheet with the eye-aimed billboard (Corsair file ROM/265/33 cor_/d_29 oya1, oya2): turn of its quads from two camera yaws",
+   "feature_id": "effects.batched-sheet-with-the-eye-aimed-billboa-64f28e",
+   "state": "scored 2026-12-30 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.51",
+   "basis": "static read only: the reference turns the quads with the element, Kuluu kept them on the screen; no trial",
+   "scorecard_rows": [
+    "effects: Batched sheet with the eye-aimed billboard: comet trails of Avenger's Roll from two camera headings"
+   ]
   },
   {
    "family": "effects",
@@ -572,26 +589,85 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.71",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "A hit effect on a large monster (0x72). Item file 56597 (mogh) or Slime Rocket (file 56600) for 0x94.",
+   "reachability": "Absorb-AGI on a large monster (0x72). The fish of the Mog Garden (file 83915) for 0x50. Slime Rocket (item 6186, file 56600) for the list without a name.",
    "chart": "docs/charts/effects-stages-and-commands-ignored.md",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Files with a non-zero second value of 0x72 were not counted"
+    "The first point list that the reference finds for item files 56597 and 56600, whose search leaves the file",
+    "The start word of the velocity track state, which no command writes"
    ],
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
   },
   {
    "family": "effects",
-   "scenario": "Batched sheet with the eye-aimed billboard (Corsair file ROM/265/33 cor_/d_29 oya1, oya2): turn of its quads from two camera yaws",
-   "feature_id": "effects.batched-sheet-with-the-eye-aimed-billboa-64f28e",
-   "state": "scored 2026-12-30 (implement-2d89)",
+   "scenario": "Attach frames of modes 11, 12, 16, 19, 21 and 26 (joint bearing, tail line, damage digits, ship sky, look target)",
+   "feature_id": "effects.attach-frames-of-modes-11-12-16-19-21-an-017e89",
+   "state": "charted 2026-12-30",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.4.51",
-   "basis": "static read only: the reference turns the quads with the element, Kuluu kept them on the screen; no trial",
-   "scorecard_rows": [
-    "effects: Batched sheet with the eye-aimed billboard: comet trails of Avenger's Roll from two camera headings"
+   "owner_bead": "kuluu-next-dwfc.4.73",
+   "basis": "Static read of the reference frame builder and a scan of the installed DATs. No client ran.",
+   "reachability": "A steam door of Oldton Movalpolos (zone 11) for mode 12; weapon skill file 3455 for mode 11; !costume 3500 for mode 26.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The place where a player meets the picture models 3500 to 3563"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md"
+  },
+  {
+   "family": "effects",
+   "scenario": "Body that bends the picture behind it (routine stages 0x48 and 0x49)",
+   "feature_id": "effects.body-that-bends-the-picture-behind-it-ro-b40107",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.74",
+   "basis": "Static read of the reference handlers, the body draw and the scene copy, and a scan of the installed DATs. Kuluu follows the read rule (not compiled yet). No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Routine pop1 of file 0, from s2c 0x05B with position mode 6. It shows only while the body alpha is above 0 and below 0x80.",
+   "chart_unknowns": [
+    "Which actors start with the draw on",
+    "The strength while the glow of stage 0x46 also runs",
+    "The scene alpha under water and sky"
    ]
+  },
+  {
+   "family": "effects",
+   "scenario": "Elements with their own frame follow a moving actor (generator header bit 0x200)",
+   "feature_id": "effects.elements-with-their-own-frame-follow-a-m-99928d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.78",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Warcry or Boost on a character that runs on after the use.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The turn of sun and moon elements with follow word 0x3FF"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
+  },
+  {
+   "family": "effects",
+   "scenario": "Tilt of an airship along a climbing or falling path (stage 0x27 flag 2)",
+   "feature_id": "effects.tilt-of-an-airship-along-a-climbing-or-f-0f5b8d",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.4.79",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "reachability": "Airship arrival or departure at Port San d'Oria, seen from the dock.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the model tick keeps the written rotation of a ship"
+   ],
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
   }
  ]
 }

@@ -80,6 +80,8 @@ pub(super) struct MapConnectionContext {
     /// Indices of actors a partial s2c 0x00E named that the table does not hold. Each gets one
     /// c2s 0x016 on the next periodic datagram.
     pub(super) pending_actor_requests: std::collections::BTreeSet<u16>,
+    pub(super) actor_sync: super::actor_sync::ActorSync,
+    pub(super) unity_requests: super::unity_requests::UnityRequests,
     pub(super) cutscene: crate::event_dialog::CutsceneScope,
     pub(super) self_act_index: Option<u16>,
     pub(super) name_cache: std::collections::HashMap<u32, String>,
@@ -138,8 +140,20 @@ pub(super) struct MapConnectionContext {
     pub(super) chocobo_race: ChocoboRaceScope,
     /// The proposer `/vote` names; dropped with the context.
     pub(super) party_poll: super::party_poll::PartyPollState,
+    pub(super) blacklisted: super::blacklisted_names::BlacklistedNames,
+    /// Whether a Wide Scan list has started and not ended (s2c 0x0F6 states 1 and 2).
+    pub(super) widescan_listing: bool,
     /// Party-table records that still wait for a name.
     pub(super) party_names: super::party_names::PartyNames,
+    /// Who collects the treasure of the own party.
+    pub(super) party_loot: super::party_loot::PartyLoot,
+    /// How many times this session asked for the linkshell message level.
+    pub(super) linkshell_level_asks: u16,
+    /// Openings of the support request window reported on this connection.
+    pub(super) support_openings: u16,
+    /// Support reports sent on this connection.
+    pub(super) support_calls: u8,
+    pub(super) gm_answer: super::help_desk::GmAnswerParts,
     /// Chain lines that wait for the viewer to report their effect.
     pub(super) chain_lines: super::chain_lines::ChainLines,
 }
@@ -160,6 +174,20 @@ impl MapConnectionContext {
             return;
         }
         self.flood_zone_messages.push((opcode, body.to_vec()));
+    }
+
+    /// The loaded NPC that stands in the Mog House as its Moogle.
+    pub(super) fn house_moogle_id(&self) -> Option<u32> {
+        self.kind_cache
+            .iter()
+            .filter(|(_, cached)| cached.kind == crate::state::EntityKind::Npc)
+            .map(|(&id, _)| id)
+            .filter(|id| {
+                self.name_cache
+                    .get(id)
+                    .is_some_and(|name| name == crate::local_menu::MOG_MENU_NPC_NAME)
+            })
+            .min()
     }
 }
 
@@ -182,6 +210,8 @@ impl MapConnectionContext {
             pending_event_end: Vec::new(),
             pending_linkshell_requests: Vec::new(),
             pending_actor_requests: Default::default(),
+            actor_sync: Default::default(),
+            unity_requests: Default::default(),
             cutscene: Default::default(),
             self_act_index: None,
             name_cache: Default::default(),
@@ -224,7 +254,14 @@ impl MapConnectionContext {
             emote_files: Default::default(),
             chocobo_race: ChocoboRaceScope(None),
             party_poll: Default::default(),
+            blacklisted: Default::default(),
+            widescan_listing: false,
             party_names: Default::default(),
+            party_loot: Default::default(),
+            linkshell_level_asks: 0,
+            support_openings: 0,
+            support_calls: 0,
+            gm_answer: Default::default(),
             chain_lines: Default::default(),
             event_tx,
         }

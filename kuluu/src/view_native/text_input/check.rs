@@ -1,3 +1,4 @@
+use super::window_cues::{bazaar_cue, check_cue, WindowCues};
 use super::*;
 
 use crate::view_native::DatRootRes;
@@ -46,6 +47,7 @@ struct CheckWindows<'w> {
     check: ResMut<'w, CheckTarget>,
     screen: ResMut<'w, BazaarScreenState>,
     scene_state: ResMut<'w, SceneState>,
+    cues: WindowCues<'w>,
 }
 
 /// The install tables the purchase prompt composes from.
@@ -74,6 +76,9 @@ fn check_bazaar_input_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     for key in keys {
+        let check_before = windows.check.clone();
+        let wares_before = windows.screen.clone();
+        let in_bazaar = matches!(*windows.mode, InputMode::Bazaar);
         let next = match *windows.mode {
             InputMode::Check => handle_check_key(
                 &key,
@@ -98,6 +103,12 @@ fn check_bazaar_input_system(
             ),
             _ => return,
         };
+        let snapshot = &windows.scene_state.snapshot;
+        windows.cues.report(if in_bazaar {
+            bazaar_cue(&key, &bindings, &wares_before, &windows.screen, snapshot)
+        } else {
+            check_cue(&key, &bindings, &check_before, &windows.check, snapshot)
+        });
         claims.claim(&key);
         if let Some(next) = next {
             *windows.mode = next;

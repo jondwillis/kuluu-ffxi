@@ -165,5 +165,19 @@
   "The device DXT3 capability was not read live; the reference uses DXT3 for 0xA1 textures (docs/texture-alpha-upload-observations-20261129.json).",
   "The chunk census walks 16-byte headers and includes non-texture chunks of kind 0x20; flag values outside the texture families are not counted as textures."
  ],
- "related_finding": "Six 0x01 8-bit chunks (ROM/0/29.DAT, 33.DAT, 42.DAT) carry depth byte 0x10, for which the loader takes a 512-byte palette. Their body length fits a 1024-byte palette. Kuluu always reads 1024. Not resolved."
+ "related_finding": "Six 0x01 8-bit chunks (ROM/0/29.DAT, 33.DAT, 42.DAT) carry depth byte 0x10, for which the loader takes a 512-byte palette. See depth_16_chunks.",
+ "depth_16_chunks": {
+  "read_by": "implement-2d89-w322 2026-12-30, installed data only",
+  "chunks": [
+   "ROM/0/29.DAT s_fi: snowfieldido, snowfiels00_jew, snowfielstone1",
+   "ROM/0/33.DAT town: gratest_s00_jew, gratest_sizenn",
+   "ROM/0/42.DAT twr2: twr2bai tower_04"
+  ],
+  "use": "No VTABLE/FTABLE table of the install names ROM/0/29.DAT, 33.DAT or 42.DAT, so no file id loads them and no player sees them. Nothing was built.",
+  "layout": "Each body has 519 zero bytes after 0x39 + 512 + width x height. The first 512 bytes after the header read as 256 16-bit words and the bytes after them as 8-bit indices. So the pixels start after a 512-byte palette, and the longer body is zero padding. This replaces the earlier statement that the length fits a 1024-byte palette.",
+  "kuluu": "Kuluu reads 1024 palette bytes for these chunks, so a decode of them is wrong. Only a tool that opens these files by path reaches it.",
+  "unknowns": [
+   "The channel order of the 16-bit entry was not read from the loader."
+  ]
+ }
 }

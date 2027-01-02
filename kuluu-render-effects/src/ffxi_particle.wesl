@@ -68,7 +68,8 @@ struct ParticleUniform {
 
 // The specular-element layer (particle_sim/specular.rs). params.x = 0 turns it off.
 struct ParticleSpecular {
-    // The texture-matrix rotation, in the reference's camera space (z forward).
+    // The texture-matrix rotation, in the reference's camera space (z forward). A tracked
+    // element's vertices carry their own rotation and colour instead.
     rotation: mat3x3<f32>,
     // The 0x55 colour, byte / 255.
     tint: vec4<f32>,
@@ -140,6 +141,9 @@ struct Vertex {
     @if(VERTEX_UVS_B) @location(3) square: vec2<f32>,
     @location(4) factor: vec4<f32>,
     @location(5) color: vec4<f32>,
+    // Only an element whose highlight follows a life track: its rotation and 0x55 colour.
+    @if(SPECULAR_TRACKS) @location(8) specular_turn: vec4<f32>,
+    @if(SPECULAR_TRACKS) @location(9) specular_tint: vec3<f32>,
 };
 
 struct VertexOutput {
@@ -150,18 +154,32 @@ struct VertexOutput {
     @location(3) factor: vec4<f32>,
     @location(4) env_uv: vec2<f32>,
     @location(5) square: vec2<f32>,
+    @location(6) specular_tint: vec3<f32>,
 };
+
+fn rotation_from_quat(q: vec4<f32>) -> mat3x3<f32> {
+    let twice = 2.0 * q.xyz;
+    let x = q.x * twice;
+    let y = q.y * twice;
+    let w = q.w * twice;
+    let zz = q.z * twice.z;
+    return mat3x3<f32>(
+        vec3<f32>(1.0 - y.y - zz, x.y + w.z, x.z - w.y),
+        vec3<f32>(x.y - w.z, 1.0 - x.x - zz, y.z + w.x),
+        vec3<f32>(x.z + w.y, y.z - w.x, 1.0 - x.x - y.y),
+    );
+}
 
 // The specular layer's texture coordinate. Like fixed-function texture generation, it is made
 // per vertex: the camera-space normal times the texture matrix, then its first two components.
-fn specular_env_uv(normal: vec3<f32>, instance_index: u32) -> vec2<f32> {
+fn specular_env_uv(normal: vec3<f32>, instance_index: u32, turn: mat3x3<f32>) -> vec2<f32> {
     if (dot(normal, normal) == 0.0) {
         return vec2<f32>(0.0);
     }
     let world = mesh_functions::mesh_normal_local_to_world(normal, instance_index);
     let view_from_world = view_bindings::view.view_from_world;
     let camera = normalize((view_from_world * vec4<f32>(world, 0.0)).xyz * VIEW_TO_CAMERA);
-    var t = specular.rotation * camera;
+    var t = turn * camera;
     if (specular.params.y > 0.5) {
         t = (view_from_world * vec4<f32>(t * DAT_TO_BEVY, 0.0)).xyz * VIEW_TO_CAMERA;
     }
@@ -197,10 +215,17 @@ fn vertex(v: Vertex) -> VertexOutput {
     {
         out.square = v.square;
     }
+    var specular_turn = specular.rotation;
+    out.specular_tint = specular.tint.rgb;
+    @if(SPECULAR_TRACKS)
+    {
+        specular_turn = rotation_from_quat(v.specular_turn);
+        out.specular_tint = v.specular_tint;
+    }
     out.env_uv = vec2<f32>(0.0);
     @if(VERTEX_NORMALS)
     {
-        out.env_uv = specular_env_uv(v.normal, v.instance_index);
+        out.env_uv = specular_env_uv(v.normal, v.instance_index, specular_turn);
     }
     return out;
 }
@@ -208,12 +233,18 @@ fn vertex(v: Vertex) -> VertexOutput {
 // The specular class's last stage: MODULATEALPHA_ADDCOLOR(CURRENT, TEXTURE), so the layer adds
 // alpha * env.rgb to the colour and keeps the alpha. Before the draw, the client scales the
 // texture by twice the 0x55 colour into a copy; `tint` reproduces that copy.
-fn specular_add(current: vec4<f32>, env_uv: vec2<f32>, factor: vec4<f32>, stored: bool) -> vec4<f32> {
+fn specular_add(
+    current: vec4<f32>,
+    env_uv: vec2<f32>,
+    colour: vec3<f32>,
+    factor: vec4<f32>,
+    stored: bool,
+) -> vec4<f32> {
     var env = textureSample(specular_texture, specular_sampler, env_uv).rgb;
     if (stored) {
         env = encode_srgb(env);
     }
-    var tint = specular.tint.rgb;
+    var tint = colour;
     if (specular.params.z > 0.5) {
         tint = min(factor.rgb * tint * ELEMENT_COLOUR_SCALE, vec3<f32>(1.0));
     }
@@ -393,7 +424,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     var staged = stage1(stage0(d, texel, in.factor), d, in.factor);
     if (specular.params.x > 0.5) {
-        staged = specular_add(staged, in.env_uv, in.factor, stored_stage);
+        staged = specular_add(staged, in.env_uv, in.specular_tint, in.factor, stored_stage);
     }
     @if(ZONE_PROJECTED)
     {

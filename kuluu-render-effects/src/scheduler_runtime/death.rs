@@ -3,6 +3,7 @@ use super::{
     latch_dead_from_action, run_routine_on, ActiveScheduler, ActiveSchedulers, GlobalEffectDir,
 };
 use bevy::prelude::*;
+use ffxi_actor::actor_state::SECOND_DEATH_ROUTINE;
 use ffxi_dat::scheduler::StageKind;
 use kuluu_render_core::components::WorldEntity;
 use std::collections::{HashMap, HashSet};
@@ -183,6 +184,7 @@ pub(super) fn dispatch_death_transitions(
     q_render: Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     mut q_active: Query<&mut ActiveSchedulers>,
     q_redirected: Query<(), With<kuluu_render_actors::look_resolver::RedirectedModel>>,
+    q_second: Query<(), With<super::body_stage::SecondDeathRoutine>>,
     mut cache: ResMut<super::ActionDatCache>,
     mut held: ResMut<kuluu_render_actors::defeat_latch::DeathHolds>,
     global: Option<Res<GlobalEffectDir>>,
@@ -304,6 +306,7 @@ pub(super) fn dispatch_death_transitions(
         if life.observe(dead, defeated.contains(&world.id)) {
             if let Ok(mut active) = q_active.get_mut(entity) {
                 active.remove_routine_named(b"dead");
+                active.remove_routine_named(&SECOND_DEATH_ROUTINE);
             }
         }
         if !life.pending || actor_render_routines(entity, &q_children, &q_render).is_none() {
@@ -321,7 +324,11 @@ pub(super) fn dispatch_death_transitions(
         }
         run_routine_on(
             entity,
-            b"dead",
+            if q_second.contains(entity) {
+                &SECOND_DEATH_ROUTINE
+            } else {
+                b"dead"
+            },
             None,
             &q_children,
             &q_render,

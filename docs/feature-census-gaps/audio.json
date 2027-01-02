@@ -729,9 +729,9 @@
    "family": "audio",
    "scenario": "Zone-in music override to track 70 and the zone 724 track selector",
    "feature_id": "audio.zone-in-music-override-to-track-70-and-t-cefbd6",
-   "basis": "Static reading only; neither client observed.",
-   "reachability": "Zone-in cases of the research doc, if reachable; compare requested track ids.",
-   "owner_bead": "kuluu-next-zm81.27.3",
+   "basis": "Feretory 126 is matched. Track 70 is unobserved on the reference (stage 45: /attack did not engage). The 724 selector has no check: LSB never sends Mog House model 724, so it stays a static reading.",
+   "reachability": "build/implement-2d89/checks/g575_monstrosity_music.py (snd-up.sh audio launch, own server with a synmob).",
+   "owner_bead": "kuluu-next-dwfc.33.3",
    "priority": 3,
    "confidence": "exists",
    "state": "charted 2026-12-27",
@@ -772,9 +772,9 @@
    "family": "audio",
    "scenario": "Orchestrion and Spinet playback of a track the install lacks: what plays and what is logged",
    "feature_id": "audio.orchestrion-and-spinet-playback-of-a-tra-e9356d",
-   "basis": "Case 4 of the commit and visitor trial was not run.",
-   "reachability": "Isolated install copy without music112.bgw outside Git, both clients --game on it; place Orchestrion and Spinet and commit Selbina.",
-   "owner_bead": "kuluu-next-zm81.57",
+   "basis": "Not run. The Orchestrion sends only the choice, so s2c 0x05F decides what plays.",
+   "reachability": "build/implement-2d89/checks/g576_missing_track.py (snd-up.sh audio launch): !setmusic sends the s2c 0x05F of the Orchestrion with track 999, which no install holds.",
+   "owner_bead": "kuluu-next-dwfc.33.3",
    "priority": 4,
    "confidence": "exists",
    "state": "charted 2026-12-27",
@@ -947,7 +947,7 @@
    "priority": "3",
    "owner_bead": "kuluu-next-dwfc.8.13",
    "confidence": "exists",
-   "basis": "Static: the reference recomputes distance volume of every sound element each update; Kuluu follows it only for loops and tracked singletons (implement-2d89-w144).",
+   "basis": "Static: the reference recomputes distance volume of every sound element each update; Kuluu follows it only for loops and tracked singletons (implement-2d89-w144). Check build/implement-2d89/checks/g210_dwfc.8.13.py (sound launch).",
    "reachability": "Zone 100, clear weather, Vana 12:00: walk away from a f_ro/effe/aose emitter while its call plays.",
    "evidence": "docs/environment-audit-static-answers-implement-2d89-w144-20261228.json"
   },
@@ -983,50 +983,156 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.61",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Zones 1 to 4 for 0x6B (water beside the boat); walk the bank in any of the 123 zones. Zone 159 (Temple of Uggalepih) pt17/g001 for 0x92 and 0x9E.",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Rail: zone 4 (Bibiki Bay) f_pa/effe/se gake, walk along the bank. 0x9E: zone 159 (Temple of Uggalepih) d_ug/effe/d_ug g001 and hi01.",
+   "chart": "docs/charts/effects-sound-rail-and-height.md#rail-position-height-rule-and-audible-floor-of-a-sound",
    "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "Rail interpolation between points"
-   ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-sound-rail-and-height.md; artifacts/implement-2d89-w287/scan.json"
   },
   {
    "family": "audio",
-   "scenario": "Cutscene routine stops a playing effect sound (routine stage 0xB0)",
+   "scenario": "Cutscene routine ends a camera route by name (routine stage 0xB0)",
    "feature_id": "audio.cutscene-routine-stops-a-playing-effect-c7ef3e",
    "state": "charted 2026-12-30",
    "priority": 2,
    "owner_bead": "kuluu-next-dwfc.4.65",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Any event of file 30998 or 56978 (!cs in its zone). The Bead worker picks one with event_dat_opcode_scan.py.",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "!cs 67 in zone 257 (file 70958 s009, s011, s012, s016). Other events: artifacts/implement-2d89-w287/events.txt.",
+   "chart": "docs/charts/effects-routine-camera-end-and-scene-sounds.md#stage-0xb0-end-a-camera-route-by-its-name",
    "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "Fade at the stop",
-    "Which zone events load the 114 files"
-   ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
   },
   {
    "family": "audio",
-   "scenario": "Cutscene routine starts and fades out stream music (routine stages 0x8A and 0x8B)",
+   "scenario": "Cutscene routine starts and stops a sound held in a slot (routine stages 0x8A and 0x8B)",
    "feature_id": "audio.cutscene-routine-starts-and-fades-out-st-4a62ce",
    "state": "charted 2026-12-30",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.4.66",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
-   "reachability": "Event scene file 30856 (s005 to s010) or 30734 (6040).",
-   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "!cs 174 in zone 26 (file 30865, the loop 2271 twice). !cs 3 in zone 10 (file 30856, one-shots).",
+   "chart": "docs/charts/effects-routine-camera-end-and-scene-sounds.md#stages-0x8a-and-0x8b-a-sound-in-a-numbered-slot",
    "chart_game": "30261102_0",
    "chart_unknowns": [
-    "Fade time words",
-    "State of the slot when the event is skipped"
+    "Stage 0xA6 volume ramp of the current scene sound"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
+  },
+  {
+   "family": "audio",
+   "scenario": "Menu confirm that keeps the level plays sound 2, and a confirm on a dim row plays sound 4",
+   "feature_id": "audio.menu-confirm-that-keeps-the-level-plays-727992",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.18",
+   "basis": "Static read of the reference callers (30261102_0). No client ran.",
+   "reachability": "Any two clients with a sound log: confirm a Config value row, then a dim row outside the main menu.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#generic-window-rule",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which dim rows the reference refuses with its own sound"
+   ],
+   "chart_kuluu": "same",
+   "evidence": "docs/charts/audio-system-sound-triggers.md"
+  },
+  {
+   "family": "audio",
+   "scenario": "Active-window key plays sound 13 when the focus goes to another pane",
+   "feature_id": "audio.active-window-key-plays-sound-13-when-th-1ee88e",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.19",
+   "basis": "Static read of the reference callers (30261102_0). No client ran.",
+   "reachability": "Item list with its Options box, and the active-window key in the field, with a sound log in both clients.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#rule",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Which windows have a second pane that the key can reach"
+   ],
+   "chart_kuluu": "same",
+   "evidence": "docs/charts/audio-system-sound-triggers.md"
+  },
+  {
+   "family": "audio",
+   "scenario": "Refused chat command plays 2, refused point row plays 4, cancel in an event with no message window plays 3, and the Layout view plays 1, 2 and 3",
+   "feature_id": "audio.refused-chat-line-plays-4-cancel-in-an-e-c84c7e",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.20",
+   "basis": "Static read of the reference callers (30261102_0). No client ran.",
+   "reachability": "A sound log in both clients: an unknown slash command, a cutscene between two messages, and Layout in the own Mog House.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#rule",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What condition makes the typed commands 0x1007e630 and 0x1007e7a0 play 4"
+   ],
+   "chart_kuluu": "same",
+   "evidence": "docs/charts/audio-system-sound-triggers.md"
+  },
+  {
+   "family": "audio",
+   "scenario": "Error sound of /layout and /remodel while the Mog House is open, and of the second Commands page storage row",
+   "feature_id": "audio.error-sound-of-layout-and-remodel-while-b590b9",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.33",
+   "basis": "Static read. The two commands add 4 and the command error while the player's house is open to visitors. The storage row plays 4 and then 2 in another character's house. Built, uncompiled and untried. The storage row with a late house record is not built.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#refusals",
+   "chart_game": "30261102_0",
+   "reachability": "Own Mog House with Open Mog, and a second account as visitor. Sound log and chat."
+  },
+  {
+   "family": "audio",
+   "scenario": "Second sound of a refused Equipment grid confirm, and sounds of the grids that report no row",
+   "feature_id": "audio.second-sound-of-a-refused-equipment-grid-c62269",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.30",
+   "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Windows without the shared rows). Kuluu now follows it for the Equipment grid and lists, dim Items rows, storage, blue magic, monster instincts and macro windows, uncompiled and untried. The own bazaar price control follows the generic rule. The mannequin and synthesis grids are in the same chart; the event filter box has its own gap (kuluu-next-dwfc.6.37). Only a locked slot or an unfit held item plays 2 then 4. Check build/implement-2d89/checks/g456 to g459, g485, g511 and g523.",
+   "chart": "docs/charts/audio-system-sound-triggers.md#windows-without-the-shared-rows",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "audio",
+   "scenario": "Synthesis window: sounds of the grid, the material list, the count control and a refused OK",
+   "feature_id": "audio.synthesis-window-sounds-of-the-grid-and-eaaa22",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "chart": "docs/charts/audio-system-sound-triggers.md#synthesis-window",
+   "chart_game": "30261102_0",
+   "basis": "Static read of 0x101E2B00, 0x101E1EB0 and 0x101E4090. Built in Kuluu, uncompiled. No trial.",
+   "reachability": "Synthesis with a crystal and no material, then OK. Sound log.",
+   "chart_kuluu": "missing"
+  },
+  {
+   "family": "audio",
+   "scenario": "Filter box of an event list: move, confirm and cancel sounds",
+   "feature_id": "audio.filter-box-of-an-event-list-and-the-synt-38aea3",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.37",
+   "basis": "Static read of game 30261102_0: the box handler (0x101E5FB0) plays nothing and the generic window rule sounds: move 1, Enter 2, Cancel 3; the window key back is silent. The four rows wrap and the cursor stays where it was left. Kuluu was silent, clamped the rows and reset the cursor; fixed, uncompiled. Check build/implement-2d89/checks/g613_list_filter_cues.py.",
+   "reachability": "The linkshell concierge list. Sound log.",
+   "chart": "docs/charts/ui-menus-window-key-panes.md#filter-box-of-an-event-list",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "audio",
+   "scenario": "Synthesis OK while a request still waits prints Errors 100 and plays 2 and 4",
+   "feature_id": "audio.synthesis-ok-while-a-request-still-waits-d3d10b",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.38",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#synthesis-window",
+   "chart_kuluu": "missing",
+   "basis": "Static read (0x101E1D40, 0x100E4120). Built under kuluu-next-dwfc.6.38, uncompiled. No trial.",
+   "reachability": "A second OK before the server answers the first request. The delay after the last request was not timed."
   },
   {
    "family": "audio",

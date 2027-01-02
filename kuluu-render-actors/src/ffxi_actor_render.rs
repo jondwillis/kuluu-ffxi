@@ -1,13 +1,17 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 mod area_light;
+pub mod body_anchor;
 mod model_ready;
 mod npc;
 mod prop;
 use model_ready::is_fixture_look;
 pub use model_ready::{ModelReadyKept, ModelReadyMarks, ModelReadyStep};
 use npc::load_mount_file;
-pub use npc::{load_initialized_npc, load_npc, load_npc_init_look, load_npc_model_redirect};
+pub use npc::{
+    load_initialized_npc, load_npc, load_npc_init_look, load_npc_kept_values,
+    load_npc_model_redirect,
+};
 pub use prop::{
     colour_prop_actors, publish_prop_arrivals, spawn_prop_actors, tick_prop_actors, PropActor,
     PropActorArrives, PropActorColour, PropActorLoad,
@@ -59,7 +63,8 @@ use kuluu_render_gfx::outline_pass::blur_effect_on;
 use crate::combat_stance;
 pub use crate::combat_stance::{infers_walk_gait, WALK_RUN_BOUNDARY};
 use crate::dat_vos2::skeleton_file_id_for_race;
-use crate::knockback_shove::KnockbackShove;
+use crate::hidden_parts::HiddenParts;
+use crate::knockback_shove::{self, KnockbackShove};
 use crate::scene::BakedActor;
 use crate::skeleton_authority::{Composition, Correction, Look, LookSplit, SkeletonAuthority};
 use kuluu_render_core::dat_root::main_dll_for_root;
@@ -88,8 +93,9 @@ pub enum ActorSubject {
         body: Option<u32>,
         main_weapon: Option<u32>,
         sub_weapon: Option<u32>,
-        /// The look's sub slot word, when the PC came from one: retail decides dual wield from the sub slot's model
-        /// ([`load_pc_with_sub_model`]).
+        /// The look's sub slot word, when the PC came from one. Identified binary: retail-2026-11 decides dual wield
+        /// from the sub slot's model (`f_100d2f60`, docs/reference-citation-actors-render-contracts.json; see
+        /// [`load_pc_with_sub_model`]).
         sub_model: Option<u16>,
         /// The look's ranged slot word. A held rod's model id picks the character fishing file.
         ranged_model: Option<u16>,
@@ -122,9 +128,9 @@ pub enum ActorSubject {
     },
 
     /// A ridden mount whose model is a PC race config rather than an NPC model.
-    /// Only the chocobo is built this way in retail — one race per coat colour,
+    /// Only the chocobo is built this way — one race per coat colour,
     /// with the body parts coming from the equipment table like a PC's gear.
-    /// research/xim poc/Model.kt, RaceGenderConfig.
+    /// Unverified lead: a community implementation builds it this way.
     ///
     /// `models` are the model ids of part slots 1 to 5, in slot order: head, body,
     /// tail, legs and feet. A chocobo look carries them in its head to feet words
@@ -234,11 +240,13 @@ pub fn tick_look_change_gap(
 pub const FRAME_RATE: f32 = kuluu_render_core::frame_clock::ROUTINE_FPS
     / kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR;
 
-/// The blend retail's motion queue runs when a locomotion request retakes a slot (`FFXiMain.dll
-/// retail-2026-09` RVA 0xC85F8..0xC8613, K6, see [`research/cow_ffxi_disassembly/Disassembly_Docs/locomotion_motion_camera_k_pass.md`]).
+/// The blend the client's motion queue runs when a locomotion request retakes a slot. Identified binary:
+/// `FFXiMain.dll retail-2026-09` RVA 0xC85F8..0xC8613 stores 16.0. docs/reference-citation-actors-render-contracts.json
+/// reads that 16.0 as raw half-frames, so the name's use of it as whole frames is mislabelled.
 pub const RETAIL_LOCOMOTION_XFADE_IN: f32 = 16.0;
 
-/// The blend clock every locomotion handover runs on. Playtest pace choice: half retail.
+/// The blend clock every locomotion handover runs on, in whole skeleton frames. It equals the identified
+/// binary's 16.0 read as half-frames (docs/reference-citation-actors-render-contracts.json).
 /// Downstream consumers (carry-over-blend, hold ramps, matched idle entry) all read this one
 /// constant, so the settle stays internally consistent at either length.
 pub const LOCOMOTION_XFADE_IN: f32 = RETAIL_LOCOMOTION_XFADE_IN / 2.0;
@@ -595,6 +603,9 @@ pub struct LoadedActor {
     /// An NPC model's swing routine names in DAT order ([`crate::melee_swing::SwingModel`]). Empty for
     /// every other actor, which draws in digit order.
     swing_order: Arc<[DatId]>,
+
+    /// [`FfxiRenderActor::mount_dismount`].
+    mount_dismount: Option<Arc<Scheduler>>,
 }
 
 /// What an s2c 0x038 scheduler key searches on one actor. The reference reads the actor's motion-file part
@@ -835,8 +846,7 @@ fn prepare_actor_parts(
     facing_dir: f32,
     scale: f32,
 ) -> PreparedParts {
-    let occlusion: std::collections::HashSet<u8> =
-        loaded.skel_meshes.iter().map(|m| m.occlude_type).collect();
+    let hidden = HiddenParts::of(&loaded.skel_meshes);
     let joint_count = loaded.skeleton.joints.len();
     let evev_texture = loaded.textures.iter().position(|t| t.is_evev);
 
@@ -855,7 +865,7 @@ fn prepare_actor_parts(
     let mut skel_built = Vec::new();
     for (mesh_index, skel_mesh) in loaded.skel_meshes.iter().enumerate() {
         for buffer in &skel_mesh.meshes {
-            if buffer.vertices.is_empty() || is_occluded(buffer, &occlusion) {
+            if buffer.vertices.is_empty() || buffer.has_vertex_color || hidden.hides(buffer) {
                 continue;
             }
             let reflection = block_reflection(&buffer.render_properties, evev_texture.is_some());
@@ -867,7 +877,6 @@ fn prepare_actor_parts(
                 ),
                 texture_alpha_test: !reflection.covers_alpha(),
                 reflection,
-                ambient_from_material: !buffer.has_vertex_color,
                 light_multiplier: buffer.render_properties.ambient_multiplier,
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
                 model_slot: loaded.weapon_mesh_slots.slot_of(mesh_index).or_else(|| {
@@ -1303,9 +1312,9 @@ fn first_skeleton(bytes: &[u8]) -> Option<Skeleton> {
 pub use kuluu_render_core::dat_root::{resolve_actor_root, ActorDatRoot};
 
 /// Ridden-chocobo race configs, one per coat colour, paired with the equipment
-/// table row its body parts come from. Retail's race index and equipment row
-/// diverge for every non-playable config, so the pairing is data, not arithmetic
-/// (research/xim poc/Model.kt, RaceGenderConfig).
+/// table row its body parts come from. The race index and equipment row diverge for every non-playable
+/// config, so the pairing is data, not arithmetic. Unverified lead: the pairs come from a community
+/// implementation, and only one rider race has been paired (docs/reference-citation-actors-render-contracts.json).
 const CHOCOBO_RACE_TABLE: [(u8, u8); 5] = [(32, 12), (33, 13), (34, 14), (35, 15), (36, 16)];
 
 /// The body slots a chocobo is assembled from. It has no face row and carries no
@@ -1465,6 +1474,7 @@ pub fn load_mount_race(root: &DatRoot, race: u8, models: [u16; 5]) -> Result<Loa
         weapon_effects: Default::default(),
         ranged_info: None,
         swing_order: Default::default(),
+        mount_dismount: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -1530,6 +1540,40 @@ fn action_anim_dirs(
         .chain(companion)
         .map(ResourceDir::from_bytes)
         .collect()
+}
+
+/// Puts the seat poses (`chi?` for a chocobo, `{n}un?` for the other mounts), their run and walk
+/// variants and the dismount routines first in `anim_dirs`. They ship in files off the race's
+/// action-animation base. Reference observation: a mounted PC takes its seat clips from these files
+/// (docs/mount-dismount-live-observations.json). Unverified: that the set holds them only while the actor rides.
+/// Returns the rider's `coff` for a mount other than a chocobo.
+///
+/// The chocobo file goes first, so its `coff` is the one a rider resolves by name. The model is
+/// not keyed on the mount, so every rider carries both files.
+fn push_mount_clips(
+    root: &DatRoot,
+    dll: Option<&ffxi_dat::main_dll::MainDll>,
+    race: u8,
+    body_waist: u8,
+    anim_dirs: &mut Vec<ResourceDir>,
+) -> Option<Arc<Scheduler>> {
+    use ffxi_dat::main_dll::{ACTION_ANIM_CHOCOBO_OFFSET, ACTION_ANIM_MOUNT_OFFSET};
+    let seats = action_anim_dirs(root, dll, race, ACTION_ANIM_MOUNT_OFFSET, body_waist);
+    if seats.is_empty() {
+        warn!("load_pc race={race}: no mount-pose DAT — rider will not sit");
+    }
+    let dismount = seats
+        .iter()
+        .flat_map(ResourceDir::collect_schedulers)
+        .find(|routine| routine.name == crate::mount_departure::DEPARTURE_ROUTINE)
+        .map(Arc::new);
+    anim_dirs.splice(0..0, seats);
+    let chocobo = action_anim_dirs(root, dll, race, ACTION_ANIM_CHOCOBO_OFFSET, body_waist);
+    if chocobo.is_empty() {
+        warn!("load_pc race={race}: no chocobo DAT — rider will not dismount");
+    }
+    anim_dirs.splice(0..0, chocobo);
+    dismount
 }
 
 /// Fishing is not a load-time property the way mounting is: any PC in view can start a cast at
@@ -1655,7 +1699,7 @@ pub fn load_pc(
 /// retail-2026-09` RVA 0xD3CFC..0xD3D2B, a model out of the slot's range reading as model 0 at RVA 0xD3C81..0xD3CAB),
 /// by the build-scoped ranges the left-swing reaction already reads ([`ffxi_dat::client_profile::OffhandModelRule`]).
 /// Without the sub slot's model, or on an install with no measured rule, the sub weapon's own animation byte stands in
-/// (research/xim poc/Model.kt PcModel.isDualWield).
+/// (unverified lead: a community implementation does the same).
 fn pc_dual_wields(
     root: &DatRoot,
     dll: Option<&ffxi_dat::main_dll::MainDll>,
@@ -1860,20 +1904,16 @@ pub fn load_pc_with_sub_model(
         race_cib = dir.merged_cib();
     }
 
-    // Retail loads three motion DATs around the race base, not one. Upper body is
-    // `base + is_shield + 1` (SkeletalMeshActor.cpp
-    // SkeletalMeshActor::GetUpperBodyDatIndex) — a shield swaps in a variant with
-    // its own joint count. Waist/skirt is `base + max(waist_type, 1) + 2`
-    // (SkeletalMeshActor::GetWaistDatIndex, reached from
-    // SkeletalMeshActor::ReadStdMotionRes), which drives the hip-hung cloth
-    // joints; without it they hold bind pose through every idle, walk, run,
-    // strafe and death.
+    // Three motion DATs load around the race base, not one. Identified binary (game 30261102_0,
+    // docs/charts/combat-hip-cloth.md): the idle body file is base + 1 + byte 5 of the sub `info`, and
+    // the idle hip cloth file is base + 3 (waist type 1) or base + 4 (waist type 2). Upper body here is
+    // `base + is_shield + 1` — a shield swaps in a variant with its own joint count. Waist/skirt is
+    // `base + max(waist_type, 1) + 2`, which drives the hip-hung cloth joints; without it they hold bind
+    // pose through every idle, walk, run, strafe and death.
     //
     // Both selectors come from equipment CIBs and neither is a fixed offset: the
-    // sub slot supplies is_shield and the body slot waist_type
-    // (SkeletalMeshActor.cpp SkeletalMeshActor::SetEquipModel collects them per
-    // slot). Loading a fixed `+3` instead would give every robed mage trouser
-    // motion, and because `dedup_clips` is first-writer-wins, loading both
+    // sub slot supplies is_shield and the body slot waist_type. Loading a fixed `+3` instead would give
+    // every robed mage trouser motion, and because `dedup_clips` is first-writer-wins, loading both
     // candidates would silently keep whichever came first rather than the
     // authored one.
     let cib_byte = |file_id: Option<u32>, pick: fn(&ffxi_dat::cib::Cib) -> u8| {
@@ -1904,36 +1944,9 @@ pub fn load_pc_with_sub_model(
         }
     }
 
-    // The seat poses (`chi?` for a chocobo, `{n}un?` for the other mounts) plus
-    // their own run/walk variants ship in one DAT off the race's action-animation
-    // base, and only while riding does retail put it in the animation set.
-    if mounted {
-        let seats = action_anim_dirs(
-            root,
-            dll.as_deref(),
-            race,
-            ffxi_dat::main_dll::ACTION_ANIM_MOUNT_OFFSET,
-            body_waist,
-        );
-        if seats.is_empty() {
-            warn!("load_pc race={race}: no mount-pose DAT — rider will not sit");
-        }
-        anim_dirs.splice(0..0, seats);
-        // The chocobo DAT goes first so that its `coff` is the one a rider resolves: the
-        // mount-pose DAT carries a shorter `coff` without the dismount clips. The model is not
-        // keyed on the mount, so every rider carries both.
-        let chocobo = action_anim_dirs(
-            root,
-            dll.as_deref(),
-            race,
-            ffxi_dat::main_dll::ACTION_ANIM_CHOCOBO_OFFSET,
-            body_waist,
-        );
-        if chocobo.is_empty() {
-            warn!("load_pc race={race}: no chocobo DAT — rider will not dismount");
-        }
-        anim_dirs.splice(0..0, chocobo);
-    }
+    let mount_dismount = mounted
+        .then(|| push_mount_clips(root, dll.as_deref(), race, body_waist, &mut anim_dirs))
+        .flatten();
 
     push_chair_clips(root, dll.as_deref(), race, body_waist, &mut anim_dirs);
 
@@ -1996,7 +2009,8 @@ pub fn load_pc_with_sub_model(
             idle,
         }
     };
-    // What retail loads for the weapons in hand, then the race-wide block kuluu keeps behind them.
+    // Identified binary: the files for the weapons in hand (`0x100D16C0`, `0x100D1970`,
+    // docs/charts/combat-hip-cloth.md), then the race-wide block kuluu keeps behind them.
     let mut battle_dirs = Vec::new();
     let mut weapon_dir_count = 0;
     let mut waist_battle_clips = Vec::new();
@@ -2107,6 +2121,7 @@ pub fn load_pc_with_sub_model(
             weapon_mesh_slots
         },
         swing_order: swing_dat_order(&battle_dirs),
+        mount_dismount,
         server_search: ServerSearch::new(
             &ResourceDir::from_bytes(skel_bytes),
             &motion_dirs.iter().collect::<Vec<_>>(),
@@ -2185,27 +2200,6 @@ pub fn load_pc_with_motion_family(
     Ok(loaded)
 }
 
-fn is_occluded(buffer: &MeshBuffer, occlusion: &std::collections::HashSet<u8>) -> bool {
-    let has = |v: u8| occlusion.contains(&v);
-    match buffer.render_properties.display_type_flag {
-        0 => false,
-
-        1 => has(0x02) || has(0x03) || has(0x04) || has(0x05) || has(0x06),
-
-        2 | 3 => has(0x04) || has(0x05) || has(0x06),
-
-        4 => has(0x05),
-
-        5 => has(0x12),
-
-        6 => has(0x32),
-
-        7 => has(0x22),
-
-        _ => false,
-    }
-}
-
 struct BuiltGroup {
     mesh: Mesh,
     texture_name: String,
@@ -2213,9 +2207,6 @@ struct BuiltGroup {
     tint: Vec4,
     texture_alpha_test: bool,
     reflection: BlockReflection,
-    // Skeletal ops without a vertex colour light their ambient term at the material's 1.0.
-    // See `FfxiInstance::ambient_from_material`.
-    ambient_from_material: bool,
     light_multiplier: f32,
 
     joint_aabbs: Arc<[JointLocalAabb]>,
@@ -2468,6 +2459,7 @@ pub struct FfxiRenderActor {
     routines: Arc<HashMap<DatId, Scheduler>>,
     server_search: ServerSearch,
     swing_order: Arc<[DatId]>,
+    mount_dismount: Option<Arc<Scheduler>>,
     action_assets: Arc<kuluu_render_gfx::action_assets::ActionAssets>,
     rejected_clips: Vec<DatId>,
     rejected_routines: Vec<ffxi_dat::resource_dir::RejectedRoutine>,
@@ -2630,8 +2622,6 @@ pub struct FfxiRenderActor {
     battle_routine_due: Option<([u8; 4], bool)>,
 
     knockback: Option<KnockbackPlayback>,
-    /// The motion of the running knockback, which outlasts or ends before its clips.
-    shove: Option<KnockbackShove>,
 
     action: Option<ActionPlayback>,
     /// The locomotion pick last seen that the model can play. A turn routine's clip ends when
@@ -2658,8 +2648,8 @@ pub struct FfxiRenderActor {
     /// ([`actor_state::SideStepFlipLatch`]).
     side_step_latch: actor_state::SideStepFlipLatch,
 
-    /// The entity's wire animation byte this frame — the byte retail reads for both of its look-at
-    /// gates and for the bend's record count (crate::look_at_gates).
+    /// The entity's wire animation byte this frame. Identified binary: `FFXiMain.dll retail-2026-09` reads it
+    /// for both look-at gates and for the bend's record count (crate::look_at_gates).
     wire_animation: u8,
 
     /// The countdown to this actor's next blink ([`eye_blink`]).
@@ -3297,6 +3287,12 @@ impl FfxiRenderActor {
         &self.routines
     }
 
+    /// The `coff` of a rider for a mount other than a chocobo. [`Self::routines`] holds the one
+    /// for a chocobo.
+    pub fn mount_dismount(&self) -> Option<&Scheduler> {
+        self.mount_dismount.as_deref()
+    }
+
     pub fn swing_model(&self) -> crate::melee_swing::SwingModel<'_> {
         crate::melee_swing::SwingModel {
             routines: Some(&self.routines),
@@ -3377,96 +3373,86 @@ impl FfxiRenderActor {
         )
     }
 
-    /// Starts a knockback on this actor: `shove` moves it, and the knock-down
-    /// clip plays for `animation_frames` (research/xim
-    /// EffectRoutineInterpolatedEffects.kt KnockBackInstance init). It
-    /// deliberately consults neither the pose-idle nor the scheduler lock a
-    /// flinch checks: a knockback lands over a swing, a cast pose or the draw. `rear` picks
-    /// the `bb0?`/`bb1?` clips of a source behind the actor
+    /// Starts a knockback on this actor: `shove` moves it, and the knock-down clip holds until the
+    /// timer of the shove runs out ([`Self::advance_knockback`]). The status decides whether the
+    /// actor moves and whether the clips play. It deliberately consults neither the pose-idle nor
+    /// the scheduler lock a flinch checks: a knockback lands over a swing, a cast pose or the
+    /// draw. `rear` picks the `bb0?`/`bb1?` clips of a source behind the actor
     /// (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
-    pub fn begin_knockback(&mut self, shove: KnockbackShove, animation_frames: f32, rear: bool) {
-        let kb = KnockbackPlayback {
+    pub fn begin_knockback(&mut self, shove: KnockbackShove, rear: bool) {
+        if !knockback_shove::status_moves(self.wire_animation) {
+            return;
+        }
+        self.knockback = Some(KnockbackPlayback {
+            shove,
             rear,
-            animation_frames: animation_frames.max(0.0),
-            run_time: 0.0,
             stand_up_started: false,
-        };
-        self.shove = Some(shove);
-        self.knockback = Some(kb);
+        });
+        self.play_knockback_clip(if rear {
+            KNOCKBACK_BACK_DOWN
+        } else {
+            KNOCKBACK_DOWN
+        });
+    }
+
+    fn play_knockback_clip(&mut self, clip: KnockbackClip) {
+        if !knockback_shove::status_plays_clips(self.wire_animation) {
+            // No stand-up will replace a held knock-down, and a death waits for it.
+            if self
+                .action
+                .is_some_and(|a| a.clip_id.starts_with("bf0") || a.clip_id.starts_with("bb0"))
+            {
+                self.action = None;
+                self.action_clips.clear();
+            }
+            return;
+        }
         self.begin_natural_motion(
-            DatId::from_str(if rear {
-                KNOCKBACK_BACK_DOWN_CLIP
-            } else {
-                KNOCKBACK_DOWN_CLIP
-            }),
+            DatId::from_str(clip.name),
             CompletionMotion {
                 local_clips: &[],
-                duration_frames: kb.total_frames(),
-                max_loops: 1,
-                transition_in: KNOCKBACK_DOWN_TRANSITION_IN,
-                transition_out: KNOCKBACK_DOWN_TRANSITION_OUT,
+                duration_frames: 0.0,
+                max_loops: clip.max_loops,
+                transition_in: KNOCKBACK_BLEND_IN,
+                transition_out: clip.blend_out,
 
                 clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
             },
         );
+        self.hold_unlimited(clip.max_loops == 0, false);
     }
 
     /// Advances the knockback by `elapsed_frames` routine frames and returns this
-    /// step's shove in FFXI wire space; starts the stand-up clip once the
-    /// knock-down has run. `position` is the actor's live wire position. `None`
-    /// when neither the clips nor the shove are running.
+    /// step's shove in FFXI wire space. The stand-up clip starts in the step in which the timer of
+    /// the shove runs out, while the actor still slides
+    /// (docs/charts/effects-stages-and-commands-ignored.md, "Length of a knock-down").
+    /// `position` is the actor's live wire position. `None` when no shove runs.
     pub fn advance_knockback(
         &mut self,
         position: Option<Vec3>,
         elapsed_frames: f32,
     ) -> Option<Vec3> {
-        if !self.knockback_active() {
-            return None;
+        let mut kb = self.knockback?;
+        let moved = kb.shove.step(position, elapsed_frames);
+        let ended = !kb.shove.active();
+        if !kb.stand_up_started && (kb.shove.timer_ran_out() || ended) {
+            kb.stand_up_started = true;
+            self.play_knockback_clip(if kb.rear {
+                KNOCKBACK_BACK_STAND_UP
+            } else {
+                KNOCKBACK_STAND_UP
+            });
         }
-        let mut moved = Vec3::ZERO;
-        if let Some(shove) = self.shove.as_mut() {
-            moved = shove.step(position, elapsed_frames);
-            if !shove.active() {
-                self.shove = None;
-            }
-        }
-        if let Some(mut kb) = self.knockback {
-            kb.run_time += elapsed_frames;
-            if !kb.stand_up_started && kb.run_time > kb.animation_frames {
-                kb.stand_up_started = true;
-                self.begin_natural_motion(
-                    DatId::from_str(if kb.rear {
-                        KNOCKBACK_BACK_STAND_UP_CLIP
-                    } else {
-                        KNOCKBACK_STAND_UP_CLIP
-                    }),
-                    CompletionMotion {
-                        local_clips: &[],
-                        duration_frames: KNOCKBACK_STAND_UP_FRAMES,
-                        max_loops: 1,
-                        transition_in: KNOCKBACK_DOWN_TRANSITION_OUT,
-                        transition_out: KNOCKBACK_DOWN_TRANSITION_IN,
-
-                        clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
-                    },
-                );
-            }
-            self.knockback = (kb.run_time < kb.total_frames()).then_some(kb);
-        }
+        self.knockback = (!ended).then_some(kb);
         Some(moved)
-    }
-
-    /// A knockback's clips or shove are still running.
-    pub fn knockback_active(&self) -> bool {
-        self.knockback.is_some() || self.shove.is_some()
     }
 
     /// The shove is still moving, which is what locks movement: the reference
     /// raises its lock counter at shove start and lowers it at shove end
     /// (docs/knockback-event-door-trigger-map-static-research-20261202.md,
     /// dwfc.7.7).
-    pub fn knockback_shoving(&self) -> bool {
-        self.shove.is_some()
+    pub fn knockback_active(&self) -> bool {
+        self.knockback.is_some()
     }
 
     /// Cross-crate test seam: kuluu's movement-gate tests cannot reach the
@@ -3979,12 +3965,10 @@ impl FfxiRenderActor {
                 ffxi_actor::animation::clip_range_bounds(primary, motion.clip_range)
             })
             .map(|(start, end)| end - start);
-        // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance - maxLoops
-        // passes through to the coordinator verbatim: 0 loops until the effect ends, N ≥ 1 plays
-        // N times and pins the end frame (SkeletonAnimator.kt applyLoopBounds). Retail holds the
-        // pose for the whole authored loop count - the cast's mw2? hold, released when the
-        // sequence ends - so the countdown must cover every loop or the cleared action leaves
-        // the pinned end frame behind.
+        // Identified binary (game 30261102_0, docs/charts/world-render-motion-stage.md): a stage pass count of 0
+        // repeats the clip until another motion replaces it; N plays N passes, then a body-layer clip holds
+        // its last frame. The countdown therefore covers every loop, or the cleared action leaves
+        // the pinned end frame behind (the cast's mw2? hold, released when the sequence ends).
         let num_loops = (motion.max_loops != 0).then_some(motion.max_loops as u32);
         let loops = num_loops.unwrap_or(1) as f32;
         // The stage duration is on the routine clock; the pose pass runs on the skeleton clock.
@@ -4213,7 +4197,8 @@ fn engage_timeline(
             routine_frame as f32 / kuluu_render_core::frame_clock::SKELETON_FRAME_DIVISOR
         };
         for t in &sched.stages {
-            // A random block's members are alternatives retail picks one of per run, not stages that all fire.
+            // A random block's members are alternatives, one picked per run, not stages that all fire (identified
+            // binary: handler 0x1005D7D9, docs/reference-citation-formats-scheduler-contracts.json).
             if t.stage.random_group.is_some() {
                 continue;
             }
@@ -4459,35 +4444,47 @@ impl TurnIntoDraw {
     }
 }
 
-// research/xim EffectRoutineInterpolatedEffects.kt KnockBackInstance: the knock-down clip
-// plays for the stage's animationDuration and the stand-up for standUpTime = 8 frames after
-// it. Frames are routine frames (scheduler_runtime::ROUTINE_FPS). The motion is
-// `crate::knockback_shove`, which does not read these.
-const KNOCKBACK_DOWN_CLIP: &str = "bf0?";
-const KNOCKBACK_STAND_UP_CLIP: &str = "bf1?";
-const KNOCKBACK_BACK_DOWN_CLIP: &str = "bb0?";
-const KNOCKBACK_BACK_STAND_UP_CLIP: &str = "bb1?";
-pub const KNOCKBACK_STAND_UP_FRAMES: f32 = 8.0;
-// KnockBackInstance's TransitionParams: 7.5 in / 3.5 out for the knock-down, mirrored for
-// the stand-up, in whole frames; HalfFrames stores twice that.
-const KNOCKBACK_DOWN_TRANSITION_IN: HalfFrames = HalfFrames::from_dat(15);
-const KNOCKBACK_DOWN_TRANSITION_OUT: HalfFrames = HalfFrames::from_dat(7);
-
-/// The clips of one knockback on an actor.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct KnockbackPlayback {
-    /// The knock-down's length, the stage's animationDuration.
-    pub animation_frames: f32,
-    pub run_time: f32,
-    pub stand_up_started: bool,
-    /// The source was behind the actor when the knockback began.
-    rear: bool,
+/// One clip of a knockback (docs/charts/effects-stages-and-commands-ignored.md, "Length of a
+/// knock-down").
+#[derive(Clone, Copy)]
+struct KnockbackClip {
+    name: &'static str,
+    /// 0 holds the clip until another motion replaces it.
+    max_loops: u16,
+    blend_out: HalfFrames,
 }
 
-impl KnockbackPlayback {
-    pub fn total_frames(&self) -> f32 {
-        self.animation_frames + KNOCKBACK_STAND_UP_FRAMES
+/// Every knockback clip blends in over 12 routine frames.
+const KNOCKBACK_BLEND_IN: HalfFrames = HalfFrames::from_dat(12);
+
+const fn knock_down(name: &'static str) -> KnockbackClip {
+    KnockbackClip {
+        name,
+        max_loops: 0,
+        blend_out: HalfFrames::from_dat(12),
     }
+}
+
+const fn stand_up(name: &'static str) -> KnockbackClip {
+    KnockbackClip {
+        name,
+        max_loops: 1,
+        blend_out: HalfFrames::from_dat(24),
+    }
+}
+
+const KNOCKBACK_DOWN: KnockbackClip = knock_down("bf0?");
+const KNOCKBACK_STAND_UP: KnockbackClip = stand_up("bf1?");
+const KNOCKBACK_BACK_DOWN: KnockbackClip = knock_down("bb0?");
+const KNOCKBACK_BACK_STAND_UP: KnockbackClip = stand_up("bb1?");
+
+/// The running knockback of an actor.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct KnockbackPlayback {
+    shove: KnockbackShove,
+    /// The source was behind the actor when the knockback began.
+    rear: bool,
+    stand_up_started: bool,
 }
 
 /// The self actor's knockback as the walker sees it: the shove accumulated
@@ -4873,14 +4870,13 @@ impl LoadedActor {
         );
         let basis = ffxi_to_bevy_basis();
         let joint_count = self.skeleton.joints.len();
-        let occlusion: std::collections::HashSet<u8> =
-            self.skel_meshes.iter().map(|m| m.occlude_type).collect();
+        let hidden = HiddenParts::of(&self.skel_meshes);
 
         let (mut lo, mut hi) = (Vec3::splat(f32::INFINITY), Vec3::splat(f32::NEG_INFINITY));
         let mut any = false;
         for skel_mesh in &self.skel_meshes {
             for buffer in &skel_mesh.meshes {
-                if buffer.vertices.is_empty() || is_occluded(buffer, &occlusion) {
+                if buffer.vertices.is_empty() || hidden.hides(buffer) {
                     continue;
                 }
                 for v in &buffer.vertices {
@@ -5065,11 +5061,7 @@ fn build_actor_children(
             reveal: 1.0,
             opacity: 1.0,
             texture_alpha_test: if built.texture_alpha_test { 1.0 } else { 0.0 },
-            ambient_from_material: if built.ambient_from_material {
-                1.0
-            } else {
-                0.0
-            },
+            ambient_from_material: 1.0,
             composite_gain: 0.0,
             light_multiplier: built.light_multiplier,
             reflection_mode: reflection.mode.shader_value(),
@@ -5208,6 +5200,7 @@ pub fn make_render_actor(
         battle_clips: loaded.all_battle_clips(),
         routines: loaded.all_routines(),
         swing_order: Arc::clone(&loaded.swing_order),
+        mount_dismount: loaded.mount_dismount.clone(),
         server_search: loaded.server_search.clone(),
         action_assets: Arc::clone(&loaded.action_assets),
         rejected_clips: loaded.rejected_clips.clone(),
@@ -5283,7 +5276,6 @@ pub fn make_render_actor(
         observed_battle: Default::default(),
         battle_routine_due: None,
         knockback: None,
-        shove: None,
         action: None,
         base_pick: None,
         base_replay: Default::default(),
@@ -5350,6 +5342,7 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
         weapon_effects: Default::default(),
         ranged_info: None,
         swing_order: Default::default(),
+        mount_dismount: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -5805,7 +5798,8 @@ fn advance_rest_phase(
 /// the miss names itself instead of degrading to locomotion silently.
 #[derive(Debug)]
 enum RoutineMiss {
-    /// No scheduler chunk with this name in the model's sets: retail is a no-op here too.
+    /// No scheduler chunk with this name in the model's sets. Identified binary: a lookup that finds no routine
+    /// starts nothing (docs/charts/effects-routine-on-unloaded-actor.md).
     NotFound,
     /// A chunk with this name was seen in the DAT walk but its parse was rejected; the parse
     /// reason itself lives on `LoadedActor.rejected_routines`.
@@ -5898,7 +5892,7 @@ fn routine_motion_miss(id: u32, name: &str, model: &str, routine: DatId, miss: &
     clip_warn_once(id, name, model, &routine, reason);
 }
 
-/// The `ded?` collapse clip and the routine-authored frames retail plays it for
+/// The `ded?` collapse clip and the routine-authored frames it plays for
 /// before swapping to the held `cor?` corpse pose. Both are Motion stages of the
 /// `dead` routine (`dat-routine-stages 7072 dead`: `ded?` dur=116 half-frames at
 /// frame 0, `cor?` at frame 116), and the duration is per race - 68..156
@@ -5927,8 +5921,8 @@ const RANGED_FINISH_ROUTINE: &str = "shlg";
 
 // vendor/server/src/map/enums/four_cc.h FourCC - SkillUse/ItemUse/RangedStart carry the
 // routine's FourCC in BATTLE2 cmd_arg ("cate"/"cait"/"calg"); "sp??" is that category's
-// interrupt. A payload that is not such a FourCC falls back to the category's hard-coded retail
-// default. Category 8 keeps its spell-table suffix path for unknown payloads.
+// interrupt. A payload that is not such a FourCC falls back to the category's hard-coded
+// default (unverified against the reference). Category 8 keeps its spell-table suffix path for unknown payloads.
 pub fn action_routine(
     action_kind: u8,
     cmd_arg: u32,
@@ -6029,12 +6023,12 @@ fn release_uncovered_slots(
 }
 
 /// Whether a selection can leave `slot` alone: it already holds this clip (id and set), still playing, so the
-/// clip keeps its frame instead of restarting. This stands in for retail's own anti-restart rule: xim
-/// re-requests the movement clips on every update frame at low priority (research/xim ActorModel.kt
-/// transitionToMoving -> setSkeletonAnimation), and SkeletonAnimator.setNextAnimation returns untouched when
-/// the request carries the same animation object as a low-priority current. kuluu's selection pass clones its
+/// clip keeps its frame instead of restarting. Unverified lead for the anti-restart rule this stands in for:
+/// a community implementation re-requests the movement clips on every update frame at low priority and keeps a
+/// request for the current animation; no site in the identified binary was traced
+/// (docs/reference-citation-actors-render-contracts.json). kuluu's selection pass clones its
 /// clips, so object identity cannot carry that rule; the (id, set) tuple per slot is the equivalent. A
-/// one-shot that has played out is asked for again, as retail's request would.
+/// one-shot that has played out is asked for again.
 fn slot_keeps_clip(
     coordinator: &SkeletonAnimationCoordinator,
     registered_slots: &[Option<(DatId, bool)>; 8],
@@ -6274,8 +6268,9 @@ enum PoseTier {
 
 /// Clears the action/engage state and re-poses with `animation_locked = false` (the action was
 /// just cleared, so no lock can be in effect). The death phase is reset after the re-pose, whose
-/// default (alive) inputs would otherwise read as having watched this actor alive: retail only
-/// plays `ded?` for a death it saw, so a KO'd zone-in resumes on the held corpse frame.
+/// default (alive) inputs would otherwise read as having watched this actor alive, so a KO'd zone-in
+/// resumes on the held corpse frame. Unverified: that the client plays `ded?` only for a death it saw
+/// (docs/charts/world-render-bee-clips.md infers it).
 fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name: Option<&str>) {
     actor.inputs = ActorAnimInputs::default();
     actor.presentation_playback = None;
@@ -6291,7 +6286,6 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.battle_routine_due = None;
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
-    actor.shove = None;
     actor.look_at_tasks.clear();
     actor.event_head_look.reset();
     actor.wire_animation = ffxi_proto::decode::animation::NONE;
@@ -6479,12 +6473,13 @@ fn advance_native_layers(
     // an unchanged gait does not reach this branch. There is no per-frame or per-update
     // re-registration path for an unchanged locomotion clip: coordinator.update below advances
     // the cursor monotonically instead.
-    // Retail's drop-uncovered rule rides every request, and retail requests continuously — a kuluu pose-pass
-    // frame is one too. Registration stays inside the selection-change gate below (re-registering an unchanged
+    // The drop-uncovered rule ([`release_uncovered_slots`]) rides every request. Unverified: that the client
+    // requests continuously, so a kuluu pose-pass frame counts as one too. Registration stays inside the
+    // selection-change gate below (re-registering an unchanged
     // gait would restart its clip), but the release must be evaluated every frame: evaluating it only on the
     // change frame gave a retiring actor exactly one drop chance, and if that fired before a body-slot one-shot
     // had played out, the finished pose was kept forever. AnimationLock-pinned poses skip the pass — they hold
-    // their end frame until the lock lapses (buried/emerged dig), as retail's mechanism does.
+    // their end frame until the lock lapses (buried/emerged dig), unverified as the client's mechanism.
     let mut new_mask = 0u8;
     for clip in &matches {
         let slot = role_admission
@@ -6604,8 +6599,9 @@ fn advance_native_layers(
         1.0
     };
 
-    // Retail's AnimationSpeed (SpeedBase * 0.1, ffxi-actor/src/actor_state.rs playback_rate)
-    // scales walk/run clip playback relative to the authored rate; idle and override tiers play
+    // The locomotion rate (ffxi-actor/src/actor_state.rs playback_rate) scales walk/run clip playback
+    // relative to the authored rate. Identified binary: the client rates these clips from the actor's speed
+    // over its base speed (docs/charts/movement-own-gait-speed.md). Idle and override tiers play
     // at their authored pace, so only a winning non-idle locomotion tier takes the scale.
     let frame_step = if let Some(rate) = presentation_playback.as_ref().filter(|_| !holds_gait) {
         for clip in &matches {
@@ -6655,8 +6651,8 @@ fn advance_native_layers(
     // sample the pinned frame every 30 ticks so a released one-shot shows up as last_frame
     // drifting back toward 0. `done` reports whether the routine's motion clip has played to its
     // end frame; pinning (num_loops = 1) keeps it on that frame until the wire state settles.
-    // Retail does not hide a model on clip completion, so any drift here is a bug, not something
-    // a visibility flag papers over.
+    // Unverified: that the client does not hide a model on clip completion. kuluu treats any drift here
+    // as a bug, not something a visibility flag papers over.
     if special_log_enabled()
         && inputs.special.active_routine.is_some()
         && SPECIAL_LOG_TICK
@@ -6717,14 +6713,16 @@ fn compose_native_pose(
         ..
     } = selection;
 
-    // Sample into retail's per-bone records before composing: every record is rebuilt from the live
-    // layers this frame and a bone no layer keys falls back to its bind data, exactly as xim composes
-    // (research/xim resource/SkeletonInstance.kt updateCurrentJointTransform). A held weapon therefore
+    // Sample into per-bone records before composing: every record is rebuilt from the live layers this
+    // frame and a bone no layer keys falls back to its bind data. Unverified lead: a community
+    // implementation composes this way; only the blocked-bone case was observed
+    // (docs/skeletal-unclaimed-consumption-observations.json). A held weapon therefore
     // does not need a carried record - it needs the handle re-parent below.
     coordinator.sample_pose(skeleton.joints.len(), pose_scratch);
 
-    // Retail re-parents each equipped weapon's handle joint onto the bone its hand standard position
-    // names while that hand holds it ([`weapon_handle_overrides`], [`WeaponHolds`]): from the end of the draw's
+    // Identified binary (`FFXiMain.dll retail-2026-09` RVA 0x2A1C7..0x2A25B): each equipped weapon's handle
+    // joint re-parents onto the bone its hand standard position names while that hand holds it
+    // ([`weapon_handle_overrides`], [`WeaponHolds`]): from the end of the draw's
     // busy stages to the sheathe's start, unless the running routines' hold stages say otherwise for a hand.
     // The override drops that joint's own authored transform: measured on Hume M, a strafe clip puts handle joints
     // 3/4/9 between 150 and 178 degrees away from the battle stance, so a held mesh left riding its chain
@@ -6773,8 +6771,8 @@ fn compose_native_pose(
             input.target_attach_world,
         )
     });
-    // The state decides whether this frame aims at all; retail's release test is positional and only
-    // applies once it does.
+    // The state decides whether this frame aims at all; the release test is positional ([`look_at_release`])
+    // and only applies once it does.
     let aiming = look_state == crate::look_at_gates::LookState::Aiming
         && target_pose.is_some_and(|p| !look_at_release(p));
     let pace = event_head_look.pace();
@@ -7166,7 +7164,8 @@ pub(crate) fn look_point_actor_local(
 }
 
 /// Pose space, measured from the real skeletons (`examples/zz-head-axis`, all races): every humanoid
-/// stands with up `-Y` and faces `+X`. The look point retail chases is kept in this space.
+/// stands with up `-Y` and faces `+X`. kuluu keeps the chased look point in this space; the client keeps it
+/// in world space ([`HeadLookPace`]).
 const POSE_FORWARD: Vec3 = ffxi_actor::look_bend::POSE_FORWARD;
 
 /// `KULUU_BONE_LOG=all`: one entry standing for every joint of each posed skeleton.
@@ -7191,7 +7190,8 @@ const HEAD_LOOK_WEIGHT_PER_FRAME: f32 = 1.5 * 0.04;
 /// retail-2026-09`: the bend at RVA 0x2AC60 pushes `0x3d000000` at RVA 0x2AD71); kuluu turns the head half again
 /// as fast, a playtest call that retail's share leaves the head trailing its target.
 const HEAD_LOOK_CHASE_FRACTION: f32 = 1.5 / 32.0;
-/// Retail's weight step and chase share, which an event look keeps (see [`HeadLookPace::Event`]).
+/// The client's weight step and chase share (identified binary, see [`HEAD_LOOK_WEIGHT_PER_FRAME`] and
+/// [`HEAD_LOOK_CHASE_FRACTION`]), which an event look keeps ([`HeadLookPace::Event`]).
 const RETAIL_HEAD_LOOK_WEIGHT_PER_FRAME: f32 = 0.04;
 const RETAIL_HEAD_LOOK_CHASE_FRACTION: f32 = 1.0 / 32.0;
 /// At weight 0 the look point resets to straight ahead on a 20-unit point (`FFXiMain.dll
@@ -7210,8 +7210,9 @@ pub(crate) enum HeadLookPace {
     /// A face target: the point moves with the actor in pose space, at the playtest pace.
     Face,
     /// An event talk or look target (`crate::event_head_look`): the point is held in world space, opens
-    /// at retail's rate and turns about the neck ([`chase_about_neck`]), and the neck takes the look
-    /// before the chest does, so a cutscene speaker turns as on retail.
+    /// at the client's rate (identified binary, docs/charts/npc-event-opcodes-stepped-over.md) and turns about
+    /// the neck ([`chase_about_neck`]), and the neck takes the look before the chest does (reference
+    /// observation, docs/event-look-bend-split-observations-implement-d433-w134-20261226.json).
     Event,
 }
 
@@ -7263,7 +7264,7 @@ fn chase_about_neck(neck: Vec3, point: Vec3, target: Vec3, routine_frames: f32) 
 type PoseFrame = (Quat, Vec3);
 
 /// The two-stage settle: [`HeadLook::weight`] opens the gate, [`HeadLook::chased_pose`] moves the
-/// point retail keeps at `model+0xB0..B8`.
+/// point the client keeps at `model+0xB0..B8` (identified binary, see [`HeadLookPace`]).
 #[derive(Debug, Clone)]
 struct HeadLook {
     weight: f32,
@@ -7392,8 +7393,9 @@ fn target_look_point(neck_world: Vec3, look_at_visibility_word: u16) -> Vec3 {
     }
 }
 
-/// Retail's release test, on the look point in actor-local space (forward `+X`): inside the horizon,
-/// or behind the shoulder line.
+/// The client's release test, on the look point in actor-local space (forward `+X`): inside the horizon,
+/// or behind the shoulder line (identified binary, see [`LOOK_RELEASE_HORIZON`] and
+/// [`LOOK_RELEASE_FORWARD`]).
 fn look_at_release(look_point_pose: Vec3) -> bool {
     let horizontal = Vec2::new(look_point_pose.x, look_point_pose.z).length();
     horizontal <= LOOK_RELEASE_HORIZON || look_point_pose.x <= LOOK_RELEASE_FORWARD
@@ -7551,6 +7553,28 @@ mod cutscene_transpar_tests {
             app.world().get::<CutsceneTranspar>(wire).is_none(),
             "the fade must remove itself on completion"
         );
+    }
+
+    /// A routine that hid the actor leaves its alpha to a later event fade, and keeps its tint.
+    #[test]
+    fn an_event_fade_takes_over_the_alpha_of_a_routine_colour() {
+        use crate::routine_colour::RoutineActorColour;
+        let mut app = transpar_app();
+        let hidden = [64, 128, 128, 0];
+        let wire = app
+            .world_mut()
+            .spawn((
+                RoutineActorColour::starting(hidden.map(f32::from), hidden, 0, false),
+                CutsceneTranspar::new(1.0, 1.0),
+            ))
+            .id();
+
+        advance(&mut app, 0.5);
+        assert!((opacity(&app, wire) - 0.5).abs() < 1e-5);
+        advance(&mut app, 0.5);
+        assert_eq!(opacity(&app, wire), 1.0);
+        let colour = app.world().get::<RoutineActorColour>(wire).unwrap();
+        assert_eq!(colour.current(), [64.0, 128.0, 128.0, 128.0]);
     }
 
     /// A second fade starts from the opacity the first one left, so the
@@ -7820,7 +7844,7 @@ mod head_look_tests {
             close_frames += 1;
             assert!(close_frames < 60, "weight stuck at {}", head.weight);
         }
-        // ±1 frame of the 17 that 0.06/frame implies, half again as fast as retail's 25.
+        // ±1 frame of the 17 that 0.06/frame implies, half again as fast as the client's 25 (see [`HEAD_LOOK_WEIGHT_PER_FRAME`]).
         assert!((16..=18).contains(&open_frames), "opened in {open_frames}");
         assert!(
             (16..=18).contains(&close_frames),
@@ -7890,7 +7914,8 @@ mod head_look_tests {
         );
     }
 
-    /// An event look opens at retail's 0.04 per frame (25 frames) and closes 1/32 of the gap between
+    /// An event look opens at the client's 0.04 per frame (25 frames, identified binary:
+    /// [`HEAD_LOOK_WEIGHT_PER_FRAME`]) and closes 1/32 of the gap between
     /// the two directions twice per frame, at the point's own distance.
     #[test]
     fn an_event_look_opens_and_chases_at_retail_rates() {
@@ -8783,8 +8808,9 @@ impl CutsceneOpacity {
 }
 
 /// A 0x6C TRANSPAR fade running on a wire entity: drives its
-/// [`CutsceneOpacity`] to `end` over `total_secs`. The fade starts from the
-/// entity's current event opacity, or opaque when it has none. Removed on completion.
+/// [`CutsceneOpacity`] to `end` over `total_secs`. The fade starts from the entity's current
+/// event opacity, or from the alpha that a routine colour stage left, and takes that alpha over.
+/// Removed on completion.
 #[derive(Component)]
 pub struct CutsceneTranspar {
     pub end: f32,
@@ -8809,12 +8835,18 @@ impl CutsceneTranspar {
 pub fn tick_cutscene_transpar(
     time: Res<Time>,
     mut commands: Commands,
-    mut q_fade: Query<(Entity, &mut CutsceneTranspar, Option<&CutsceneOpacity>)>,
+    mut q_fade: Query<(
+        Entity,
+        &mut CutsceneTranspar,
+        Option<&CutsceneOpacity>,
+        Option<&mut crate::routine_colour::RoutineActorColour>,
+    )>,
 ) {
-    for (wire_entity, mut fade, current) in &mut q_fade {
-        let start = *fade
-            .start
-            .get_or_insert(current.map_or(1.0, |opacity| opacity.0));
+    for (wire_entity, mut fade, current, routine) in &mut q_fade {
+        let start = *fade.start.get_or_insert_with(|| {
+            let routine_alpha = routine.map_or(1.0, |mut colour| colour.hand_over_alpha());
+            current.map_or(routine_alpha, |opacity| opacity.0)
+        });
         fade.elapsed += time.delta_secs();
         let progress = (fade.elapsed / fade.total_secs).clamp(0.0, 1.0);
         let opacity = start + (fade.end - start) * progress;
@@ -9353,8 +9385,9 @@ pub struct SnapshotActorState {
     /// [`crate::actor_motion::monster_form_walk_limit`].
     pc_walk_limit: Option<f32>,
     /// This entity's half of the look-at gate chain: whether its stamped record Type makes it aimable
-    /// at all (`crate::look_at_gates::look_at_target_record_allows`, over the byte retail stamps at
-    /// `ent+0xEE` from the 0x0E `look.size`; doors, lifts and ships are never look-at targets).
+    /// at all (`crate::look_at_gates::look_at_target_record_allows`). Identified binary: the client stamps
+    /// that byte at `ent+0xEE` from the 0x0E `look.size` (`FFXiMain.dll retail-2026-09` RVA 0x9C916), and
+    /// doors, lifts and ships are never look-at targets.
     /// Read when an *observer* resolves its look point, so a door in the way of a head turn releases
     /// the aim instead of bending towards it.
     look_at_target_record_allowed: bool,
@@ -9709,8 +9742,8 @@ fn start_model_routine(
         return false;
     };
     // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
-    // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
-    // retail; each carries the StopRoutine that stops the other, so the overlap resolves
+    // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently (unverified
+    // against the reference); each carries the StopRoutine that stops the other, so the overlap resolves
     // through StopRoutine. The push path leaves the first writer's ActionAssets/ActionTarget
     // alone.
     // The model routine resolves its generators and sounds against the model DAT it came
@@ -9883,14 +9916,14 @@ pub fn tick_live_ffxi_actors(
     let self_dead = kuluu_render_core::snapshot::self_knocked_out(&state.snapshot);
 
     // Special-pose effect routines queued by this frame's wire-state transitions (the sub ->
-    // routine table is ffxi-actor/src/actor_state.rs special_routine), mirroring
-    // retail: a sub change on a live actor plays table[sub] on the model
+    // routine table is ffxi-actor/src/actor_state.rs special_routine). Unverified lead for the client: a sub
+    // change on a live actor plays table[sub] on the model
     // (a worm's `ini1` = Motion sp1? + dirt generators + sound); a hidden -> visible transition
-    // is an actor create in retail and runs the load routine `init` (a worm's pop-up: Motion sp0?
+    // is an actor create and runs the load routine `init` (a worm's pop-up: Motion sp0?
     // + dirt generators + sound). We keep one hidden actor instead of destroying/rebuilding it,
     // so both fire on the same entity. Motion stages are suppressed when flattened; the routine
     // motion clips stay owned by the pose pass, so only VFX/sound come from the routine. A
-    // sub-clear arriving mid-routine does nothing in retail (the routine finishes), so there is
+    // sub-clear arriving mid-routine does nothing (the routine finishes), so there is
     // no early-cancel path here.
     let mut special_routines: Vec<(u32, [u8; 4])> = Vec::new();
 
@@ -9922,10 +9955,10 @@ pub fn tick_live_ffxi_actors(
             // status/animationsub (ffxi-actor/src/actor_state.rs next_special_pose). A no-op
             // (stays plain) for entities with no sub and a visible status, so it is safe to run
             // for all of them.
-            // Absent from last frame's snapshot = no live actor in retail (destroyed on view-range
+            // Absent from last frame's snapshot = no live actor (destroyed on view-range
             // exit or not yet constructed): model it as hidden so the first visible observation
-            // takes the resurface path and runs 'init': leaving and re-entering view is a
-            // destroy/create that replays the load routine.
+            // takes the resurface path and runs 'init'. Unverified: that leaving and re-entering view is a
+            // destroy/create that replays the load routine on the client.
             let prev = special_mem.get(&e.id).copied().unwrap_or(SpecialPose {
                 hidden: true,
                 ..Default::default()
@@ -10065,8 +10098,8 @@ pub fn tick_live_ffxi_actors(
                         wire_gait: None,
                         pc_speed_base: None,
                         pc_walk_limit: None,
-                        // A mount actor mirrors its rider's entity look, and retail has no separate
-                        // record for a mount at all (the rider is the entity), so it inherits the
+                        // A mount actor mirrors its rider's entity look. Unverified: that the client has no separate record for
+                        // a mount (the rider is the entity). It inherits the
                         // rider's verdict rather than inventing one.
                         look_at_target_record_allowed: look_at_gates::look_at_target_record_allows(
                             e.drawn_look().as_ref(),
@@ -10927,7 +10960,7 @@ pub fn tick_live_ffxi_actors(
                 .advance(elapsed_frames, wire_animation);
             actor.inputs.second_idle = second_idle;
 
-            // Retail aims nothing until both look-at gates pass: the wire status byte alone can drop the
+            // Identified binary: nothing aims until both look-at gates pass. The wire status byte alone can drop the
             // target, and a live 0x89 LockLookAt task does the same from an action (crate::look_at_gates).
             let wire_animation = actor.wire_animation;
             let look_at_suppression = look_at_gates::advance_look_at_suppression(
@@ -10980,7 +11013,8 @@ pub fn tick_live_ffxi_actors(
                     .filter(|&t| t != 0)
                     .and_then(|targid| index.id_by_targid.get(&targid).copied())
             };
-            // The target's own record Type is the second half of retail's gate chain: a door, lift or
+            // The target's own record Type is the second half of the client's gate chain (identified binary,
+            // look_at_gates::look_at_target_type_allowed): a door, lift or
             // ship releases the aim exactly like a status gate miss does (it does not abort the pass -
             // the weight still ramps down), so it filters here rather than suppressing the whole actor.
             let look = look_gates_open
@@ -10996,7 +11030,7 @@ pub fn tick_live_ffxi_actors(
                                 })
                                 .and_then(|tid| look_point_by_id.get(&tid).copied())
                         })
-                        // Retail's yaw removal must use the orientation the renderer composes this actor's pose with;
+                        // The look bend's yaw removal must use the orientation the renderer composes this actor's pose with;
                         // that is this transform, not `FfxiRenderActor::facing_dir`.
                         .map(|target_world| LookAtInput {
                             pose_rotation: actor_global.rotation(),
@@ -11005,7 +11039,8 @@ pub fn tick_live_ffxi_actors(
                         })
                 })
                 .flatten();
-            // Which of retail's three look-at states this frame is, decided from the current state alone:
+            // Which of the client's three look-at states this frame is ([`look_at_gates::LookState`]), decided from
+            // the current state alone:
             // no resolved point ⇒ IdleNoTarget (the actor's own animation states keep their bones), gates
             // closed ⇒ Suppressed, otherwise Aiming.
             let look_state = look_at_gates::look_state_of(look_gates_open, look.is_some());
@@ -11061,11 +11096,11 @@ pub fn tick_live_ffxi_actors(
                 actor.motion_slot = MotionSlot::Unrequested;
             }
 
-            // Special-pose visibility: status INVISIBLE hides the model root outright (retail
-            // destroys the actor on that byte; we keep one hidden actor instead). Nothing else
-            // writes here: a completed one-shot holds its end frame pinned in the coordinator,
-            // and retail does not hide on clip completion - a worm's buried dig pose is occluded
-            // by terrain exactly as there. Every other root belongs to scene.rs
+            // Special-pose visibility: status INVISIBLE hides the model root outright. Unverified: the client
+            // destroys the actor on that byte; we keep one hidden actor instead. Nothing else
+            // writes here: a completed one-shot holds its end frame pinned in the coordinator. Unverified: that
+            // the client does not hide on clip completion and a worm's buried dig pose is occluded
+            // by terrain. Every other root belongs to scene.rs
             // apply_invis_flag_system, which resets it each frame.
             if special.hidden {
                 *vis = Visibility::Hidden;
@@ -11126,9 +11161,10 @@ const CAST_TIMEOUT_FRAMES: f32 = 60.0 * FRAME_RATE;
 /// pose of a caster whose clip never starts.
 const CAST_FINISH_WAIT_FRAMES: f32 = 3.0 * FRAME_RATE;
 
-// The cast-motion clip keys on the retail spell DAT's magicType (research/xim
-// DatResource.kt::castSuffix), which splits enfeebling across white/black — unlike
-// the LSB magic skill. Fall back to the skill-derived suffix when the DAT is absent.
+// The cast-motion clip keys on the spell DAT's magicType, which splits enfeebling across white/black —
+// unlike the LSB magic skill. Unverified lead: no suffix table was found in the identified binary
+// (docs/format-audit-static-answers-implement-2d89-w153-20261228.json), and this is the fallback for a
+// packet without a routine FourCC. Fall back to the skill-derived suffix when the DAT is absent.
 #[derive(Default, Resource)]
 pub struct SpellSuffixCache {
     loaded: bool,
@@ -11449,9 +11485,10 @@ pub fn update_ffxi_render_actor_lighting(
             Without<kuluu_render_gfx::sun_moon::IsSun>,
         ),
     >,
-    (mut q_actors, parts): (
-        Query<(&mut FfxiRenderActor, &GlobalTransform)>,
+    (mut q_actors, parts, event_fields): (
+        Query<(&mut FfxiRenderActor, &GlobalTransform, Option<&ChildOf>)>,
         Query<(&FfxiInstanceSlot, &ViewVisibility)>,
+        Query<&kuluu_render_core::components::EventActorFields>,
     ),
     time: Res<Time>,
     (collision, mut ground_memo): (
@@ -11584,14 +11621,16 @@ pub fn update_ffxi_render_actor_lighting(
         .filter(|(_, visibility)| visibility.get())
         .map(|(slot, _)| slot.0)
         .collect();
-    for (mut actor, transform) in &mut q_actors {
+    for (mut actor, transform, wire) in &mut q_actors {
         let mut lighting = lighting.clone();
         lighting.fog_range = zone_fog;
         let found = ground_memo.lighting_at(&collision, transform.translation());
+        let ground = actor.last_ground.resolve(collision.source_file_id(), found);
+        let event = wire.and_then(|wire| event_fields.get(wire.parent()).ok());
         if let Some(record) = actor
             .last_ground
-            .resolve(collision.source_file_id(), found)
-            .and_then(|ground| weather.sample_for_area(ground.area, minutes))
+            .light_area(ground, event)
+            .and_then(|area| weather.sample_for_area(area, minutes))
         {
             lighting.fog_range = entity_fog(&record);
             let (ambient, direction, color) =
@@ -12083,6 +12122,15 @@ mod actor_texture_tests {
     }
 
     #[test]
+    fn untextured_triangles_make_no_part() {
+        let blocks = vec![reflection_props(false, 0); 2];
+        let mut loaded = reflecting_actor(blocks, false);
+        loaded.skel_meshes[0].meshes[1].has_vertex_color = true;
+        let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+        assert_eq!(parts.skel_built.len(), 1);
+    }
+
+    #[test]
     fn a_crown_block_looks_up_the_actors_own_texture() {
         let crown = ffxi_dat::skel_mesh::RenderProperties {
             specular_highlight_power: 146.0,
@@ -12174,6 +12222,7 @@ mod actor_texture_tests {
             weapon_effects: Default::default(),
             ranged_info: None,
             swing_order: Default::default(),
+            mount_dismount: None,
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -12383,7 +12432,6 @@ mod actor_texture_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 reflection: BlockReflection::default(),
-                ambient_from_material: true,
                 light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
                 model_slot: None,
@@ -12888,6 +12936,7 @@ mod mesh_dedup_tests {
             weapon_effects: Default::default(),
             ranged_info: None,
             swing_order: Default::default(),
+            mount_dismount: None,
             server_search: ServerSearch::default(),
             weapon_mesh_slots: Default::default(),
             plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -12903,7 +12952,6 @@ mod mesh_dedup_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 reflection: BlockReflection::default(),
-                ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: Vec::new().into(),
                 model_slot: None,
@@ -13234,9 +13282,9 @@ mod pose_resolution_tests {
         }
     }
 
-    /// Retail re-parents a held weapon's handle joint onto the hand while the actor is engaged
-    /// (research/xim resource/SkeletonInstance.kt computeJointParentOverrides), and drops that joint's own
-    /// authored transform in the process. Pins which joint the law moves for a dagger - from the model's
+    /// A held weapon's handle joint re-parents onto the hand (identified binary, see
+    /// [`weapon_handle_overrides`]), and its own authored transform is dropped. Pins which joint the law moves
+    /// for a dagger - from the model's
     /// Info byte through this skeleton's reference table - and that it lands exactly on the hand frame.
     #[test]
     fn an_engaged_pc_holds_its_weapon_on_the_hand_not_on_its_own_chain() {
@@ -13874,12 +13922,11 @@ mod pose_resolution_tests {
     fn skinned_y_range(loaded: &LoadedActor, pose: &[Mat4]) -> (f32, f32) {
         let basis = ffxi_to_bevy_basis();
         let joint_count = loaded.skeleton.joints.len();
-        let occlusion: std::collections::HashSet<u8> =
-            loaded.skel_meshes.iter().map(|m| m.occlude_type).collect();
+        let hidden = HiddenParts::of(&loaded.skel_meshes);
         let (mut lo, mut hi) = (f32::INFINITY, f32::NEG_INFINITY);
         for skel_mesh in &loaded.skel_meshes {
             for buffer in &skel_mesh.meshes {
-                if is_occluded(buffer, &occlusion) {
+                if hidden.hides(buffer) {
                     continue;
                 }
                 for v in &buffer.vertices {
@@ -15494,7 +15541,7 @@ mod pose_resolution_tests {
     fn a_locked_stop_keeps_mithras_head_on_the_target() {
         // Measured at most 1.9 deg off the target from the last strafe tick through the stop, against 9.9 while
         // standing and stepping aimed apart.
-        // Measured at handover speed: 1.9 deg on the retail clock, 2.8 on this half one (was 9.9
+        // Measured at handover speed: 1.9 deg on the [`RETAIL_LOCOMOTION_XFADE_IN`] clock, 2.8 on this half one (was 9.9
         // before one-aim). Re-measure if LOCOMOTION_XFADE_IN moves.
         const HEAD_OFF_TARGET_MAX_DEG: f32 = 4.0;
         // 60 fps in skeleton frames.
@@ -15826,7 +15873,7 @@ mod pose_resolution_tests {
         const HANDOFF_WATCH_TICKS: u32 = 4;
         // A handover must not swing more than half again what the running gait reaches per tick;
         // shorter blends compress the same pose travel into fewer ticks, so the ratio scales by
-        // retail/handover length and any surprise twist still trips it.
+        // [`RETAIL_LOCOMOTION_XFADE_IN`]/handover length and any surprise twist still trips it.
         const HANDOFF_POSE_SLEW_RATIO_LIMIT: f32 =
             1.5 * (RETAIL_LOCOMOTION_XFADE_IN / LOCOMOTION_XFADE_IN);
 
@@ -16015,8 +16062,8 @@ mod pose_resolution_tests {
         );
     }
 
-    /// A side step that ships only an upper-body clip leaves the legs on the gait they were running. Retail adds
-    /// a motion only to the slots it has a clip in, so the legs keep their clip and its playhead through the side
+    /// A side step that ships only an upper-body clip leaves the legs on the gait they were running. The client adds
+    /// a motion only to the slots it has a clip in ([`release_uncovered_slots`]), so the legs keep their clip and its playhead through the side
     /// step and back, never dropping to bind or starting over while the upper body steps.
     #[test]
     fn a_side_step_with_no_leg_clip_leaves_the_legs_running() {
@@ -16341,7 +16388,7 @@ mod pose_resolution_tests {
         const SWEPT_MODEL_IDS: u16 = 24;
         /// Slot-6 model id 18 names joint 12 while its skel_mesh binds bone 15, which hangs off joint 14,
         /// so the re-parent cannot follow that mesh. Pinned as a defect of this install's pairing, not of
-        /// the law. Named closer: identify what slot-6 id 18 is here and whether retail pairs it with a
+        /// the law. Named closer: identify what slot-6 id 18 is here and whether the reference client (unverified) pairs it with a
         /// different handle or skeleton.
         const UNMATCHED_MODEL_IDS: [u16; 1] = [18];
 
@@ -17018,6 +17065,16 @@ mod pose_resolution_tests {
         );
         assert!(
             rider
+                .mount_dismount
+                .as_ref()
+                .expect("the other mounts have their own dismount")
+                .stages
+                .iter()
+                .any(|timed| timed.stage.kind == ffxi_dat::scheduler::StageKind::ActorFadeOnCaster),
+            "a dismount from another mount fades the rider in"
+        );
+        assert!(
+            rider
                 .animations
                 .iter()
                 .any(|a| a.id.as_str().starts_with("ch1")),
@@ -17513,8 +17570,9 @@ mod pose_resolution_tests {
 
     /// Retail-DAT guard (skips without an install) for the oracle the phase machine is
     /// built on: every PC `dead` routine is a one-shot `ded?` collapse followed by
-    /// `cor?`, and `cor?` is itself static -- so what retail holds forever is the corpse
-    /// frame, not the collapse.
+    /// `cor?`, and `cor?` is itself static -- so the held frame is the corpse
+    /// frame, not the collapse (docs/charts/world-render-bee-clips.md reads a looping `cor?` in the identified
+    /// binary).
     #[test]
     fn retail_dead_routine_is_a_one_shot_collapse_into_a_static_corpse_pose() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -17593,7 +17651,7 @@ mod pose_resolution_tests {
         }
     }
 
-    /// Retail stores `cor?` as compressed keyframes, so its first and last frame decode to the
+    /// The DATs store `cor?` as compressed keyframes, so its first and last frame decode to the
     /// same pose only up to f32 round-off: measured over all seven PC skeletons the worst gap is
     /// 2.4e-7 on a translation and 2.4e-7 on |q1.q2| - 1.
     const STATIC_POSE_TOLERANCE: f32 = 1e-6;
@@ -17604,7 +17662,7 @@ mod pose_resolution_tests {
             .all(|(x, y)| (x - y).abs() <= STATIC_POSE_TOLERANCE)
     }
 
-    /// A quaternion and its negation name the same orientation, and retail's `cor?` does store
+    /// A quaternion and its negation name the same orientation, and the `cor?` clip does store
     /// one bone's identity rotation as `[0,0,0,1]` on the first keyframe and `[0,0,0,-1]` on
     /// the last, so the static-pose check compares orientations rather than raw components.
     fn same_orientation(a: [f32; 4], b: [f32; 4]) -> bool {
@@ -18782,7 +18840,7 @@ mod pose_resolution_tests {
     // Retail-DAT guard (skips without an install). The melee hit chain resolves `ef h` (the hit
     // spark) and `se h`/`skaz` (the impact/whoosh) out of the EQUIPPED WEAPON's DAT, and `chit`
     // out of the skeleton — research/xim EffectRoutineInstance.kt searchAssociatedDir
-    // walks every one of the actor's animation directories. load_pc drops an equipment file whose
+    // walks every one of the actor's animation directories (unverified lead). load_pc drops an equipment file whose
     // `collect_skel_meshes()` is empty, so a weapon that stops contributing meshes would silently
     // take the whole spark chain with it.
     #[test]
@@ -21078,11 +21136,7 @@ mod pose_resolution_tests {
         assert!(!self_pose_follows_reactor(None));
     }
 
-    /// The knock-down clip goes up at once, the stand-up clip starts once the
-    /// knock-down's frames are spent, and the shove ends on its own clock: a
-    /// level 1 shove outlasts 18 frames of clips.
-    #[test]
-    fn knockback_clips_and_shove_run_on_their_own_clocks() {
+    fn knockback_actor() -> FfxiRenderActor {
         let skeleton = Skeleton {
             id: DatId::from_str("test"),
             joints: Vec::new(),
@@ -21090,47 +21144,87 @@ mod pose_resolution_tests {
             bounding_boxes: Vec::new(),
             look_at_limits: Vec::new(),
         };
-        let mut actor = render_actor_for_test(skeleton, Vec::new());
+        render_actor_for_test(skeleton, Vec::new())
+    }
+
+    fn level_shove(level: u8) -> KnockbackShove {
+        KnockbackShove::new(None, level, Vec3::ZERO, Vec3::X).expect("a shoving level")
+    }
+
+    fn clip_name(actor: &FfxiRenderActor) -> Option<String> {
+        actor.action.map(|a| a.clip_id.as_str())
+    }
+
+    #[test]
+    fn the_stand_up_starts_when_the_shove_timer_of_each_level_runs_out() {
+        for (level, timer) in (1u8..).zip([5, 5, 10, 18, 30, 35, 45]) {
+            for (rear, down, up) in [(false, "bf0?", "bf1?"), (true, "bb0?", "bb1?")] {
+                let mut actor = knockback_actor();
+                actor.begin_knockback(level_shove(level), rear);
+                for frame in 1..=timer {
+                    assert_eq!(
+                        clip_name(&actor).as_deref(),
+                        Some(down),
+                        "level {level}, before frame {frame}"
+                    );
+                    let _ = actor.advance_knockback(None, 1.0);
+                }
+                assert_eq!(clip_name(&actor).as_deref(), Some(up), "level {level}");
+                assert!(actor.knockback_active(), "level {level} still slides");
+            }
+        }
+    }
+
+    #[test]
+    fn a_knockback_ends_with_its_shove() {
+        let mut actor = knockback_actor();
         assert!(actor.advance_knockback(None, 1.0).is_none());
-        let shove = || KnockbackShove::new(None, 1, Vec3::ZERO, Vec3::X).expect("a level 1 shove");
-
-        actor.begin_knockback(shove(), 10.0, false);
-        assert!(actor.knockback_active() && actor.knockback_shoving());
-        assert!(
-            actor
-                .action
-                .is_some_and(|a| a.clip_id == DatId::from_str(KNOCKBACK_DOWN_CLIP)),
-            "the knock-down clip must be up at once"
-        );
-
+        actor.begin_knockback(level_shove(1), false);
         let step = actor.advance_knockback(None, 2.0).expect("running");
         assert!((step.x - 2.0 / 12.0).abs() < 1e-6, "{step:?}");
-
-        let _ = actor.advance_knockback(None, 9.0);
-        assert!(
-            actor
-                .action
-                .is_some_and(|a| a.clip_id == DatId::from_str(KNOCKBACK_STAND_UP_CLIP)),
-            "past the knock-down's 10 frames the stand-up clip takes over"
-        );
-
-        let _ = actor.advance_knockback(None, 7.0);
-        assert!(
-            actor.knockback_shoving(),
-            "the clips are over, the shove is not"
-        );
-        for _ in 0..29 {
+        for _ in 0..46 {
             let _ = actor.advance_knockback(None, 1.0);
         }
-        assert!(!actor.knockback_shoving(), "47 ticks in, the shove is over");
-        assert!(!actor.knockback_active());
+        assert!(!actor.knockback_active(), "a level 1 shove lasts 47 ticks");
         assert!(actor.advance_knockback(None, 1.0).is_none());
+    }
 
-        actor.begin_knockback(shove(), 10.0, true);
-        let clip = |actor: &FfxiRenderActor| actor.action.map(|a| a.clip_id);
-        assert_eq!(clip(&actor), Some(DatId::from_str("bb0?")));
-        let _ = actor.advance_knockback(None, 11.0);
-        assert_eq!(clip(&actor), Some(DatId::from_str("bb1?")));
+    #[test]
+    fn one_long_step_still_starts_the_stand_up() {
+        let mut actor = knockback_actor();
+        actor.begin_knockback(level_shove(7), false);
+        let _ = actor.advance_knockback(None, 200.0);
+        assert_eq!(clip_name(&actor).as_deref(), Some("bf1?"));
+        assert!(!actor.knockback_active());
+    }
+
+    #[test]
+    fn an_actor_that_dies_on_the_way_down_drops_the_held_clip() {
+        let mut actor = knockback_actor();
+        actor.begin_knockback(level_shove(3), false);
+        actor.wire_animation = ffxi_proto::decode::animation::DEATH;
+        let _ = actor.advance_knockback(None, 9.0);
+        assert_eq!(clip_name(&actor).as_deref(), Some("bf0?"));
+        let _ = actor.advance_knockback(None, 1.0);
+        assert_eq!(clip_name(&actor), None);
+    }
+
+    #[test]
+    fn the_status_gates_the_shove_and_the_clips() {
+        use ffxi_proto::decode::animation;
+        for (status, moves, clip) in [
+            (animation::ATTACK, true, Some("bf0?")),
+            (animation::SITCHAIR_FIRST, true, Some("bf0?")),
+            (animation::SYNTH, true, None),
+            (animation::MOUNT, false, None),
+            (animation::DEATH, false, None),
+        ] {
+            let mut actor = knockback_actor();
+            actor.wire_animation = status;
+            actor.begin_knockback(level_shove(3), false);
+            assert_eq!(actor.knockback_active(), moves, "status {status}");
+            assert_eq!(clip_name(&actor).as_deref(), clip, "status {status}");
+        }
     }
 
     #[test]
@@ -22875,7 +22969,6 @@ mod actor_bounds_tests {
                 tint: Vec4::ONE,
                 texture_alpha_test: true,
                 reflection: BlockReflection::default(),
-                ambient_from_material: true,
                 light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
                 model_slot: None,

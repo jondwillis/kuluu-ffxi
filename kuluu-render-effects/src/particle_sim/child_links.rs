@@ -7,25 +7,46 @@
 use super::*;
 
 /// The binding of the particle generator `label` with its own children and links, or `None` when
-/// it has no drawable mesh. `visited` holds the generators of the chain that leads to it.
+/// it has no drawable mesh. `target_size` is that of its own target. `visited` holds the
+/// generators of the chain that leads to it.
 pub(super) fn drawable_child(
     def: &ParticleGeneratorDef,
     tier: &ActionAssets,
     global: Option<&ActionAssets>,
     label: ChunkLabel,
+    target_size: Option<f32>,
     images: &mut Assets<Image>,
     mats: &mut Assets<FfxiParticleMaterial>,
     visited: &mut std::collections::HashSet<([u8; 4], [u8; 4])>,
 ) -> Option<ChildFactory> {
     let directory = label.directory;
+    let def = &order_scale::scaled(def, target_size);
     let (template, sprite_frames, tex, draw_path) =
         resolve_routine_mesh(tier, global, directory, def, images)?;
     let specular = specular_layer(def, draw_path, tier, global, images);
     let mat = mats.add(
         FfxiParticleMaterial::for_def(def, tex, NO_DAT_ORDER, draw_path).with_specular(specular),
     );
-    let children = resolve_child_bindings(def, tier, global, directory, images, mats, visited);
-    let links = resolve_links(def, tier, global, directory, images, mats, visited);
+    let children = resolve_child_bindings(
+        def,
+        tier,
+        global,
+        directory,
+        target_size,
+        images,
+        mats,
+        visited,
+    );
+    let links = resolve_links(
+        def,
+        tier,
+        global,
+        directory,
+        target_size,
+        images,
+        mats,
+        visited,
+    );
     Some(ChildFactory {
         name: label.name,
         on_expiry: false,
@@ -51,6 +72,7 @@ fn resolve_links(
     tier: &ActionAssets,
     global: Option<&ActionAssets>,
     directory: [u8; 4],
+    target_size: Option<f32>,
     images: &mut Assets<Image>,
     mats: &mut Assets<FfxiParticleMaterial>,
     visited: &mut std::collections::HashSet<([u8; 4], [u8; 4])>,
@@ -67,8 +89,9 @@ fn resolve_links(
             directory: link_dir,
             name,
         };
+        let size = order_scale::copied_size(link_def, target_size);
         links.extend(drawable_child(
-            link_def, tier, global, label, images, mats, visited,
+            link_def, tier, global, label, size, images, mats, visited,
         ));
         visited.remove(&(link_dir, name));
     }
@@ -138,6 +161,7 @@ pub(super) fn spawn_links(
         };
         linked.place_in(&BirthFrame::of(source).into());
         linked.take_zone_light(light);
+        linked.actor_light = source.actor_light;
         linked.take_ground(sim.ground.as_ref());
         let index = sim.generators.len();
         sim.generators.push(linked);

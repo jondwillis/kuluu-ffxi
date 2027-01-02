@@ -64,6 +64,8 @@ fn press_cancels_after_the_actor_pass() {
     assert!(!vm.cancel_input_pending());
     assert_eq!(phase(&vm), CompletionPhase::Reset);
     assert_eq!(vm.completion_result(), None, "submission waits a pass");
+    assert!(vm.take_cancel_input_taken(), "the event took the press");
+    assert!(!vm.take_cancel_input_taken(), "it reports the press once");
 
     assert_eq!(vm.step(), StepResult::Cancelled);
     assert_eq!(vm.completion_result(), Some(EVENT_CANCELLED_END_PARA));

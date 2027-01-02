@@ -46,10 +46,10 @@ mod movement;
 use movement::*;
 pub use movement::{MovementCommandsPlugin, MovementOutcome, MovementOutcomePlugin};
 mod combat;
-pub(crate) use combat::self_in_battle;
 pub use combat::CombatCommandsPlugin;
 #[cfg(test)]
 use combat::*;
+pub(crate) use combat::{self_in_battle, sub_weapon_refusal};
 mod status_menus;
 #[cfg(test)]
 use status_menus::*;
@@ -194,6 +194,10 @@ pub struct SlashFacts<'a> {
     pub attack_stance: bool,
     /// A sub-target cursor is up (`SceneState::sub_target_open`).
     pub sub_target_open: bool,
+    /// The box that the open Delivery Box window shows.
+    pub delivery_box: Option<kuluu_snapshot::DeliveryBoxNo>,
+    /// The trade window with another player is open.
+    pub trading: bool,
     /// The player rides a mount, as the server's own status reports it.
     pub mounted: bool,
     /// The player is resting with `/heal`.
@@ -204,12 +208,26 @@ pub struct SlashFacts<'a> {
     pub own_status: u8,
     /// The server has charmed the player.
     pub charmed: bool,
+    /// The player is K.O.
+    pub unconscious: bool,
     /// The Costume status effect is active. `/equip` and `/item` refuse then.
     pub costume: bool,
     /// What the `/dig` rule reads. `None` sends every `/dig`.
     pub dig: Option<super::dig_gate::DigFacts>,
     /// The player stands in their own Mog House.
     pub own_mog_house: bool,
+    /// A starting city's Mog House whose own house record has not arrived.
+    pub house_record_pending: bool,
+    /// The player chose a job at a Moogle a moment ago.
+    pub moogle_menu_held: bool,
+    /// The Mog House is in a city outside the player's home nation.
+    pub mog_house_away: bool,
+    /// The player's own Mog House is open to visitors.
+    pub mog_house_open: bool,
+    /// The Mog House has its second floor.
+    pub second_floor: bool,
+    /// The Emote List or the Mount list is on screen under the line.
+    pub emote_or_mount_list_open: bool,
     /// No Gardening plugin is composed, so `/garden` does nothing.
     pub gardening_omitted: bool,
     /// The room layout is being changed: a Mog House Layout level is up.
@@ -375,7 +393,7 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["partycmd"],
         set: CommandSet::Retail,
-        usage: "add <name> | leave | breakup",
+        usage: "add|kick|leader|looter <name> | leave | breakup",
         summary: "invite a player, leave, or disband the party",
         handler: parse_party_command,
     },
@@ -403,8 +421,8 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["alliancecmd", "acmd"],
         set: CommandSet::Retail,
-        usage: "add <name>",
-        summary: "invite a party leader into an alliance",
+        usage: "add|kick|leader|looter <name> | leave | breakup",
+        summary: "invite a party leader into an alliance, or change the alliance",
         handler: parse_alliance_command,
     },
     Command {
@@ -424,26 +442,22 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     Command {
         names: &["nominate", "propose"],
         set: CommandSet::Retail,
-        usage: "[question and choices]",
+        usage: "[channel] [question and choices]",
         summary: "open a poll, or close the active one",
-        handler: |c| {
-            SlashOutcome::Command(AgentCommand::PartyPollPropose {
-                text: c.rest.trim().to_owned(),
-            })
-        },
+        handler: parse_propose_command,
     },
     Command {
         names: &["vote"],
         set: CommandSet::Retail,
-        usage: "<choice>",
+        usage: "[name] [choice]",
         summary: "vote in the active poll",
         handler: parse_vote_command,
     },
     Command {
         names: &["partyrequestcmd", "prcmd"],
         set: CommandSet::Retail,
-        usage: "",
-        summary: "ask a party leader to let you join (add <name>)",
+        usage: "add|remove <name>",
+        summary: "ask a party leader to let you join, or withdraw the request",
         handler: parse_party_request_command,
     },
 ];
@@ -518,9 +532,35 @@ fn parse_invite_command(c: &SlashCtx) -> SlashOutcome {
         })
 }
 
+/// A number as the client reads it after a command: decimal, hexadecimal after
+/// `0x` or `$`, and binary after `%`. Any other word is no number, and a value
+/// past 32 bits keeps its low 32
+/// (docs/charts/packet-requests-not-sent.md#typed-numbers).
+pub(crate) fn typed_number(word: &str) -> Option<u32> {
+    let hexadecimal = word.strip_prefix("0x").or_else(|| word.strip_prefix('$'));
+    let (digits, radix) = if let Some(rest) = hexadecimal {
+        (rest, 16)
+    } else if let Some(rest) = word.strip_prefix('%') {
+        (rest, 2)
+    } else {
+        (word, 10)
+    };
+    if digits.is_empty() {
+        return None;
+    }
+    digits.chars().try_fold(0u32, |value, digit| {
+        Some(
+            value
+                .wrapping_mul(radix)
+                .wrapping_add(digit.to_digit(radix)?),
+        )
+    })
+}
+
 /// `/acmd add <name>` sends the alliance invite (c2s 0x06E, kind 5). The
-/// bare form is silent. Other operations are unobserved: they stay
-/// unsupported and send nothing (kuluu-next-1yjl.12).
+/// bare form is silent. `/acmd breakup` sends for the alliance leader and is
+/// silent for anyone else
+/// (docs/charts/packet-requests-not-sent.md#alliance-breakup-command).
 fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
     let mut args = c.rest.split_whitespace();
     match (args.next(), args.next(), args.next()) {
@@ -536,36 +576,158 @@ fn parse_alliance_command(c: &SlashCtx) -> SlashOutcome {
         (Some(op), None, _) if op.eq_ignore_ascii_case("leave") => {
             SlashOutcome::Command(AgentCommand::AllianceLeave)
         }
-        _ => bare_party_word(c),
-    }
-}
-
-/// `/partyrequestcmd add <name>` asks that leader to let you join (c2s 0x11C).
-/// The bare form is silent; other operations stay unsupported and send
-/// nothing (kuluu-next-1yjl.12.2).
-fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
-    let mut args = c.rest.split_whitespace();
-    match (args.next(), args.next(), args.next()) {
-        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
-            SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() })
+        (Some(op), name, _) if op.eq_ignore_ascii_case("looter") => {
+            named_member_command(c, name, |name| AgentCommand::AllianceQuartermaster { name })
+        }
+        (Some(op), _, _) if op.eq_ignore_ascii_case("breakup") => {
+            let leads = c
+                .party
+                .iter()
+                .any(|member| Some(member.id) == c.self_char_id && member.is_alliance_leader);
+            if leads {
+                SlashOutcome::Command(AgentCommand::AllianceBreakup)
+            } else {
+                SILENT
+            }
         }
         _ => bare_party_word(c),
     }
 }
 
-/// `/vote` sends one request with the choice (0 when bare); the server
-/// answers. A literal `?` or a number outside 1 to 8 is a local command
-/// error on the reference, which sends nothing.
-fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
-    match c.rest.trim() {
-        "" => SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 }),
-        "?" => command_error(c),
-        word => match word.parse::<u8>() {
-            Ok(choice @ 1..=8) => SlashOutcome::Command(AgentCommand::PartyPollVote { choice }),
-            _ if word.bytes().all(|b| b.is_ascii_digit()) => command_error(c),
-            _ => unsupported(c),
-        },
+/// Sends for any name. With none it prints the spelling line before the command
+/// error.
+fn named_member_command(
+    c: &SlashCtx,
+    name: Option<&str>,
+    command: fn(String) -> AgentCommand,
+) -> SlashOutcome {
+    match name {
+        Some(name) => SlashOutcome::Command(command(name.into())),
+        None => SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause {
+            cause: crate::view_native::command_surface::notice_message::NAME_SPELLING,
+            echo: c.line.to_owned(),
+        }),
     }
+}
+
+/// `/partyrequestcmd add <name>` asks that leader to let you join, and `remove
+/// <name>` withdraws the request (c2s 0x11C). The bare form is silent; other
+/// operations stay unsupported and send nothing (kuluu-next-1yjl.12.2).
+fn parse_party_request_command(c: &SlashCtx) -> SlashOutcome {
+    let mut args = c.rest.split_whitespace();
+    match (args.next(), args.next(), args.next()) {
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("add") => {
+            match party_request_refusal(c, name) {
+                Some(entry) => SlashOutcome::Feedback(CommandFeedback::game_message(
+                    MessageResource::Errors,
+                    entry,
+                )),
+                None => SlashOutcome::Command(AgentCommand::PartyRequest { name: name.into() }),
+            }
+        }
+        (Some(op), Some(name), None) if op.eq_ignore_ascii_case("remove") => {
+            SlashOutcome::Command(AgentCommand::PartyRequestRemove { name: name.into() })
+        }
+        _ => bare_party_word(c),
+    }
+}
+
+/// The line that refuses a request to join before it is sent: the leader is on
+/// the Blacklist, or is the player or an alter ego
+/// (docs/charts/chat-client-side-lines.md).
+fn party_request_refusal(c: &SlashCtx, name: &str) -> Option<u16> {
+    let target = if name.starts_with('<') {
+        let (id, _) = resolve_target_token(name, c).ok()?;
+        c.entities.iter().find(|e| e.id == id)
+    } else {
+        c.entities.iter().find(|e| {
+            e.name
+                .as_deref()
+                .is_some_and(|known| known.eq_ignore_ascii_case(name))
+        })
+    };
+    let leader = target.and_then(|e| e.name.as_deref()).unwrap_or(name);
+    if c.facts
+        .blacklist
+        .iter()
+        .any(|entry| entry.name.eq_ignore_ascii_case(leader))
+    {
+        return Some(error_message::CANNOT_REQUEST_FROM_BLACKLISTED);
+    }
+    target
+        .is_some_and(|e| Some(e.id) == c.self_char_id || is_trust_id(e.id))
+        .then_some(error_message::CANNOT_REQUEST_THAT_PARTY)
+}
+
+/// `/nominate` and `/propose` take a channel word ahead of the question, and
+/// without one the default chat mode chooses the audience. A channel that
+/// holds no polls is refused (docs/charts/packet-request-bytes.md).
+fn parse_propose_command(c: &SlashCtx) -> SlashOutcome {
+    use ffxi_proto::map::poll_audience::{LINKSHELL, LINKSHELL2, PARTY, SAY, SHOUT};
+    let rest = c.rest.trim();
+    let (word, after) = rest.split_once(char::is_whitespace).unwrap_or((rest, ""));
+    let named = match word {
+        "say" | "s" => Some(SAY),
+        "shout" | "sh" => Some(SHOUT),
+        "party" | "p" => Some(PARTY),
+        "linkshell" | "l" => Some(LINKSHELL),
+        "linkshell2" | "l2" => Some(LINKSHELL2),
+        "tell" | "t" | "unity" | "assistj" | "aj" | "assiste" | "ae" | "emote" | "em" => {
+            return no_poll_in_this_chat_mode();
+        }
+        _ => None,
+    };
+    let (audience, text) = match (named, c.facts.chat_mode_prefix.map(str::trim)) {
+        (Some(audience), _) => (audience, after.trim_start()),
+        (None, Some("/tell")) => return no_poll_in_this_chat_mode(),
+        (None, Some("/shout")) => (SHOUT, rest),
+        (None, Some("/party")) => (PARTY, rest),
+        (None, Some("/linkshell")) => (LINKSHELL, rest),
+        (None, Some("/linkshell2")) => (LINKSHELL2, rest),
+        (None, _) => (SAY, rest),
+    };
+    SlashOutcome::Command(AgentCommand::PartyPollPropose {
+        text: text.to_owned(),
+        audience,
+    })
+}
+
+fn no_poll_in_this_chat_mode() -> SlashOutcome {
+    SlashOutcome::Feedback(CommandFeedback::game_message(
+        MessageResource::System,
+        system_message::NOT_IN_CHAT_MODE,
+    ))
+}
+
+/// `/vote [name] [n]` sends one request with the choice (0 when absent); the
+/// server answers. A number outside 1 to 8, or a name that does not start with
+/// a letter or is over 15 characters, is the command error and sends nothing.
+fn parse_vote_command(c: &SlashCtx) -> SlashOutcome {
+    let choice_of = |word: &str| {
+        let digits = word.bytes().take_while(u8::is_ascii_digit).count();
+        word[..digits]
+            .parse::<u8>()
+            .ok()
+            .filter(|choice| (1..=8).contains(choice))
+    };
+    let is_name = |word: &str| {
+        word.len() <= 15 && word.starts_with(|first: char| first.is_ascii_alphabetic())
+    };
+    let words: Vec<&str> = c.rest.split_whitespace().collect();
+    let (choice, proposer) = match words[..] {
+        [] => (0, None),
+        [word] => match choice_of(word) {
+            Some(choice) => (choice, None),
+            None if is_name(word) => (0, Some(word.to_owned())),
+            None => return command_error(c),
+        },
+        [name, word] if is_name(name) => match choice_of(word) {
+            Some(choice) => (choice, Some(name.to_owned())),
+            None => return command_error(c),
+        },
+        _ => return command_error(c),
+    };
+    SlashOutcome::Command(AgentCommand::PartyPollVote { choice, proposer })
 }
 
 /// The first word after the command is the whole argument; the reference
@@ -741,8 +903,8 @@ pub(crate) const OPTION_COMMANDS: &[Command] = option_commands![
     (
         ["layoutctrl"],
         OptionCommand::LayoutControl,
-        "",
-        "report the layout control style"
+        "[type1|type2]",
+        "set or report how arrows move a furnishing"
     ),
     (
         ["partyinfo"],
@@ -870,22 +1032,41 @@ pub(crate) const SOCIAL_STATUS_COMMANDS: &[Command] = &[
     Command {
         names: &["seacomup"],
         set: CommandSet::Retail,
-        usage: "",
+        usage: "[genre] [1-3]",
         summary: "register your search comment",
-        handler: |c| {
-            if !c.rest.trim().is_empty() {
-                return command_error(c);
-            }
-            SlashOutcome::CommandWithFeedback {
-                command: AgentCommand::RegisterSearchComment,
-                feedback: CommandFeedback::game_message(
-                    MessageResource::Notices,
-                    SEARCH_COMMENT_REGISTERED,
-                ),
-            }
-        },
+        handler: register_search_comment,
     },
 ];
+
+/// `/seacomup [genre] [1-3]` registers the comment under a genre. Without a number the subtype is
+/// the third; Looking for Friends and Others have one subtype each and take any of the three
+/// numbers (docs/charts/packet-requests-not-sent.md#search-comment-types).
+fn register_search_comment(c: &SlashCtx) -> SlashOutcome {
+    use ffxi_proto::map::search_comment::{Genre, Subtype};
+    let mut words = c.rest.split_whitespace();
+    let genre = words
+        .next()
+        .map_or(Some(Genre::Others), Genre::from_command_word);
+    let subtype = words.next().map_or(Some(Subtype::Other), |word| {
+        // The client reads the digits that start the word.
+        let digits = word.split(|c: char| !c.is_ascii_digit()).next()?;
+        let row = digits.parse::<usize>().ok()?.checked_sub(1)?;
+        Subtype::from_index(row)
+    });
+    let (Some(genre), Some(subtype)) = (genre, subtype) else {
+        return command_error(c);
+    };
+    SlashOutcome::CommandWithFeedback {
+        command: AgentCommand::RegisterSearchComment {
+            genre,
+            subtype: genre.only_subtype().unwrap_or(subtype),
+        },
+        feedback: CommandFeedback::game_message(
+            MessageResource::Notices,
+            SEARCH_COMMENT_REGISTERED,
+        ),
+    }
+}
 
 /// "Registration successful."
 const SEARCH_COMMENT_REGISTERED: u16 = 225;
@@ -1293,20 +1474,73 @@ pub(crate) const MOG_HOUSE_COMMANDS: &[Command] = &[
         summary: "grow plants in your flowerpots",
         handler: |c| mog_menu_row_command(c, MogMenuRow::Gardening),
     },
+    Command {
+        names: &["remodel"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "change the style of the second floor of your Mog House",
+        handler: |c| mog_menu_row_command(c, MogMenuRow::Remodel),
+    },
 ];
 
-/// Both words with an argument are unobserved.
+/// The answer of a typed house command while the hold after a job choice runs. The reference
+/// tests the place and the open windows first
+/// (docs/charts/packet-request-bytes.md, Hold after a job choice).
+fn refused_after_job_choice(c: &SlashCtx) -> Option<SlashOutcome> {
+    c.facts.moogle_menu_held.then(|| command_error(c))
+}
+
+/// The refusals come in the reference's order
+/// (docs/charts/slash-commands-mog-house-words.md). It ignores an argument.
 fn mog_menu_row_command(c: &SlashCtx, row: MogMenuRow) -> SlashOutcome {
-    if !c.rest.is_empty() {
-        unsupported(c)
-    } else if c.facts.own_mog_house {
-        if row == MogMenuRow::Gardening && c.facts.gardening_omitted {
+    let echo = || Some(c.line.to_owned());
+    let errors_line = |index| {
+        SlashOutcome::Feedback(CommandFeedback::game_message(
+            MessageResource::Errors,
+            index,
+        ))
+    };
+    if c.facts.house_record_pending {
+        return command_error(c);
+    }
+    if !c.facts.own_mog_house {
+        return if c.facts.in_mog_house {
+            SlashOutcome::Feedback(CommandFeedback::ErrorLineAndCommandError {
+                index: error_message::ANOTHER_MOG_HOUSE,
+                echo: echo(),
+            })
+        } else {
+            command_error(c)
+        };
+    }
+    if c.facts.own_status == ffxi_proto::decode::animation::SYNTH {
+        return errors_line(error_message::DURING_SYNTHESIS);
+    }
+    if c.facts.costume {
+        return errors_line(error_message::WHILE_IN_COSTUME);
+    }
+    if let Some(refusal) = refused_after_job_choice(c) {
+        return refusal;
+    }
+    if row == MogMenuRow::Layout && c.facts.emote_or_mount_list_open {
+        return command_error(c);
+    }
+    if row == MogMenuRow::Gardening {
+        if c.facts.gardening_omitted {
             return SILENT;
         }
-        SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
     } else {
-        command_error(c)
+        if c.facts.mog_house_away {
+            return errors_line(error_message::MOG_HOUSE_AWAY_FROM_HOME);
+        }
+        if row == MogMenuRow::Remodel && !c.facts.second_floor {
+            return command_error(c);
+        }
+        if c.facts.mog_house_open {
+            return SlashOutcome::Feedback(CommandFeedback::SoundedCommandError { echo: echo() });
+        }
     }
+    SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row })
 }
 
 /// The answer the reference gives a typed word while the room layout is being
@@ -1875,15 +2109,39 @@ fn parse_trade(c: &SlashCtx) -> SlashOutcome {
 /// The name selects the mount by its place in the install's table. The
 /// reference sends the request without checking that the player owns the
 /// mount; the server answers.
+///
+/// The player's state refuses a named mount before the name is read. The wait
+/// after the last mount refuses the rows of the mount list alone
+/// (docs/charts/chat-client-side-lines.md#refusals-of-the-magic-and-ability-lists).
 fn parse_mount(c: &SlashCtx) -> SlashOutcome {
-    // The reference refused before sending anything.
-    if c.facts.mounted {
+    let args = split_command_args(c.rest);
+    if args.is_empty() {
+        return command_error(c);
+    }
+    let state = [
+        (c.facts.healing, error_message::WHILE_HEALING),
+        (
+            c.facts.on_chair || c.facts.own_status == ffxi_proto::decode::animation::SIT,
+            error_message::WHILE_SITTING,
+        ),
+        (c.facts.mounted, error_message::WHILE_MOUNTED),
+        (
+            c.facts.own_status == LEGACY_FISHING_STATUS,
+            error_message::WHILE_FISHING,
+        ),
+        (
+            c.facts.own_status == ffxi_proto::decode::animation::SYNTH,
+            error_message::DURING_SYNTHESIS,
+        ),
+        (c.facts.costume, error_message::WHILE_IN_COSTUME),
+        (c.facts.in_mog_house, error_message::CANNOT_USE_HERE),
+    ];
+    if let Some((_, entry)) = state.into_iter().find(|(refuses, _)| *refuses) {
         return SlashOutcome::Feedback(CommandFeedback::game_message(
             MessageResource::Errors,
-            error_message::WHILE_MOUNTED,
+            entry,
         ));
     }
-    let args = split_command_args(c.rest);
     let mount_id = args.first().and_then(|name| c.surface.mount_number(name));
     let (Some(mount_id), Some(target_id), Some(target_index)) = (
         mount_id,
@@ -2443,6 +2701,7 @@ pub enum SlashOutcome {
     /// The make words. A held shell makes the pearl; otherwise the command is silent.
     LinkshellMake {
         slot: usize,
+        number: u8,
     },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
@@ -2833,6 +3092,16 @@ pub fn parse_slash_with(
 
     let mut facts = facts;
     if typed.surface == Surface::Retail {
+        if facts.sub_target_open
+            && surface
+                .class_for(&word)
+                .is_some_and(|class| !class.runs_over_cursor())
+        {
+            return SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                error_message::ON_SELECTED_SUB_TARGET,
+            ));
+        }
         match registry.ruling(&word, &facts) {
             Some(GateRuling::Refuse(entry)) => {
                 return SlashOutcome::Feedback(CommandFeedback::game_message(
@@ -2848,6 +3117,15 @@ pub fn parse_slash_with(
             }
             Some(GateRuling::Run) => facts.in_event = false,
             None => {}
+        }
+        if let Some(entry) = state_refusal(surface, &word, &facts)
+            .or_else(|| screen_refusal(&word, &facts))
+            .or_else(|| alter_ego_party_refusal(&word, party, self_char_id))
+        {
+            return SlashOutcome::Feedback(CommandFeedback::game_message(
+                MessageResource::Errors,
+                entry,
+            ));
         }
     }
 
@@ -2879,37 +3157,24 @@ fn parse_party_command(c: &SlashCtx) -> SlashOutcome {
     let mut args = c.rest.split_whitespace();
     let operation = args.next().unwrap_or_default();
     let name = args.next();
-    // Kick and leader take the first name and ignore later words. The
+    // Kick, leader and looter take the first name and ignore later words. The
     // reference sends them for any name. With no name it prints the spelling
     // line before the command error.
     let named: Option<fn(String) -> AgentCommand> = if operation.eq_ignore_ascii_case("kick") {
         Some(|name| AgentCommand::PartyKick { name })
     } else if operation.eq_ignore_ascii_case("leader") {
         Some(|name| AgentCommand::PartyLeader { name })
+    } else if operation.eq_ignore_ascii_case("looter") {
+        Some(|name| AgentCommand::PartyQuartermaster { name })
     } else {
         None
     };
     if let Some(command) = named {
-        return match name {
-            Some(name) => SlashOutcome::Command(command(name.into())),
-            None => SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause {
-                cause: crate::view_native::command_surface::notice_message::NAME_SPELLING,
-                echo: c.line.to_owned(),
-            }),
-        };
+        return named_member_command(c, name, command);
     }
     if args.next().is_none() {
         if operation.eq_ignore_ascii_case("add") {
             if let Some(name) = name {
-                // A leader with an alter ego out was refused by the reference,
-                // and no invitation reached the target (kuluu-next-f6s0.51.1).
-                // Whether it sends the request first was not captured.
-                if c.party.iter().any(|member| is_trust_id(member.id)) {
-                    return SlashOutcome::Feedback(CommandFeedback::game_message(
-                        MessageResource::Errors,
-                        error_message::NOT_AUTHORIZED,
-                    ));
-                }
                 return SlashOutcome::Command(AgentCommand::PartyInvite { name: name.into() });
             }
         } else if name.is_none() {
@@ -2936,9 +3201,9 @@ fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
 }
 
 /// Retail commands the reference leaves available while an event frame is
-/// up. Chat channels stay open with the chat line; `/logout`, `/attack` and
-/// the canned emotes (`/wave`) print message 67 and leave the event open.
-/// Which other commands the reference allows is not observed.
+/// up, for a surface without the install's command classes. Chat channels stay
+/// open with the chat line; `/logout`, `/attack` and the canned emotes
+/// (`/wave`) print message 67 and leave the event open.
 const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "echo",
     "say",
@@ -2956,13 +3221,87 @@ const EVENT_ALLOWED_COMMANDS: &[&str] = &[
     "emote",
 ];
 
-/// The reference's dispatcher checks a command's class before its handler
-/// runs, so an event-locked player gets message 67 for every retail command
-/// outside [`EVENT_ALLOWED_COMMANDS`].
+/// The line that refuses a command in the player's present state, before its
+/// handler runs. The install's command table says which states each command
+/// allows; a word without a class is left to the word lists below
+/// (docs/charts/chat-client-side-lines.md).
+fn state_refusal(surface: &CommandSurface, word: &str, facts: &SlashFacts) -> Option<u16> {
+    let class = surface.class_for(word)?;
+    // A typed `/shutdown` closed the reference while K.O.
+    if facts.unconscious && word != "shutdown" && !class.runs_while_unconscious() {
+        return Some(error_message::WHILE_UNCONSCIOUS);
+    }
+    let mount_stops = facts.mounted && !class.runs_while_mounted();
+    let held = facts.in_event || facts.charmed || facts.fishing;
+    let held_stops = held && !class.runs_while_held();
+    if !mount_stops && !held_stops {
+        return None;
+    }
+    // The client names the mount first, whichever state stopped the command.
+    Some(if facts.mounted {
+        error_message::WHILE_MOUNTED
+    } else if facts.own_status == LEGACY_FISHING_STATUS {
+        error_message::WHILE_FISHING
+    } else if facts.charmed {
+        error_message::WHILE_CHARMED
+    } else {
+        error_message::NOT_AT_THIS_TIME
+    })
+}
+
+/// The line of the words that name the screen they cannot run over: a trade with
+/// a player, and either side of the Delivery Box.
+fn screen_refusal(word: &str, facts: &SlashFacts) -> Option<u16> {
+    use kuluu_snapshot::DeliveryBoxNo;
+    match word {
+        "makelinkshell" | "makelinkshell2" => facts.trading.then_some(error_message::WHILE_TRADING),
+        "logout" | "shutdown" => facts.delivery_box.map(|box_no| match box_no {
+            DeliveryBoxNo::Outgoing => error_message::WHILE_SENDING_DELIVERY,
+            DeliveryBoxNo::Incoming => error_message::WHILE_CHECKING_DELIVERY,
+        }),
+        _ => None,
+    }
+}
+
+/// The only fishing status byte that takes the fishing line. The other fishing
+/// bytes take the line of an event.
+const LEGACY_FISHING_STATUS: u8 = 6;
+
+/// The party words the client refuses to a player whose party holds alter egos
+/// and nobody else.
+const REFUSED_WITH_ONLY_ALTER_EGOS: &[&str] = &[
+    "partycmd",
+    "alliancecmd",
+    "join",
+    "decline",
+    "invite",
+    "autogroup",
+];
+
+fn alter_ego_party_refusal(
+    word: &str,
+    party: &[kuluu_snapshot::PartyMember],
+    self_char_id: Option<u32>,
+) -> Option<u16> {
+    if !REFUSED_WITH_ONLY_ALTER_EGOS.contains(&word) {
+        return None;
+    }
+    let mut others = party
+        .iter()
+        .filter(|member| Some(member.id) != self_char_id)
+        .peekable();
+    (others.peek().is_some() && others.all(|member| is_trust_id(member.id)))
+        .then_some(error_message::NOT_AUTHORIZED)
+}
+
+/// The answer without the install's command classes: an event-locked player
+/// gets message 67 for every retail command outside [`EVENT_ALLOWED_COMMANDS`].
 /// Reference observation for `/logout` and `/attack` only:
 /// docs/npc-talk-refusals-and-event-commands-paired-observations-implement-2660-w40-20261219.json.
 fn refused_during_event(word: &str, ctx: &SlashCtx) -> bool {
-    ctx.facts.in_event && !EVENT_ALLOWED_COMMANDS.contains(&word)
+    ctx.facts.in_event
+        && ctx.surface.class_for(word).is_none()
+        && !EVENT_ALLOWED_COMMANDS.contains(&word)
 }
 
 /// Commands the reference refuses with the healing line while resting, bare or
@@ -3011,14 +3350,7 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
 /// Retail commands without a handler that the reference refuses when typed
 /// with no argument (docs/command-sweep-20261111.json). Remove a name when its
 /// command gains a handler.
-const BARE_COMMAND_ERRORS: &[&str] = &[
-    "befriend",
-    "mailbox",
-    "remodel",
-    "seacom",
-    "deliverybox",
-    "sendpost",
-];
+const BARE_COMMAND_ERRORS: &[&str] = &["befriend", "mailbox", "seacom", "deliverybox", "sendpost"];
 
 /// A `/word` no handler claimed. The reference prints nothing for a word it
 /// does not know (docs/command-feedback-observations.json). Kuluu adds two
@@ -3030,7 +3362,10 @@ fn retail_miss(surface: &CommandSurface, ctx: &SlashCtx) -> SlashOutcome {
         if refused_during_event(word, ctx) {
             return not_at_this_time();
         }
-        return if ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word) {
+        // `/sendpost` refuses before the own house record, with or without an argument
+        // (docs/charts/slash-commands-mog-house-words.md).
+        let awaits_record = word == "sendpost" && ctx.facts.house_record_pending;
+        return if awaits_record || (ctx.rest.is_empty() && BARE_COMMAND_ERRORS.contains(&word)) {
             command_error(ctx)
         } else {
             unsupported(ctx)
@@ -3158,19 +3493,19 @@ fn canned_emote(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Option<
 
 pub use kuluu_render::snapshot::system_chat_line;
 
+/// The player states a c2s 0x0E7 leaves in: standing, 7 and resting
+/// (docs/charts/packet-request-bytes.md).
+const LOGOUT_STATUSES: [u8; 3] = [0, 7, 0x21];
+
+/// `/logout` and `/shutdown`. Any word but `on` or `off` counts as no word.
 fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
-    let label = if shutdown { "/shutdown" } else { "/logout" };
-    let arg = c.rest.trim().to_ascii_lowercase();
-    let kind = match (arg.as_str(), shutdown) {
-        ("", false) => ReqLogoutKind::LogoutToggle,
-        ("on", false) => ReqLogoutKind::LogoutOn,
-        ("off", false) => ReqLogoutKind::LogoutOff,
-        ("", true) => ReqLogoutKind::ShutdownToggle,
-        ("on", true) => ReqLogoutKind::ShutdownOn,
-        ("off", true) => ReqLogoutKind::ShutdownOff,
-        (other, _) => {
-            return extension_text(format!("{label}: usage `{label} [on|off]` (got `{other}`)"));
-        }
+    let kind = match (c.rest.split_whitespace().next(), shutdown) {
+        (Some("on"), false) => ReqLogoutKind::LogoutOn,
+        (Some("off"), false) => ReqLogoutKind::LogoutOff,
+        (_, false) => ReqLogoutKind::LogoutToggle,
+        (Some("on"), true) => ReqLogoutKind::ShutdownOn,
+        (Some("off"), true) => ReqLogoutKind::ShutdownOff,
+        (_, true) => ReqLogoutKind::ShutdownToggle,
     };
     let arms = matches!(
         kind,
@@ -3189,10 +3524,8 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
     if arms && (c.facts.in_event || c.facts.fishing) {
         return not_at_this_time();
     }
-    // The reference's /logout handler sends its request only for a resting
-    // player; typed while engaged it prints nothing and starts nothing. The
-    // same refusal for /shutdown was not observed (kuluu-next-vtci).
-    if arms && !shutdown && c.facts.attack_stance {
+    // Typed while engaged, the reference prints nothing and sends nothing.
+    if c.facts.attack_stance || !LOGOUT_STATUSES.contains(&c.facts.own_status) {
         return SILENT;
     }
     if arms {
@@ -3208,7 +3541,7 @@ fn parse_reqlogout(c: &SlashCtx, shutdown: bool) -> SlashOutcome {
 /// Split a retail command's arguments, honouring the double quotes that wrap a
 /// name containing spaces.
 /// Unverified: no tracked observation of retail's quoting.
-fn split_command_args(rest: &str) -> Vec<String> {
+pub(crate) fn split_command_args(rest: &str) -> Vec<String> {
     let mut args: Vec<String> = Vec::new();
     let mut current = String::new();
     let mut open = false;
@@ -3823,6 +4156,7 @@ pub(crate) mod tests {
             (&["fish"], 0x0036),
             (&["dig"], 0x0037),
             (&["help", "h"], 0x0021),
+            (&["sendpost"], 0x007d),
             (&["check", "c"], 0x0045),
             (&["checkname", "cn"], 0x0046),
             (&["checkparam"], 0x0047),
@@ -4397,6 +4731,11 @@ pub(crate) mod tests {
             "/seacom hello there",
             "/seacom 0 zzz",
             "/seacomup zzz",
+            "/seacomup item 0",
+            "/seacomup item 4",
+            "/seacomup others 4",
+            "/seacomup item sell",
+            "/seacomup 1",
         ] {
             assert!(
                 matches!(
@@ -4406,17 +4745,30 @@ pub(crate) mod tests {
                 "{line}"
             );
         }
-        assert!(matches!(
-            parse_with_registry("/seacomup", registry),
-            SlashOutcome::CommandWithFeedback {
-                command: AgentCommand::RegisterSearchComment,
-                feedback: CommandFeedback::GameMessage {
-                    resource: MessageResource::Notices,
-                    index: SEARCH_COMMENT_REGISTERED,
-                    ..
-                },
+        for (line, kind) in [
+            ("/seacomup", 0x73),
+            ("/seacomup expparty", 0x13),
+            ("/seacomup BattleContent 1", 0x21),
+            ("/seacomup mission&quest 2", 0x32),
+            ("/seacomup item 3", 0x43),
+            ("/seacomup item 1x", 0x41),
+            ("/seacomup linkshell 1 more", 0x51),
+            ("/seacomup lookingforfriends", 0x61),
+            ("/seacomup others 1", 0x73),
+        ] {
+            match parse_with_registry(line, registry) {
+                SlashOutcome::CommandWithFeedback {
+                    command: AgentCommand::RegisterSearchComment { genre, subtype },
+                    feedback:
+                        CommandFeedback::GameMessage {
+                            resource: MessageResource::Notices,
+                            index: SEARCH_COMMENT_REGISTERED,
+                            ..
+                        },
+                } => assert_eq!(genre.comment_type(subtype), kind, "{line}"),
+                other => panic!("{line}: {other:?}"),
             }
-        ));
+        }
     }
 
     /// Omitting SocialStatusPlugin leaves its words unclaimed.
@@ -4623,6 +4975,59 @@ pub(crate) mod tests {
                 }
             ));
         }
+    }
+
+    /// With Dual Wield, the worn main weapon still decides
+    /// (docs/charts/chat-client-side-lines.md).
+    #[test]
+    fn equip_refuses_a_sub_weapon_the_main_weapon_leaves_no_hand_for() {
+        const BRONZE_KNIFE: u16 = 16465;
+        const CLAYMORE: u16 = 16583;
+        let inventory = [held(3, CLAYMORE), held(4, BRONZE_KNIFE), held(5, 16465)];
+        let run = |main_index: Option<u8>| {
+            let mut equipped = [None; 16];
+            equipped[0] = main_index.map(|container_index| kuluu_snapshot::EquippedRef {
+                container: 0,
+                container_index,
+            });
+            parse_equipping_with(
+                "/equip sub \"Bronze Knife\"",
+                GearFacts {
+                    inventory: &inventory,
+                    equipped: &equipped,
+                    main_job: 13,
+                    main_level: 99,
+                    traits: Some(&[TRAIT_DUAL_WIELD]),
+                    item_names: &|item| {
+                        vec![if item == CLAYMORE {
+                            "Claymore".to_owned()
+                        } else {
+                            "Bronze Knife".to_owned()
+                        }]
+                    },
+                    item_races: &|_| None,
+                },
+            )
+        };
+        for (main, entry) in [
+            (None, error_message::SUB_WEAPON_NEEDS_MAIN),
+            (Some(3), error_message::SUB_WEAPON_NEEDS_ONE_HANDED_MAIN),
+        ] {
+            match run(main) {
+                SlashOutcome::Feedback(CommandFeedback::GameMessages {
+                    resource: MessageResource::Errors,
+                    indices,
+                }) => assert_eq!(indices, vec![entry, ERROR_EQUIPMENT_UNCHANGED]),
+                other => panic!("{main:?}: {other:?}"),
+            }
+        }
+        assert!(matches!(
+            run(Some(4)),
+            SlashOutcome::CommandWithFeedback {
+                command: AgentCommand::Equip { equip_slot: 1, .. },
+                ..
+            }
+        ));
     }
 
     #[test]
@@ -5308,38 +5713,109 @@ pub(crate) mod tests {
         }
     }
 
-    /// A player riding is refused before any request.
+    /// The state of the player refuses a named mount before any request, in
+    /// this order. A line without a name stays a command error.
     #[test]
-    fn mount_while_mounted_is_refused() {
+    fn mount_is_refused_by_the_state_of_the_player() {
         let entities = vec![ent(1, "Self", EntityKind::Pc, 0.0, 0.0)];
-        let out = parse_slash_with(
-            "/mount chocobo",
-            &all_plugin_commands(),
-            &test_surface(),
-            &entities,
-            origin(),
-            None,
-            None,
-            Some(1),
-            &[],
-            kuluu_render::fishing_spot::FishingGate::Ready,
-            None,
-            None,
-            SlashFacts {
-                mounted: true,
-                ..Default::default()
-            },
-        );
+        let parse = |line: &str, facts: SlashFacts| {
+            parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                facts,
+            )
+        };
+        let facts = |healing, on_chair, mounted, costume| SlashFacts {
+            healing,
+            on_chair,
+            mounted,
+            costume,
+            ..Default::default()
+        };
+        for (state, entry) in [
+            (facts(true, true, true, true), error_message::WHILE_HEALING),
+            (facts(false, true, true, true), error_message::WHILE_SITTING),
+            (
+                facts(false, false, true, true),
+                error_message::WHILE_MOUNTED,
+            ),
+            (
+                facts(false, false, false, true),
+                error_message::WHILE_IN_COSTUME,
+            ),
+        ] {
+            let out = parse("/mount chocobo", state);
+            assert!(
+                matches!(
+                    out,
+                    SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                        resource: MessageResource::Errors,
+                        index,
+                        ..
+                    }) if index == entry
+                ),
+                "{entry}: {out:?}"
+            );
+        }
+        let place = |own_status, costume| SlashFacts {
+            own_status,
+            costume,
+            in_mog_house: true,
+            ..Default::default()
+        };
+        let synth = ffxi_proto::decode::animation::SYNTH;
+        for (state, entry) in [
+            (
+                place(LEGACY_FISHING_STATUS, true),
+                error_message::WHILE_FISHING,
+            ),
+            (place(synth, true), error_message::DURING_SYNTHESIS),
+            (place(0, true), error_message::WHILE_IN_COSTUME),
+            (place(0, false), error_message::CANNOT_USE_HERE),
+        ] {
+            for line in ["/mount chocobo", "/mount nosuchmount"] {
+                let out = parse(line, state);
+                assert!(
+                    matches!(
+                        out,
+                        SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                            resource: MessageResource::Errors,
+                            index,
+                            ..
+                        }) if index == entry
+                    ),
+                    "{line}, {entry}: {out:?}"
+                );
+            }
+        }
+        let allowed = parse("/mount chocobo", SlashFacts::default());
         assert!(
             matches!(
-                out,
-                SlashOutcome::Feedback(CommandFeedback::GameMessage {
-                    resource: MessageResource::Errors,
-                    index: error_message::WHILE_MOUNTED,
+                allowed,
+                SlashOutcome::Command(AgentCommand::Action {
+                    kind: ActionKind::Mount { .. },
                     ..
                 })
             ),
-            "{out:?}"
+            "{allowed:?}"
+        );
+        let bare = parse("/mount", facts(false, false, true, false));
+        assert!(
+            matches!(
+                bare,
+                SlashOutcome::Feedback(CommandFeedback::CommandError { .. })
+            ),
+            "{bare:?}"
         );
     }
 
@@ -5995,6 +6471,63 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_request_to_join_a_blacklisted_leader_or_an_alter_ego_is_refused() {
+        const ALTER_EGO: u32 = 0x0106_4007;
+        let entities = vec![
+            ent(4, "Me", EntityKind::Pc, 0.0, 0.0),
+            ent(5, "Other", EntityKind::Pc, 1.0, 0.0),
+            ent(ALTER_EGO, "Shantotto", EntityKind::Npc, 2.0, 0.0),
+        ];
+        let blacklist = [kuluu_snapshot::BlacklistEntryView {
+            id: 9,
+            name: "Blocked".into(),
+        }];
+        let refusal = |line: &str| {
+            let out = parse_slash_with(
+                line,
+                &all_plugin_commands(),
+                &test_surface(),
+                &entities,
+                origin(),
+                None,
+                None,
+                Some(4),
+                &[],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+                SlashFacts {
+                    blacklist: &blacklist,
+                    ..Default::default()
+                },
+            );
+            match out {
+                SlashOutcome::Feedback(CommandFeedback::GameMessage { index, .. }) => Some(index),
+                SlashOutcome::Command(AgentCommand::PartyRequest { .. }) => None,
+                other => panic!("{line}: {other:?}"),
+            }
+        };
+        for (line, entry) in [
+            (
+                "/prcmd add blocked",
+                Some(error_message::CANNOT_REQUEST_FROM_BLACKLISTED),
+            ),
+            (
+                "/prcmd add <me>",
+                Some(error_message::CANNOT_REQUEST_THAT_PARTY),
+            ),
+            (
+                "/prcmd add Shantotto",
+                Some(error_message::CANNOT_REQUEST_THAT_PARTY),
+            ),
+            ("/prcmd add Other", None),
+            ("/prcmd add Elsewhere", None),
+        ] {
+            assert_eq!(refusal(line), entry, "{line}");
+        }
+    }
+
+    #[test]
     fn invite_and_autogroup_switch_their_party_flags() {
         for (line, flag, change) in [
             ("/invite", ConfigFlag::Seek, FlagChange::Toggle),
@@ -6036,7 +6569,7 @@ pub(crate) mod tests {
         }
         assert!(matches!(
             parse_slash_t("/vote 8", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 8 })
+            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 8, .. })
         ));
     }
 
@@ -6062,12 +6595,84 @@ pub(crate) mod tests {
             parse_slash_t("/acmd leave", &[], origin(), None, None),
             SlashOutcome::Command(AgentCommand::AllianceLeave)
         ));
-        for input in ["/acmd breakup", "/acmd add", "/acmd add A B"] {
+        for input in ["/acmd add", "/acmd add A B"] {
             assert!(matches!(
                 parse_slash_t(input, &[], origin(), None, None),
                 SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
             ));
         }
+    }
+
+    #[test]
+    fn looter_sends_the_first_name_and_refuses_a_missing_one() {
+        assert!(matches!(
+            parse_slash_t("/pcmd looter Two Three", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyQuartermaster { name }) if name == "Two"
+        ));
+        assert!(matches!(
+            parse_slash_t("/acmd looter Two", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::AllianceQuartermaster { name }) if name == "Two"
+        ));
+        for input in ["/pcmd looter", "/acmd looter"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Feedback(CommandFeedback::CommandErrorWithCause { cause: 101, echo })
+                    if echo == input
+            ));
+        }
+    }
+
+    #[test]
+    fn alliance_breakup_sends_for_the_alliance_leader_only() {
+        let breakup = |leads| {
+            let own = kuluu_snapshot::PartyMember {
+                is_alliance_leader: leads,
+                ..leading(1)
+            };
+            parse_slash(
+                "/acmd breakup",
+                &test_surface(),
+                &[],
+                origin(),
+                None,
+                None,
+                Some(1),
+                &[own],
+                kuluu_render::fishing_spot::FishingGate::Ready,
+                None,
+                None,
+            )
+        };
+        assert!(matches!(
+            breakup(true),
+            SlashOutcome::Command(AgentCommand::AllianceBreakup)
+        ));
+        assert!(is_silent(&breakup(false)));
+    }
+
+    #[test]
+    fn typed_numbers_take_the_four_forms_and_refuse_other_words() {
+        for (word, value) in [
+            ("0", 0),
+            ("100", 100),
+            ("0x1f", 0x1F),
+            ("$1F", 0x1F),
+            ("%101", 5),
+            ("4294967297", 1),
+        ] {
+            assert_eq!(typed_number(word), Some(value), "{word}");
+        }
+        for word in ["", "0x", "$", "%2", "12a", "-1", "abc"] {
+            assert_eq!(typed_number(word), None, "{word}");
+        }
+    }
+
+    #[test]
+    fn party_request_remove_withdraws_the_request() {
+        assert!(matches!(
+            parse_slash_t("/prcmd remove Other", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyRequestRemove { name }) if name == "Other"
+        ));
     }
 
     #[test]
@@ -6091,26 +6696,104 @@ pub(crate) mod tests {
         for input in ["/nominate", "/propose"] {
             assert!(matches!(
                 parse_slash_t(input, &[], origin(), None, None),
-                SlashOutcome::Command(AgentCommand::PartyPollPropose { text }) if text.is_empty()
+                SlashOutcome::Command(AgentCommand::PartyPollPropose { text, audience: 5 }) if text.is_empty()
             ));
         }
         assert!(matches!(
             parse_slash_t("/nominate \"Pick one\" Red Blue", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollPropose { text })
+            SlashOutcome::Command(AgentCommand::PartyPollPropose { text, .. })
                 if text == "\"Pick one\" Red Blue"
         ));
         assert!(matches!(
             parse_slash_t("/vote", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 0 })
+            SlashOutcome::Command(AgentCommand::PartyPollVote {
+                choice: 0,
+                proposer: None
+            })
         ));
         assert!(matches!(
             parse_slash_t("/vote 2", &[], origin(), None, None),
-            SlashOutcome::Command(AgentCommand::PartyPollVote { choice: 2 })
+            SlashOutcome::Command(AgentCommand::PartyPollVote {
+                choice: 2,
+                proposer: None
+            })
         ));
         assert!(matches!(
             parse_slash_t("/vote ?", &[], origin(), None, None),
             SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == "/vote ?"
         ));
+    }
+
+    fn parse_in_mode(line: &str, chat_mode_prefix: Option<&str>) -> SlashOutcome {
+        let facts = SlashFacts {
+            chat_mode_prefix,
+            ..SlashFacts::default()
+        };
+        parse_with_facts(line, &[], facts)
+    }
+
+    #[test]
+    fn a_proposal_takes_its_audience_from_the_word_or_the_chat_mode() {
+        for (line, mode, audience, text) in [
+            ("/propose party Go? Yes No", "/say ", 1, "Go? Yes No"),
+            ("/propose sh", "/say ", 6, ""),
+            ("/nominate l2 Go?", "/shout ", 3, "Go?"),
+            ("/propose Go? Yes", "/party ", 1, "Go? Yes"),
+            ("/propose Go?", "/linkshell ", 2, "Go?"),
+            ("/propose Go?", "/linkshell2 ", 3, "Go?"),
+            ("/propose Go?", "/unity ", 5, "Go?"),
+            ("/propose s Go?", "/tell ", 5, "Go?"),
+        ] {
+            let outcome = parse_in_mode(line, Some(mode));
+            assert!(
+                matches!(&outcome, SlashOutcome::Command(AgentCommand::PartyPollPropose { text: sent, audience: to })
+                    if sent == text && *to == audience),
+                "{line} in {mode}"
+            );
+        }
+        for (line, mode) in [("/propose t Go?", "/say "), ("/propose Go?", "/tell ")] {
+            assert!(
+                matches!(
+                    parse_in_mode(line, Some(mode)),
+                    SlashOutcome::Feedback(feedback) if feedback == CommandFeedback::game_message(
+                        MessageResource::System,
+                        system_message::NOT_IN_CHAT_MODE,
+                    )
+                ),
+                "{line} in {mode}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_vote_can_name_the_proposer() {
+        for (line, choice, name) in [
+            ("/vote Shadecheck", 0, "Shadecheck"),
+            ("/vote Shadecheck 3", 3, "Shadecheck"),
+        ] {
+            assert!(
+                matches!(
+                    parse_in_mode(line, None),
+                    SlashOutcome::Command(AgentCommand::PartyPollVote { choice: sent, proposer: Some(to) })
+                        if sent == choice && to == name
+                ),
+                "{line}"
+            );
+        }
+        for line in [
+            "/vote Shadecheck 9",
+            "/vote Abcdefghijklmnop",
+            "/vote 2 3",
+            "/vote A 1 2",
+        ] {
+            assert!(
+                matches!(
+                    parse_in_mode(line, None),
+                    SlashOutcome::Feedback(CommandFeedback::CommandError { echo }) if echo == line
+                ),
+                "{line}"
+            );
+        }
     }
 
     #[test]
@@ -6892,8 +7575,6 @@ pub(crate) mod tests {
         }
     }
 
-    /// Typed while engaged, `/logout` prints and sends nothing in the
-    /// reference. Its `/shutdown` refusal was not observed, so that arms.
     /// Under Costume the reference refuses `/equip` and `/item` with one mode-123 line
     /// and sends nothing (kuluu-next-m6m8).
     #[test]
@@ -6941,8 +7622,8 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn logout_is_silent_while_engaged_but_shutdown_still_arms() {
-        let parse = |line: &str| {
+    fn logout_and_shutdown_leave_only_from_the_states_that_send_them() {
+        let parse = |line: &str, attack_stance: bool, own_status: u8| {
             parse_slash_with(
                 line,
                 &all_plugin_commands(),
@@ -6957,21 +7638,19 @@ pub(crate) mod tests {
                 None,
                 None,
                 SlashFacts {
-                    attack_stance: true,
+                    attack_stance,
+                    own_status,
                     ..Default::default()
                 },
             )
         };
-        for line in ["/logout", "/logout on"] {
-            assert!(is_silent(&parse(line)), "{line}");
+        for line in ["/logout", "/logout off", "/shutdown", "/shutdown on"] {
+            assert!(is_silent(&parse(line, true, 0)), "{line} engaged");
+            assert!(is_silent(&parse(line, false, 0x2F)), "{line} seated");
+            for status in LOGOUT_STATUSES {
+                assert!(!is_silent(&parse(line, false, status)), "{line} {status}");
+            }
         }
-        assert!(matches!(parse("/shutdown"), SlashOutcome::Commands(_)));
-        assert!(matches!(
-            parse("/logout off"),
-            SlashOutcome::Command(AgentCommand::ReqLogout {
-                kind: ReqLogoutKind::LogoutOff
-            })
-        ));
     }
 
     /// The arming forms are refused while an event frame is up and send
@@ -7221,15 +7900,18 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn logout_rejects_unknown_arg() {
-        for s in ["/logout please", "/logout 1", "/shutdown maybe"] {
-            assert!(
-                matches!(
-                    parse_slash_t(s, &empty_entities(), origin(), None, None),
-                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
-                ),
-                "expected SystemMessage for {s}"
-            );
+    fn a_word_that_is_neither_on_nor_off_toggles_the_countdown() {
+        for (line, kind) in [
+            ("/logout please", ReqLogoutKind::LogoutToggle),
+            ("/logout ON", ReqLogoutKind::LogoutToggle),
+            ("/shutdown maybe", ReqLogoutKind::ShutdownToggle),
+        ] {
+            let SlashOutcome::Commands(sent) =
+                parse_slash_t(line, &empty_entities(), origin(), None, None)
+            else {
+                panic!("{line}");
+            };
+            assert_eq!(sent[0], AgentCommand::ReqLogout { kind }, "{line}");
         }
     }
 
@@ -7498,13 +8180,16 @@ pub(crate) mod tests {
     /// the own Mog House and refuses them elsewhere
     /// (docs/command-sweep-npc-player-moghouse-paired-observations-implement-0e8f-w86-20261225.json).
     #[test]
-    fn layout_and_garden_open_their_mog_menu_rows_in_the_own_house_only() {
+    fn the_mog_house_words_open_their_menu_rows_in_the_own_house_only() {
         for (line, row) in [
             ("/layout", MogMenuRow::Layout),
             ("/garden", MogMenuRow::Gardening),
+            ("/remodel", MogMenuRow::Remodel),
         ] {
             let inside = SlashFacts {
                 own_mog_house: true,
+                in_mog_house: true,
+                second_floor: true,
                 ..Default::default()
             };
             let got = parse_with_facts(line, &empty_entities(), inside);
@@ -7518,6 +8203,200 @@ pub(crate) mod tests {
             let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
             assert!(is_command_error(&got, line), "{line}: {got:?}");
         }
+    }
+
+    #[test]
+    fn garden_is_refused_while_the_hold_after_a_job_choice_runs() {
+        let facts = SlashFacts {
+            own_mog_house: true,
+            moogle_menu_held: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/garden", &empty_entities(), facts);
+        assert!(is_command_error(&got, "/garden"), "{got:?}");
+    }
+
+    #[test]
+    fn the_mog_house_words_refuse_in_the_reference_order() {
+        let own = || SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            second_floor: true,
+            ..Default::default()
+        };
+        let parse = |line: &str, facts| match parse_with_facts(line, &empty_entities(), facts) {
+            SlashOutcome::Feedback(feedback) => Some(feedback),
+            SlashOutcome::Command(AgentCommand::OpenMogMenuRow { .. }) => None,
+            other => panic!("{line}: {other:?}"),
+        };
+        let errors = |index| {
+            Some(CommandFeedback::game_message(
+                MessageResource::Errors,
+                index,
+            ))
+        };
+
+        for line in ["/layout", "/remodel", "/garden"] {
+            let echo = Some(line.to_string());
+            let guest = SlashFacts {
+                own_mog_house: false,
+                costume: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, guest),
+                Some(CommandFeedback::ErrorLineAndCommandError {
+                    index: error_message::ANOTHER_MOG_HOUSE,
+                    echo: echo.clone(),
+                }),
+                "{line}"
+            );
+            let costume = SlashFacts {
+                costume: true,
+                mog_house_away: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, costume),
+                errors(error_message::WHILE_IN_COSTUME),
+                "{line}"
+            );
+            let synthesis = SlashFacts {
+                own_status: ffxi_proto::decode::animation::SYNTH,
+                costume: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, synthesis),
+                errors(error_message::DURING_SYNTHESIS),
+                "{line}"
+            );
+            let held = SlashFacts {
+                moogle_menu_held: true,
+                mog_house_away: true,
+                mog_house_open: true,
+                ..own()
+            };
+            assert_eq!(
+                parse(line, held),
+                Some(CommandFeedback::CommandError { echo: line.into() }),
+                "{line}"
+            );
+            let away = SlashFacts {
+                mog_house_away: true,
+                mog_house_open: true,
+                second_floor: false,
+                ..own()
+            };
+            let open = SlashFacts {
+                mog_house_open: true,
+                ..own()
+            };
+            if line == "/garden" {
+                assert_eq!(parse(line, away), None);
+                assert_eq!(parse(line, open), None);
+            } else {
+                assert_eq!(
+                    parse(line, away),
+                    errors(error_message::MOG_HOUSE_AWAY_FROM_HOME),
+                    "{line}"
+                );
+                assert_eq!(
+                    parse(line, open),
+                    Some(CommandFeedback::SoundedCommandError { echo }),
+                    "{line}"
+                );
+            }
+        }
+
+        let one_floor = SlashFacts {
+            second_floor: false,
+            mog_house_open: true,
+            ..own()
+        };
+        assert_eq!(
+            parse("/remodel", one_floor),
+            Some(CommandFeedback::CommandError {
+                echo: "/remodel".into()
+            }),
+            "no sound without the second floor"
+        );
+    }
+
+    #[test]
+    fn the_mog_house_words_give_the_command_error_before_the_house_record() {
+        for line in ["/layout", "/remodel", "/garden"] {
+            let facts = SlashFacts {
+                own_mog_house: true,
+                in_mog_house: true,
+                house_record_pending: true,
+                second_floor: true,
+                costume: true,
+                ..Default::default()
+            };
+            let got = parse_with_facts(line, &empty_entities(), facts);
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+    }
+
+    #[test]
+    fn sendpost_gives_the_command_error_before_the_house_record() {
+        let facts = SlashFacts {
+            house_record_pending: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/sendpost Name", &empty_entities(), facts);
+        assert!(is_command_error(&got, "/sendpost Name"), "{got:?}");
+    }
+
+    #[test]
+    fn the_mog_house_words_ignore_an_argument() {
+        let own = || SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            second_floor: true,
+            ..Default::default()
+        };
+        for (line, row) in [
+            ("/layout now", MogMenuRow::Layout),
+            ("/garden 1", MogMenuRow::Gardening),
+            ("/remodel off", MogMenuRow::Remodel),
+        ] {
+            let got = parse_with_facts(line, &empty_entities(), own());
+            assert!(
+                matches!(
+                    got,
+                    SlashOutcome::Command(AgentCommand::OpenMogMenuRow { row: taken }) if taken == row
+                ),
+                "{line}: {got:?}"
+            );
+            let got = parse_with_facts(line, &empty_entities(), SlashFacts::default());
+            assert!(is_command_error(&got, line), "{line}: {got:?}");
+        }
+    }
+
+    #[test]
+    fn layout_alone_is_refused_over_the_emote_or_mount_list() {
+        let facts = || SlashFacts {
+            own_mog_house: true,
+            in_mog_house: true,
+            second_floor: true,
+            mog_house_away: true,
+            emote_or_mount_list_open: true,
+            ..Default::default()
+        };
+        let got = parse_with_facts("/layout", &empty_entities(), facts());
+        assert!(is_command_error(&got, "/layout"), "{got:?}");
+        let got = parse_with_facts("/garden", &empty_entities(), facts());
+        assert!(
+            matches!(
+                got,
+                SlashOutcome::Command(AgentCommand::OpenMogMenuRow { .. })
+            ),
+            "{got:?}"
+        );
     }
 
     #[test]
@@ -7560,10 +8439,26 @@ pub(crate) mod tests {
 
     #[test]
     fn random_rolls_the_dice() {
-        match parse_slash_t("/random", &empty_entities(), origin(), None, None) {
-            SlashOutcome::Command(AgentCommand::RollDice) => {}
-            other => panic!("expected Command(RollDice), got {other:?}"),
+        for (input, wanted) in [
+            ("/random", 0),
+            ("/random 100", 100),
+            ("/random zzz", u32::MAX),
+        ] {
+            match parse_slash_t(input, &empty_entities(), origin(), None, None) {
+                SlashOutcome::Command(AgentCommand::RollDice { number }) => {
+                    assert_eq!(number, wanted, "{input}");
+                }
+                other => panic!("expected Command(RollDice), got {other:?}"),
+            }
         }
+        assert!(matches!(
+            parse_slash_t("/makelinkshell2 3", &empty_entities(), origin(), None, None),
+            SlashOutcome::LinkshellMake { slot: 1, number: 3 }
+        ));
+        assert!(matches!(
+            parse_slash_t("/makelinkshell x", &empty_entities(), origin(), None, None),
+            SlashOutcome::LinkshellMake { slot: 0, number: 0 }
+        ));
     }
 
     #[test]
@@ -8167,6 +9062,55 @@ pub(crate) mod tests {
                 target_index: 17,
                 kind: ActionKind::ChangeTarget,
             })
+        ));
+    }
+
+    #[test]
+    fn the_words_that_name_a_screen_are_refused_over_it() {
+        use kuluu_snapshot::DeliveryBoxNo;
+        let over = |delivery_box, trading| SlashFacts {
+            delivery_box,
+            trading,
+            ..Default::default()
+        };
+        for (word, facts, line) in [
+            ("logout", over(None, true), None),
+            (
+                "logout",
+                over(Some(DeliveryBoxNo::Outgoing), false),
+                Some(error_message::WHILE_SENDING_DELIVERY),
+            ),
+            (
+                "shutdown",
+                over(Some(DeliveryBoxNo::Incoming), false),
+                Some(error_message::WHILE_CHECKING_DELIVERY),
+            ),
+            (
+                "makelinkshell2",
+                over(None, true),
+                Some(error_message::WHILE_TRADING),
+            ),
+            ("breaklinkshell", over(None, true), None),
+        ] {
+            assert_eq!(screen_refusal(word, &facts), line, "{word}");
+        }
+    }
+
+    #[test]
+    fn attack_with_an_argument_names_a_target_that_cannot_be_attacked() {
+        let npc = [ent(42, "Rumoie", EntityKind::Npc, 5.0, 0.0)];
+        let parse = |line| parse_slash_t(line, &npc, origin(), Some(42), None);
+        assert!(matches!(
+            parse("/attack <t>"),
+            SlashOutcome::Feedback(CommandFeedback::GameMessage {
+                resource: MessageResource::Errors,
+                index: error_message::CANNOT_ATTACK,
+                ..
+            })
+        ));
+        assert!(matches!(
+            parse("/attack on"),
+            SlashOutcome::AttackOnCurrentTarget { target_id: 42 }
         ));
     }
 
@@ -10376,6 +11320,107 @@ pub(crate) mod tests {
             None,
             facts,
         )
+    }
+
+    /// Seven words with the class words of game 30261102_0.
+    fn classed_surface() -> CommandSurface {
+        use ffxi_dat::main_dll::{ClientCommand, CommandTable};
+        let rows = [
+            ("say", 0x00c3),
+            ("party", 0x00e3),
+            ("jump", 0x0001),
+            ("names", 0x0061),
+            ("wave", 0x0144),
+            ("map", 0x0051),
+            ("shutdown", 0x0001),
+        ];
+        CommandSurface::new(CommandTable::from_entries(
+            rows.iter()
+                .zip(1u16..)
+                .map(|(&(name, flags), id)| ClientCommand {
+                    name: name.to_owned(),
+                    id,
+                    flags,
+                })
+                .collect(),
+        ))
+    }
+
+    #[test]
+    fn the_command_class_picks_the_refusal_of_the_players_state() {
+        let surface = classed_surface();
+        let normal = SlashFacts::default;
+        let unconscious = SlashFacts {
+            unconscious: true,
+            ..normal()
+        };
+        let mounted = SlashFacts {
+            mounted: true,
+            ..normal()
+        };
+        let event = SlashFacts {
+            in_event: true,
+            ..normal()
+        };
+        let charmed = SlashFacts {
+            charmed: true,
+            ..normal()
+        };
+        let fishing = |own_status| SlashFacts {
+            fishing: true,
+            own_status,
+            ..normal()
+        };
+        let mounted_in_event = SlashFacts {
+            mounted: true,
+            in_event: true,
+            ..normal()
+        };
+        for (word, facts, entry) in [
+            ("jump", normal(), None),
+            ("say", unconscious, Some(error_message::WHILE_UNCONSCIOUS)),
+            ("names", unconscious, Some(error_message::WHILE_UNCONSCIOUS)),
+            ("wave", unconscious, Some(error_message::WHILE_UNCONSCIOUS)),
+            ("wave", mounted, None),
+            ("wave", event, Some(error_message::NOT_AT_THIS_TIME)),
+            ("party", unconscious, None),
+            ("shutdown", unconscious, None),
+            ("jump", mounted, Some(error_message::WHILE_MOUNTED)),
+            ("map", mounted, None),
+            ("map", event, Some(error_message::NOT_AT_THIS_TIME)),
+            ("say", event, None),
+            ("map", charmed, Some(error_message::WHILE_CHARMED)),
+            ("map", fishing(56), Some(error_message::NOT_AT_THIS_TIME)),
+            ("map", fishing(6), Some(error_message::WHILE_FISHING)),
+            ("map", mounted_in_event, Some(error_message::WHILE_MOUNTED)),
+            ("unlisted", event, None),
+        ] {
+            assert_eq!(state_refusal(&surface, word, &facts), entry, "{word}");
+        }
+    }
+
+    #[test]
+    fn party_words_are_refused_only_when_every_other_member_is_an_alter_ego() {
+        const ALTER_EGO: u32 = 0x0106_4007;
+        let me = party_member(4, 40, 0);
+        let alter_ego = party_member(ALTER_EGO, 7, 0);
+        let player = party_member(5, 50, 0);
+        let refused = Some(error_message::NOT_AUTHORIZED);
+        let only_alter_egos = [me.clone(), alter_ego.clone()];
+        for word in ["partycmd", "alliancecmd", "join", "decline"] {
+            assert_eq!(
+                alter_ego_party_refusal(word, &only_alter_egos, Some(4)),
+                refused,
+                "{word}"
+            );
+        }
+        assert_eq!(
+            alter_ego_party_refusal("say", &only_alter_egos, Some(4)),
+            None
+        );
+        for party in [vec![], vec![me.clone()], vec![me, alter_ego, player]] {
+            assert_eq!(alter_ego_party_refusal("join", &party, Some(4)), None);
+        }
     }
 
     /// The Layout menu is an event frame, so the facts carry both.

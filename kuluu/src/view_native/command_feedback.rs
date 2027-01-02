@@ -6,12 +6,14 @@
 //! wording and modes: docs/command-sweep-20261111.json and
 //! docs/command-feedback-observations.json.
 
+use bevy::ecs::message::{MessageCursor, Messages};
 use bevy::prelude::*;
 use ffxi_dat::menu_text::{ERROR_MESSAGE_FILE_ID, NOTICE_MESSAGE_FILE_ID};
 use ffxi_dat::sysmes::{MesBasicDat, SpanKind, SysMesDat, SysMesLine, SysMesParams};
 use ffxi_dat::{DatRoot, MenuTextTable};
-use kuluu_render::SceneState;
-use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind};
+use kuluu_render::audio::{SfxEvent, SystemSfxTable};
+use kuluu_render::{EventLog, SceneState};
+use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpan, ChatSpanKind, ViewerEvent};
 
 use super::command_surface::{
     CommandFeedback, MessageResource, COMMAND_ERROR_CHAT_MODE, COMMAND_ERROR_ECHO_PREFIX,
@@ -172,6 +174,33 @@ fn moogle_lines(tables: &mut FeedbackTables, root: &DatRoot, index: u16) -> Vec<
     lines
 }
 
+/// The routine that a Moogle's entry starts on the house Moogle, for the scheduler
+/// that also plays the server's actor routines.
+fn moogle_routine(
+    feedback: &CommandFeedback,
+    tables: &mut FeedbackTables,
+    root: Option<&DatRoot>,
+    scene: &SceneState,
+) -> Option<ViewerEvent> {
+    let CommandFeedback::MoogleLine { index } = *feedback else {
+        return None;
+    };
+    let line = tables.compose(
+        root?,
+        MessageResource::System,
+        index,
+        MessageArgs::default(),
+    )?;
+    let moogle = scene.snapshot.house_moogle_id()?;
+    Some(ViewerEvent::ActorRoutineStarted {
+        actor_id: moogle,
+        target_id: moogle,
+        key: line.moogle_motion?,
+        zone_id: scene.snapshot.zone_id.unwrap_or_default(),
+        zone_dat: false,
+    })
+}
+
 /// The number slot of a fixed-mode table entry.
 const NUMBER_SLOT: &str = "%d";
 
@@ -199,6 +228,7 @@ fn fixed_mode_line(text: &str, log_mode: u8, args: MessageArgs) -> Option<SysMes
                 }]
             })
             .collect(),
+        moogle_motion: None,
     })
 }
 
@@ -260,10 +290,25 @@ pub fn chat_lines(
             Vec::new()
         }
         CommandFeedback::CommandError { echo } => command_error_lines(&echo),
-        CommandFeedback::KeyCommandError => vec![mode_line(
-            Some(COMMAND_ERROR_CHAT_MODE),
-            COMMAND_ERROR_TEXT.into(),
-        )],
+        CommandFeedback::KeyCommandError | CommandFeedback::SoundedCommandError { echo: None } => {
+            vec![mode_line(
+                Some(COMMAND_ERROR_CHAT_MODE),
+                COMMAND_ERROR_TEXT.into(),
+            )]
+        }
+        CommandFeedback::SoundedCommandError { echo: Some(echo) } => command_error_lines(&echo),
+        CommandFeedback::ErrorLineAndCommandError { index, echo } => {
+            let error = echo.map_or(CommandFeedback::KeyCommandError, |echo| {
+                CommandFeedback::CommandError { echo }
+            });
+            [
+                CommandFeedback::game_message(MessageResource::Errors, index),
+                error,
+            ]
+            .into_iter()
+            .flat_map(|part| chat_lines(part, tables, root))
+            .collect()
+        }
         CommandFeedback::CommandErrorWithCause { cause, echo } => {
             let line = root.and_then(|root| {
                 tables.compose(
@@ -354,11 +399,59 @@ pub fn chat_lines(
     }
 }
 
+/// "That command cannot be used outside of your Mog House." A point window prints it for a row
+/// that spends points.
+const OUTSIDE_MOG_HOUSE: u16 = 178;
+
+/// Whether the reference plays the error sound with this line.
+///
+/// The reference prints a line without a sound. Only the window that refuses a row plays the
+/// error sound, so a refusal of a typed command is silent. All the windows that print
+/// [`OUTSIDE_MOG_HOUSE`] play it, and so do `/layout` and `/remodel` while the house is open
+/// (docs/charts/audio-system-sound-triggers.md).
+fn sounds_as_an_error(feedback: &CommandFeedback) -> bool {
+    matches!(
+        feedback,
+        CommandFeedback::GameMessage {
+            resource: MessageResource::Errors,
+            index: OUTSIDE_MOG_HOUSE,
+            ..
+        } | CommandFeedback::SoundedCommandError { .. }
+    )
+}
+
+/// Plays the error sound with a line that has one, unless the window that refused already did.
+fn sound_refused_rows(
+    mut emitted: MessageReader<CommandFeedbackEmitted>,
+    table: Option<Res<SystemSfxTable>>,
+    sfx: Option<ResMut<Messages<SfxEvent>>>,
+    mut heard: Local<MessageCursor<SfxEvent>>,
+) {
+    let refused = emitted
+        .read()
+        .filter(|CommandFeedbackEmitted(feedback)| sounds_as_an_error(feedback))
+        .count()
+        > 0;
+    let (Some(mut sfx), Some(error)) = (sfx, table.and_then(|table| table.ui_menu_error)) else {
+        return;
+    };
+    let sounded = heard
+        .read(&sfx)
+        .filter(|event| event.se_id == error)
+        .count()
+        > 0;
+    if refused && !sounded {
+        sfx.write(SfxEvent::new(error));
+        heard.clear(&sfx);
+    }
+}
+
 fn present_command_feedback(
     mut emitted: MessageReader<CommandFeedbackEmitted>,
     mut tables: ResMut<FeedbackTables>,
     dat_root: Option<Res<DatRootRes>>,
     mut scene_state: ResMut<SceneState>,
+    mut events: Option<ResMut<EventLog>>,
 ) {
     // A reloaded install replaces the tables.
     if dat_root.as_ref().is_some_and(|root| root.is_changed()) {
@@ -368,6 +461,10 @@ fn present_command_feedback(
     for CommandFeedbackEmitted(feedback) in emitted.read() {
         for line in chat_lines(feedback.clone(), &mut tables, root) {
             scene_state.push_local_toast(line);
+        }
+        let motion = moogle_routine(feedback, &mut tables, root, &scene_state);
+        if let (Some(motion), Some(events)) = (motion, events.as_mut()) {
+            events.push(motion);
         }
     }
 }
@@ -388,9 +485,11 @@ impl Plugin for CommandFeedbackPlugin {
         .init_resource::<FeedbackTables>()
         .add_systems(
             Update,
-            present_command_feedback
-                .in_set(CommandFeedbackSet)
-                .run_if(resource_exists::<SceneState>),
+            (
+                present_command_feedback.run_if(resource_exists::<SceneState>),
+                sound_refused_rows,
+            )
+                .in_set(CommandFeedbackSet),
         );
     }
 }
@@ -448,6 +547,41 @@ mod tests {
             texts(&lines),
             [(Some(141), "Moogle : I'll look after your items, kupo!")]
         );
+    }
+
+    /// The motion needs a Moogle to play it.
+    #[test]
+    fn the_installed_storage_entry_moves_the_house_moogle() {
+        const MOOGLE: u32 = 0x010E_608D;
+        let Some(dir) = std::env::var_os("FFXI_DAT_PATH") else {
+            return;
+        };
+        let root = DatRoot::open(dir).expect("install");
+        let mut tables = FeedbackTables::default();
+        let mut scene = SceneState::default();
+        let feedback = CommandFeedback::MoogleLine {
+            index: system_message::MOOGLE_LOOK_AFTER_ITEMS,
+        };
+        let mut routine =
+            |scene: &SceneState| moogle_routine(&feedback, &mut tables, Some(&root), scene);
+        assert!(routine(&scene).is_none());
+        scene.snapshot.entities.push(
+            serde_json::from_value(serde_json::json!({
+                "id": MOOGLE, "act_index": 141, "kind": "npc", "name": "Moogle",
+                "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": null,
+                "bt_target_id": 0
+            }))
+            .expect("a minimal NPC entity"),
+        );
+        assert!(matches!(
+            routine(&scene),
+            Some(ViewerEvent::ActorRoutineStarted {
+                actor_id: MOOGLE,
+                target_id: MOOGLE,
+                key: [b'e', b'x', b'p', b'0'],
+                ..
+            })
+        ));
     }
 
     #[test]
@@ -576,6 +710,78 @@ mod tests {
         let scene = app.world().resource::<SceneState>();
         let got: Vec<&str> = scene.local_toasts.iter().map(|l| l.text.as_str()).collect();
         assert_eq!(got, [">> /tell", "...A command error occurred."]);
+    }
+
+    #[test]
+    fn the_sounded_command_error_prints_the_lines_of_the_silent_one() {
+        let print = |feedback| {
+            chat_lines(feedback, &mut FeedbackTables::default(), None)
+                .into_iter()
+                .map(|line| line.text)
+                .collect::<Vec<_>>()
+        };
+        let echo = || "/layout".to_string();
+        let typed = print(CommandFeedback::CommandError { echo: echo() });
+        assert_eq!(typed, [">> /layout", "...A command error occurred."]);
+        assert_eq!(
+            print(CommandFeedback::SoundedCommandError { echo: Some(echo()) }),
+            typed
+        );
+        assert_eq!(
+            print(CommandFeedback::SoundedCommandError { echo: None }),
+            typed[1..]
+        );
+        let after_line = |echo| CommandFeedback::ErrorLineAndCommandError {
+            index: error_message::ANOTHER_MOG_HOUSE,
+            echo,
+        };
+        assert!(print(after_line(Some(echo()))).ends_with(&typed));
+        assert!(print(after_line(None)).ends_with(&typed[1..]));
+    }
+
+    #[test]
+    fn a_refused_row_plays_the_error_sound_once_and_a_refused_command_none() {
+        let error_line = |index| CommandFeedback::game_message(MessageResource::Errors, index);
+        let mut app = App::new();
+        app.insert_resource(SystemSfxTable::reference_baseline())
+            .add_message::<SfxEvent>()
+            .add_plugins(CommandFeedbackPlugin);
+        let mut play = |feedback: CommandFeedback, own_sound: Option<u32>| -> Vec<u32> {
+            app.world_mut()
+                .write_message(CommandFeedbackEmitted(feedback));
+            if let Some(se_id) = own_sound {
+                app.world_mut().write_message(SfxEvent::new(se_id));
+            }
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<SfxEvent>>()
+                .drain()
+                .map(|event| event.se_id)
+                .collect()
+        };
+        assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), None), [4]);
+        assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), Some(4)), [4]);
+        assert_eq!(play(error_line(OUTSIDE_MOG_HOUSE), Some(1)), [1, 4]);
+        for echo in [Some("/layout".to_string()), None] {
+            assert_eq!(
+                play(CommandFeedback::SoundedCommandError { echo }, None),
+                [4]
+            );
+        }
+        for typed in [
+            error_line(error_message::CLOSE_OPEN_WINDOW),
+            error_line(error_message::ANOTHER_MOG_HOUSE),
+            CommandFeedback::CommandError {
+                echo: "/tell".into(),
+            },
+            CommandFeedback::ErrorLineAndCommandError {
+                index: error_message::ANOTHER_MOG_HOUSE,
+                echo: Some("/layout".into()),
+            },
+            CommandFeedback::Silent,
+        ] {
+            assert!(play(typed.clone(), None).is_empty(), "{typed:?}");
+        }
     }
 
     #[test]

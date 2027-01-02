@@ -20,6 +20,68 @@ use crate::hud::pixel_shape::{self, Span};
 use crate::hud::style::{self, space, text_size};
 use crate::hud::typography::MenuLabelFace;
 
+/// The parts of a count or gil control that take the pointer. Each one does what its key does
+/// (docs/charts/input-window-pointer.md#count-windows).
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+#[require(bevy::picking::hover::Hovered)]
+pub enum CountButton {
+    /// The number, which accepts the count.
+    Number,
+    More,
+    Fewer,
+    /// The arrow and the word at the left of the number.
+    Left,
+    /// The arrow and the number at the right of it.
+    Right,
+}
+
+/// The input held on a count window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CountHold {
+    Up,
+    Down,
+    /// The left mouse button, whose steps come from the arrow under the pointer.
+    Button,
+}
+
+/// How long one input was held, and whether its step grew
+/// (docs/charts/input-window-pointer.md#count-windows).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct HeldStep {
+    hold: Option<CountHold>,
+    ticks: u32,
+    grown: bool,
+}
+
+impl HeldStep {
+    /// 1/60 s ticks of one held input before its step grows.
+    const GROW_TICKS: u32 = 60;
+    const GROWN: u32 = 10;
+
+    fn step(self) -> u32 {
+        if self.grown {
+            Self::GROWN
+        } else {
+            1
+        }
+    }
+
+    /// Counts a frame of `ticks` with `hold`. True on the frame the step grows.
+    fn advance(&mut self, hold: Option<CountHold>, ticks: u32) -> bool {
+        if hold.is_none() || hold != self.hold {
+            *self = Self {
+                hold,
+                ..Self::default()
+            };
+            return false;
+        }
+        self.ticks = self.ticks.saturating_add(ticks);
+        let grows = !self.grown && self.ticks > Self::GROW_TICKS;
+        self.grown |= grows;
+        grows
+    }
+}
+
 /// The count a player sets before a purchase or a sale of a stack, or the
 /// unit price of a bazaar item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,6 +97,8 @@ pub struct StackCount {
     pub digitwise: bool,
     /// The decimal place the digit keys work on; 0 is the ones digit.
     pub cursor: u32,
+    /// The input held on a count. A price does not use it.
+    pub held: HeldStep,
 }
 
 /// Decimal places a number of at most `max` can have.
@@ -52,6 +116,7 @@ impl StackCount {
             gil: false,
             digitwise: false,
             cursor: 0,
+            held: HeldStep::default(),
         }
     }
 
@@ -64,6 +129,7 @@ impl StackCount {
             gil: true,
             digitwise: true,
             cursor: 0,
+            held: HeldStep::default(),
         }
     }
 
@@ -72,8 +138,24 @@ impl StackCount {
         if self.digitwise {
             10u32.saturating_pow(self.cursor)
         } else {
-            1
+            self.held.step()
         }
+    }
+
+    /// Counts a frame of `ticks` with `hold`. When the step of a count grows to 10, the value
+    /// drops to a multiple of 10 and a held Up adds 10. True when the value changed.
+    pub fn hold(&mut self, hold: Option<CountHold>, ticks: u32) -> bool {
+        if self.digitwise || !self.held.advance(hold, ticks) {
+            return false;
+        }
+        let before = self.value;
+        let step = self.step();
+        self.value -= self.value % step;
+        if hold == Some(CountHold::Up) {
+            self.value = self.value.saturating_add(step);
+        }
+        self.value = self.value.min(self.max).max(self.min);
+        self.value != before
     }
 
     pub fn up(&mut self) {
@@ -185,18 +267,32 @@ const COUNT_FIELD_HEIGHT: f32 = space::MARGIN.pt();
 
 fn spawn_side_arrow(parent: &mut ChildSpawnerCommands, points_left: bool) {
     let (width, rows) = SIDE_ARROW;
-    pixel_shape::spawn_shape(
-        parent,
-        width,
-        f32::from(rows),
-        &pixel_shape::side_triangle(width, rows, points_left),
-        ARROW,
-    );
+    let button = if points_left {
+        CountButton::Left
+    } else {
+        CountButton::Right
+    };
+    parent
+        .spawn((button, Node::default()))
+        .with_children(|arrow| {
+            pixel_shape::spawn_shape(
+                arrow,
+                width,
+                f32::from(rows),
+                &pixel_shape::side_triangle(width, rows, points_left),
+                ARROW,
+            );
+        });
 }
 
 /// The up or down arrow with its plus or minus mark. The mark hangs off the arrow's right
 /// side, so the arrow stays centred on the number.
 fn spawn_step_arrow(parent: &mut ChildSpawnerCommands, up: bool) {
+    let button = if up {
+        CountButton::More
+    } else {
+        CountButton::Fewer
+    };
     let (width, rows) = STEP_ARROW;
     let height = f32::from(rows);
     let ((mark_width, mark_height), mark_top, spans): (_, _, Vec<Span>) = if up {
@@ -211,12 +307,15 @@ fn spawn_step_arrow(parent: &mut ChildSpawnerCommands, up: bool) {
         (MINUS_SIZE, height - h, vec![[0.0, 0.0, w, h]])
     };
     parent
-        .spawn(Node {
-            width: style::pt(width),
-            height: style::pt(height),
-            flex_shrink: 0.0,
-            ..default()
-        })
+        .spawn((
+            button,
+            Node {
+                width: style::pt(width),
+                height: style::pt(height),
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ))
         .with_children(|arrow| {
             pixel_shape::spawn_shape(
                 arrow,
@@ -300,6 +399,7 @@ fn spawn_with<M: Component>(
                     };
                     number
                         .spawn((
+                            CountButton::Number,
                             Node {
                                 width: style::pt(width),
                                 min_height: height,
@@ -350,10 +450,13 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|label| {
-                    label.spawn(caption(
-                        StackCountPart::All,
-                        text_size::RULE_TITLE,
-                        text_size::RULE_TITLE_TRACKING_PX,
+                    label.spawn((
+                        CountButton::Left,
+                        caption(
+                            StackCountPart::All,
+                            text_size::RULE_TITLE,
+                            text_size::RULE_TITLE_TRACKING_PX,
+                        ),
                     ));
                 });
                 row.spawn(Node {
@@ -383,7 +486,10 @@ fn spawn_with<M: Component>(
                         })
                         .with_children(|line| {
                             spawn_side_arrow(line, false);
-                            line.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
+                            line.spawn((
+                                CountButton::Right,
+                                caption(StackCountPart::One, text_size::TITLE, 0.0),
+                            ));
                         });
                     right.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
                 });
@@ -406,16 +512,22 @@ fn spawn_with<M: Component>(
                     ..default()
                 })
                 .with_children(|row| {
-                    row.spawn(caption(
-                        StackCountPart::All,
-                        text_size::RULE_TITLE,
-                        text_size::RULE_TITLE_TRACKING_PX,
+                    row.spawn((
+                        CountButton::Left,
+                        caption(
+                            StackCountPart::All,
+                            text_size::RULE_TITLE,
+                            text_size::RULE_TITLE_TRACKING_PX,
+                        ),
                     ));
                     spawn_side_arrow(row, true);
                     value_column(row, false);
                     row.spawn(caption(StackCountPart::Max, text_size::TITLE, 0.0));
                     spawn_side_arrow(row, false);
-                    row.spawn(caption(StackCountPart::One, text_size::TITLE, 0.0));
+                    row.spawn((
+                        CountButton::Right,
+                        caption(StackCountPart::One, text_size::TITLE, 0.0),
+                    ));
                 });
         });
 }
@@ -462,6 +574,54 @@ mod tests {
     use super::*;
     use crate::hud::style::text_size;
     use crate::hud::typography::MenuLabelFace;
+
+    fn held(value: u32, max: u32, hold: CountHold) -> StackCount {
+        let mut count = StackCount {
+            value,
+            ..StackCount::new(max)
+        };
+        assert!(!count.hold(Some(hold), 2), "the press starts the clock");
+        assert!(!count.hold(Some(hold), 60));
+        count.hold(Some(hold), 1);
+        count
+    }
+
+    #[test]
+    fn a_step_held_for_more_than_a_second_grows_to_ten_once() {
+        let mut count = held(17, 99, CountHold::Up);
+        assert_eq!(count.value, 20);
+        assert!(!count.hold(Some(CountHold::Up), 600), "it grows once");
+        count.up();
+        assert_eq!(count.value, 30);
+        count.value = 95;
+        count.up();
+        assert_eq!(count.value, 99, "the maximum still stops it");
+
+        let mut count = held(17, 99, CountHold::Button);
+        assert_eq!(count.value, 10, "a held button only drops the ones");
+        count.down();
+        assert_eq!(count.value, 1);
+        assert_eq!(held(7, 99, CountHold::Down).value, 1);
+    }
+
+    #[test]
+    fn a_release_or_another_direction_sets_the_step_back() {
+        for next in [None, Some(CountHold::Down)] {
+            let mut count = held(17, 99, CountHold::Up);
+            assert!(!count.hold(next, 60));
+            count.up();
+            assert_eq!(count.value, 21);
+        }
+    }
+
+    #[test]
+    fn a_gil_price_keeps_its_digit_step() {
+        let mut price = StackCount::price(17, 99);
+        price.hold(Some(CountHold::Up), 2);
+        assert!(!price.hold(Some(CountHold::Up), 90));
+        price.up();
+        assert_eq!(price.value, 18);
+    }
 
     #[test]
     fn the_four_keys_set_one_number_inside_its_range() {

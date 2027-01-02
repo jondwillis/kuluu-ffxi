@@ -201,14 +201,13 @@ fn the_type_keys_wrap_from_the_slots_only() {
 }
 
 #[test]
-fn only_ctrl_alt_turns_the_arrows_into_type_keys() {
-    let mut held = ButtonInput::<KeyCode>::default();
-    held.press(KeyCode::ControlLeft);
-    assert_eq!(chorded(Left, Some(&held)), Left);
-    held.press(KeyCode::AltLeft);
-    assert_eq!(chorded(Left, Some(&held)), PrevType);
-    assert_eq!(chorded(Right, Some(&held)), NextType);
-    assert_eq!(chorded(Up, Some(&held)), Up);
+fn only_the_step_modifier_turns_the_arrows_into_type_keys() {
+    for turn in [SidewaysTurn::Plain, SidewaysTurn::Page] {
+        assert_eq!(chorded(Left, turn), Left);
+    }
+    assert_eq!(chorded(Left, SidewaysTurn::Step), PrevType);
+    assert_eq!(chorded(Right, SidewaysTurn::Step), NextType);
+    assert_eq!(chorded(Up, SidewaysTurn::Step), Up);
 }
 
 #[test]

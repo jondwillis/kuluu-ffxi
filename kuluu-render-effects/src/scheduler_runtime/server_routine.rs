@@ -165,7 +165,10 @@ pub fn dispatch_server_actor_routines(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     table: Res<kuluu_render_core::entity_table::EntityTable>,
-    q_look: Query<&kuluu_render_core::components::LookComp>,
+    q_look: Query<(
+        &kuluu_render_core::components::LookComp,
+        Option<&super::body_stage::BodyRace>,
+    )>,
     q_spawned: Query<Ref<kuluu_render_core::components::WorldEntity>>,
     dll: Option<Res<ActionMainDll>>,
     q_children: Query<&Children>,
@@ -208,7 +211,7 @@ pub fn dispatch_server_actor_routines(
             let race = q_look
                 .get(actor_entity)
                 .ok()
-                .and_then(|l| skeleton_race_byte(&l.0));
+                .and_then(|(look, race)| super::body_stage::action_race(&look.0, race));
             let waist = actor_waist_byte(actor_entity, &q_children, &q_render);
             let Some(files) = magic_schedulor_files(
                 kind,
@@ -281,7 +284,7 @@ pub fn dispatch_server_actor_routines(
         // A door's routines are in the zone DAT's door directories, which `zone_doors` owns.
         if !zone_dat
             && matches!(
-                q_look.get(actor_entity).map(|look| &look.0),
+                q_look.get(actor_entity).map(|(look, _)| &look.0),
                 Ok(kuluu_snapshot::EntityLook::Door { .. })
             )
         {

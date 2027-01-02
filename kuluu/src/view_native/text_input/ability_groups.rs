@@ -5,7 +5,7 @@
 //! kind of command it groups; members are the known abilities of that kind.
 //! No ability name takes part (ffxi_dat::catalogue_icons, record byte 14).
 
-use kuluu_render::hud::catalogue_menu::{AbilityCategory, CatalogueCounter};
+use kuluu_render::hud::catalogue_menu::CatalogueCounter;
 use kuluu_render::hud::menu_navigation::{MenuPageId, MenuProviderRow, MenuRowAction};
 use kuluu_snapshot::ability_charges::{charge_profile, ChargeState};
 use kuluu_snapshot::SceneSnapshot;
@@ -133,21 +133,6 @@ pub(super) fn recast_counters(
         )
     });
     vec![CatalogueCounter::Next(remaining.unwrap_or(0))]
-}
-
-/// Which rows of a Job Abil. or Pet Command list draw dimmed.
-pub(super) fn recast_dim(
-    snapshot: &SceneSnapshot,
-    rows: &[MenuProviderRow],
-    category: AbilityCategory,
-    now: u32,
-) -> Vec<bool> {
-    rows.iter()
-        .map(|row| {
-            matches!(category, AbilityCategory::Job | AbilityCategory::Pet)
-                && row_ability(row).is_some_and(|id| unavailable_secs(snapshot, id, now).is_some())
-        })
-        .collect()
 }
 
 #[cfg(test)]

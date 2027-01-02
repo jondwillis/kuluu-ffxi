@@ -66,6 +66,7 @@ fn response(
                 "name_colour_default": fields.name_colour == EventActorFields::default().name_colour,
                 "motion_tag": tag,
                 "field_20c": fields.word_20c,
+                "light_area_held": fields.light_area_held,
                 "drawn": drawn(id),
                 "link_index": fields.leader.map(|leader| {
                     indexes
@@ -136,6 +137,7 @@ mod tests {
             name_colour: 0,
             motion_tag: Some(*b"kut4"),
             word_20c: 7,
+            light_area_held: true,
             leader: Some(0x0000_0141),
             rotation: [0, 1024, 0],
         };
@@ -151,10 +153,10 @@ mod tests {
             reply["actors"],
             serde_json::json!([
                 {"id": 0x0000_0141, "index": 0x400, "name_colour": 23, "name_colour_default": true,
-                 "motion_tag": null, "field_20c": 0, "drawn": false, "link_index": null,
+                 "motion_tag": null, "field_20c": 0, "light_area_held": false, "drawn": false, "link_index": null,
                  "rotation": [0.0, 0.0, 0.0, 1.0], "rotation_operand": [0, 0, 0]},
                 {"id": 0x0100_0141, "index": 0x141, "name_colour": 0, "name_colour_default": false,
-                 "motion_tag": "kut4", "field_20c": 7, "drawn": true, "link_index": 0x400,
+                 "motion_tag": "kut4", "field_20c": 7, "light_area_held": true, "drawn": true, "link_index": 0x400,
                  "rotation": [0.0, kuluu_render::scheduler_runtime::EVENT_ROTATION_TURN_RADIANS / 4.0, 0.0, 1.0],
                  "rotation_operand": [0, 1024, 0]},
             ])

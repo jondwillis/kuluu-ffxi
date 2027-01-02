@@ -12,7 +12,10 @@ use crate::hud::chat_log_settings::{
     is_multi_window, row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView,
     DEFAULT_RESIZE_LEVEL, WIDTH_LEVELS,
 };
-use crate::hud::chrome::{set_log_focus, spawn_focus_mark, FocusMark, PanelChrome};
+use crate::hud::chrome::{
+    apply_panel_chrome, fade_paint, set_log_focus, spawn_focus_mark, sync_top_rule_gap,
+    ChromeLayer, FadePaint, FocusMark, PanelChrome,
+};
 use crate::hud::info_icon::INFO_SEGMENT;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{
@@ -62,6 +65,9 @@ pub const ROW_STEP_SECS: f32 = 8.0 / 30.0;
 /// The wait between two lines that arrive together: each added line costs the log this
 /// long (docs/charts/combat-level-up-line-spacing.md#the-scroll-step).
 pub const LINE_SCROLL_SECS: f32 = 20.0 / 60.0;
+/// The log frame's fade out after its last row left, and its fade in with the next row
+/// (docs/charts/hud-animation-timing.md#chat-log-frame).
+pub const FRAME_FADE_SECS: f32 = 20.0 / 60.0;
 /// Past this many waiting lines the log enters them [`QUEUE_HURRY_RATE`] times faster.
 const QUEUE_HURRY_LINES: usize = 4;
 const QUEUE_HURRY_RATE: f32 = 20.0;
@@ -162,6 +168,11 @@ impl Plugin for ChatPanelPlugin {
                     trace_log_holds.after(update_chat_panel),
                     point_at_log_cursor_row.after(update_chat_panel),
                     draw_full_log_bar.after(update_chat_panel),
+                    point_at_hovered_log_line.before(update_chat_panel),
+                    fade_log_frames
+                        .after(update_chat_panel)
+                        .after(apply_panel_chrome)
+                        .after(sync_top_rule_gap),
                     (
                         super::speaker_panel::follow_speaker_holds,
                         super::speaker_panel::update_speaker_panel
@@ -293,6 +304,8 @@ pub struct ChatPanelDecay {
     /// [`ROW_STEP_SECS`], also from a hidden log. A gain of more than one line
     /// applies at once: the reference is not observed there.
     pub drawn_lines: f32,
+    /// Opacity of the log's frame, which fades over [`FRAME_FADE_SECS`].
+    pub frame_level: f32,
     /// Bottom rows permitted to draw ink; other rows retain text for measurement.
     pub filled_rows: usize,
     /// Zone entry this panel last opened for.
@@ -489,6 +502,15 @@ impl ChatPanelDecay {
             (self.drawn_lines + step).min(target)
         } else {
             target
+        };
+        let frame_step = dt / FRAME_FADE_SECS;
+        self.frame_level = if fit == 0 {
+            // A log with no room for a row leaves at once.
+            0.0
+        } else if self.drawn_lines > 0.0 {
+            (self.frame_level + frame_step).min(1.0)
+        } else {
+            (self.frame_level - frame_step).max(0.0)
         };
     }
 }
@@ -793,32 +815,6 @@ pub struct ChatRowBody;
 #[derive(Component, Clone)]
 pub struct ChatRowSpan;
 
-/// Gives each rank icon marker its own segment, so it is drawn as an icon.
-fn split_rank_icons(segments: Vec<(String, Color)>) -> Vec<(String, Color)> {
-    use ffxi_proto::assist_channel::RankIcon;
-    segments
-        .into_iter()
-        .flat_map(|(text, color)| {
-            if !text.chars().any(|ch| RankIcon::from_marker(ch).is_some()) {
-                return vec![(text, color)];
-            }
-            let mut out = Vec::new();
-            let mut rest = text.as_str();
-            while let Some((at, ch)) = rest
-                .char_indices()
-                .find(|&(_, ch)| RankIcon::from_marker(ch).is_some())
-            {
-                let end = at + ch.len_utf8();
-                out.extend([&rest[..at], &rest[at..end]].map(|part| (part.to_string(), color)));
-                rest = &rest[end..];
-            }
-            out.push((rest.to_string(), color));
-            out.retain(|(part, _)| !part.is_empty());
-            out
-        })
-        .collect()
-}
-
 // untracked note 2026-09-14-chat-windows.md Observed
 const AUTOTRANSLATE_OPEN_COLOR: Color = Color::srgb(0.35, 0.90, 0.35);
 const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
@@ -870,9 +866,11 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // The player's own resist line, "No effect on <player>." (59), reads
         // white; another's reads cream with its row, below.
         // Event dialogue (152) and narration (190) keep the white of a Say line.
+        // Narration of mode 151 has the same row
+        // (docs/charts/chat-text-control-codes-dropped.md).
         // The Abyssea visitant light rows and zone-in notice (146) read white
         // (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
-        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 146 | 152 | 157 | 190 | 191) => {
+        None | Some(9 | 59 | 101 | 102 | 107 | 111 | 142 | 146 | 151 | 152 | 157 | 190 | 191) => {
             Color::WHITE
         }
         Some(10) => Color::srgb_u8(255, 184, 201),
@@ -883,7 +881,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         // chat backdrop.
         Some(121 | 127 | 129 | 136 | 138 | 140) => ECHO_TEXT_COLOR,
         Some(131) => REWARD_MESSAGE_COLOR,
-        Some(123) => REFUSAL_MESSAGE_COLOR,
+        // Modes 124 to 126 share the colour entry of the refusal line (123)
+        // (docs/charts/chat-text-control-codes-dropped.md).
+        Some(123..=126) => REFUSAL_MESSAGE_COLOR,
         Some(122 | 141) => Color::srgb_u8(255, 255, 114),
         Some(200 | 209) => SERVER_MESSAGE_TEXT_COLOR,
         // The fighter's own view: a monster's miss on the player (29) is white, a
@@ -1358,6 +1358,38 @@ fn log_visibility(input_bar_open: bool, shown: bool) -> Visibility {
     }
 }
 
+/// Paints each log's frame at its [`ChatPanelDecay::frame_level`]. The rows keep their
+/// strength. The frame is solid as the full-screen log and behind pinned speaker rows, which
+/// have no fill of their own.
+fn fade_log_frames(
+    mut commands: Commands,
+    panels: Query<(
+        &ChatPanelDecay,
+        &super::speaker_panel::SpeakerPanel,
+        &Visibility,
+        &Children,
+    )>,
+    layers: Query<(), With<ChromeLayer>>,
+    children: Query<&Children>,
+    mut paints: Query<FadePaint>,
+) {
+    for (decay, speaker, visibility, parts) in &panels {
+        if *visibility == Visibility::Hidden {
+            continue;
+        }
+        let alpha = if decay.interaction.expanded || speaker.reserved_px > 0.0 {
+            1.0
+        } else {
+            decay.frame_level
+        };
+        let nodes = parts
+            .iter()
+            .filter(|part| layers.contains(*part))
+            .flat_map(|root| std::iter::once(root).chain(children.iter_descendants(root)));
+        fade_paint(&mut commands, nodes, &mut paints, alpha);
+    }
+}
+
 type FocusMarks<'w, 's> =
     Query<'w, 's, &'static mut Visibility, (With<FocusMark>, Without<ChatPanel>, Without<ChatRow>)>;
 
@@ -1635,7 +1667,8 @@ pub fn update_chat_panel(
         if node.height != want_h {
             node.height = want_h;
         }
-        let shown = chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0;
+        let shown =
+            chat_expanded || decay.drawn_lines > 0.0 || decay.frame_level > 0.0 || speaker_px > 0.0;
         visibility.set_if_neq(log_visibility(input_bar_open, shown));
 
         // Hidden rows retain their intrinsic text height so clipping cannot change the next capacity calculation.
@@ -2042,20 +2075,29 @@ fn insert_replaced_icon(segments: &mut Vec<(String, Color)>, line: &ChatLine) {
     segments.insert(at, (INFO_SEGMENT.to_string(), Color::WHITE));
 }
 
-/// The channel whose Font Colors row colours a line. The reference draws a
-/// linkshell message (mode 205) in the Linkshell 1 colour
-/// (docs/chat-moogle-macro-paired-observations-20261222.json); mode 217 is the
-/// same message of the No.2 shell.
+/// The channel whose Font Colors row colours a line. A game message whose mode
+/// a Chat row lists draws as that row's own chat, as the reference draws a
+/// linkshell message, mode 205
+/// (docs/chat-moogle-macro-paired-observations-20261222.json). A mode with a
+/// colour of its own in [`game_message_color`] keeps it.
 fn colour_channel(channel: ChatChannel) -> ChatChannel {
-    match channel {
-        ChatChannel::GameMessage {
-            log_mode: Some(205),
-        } => ChatChannel::Linkshell,
-        ChatChannel::GameMessage {
-            log_mode: Some(217),
-        } => ChatChannel::Linkshell2,
-        other => other,
+    use crate::hud::config_submenu::CHAT_ROWS;
+    let ChatChannel::GameMessage { log_mode } = channel else {
+        return channel;
+    };
+    if game_message_color(log_mode).is_some() {
+        return channel;
     }
+    CHAT_ROWS
+        .iter()
+        .find(|row| row.channels.contains(&channel))
+        .and_then(|row| {
+            row.channels
+                .iter()
+                .find(|c| !matches!(c, ChatChannel::GameMessage { .. }))
+        })
+        .copied()
+        .unwrap_or(channel)
 }
 
 /// The colour a line's own text takes before its spans and phrase markers.
@@ -2148,16 +2190,17 @@ fn unstamped_line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(Stri
 }
 
 /// Coloured segments of decoded game text: auto-translate phrases as
-/// [`segment_chat_line`] splits them, and each element icon in its own
-/// element colour.
+/// [`segment_chat_line`] splits them, each element icon in its own element
+/// colour, and each mark or rank flag as its character.
 fn drawable_segments(text: &str, base: Color) -> Vec<(String, Color)> {
     use kuluu_render_ui::ui_font::TextRun;
     kuluu_render_ui::ui_font::drawable_runs(text)
         .into_iter()
         .flat_map(|run| match run {
-            TextRun::Text(text) => split_rank_icons(segment_chat_line(&text, base)),
+            TextRun::Text(text) => segment_chat_line(&text, base),
             TextRun::Element(icon) => vec![(icon.cell(), theme::element_icon(icon))],
             TextRun::Mark(mark) => vec![(mark.ch().to_string(), base)],
+            TextRun::Rank(rank) => vec![(rank.marker().to_string(), base)],
         })
         .collect()
 }
@@ -2256,9 +2299,12 @@ fn is_recover_channel(channel: ChatChannel) -> bool {
 
 /// A Font Colors channel's unclamped default: eight sRGB bytes per default
 /// level of the Chat row that colours it. A channel with no row keeps its
-/// drawn default.
+/// drawn default, and so does a game message, whose modes were measured as drawn.
 fn lit_default(channel: ChatChannel) -> Color {
     use crate::hud::config_submenu::{unclamped_level_color, RowGroup, RowGroupExt};
+    if matches!(channel, ChatChannel::GameMessage { .. }) {
+        return channel_color(channel);
+    }
     RowGroup::Chat
         .rows()
         .iter()
@@ -2294,14 +2340,12 @@ fn lit_over_log(channel: ChatChannel, color: Color) -> Color {
     )
 }
 
-/// The default colour of the Font Colors message row that lists `channel`,
+/// The default colour of the Font Colors row that lists `channel`,
 /// for the log modes with no measured colour.
 fn message_row_default(channel: ChatChannel) -> Option<Color> {
-    use crate::hud::config_submenu::{unclamped_level_color, RowGroup, RowGroupExt};
-    [RowGroup::ForSelf, RowGroup::ForOthers, RowGroup::System]
-        .into_iter()
-        .flat_map(RowGroup::rows)
-        .find(|row| row.channels.contains(&channel))
+    use crate::hud::config_submenu::{all_rows, row_of, unclamped_level_color};
+    all_rows()
+        .nth(row_of(channel)?)
         .map(|row| unclamped_level_color(row.initial))
 }
 
@@ -2844,6 +2888,65 @@ fn point_at_log_cursor_row(
     }
 }
 
+/// The line cursor of the full-screen log goes to the line that a moving pointer is on, with no
+/// sound (docs/charts/input-window-pointer.md#windows-with-panes).
+fn point_at_hovered_log_line(
+    pointer: Option<Res<MousePointer>>,
+    mut mode: ResMut<InputMode>,
+    rows: Query<(
+        &ChatRow,
+        &LogCursorRow,
+        &ChildOf,
+        &ComputedNode,
+        &bevy::ui::UiGlobalTransform,
+        &InheritedVisibility,
+        &Children,
+    )>,
+    bodies: Query<&Text, With<ChatRowBody>>,
+    mut last_place: Local<Option<Vec2>>,
+) {
+    let place = pointer.and_then(|pointer| pointer.cursor_pos);
+    if std::mem::replace(&mut *last_place, place) == place {
+        return;
+    }
+    let Some(at) = place else {
+        return;
+    };
+    let full = |state: &PassiveCursorState| state.chat_expanded && state.link_menu.is_none();
+    if !mode.passive_cursor().is_some_and(full) {
+        return;
+    }
+    let Some((current, panel)) = rows
+        .iter()
+        .find(|row| row.1 .0)
+        .map(|(row, _, panel, ..)| (row.slot, panel.parent()))
+    else {
+        return;
+    };
+    let pointed = rows
+        .iter()
+        .find(|(_, _, parent, node, origin, visible, children)| {
+            parent.parent() == panel
+                && super::window_pane::pane_holds(at, node, origin, visible)
+                && children
+                    .iter()
+                    .any(|child| bodies.get(child).is_ok_and(|text| !text.0.is_empty()))
+        })
+        .map(|(row, ..)| row.slot);
+    let Some(slot) = pointed.filter(|slot| *slot != current) else {
+        return;
+    };
+    // Slots count up toward the newest line, and the cursor counts back from it.
+    let state = match &mut *mode {
+        InputMode::PassiveCursor(state) => Some(state),
+        InputMode::Menu(stack) => stack.log_focus.as_deref_mut(),
+        _ => None,
+    };
+    if let Some(state) = state {
+        state.full_log_cursor = (state.full_log_cursor + current).saturating_sub(slot);
+    }
+}
+
 /// The chat region of the full-screen log. It covers the HUD: the panel top sits
 /// at a fixed fraction of the frame and the tab strip rests on it.
 fn full_log_region(region: Rect, viewport_height: f32) -> Rect {
@@ -3243,11 +3346,39 @@ mod tests {
         assert_eq!(game_message_color(Some(146)), Some(Color::WHITE));
     }
 
-    /// 151 is the mode the reference prints narration with. Its logs draw the 190 entry and no
-    /// 151 line, so 151 has no observed colour.
     #[test]
-    fn narration_print_mode_151_has_no_observed_colour() {
-        assert_eq!(game_message_color(Some(151)), None);
+    fn modes_of_zone_text_draw_in_the_colour_of_their_row() {
+        let game = |mode| ChatChannel::GameMessage {
+            log_mode: Some(mode),
+        };
+        let base = |channel, palette: Option<&ChatPalette>| {
+            let line = ChatLine {
+                channel,
+                ..Default::default()
+            };
+            line_base(&line, palette)
+        };
+        let edited = Color::srgb_u8(1, 2, 3);
+        for (mode, channel) in [
+            (13, ChatChannel::Party),
+            (14, ChatChannel::Linkshell),
+            (15, ChatChannel::Emote),
+            (205, ChatChannel::Linkshell),
+            (214, ChatChannel::Linkshell2),
+            (217, ChatChannel::Linkshell2),
+        ] {
+            assert_eq!(base(game(mode), None), base(channel, None), "mode {mode}");
+            let palette = ChatPalette(vec![(channel, edited)]);
+            assert_eq!(
+                base(game(mode), Some(&palette)),
+                base(channel, Some(&palette)),
+                "mode {mode} follows an edit of its row"
+            );
+        }
+        assert_eq!(game_message_color(Some(151)), Some(Color::WHITE));
+        for mode in 124..=126 {
+            assert_eq!(game_message_color(Some(mode)), Some(REFUSAL_MESSAGE_COLOR));
+        }
     }
 
     #[test]
@@ -5766,6 +5897,28 @@ mod tests {
     }
 
     #[test]
+    fn the_log_frame_fades_after_the_last_row_and_with_the_next_one() {
+        for steps in [5, 20] {
+            let tick = |decay: &mut ChatPanelDecay, cap: usize, now: f32| {
+                for _ in 0..steps {
+                    decay.tick(cap, now, FRAME_FADE_SECS / 2.0 / steps as f32, |_| 1);
+                }
+                decay.frame_level
+            };
+            let near = |level: f32, want: f32| (level - want).abs() < 1e-3;
+            let mut decay = ChatPanelDecay {
+                frame_level: 1.0,
+                ..ChatPanelDecay::default()
+            };
+            assert!(near(tick(&mut decay, 8, 0.0), 0.5), "{steps} steps");
+            assert!(near(tick(&mut decay, 8, 0.0), 0.0));
+            decay.lines_arrived(1, false, 8, 0.0);
+            assert!(near(tick(&mut decay, 8, 0.0), 0.5));
+            assert_eq!(tick(&mut decay, 0, 0.0), 0.0, "no room for a row");
+        }
+    }
+
+    #[test]
     fn idle_log_drops_one_row_per_interval_until_hidden() {
         let mut decay = ChatPanelDecay::default();
         decay.lines_arrived(3, false, 8, 0.0);
@@ -6342,8 +6495,11 @@ mod tests {
         let say = ChatChannel::Say;
         let shout = ChatChannel::Shout;
         let emote = ChatChannel::Emote;
-        let window1 = LogRoute::new(|c| c == say || c == shout, true);
-        let window2 = LogRoute::new(|c| c == emote, false);
+        let window1 = LogRoute::new(
+            |row| row.channels.contains(&say) || row.channels.contains(&shout),
+            true,
+        );
+        let window2 = LogRoute::new(|row| row.channels.contains(&emote), false);
         app.world_mut().resource_mut::<ChatLogSettings>().routes = [window1, window2];
         let line = |channel, text: &str| ChatLine {
             channel,
@@ -6484,7 +6640,7 @@ mod tests {
             log_mode: Some(123),
         };
         let unobserved = ChatChannel::GameMessage {
-            log_mode: Some(0x02),
+            log_mode: Some(250),
         };
         assert_eq!(channel_color(plain), Color::WHITE);
         let greeting = ChatChannel::GameMessage {

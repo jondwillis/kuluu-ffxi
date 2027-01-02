@@ -2493,10 +2493,13 @@
    "owner_bead": "kuluu-next-f6s0.27.22.10.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
+   "state": "charted 2026-12-31",
    "residual_of": "content: A.M.A.N. Trove: chest-open sound by spoils tier",
-   "basis": "The Square Enix November 10, 2025 update confirms a size-dependent chest sound. Static read 2026-12-29: tier lines 7989-7992 carry 0x0E 0x00, which plays the sound id in message parameter 0 of s2c 0x02A. Retail ids are unknown; the cue is not yet heard in either client.",
-   "evidence": "docs/trove-chest-size-cue-static-implement-2d89-w184-20261229.json; docs/trove-venus-audio-paired-20261211.json"
+   "basis": "The Square Enix November 10, 2025 update confirms a size-dependent chest sound. Static read 2026-12-29: tier lines 7989-7992 carry 0x0E 0x00, which plays the sound id in message parameter 0 of s2c 0x02A. Retail ids are unknown; the cue is not yet heard in either client. Kuluu plays the same parameter. Check build/implement-2d89/checks/g534_chestcue.py compares the mechanism with four chosen ids; no source here gives the retail ids.",
+   "evidence": "docs/trove-chest-size-cue-static-implement-2d89-w184-20261229.json; docs/trove-venus-audio-paired-20261211.json",
+   "chart": "docs/trove-chest-size-cue-static-implement-2d89-w184-20261229.json",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same"
   },
   {
    "family": "content",
@@ -3396,6 +3399,64 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "content",
+   "scenario": "Monstrosity species list: the species worn now refuses with sound 4 and the list stays",
+   "feature_id": "content.monstrosity-species-list-the-species-wor-2f35f3",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#monster-species-and-instincts",
+   "chart_kuluu": "same",
+   "basis": "Static read of the species confirm (0x10143F80, 0x10143270). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Local server with a monipulator in the Feretory (zone 285)."
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield time-limit box: shape of the warning pulse inside one second",
+   "feature_id": "content.battlefield-time-limit-box-shape-of-the-44b86d",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#time-limit-warning",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu fell through the whole second; fixed, uncompiled.",
+   "reachability": "Injected s2c 0x075 with less than 60 s left; g568_hud_timing.py part A.",
+   "confidence": "likely",
+   "scorecard_rows": [
+    "content: Battlefield time-limit box: the digits dip once a second in the warning time"
+   ]
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Monger board: pulse of the rune in hand",
+   "feature_id": "content.maze-monger-board-pulse-of-the-rune-in-h-0a1d8e",
+   "state": "charted 2026-12-31",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.47",
+   "chart": "docs/charts/hud-animation-timing.md#maze-monger-held-rune",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w335. Kuluu pulsed to 0.55 in 0.5 s; fixed, uncompiled.",
+   "reachability": "Maze Mongers Shopfront order (event 20001); hold a rune over the board; film it.",
+   "confidence": "likely"
+  },
+  {
+   "family": "content",
+   "scenario": "Maze Monger board: growing copy over a rune on its own element",
+   "feature_id": "content.maze-monger-board-growing-copy-over-a-ru-4b4ffb",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.48",
+   "chart": "docs/charts/hud-animation-timing.md#maze-monger-matched-rune",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "basis": "Static reading by implement-2d89-w337. No paired run. 40 frames: 24 at rest at alpha 0x50, then two copies move 5 px out and fade in 16. Kuluu now draws the two copies; uncompiled.",
+   "reachability": "Same scene; place a rune on a cell of its element.",
+   "confidence": "likely"
   }
  ]
 }

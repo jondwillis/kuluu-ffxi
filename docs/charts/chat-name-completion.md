@@ -1,6 +1,6 @@
 # Chat name completion chart
 
-Read from game 30261102_0 (`build/reference-november/generated`, image base 0x10000000). No trial ran.
+Read from game 30261102_0 (`build/reference-november/generated`, image base 0x10000000). Seen live in both clients on 2026-12-30.
 
 ## Chat name completion
 
@@ -14,17 +14,20 @@ Which key completes a name in the chat line, where do the candidates come from, 
 
 - The key is Tab. It is the same completion that offers auto-translate phrases, and it opens a candidate window (`menu    fep`).
 - The text to complete is the word before the caret, from the last space (half or full width).
-- Auto-translate dictionary matches come first. Player names follow them.
+- With a dictionary, item or key item match, the list holds the matches, then the typed word, then the player names.
+- With no such match, it holds every category and then the player names. The typed word has no row.
+- The line shows the typed word as it was typed. Its row starts with a capital.
+- Enter puts a name in the line as plain text, without braces.
 - Names are offered only when that word is 1 to 15 bytes long. A name matches by case-insensitive prefix.
 - Name sources, in this order:
   1. Recent Tell recipients, newest first.
-  2. One name from a single actor object (`f_1015ae80`).
+  2. The name of the current target (`f_1015ae80`, the object that `<t>` names).
   3. The party and alliance member slots 0 to 17, in slot order.
 - No scan of other nearby players exists in this path.
 - The recent names are the up to 8 names that the player sent `/tell` to, the list saved in `acq.dat`.
   A received Tell does not add a name. A new or repeated name goes to the front, and the ninth drops out.
 - Completion reads a copy of that list, refreshed from it after a change.
-- A candidate equal to one already listed is not added again.
+- A name equal to one already listed is not added again. The test covers the names only.
 - While the window is open, Tab selects the next candidate and Shift+Tab the previous one. The selection wraps.
 
 ### Inputs
@@ -41,9 +44,6 @@ Which key completes a name in the chat line, where do the candidates come from, 
 
 ### Unknowns
 
-- What the candidate window shows with no match. The build still reports success, so no refusal was found.
-- Which actor gives the single extra name (`[0x10579924]+8`, read as the player's target).
-- How a candidate replaces the word: the commit key and the inserted form were not traced.
 - The input-method path (`+0xF0EC` zero) takes the composition string instead of the last word.
 - The order among the dictionary matches.
 - When the copy of the recent list is refreshed (the flag at +0x10D).

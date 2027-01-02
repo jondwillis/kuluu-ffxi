@@ -469,12 +469,12 @@ impl SubTargetState {
 
 pub const DIALOG_MAX_CHOICE: u32 = 7;
 
-/// The pages of an event's zone window: the region page, and the area page of
-/// the region opened from it.
+/// The pages of an event's zone window: the first page, of regions or of every zone, and the
+/// zone page of the region opened from it.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct AreaPickCursor {
     pub regions: crate::menu_nav::ListFocus,
-    /// The open region's index in the map catalog and its area page.
+    /// The open region's index in the Search area table and its zone page.
     pub open: Option<(usize, crate::menu_nav::ListFocus)>,
 }
 
@@ -880,6 +880,15 @@ impl SessionExit {
     }
 }
 
+/// Which question of [`MenuKind::ItemDropQuestion`] is open. A linkshell
+/// answers all three, another protected item the first.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub enum ItemDropStep {
+    Protected,
+    ShellUnrecycled,
+    ShellDisbanded,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub enum MenuKind {
     Root,
@@ -971,6 +980,16 @@ pub enum MenuKind {
         quantity: u32,
     },
 
+    /// A further Yes/No question before a protected item is dropped, cursor
+    /// defaulting to No. It stands over the Item submenu and replaces
+    /// [`MenuKind::ItemDropConfirm`].
+    ItemDropQuestion {
+        container: u8,
+        index: u8,
+        item_no: u16,
+        step: ItemDropStep,
+    },
+
     /// The amount selector opened by Enter on a stacked Recycle Bin row; the
     /// level cursor is the amount minus one. Confirming moves that amount to
     /// the inventory.
@@ -1039,6 +1058,9 @@ pub enum MenuKind {
 
     /// The Form and Dissolve rows, opened from the leader's Alliance row.
     PartyAlliance,
+    /// The Yes and No rows that the Party row opens while an invitation is
+    /// pending, in place of the Party rows.
+    PartyInvitation,
     /// The party invitation alert sound list.
     PartyAlarmType,
     /// The party search language list.
@@ -1075,6 +1097,14 @@ pub enum MenuKind {
     /// 0 Yes, 1 No (survey-8409-c r77, r87).
     MacroBookConfirm {
         book: u8,
+        ask: crate::menu_nav::MacroBookAsk,
+    },
+
+    /// Yes/No question on the whole macro set of the grid under it, before Paste
+    /// or Delete; the cursor is 0 Yes, 1 No.
+    MacroSetConfirm {
+        book: u8,
+        set: u8,
         ask: crate::menu_nav::MacroBookAsk,
     },
 

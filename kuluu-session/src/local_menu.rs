@@ -9,20 +9,24 @@
 use ffxi_proto::decode::ServerLoginMyroom;
 use ffxi_proto::map::pbx;
 
+mod exits;
 mod gardening;
+mod job_grid;
+mod job_lock;
 mod layout;
 mod mannequin;
 mod remodel;
+#[cfg(test)]
+use exits::NOT_READY_FOR_MOG_GARDENS;
+use exits::{areas_menu, listed_bit, rows_with_dim_floors};
+pub use exits::{MogExitOptions, MogHouseOccupancy};
 pub use gardening::{
     examine_line, GardeningRequest, GardeningStep, MoogleLine, PotMenu, SeedStack,
     CRYSTAL_SAFE_LINE, DRY_FLOWERS_ROW, DRY_LINES, EMPTY_LINES, EMPTY_POT_ROW, EXAMINE_ROW,
     EXIT_ROW, FEED_CRYSTAL_ROW, FEED_LINE, HARVEST_LINES, HARVEST_ROW, PLANT_SEEDS_ROW,
     POT_LIST_LINE, SEED_SAFE_LINE, SOW_LINE,
 };
-use layout::{
-    layout_list_menu, layout_menu, layout_place_menu, placed_item_menu, placing_menu,
-    remove_all_menu,
-};
+use layout::{layout_list_menu, layout_menu, layout_place_menu, placed_item_menu, remove_all_menu};
 pub use mannequin::UNEQUIP_ALL_ROW;
 use remodel::{remodel_confirm_menu, remodel_menu, unavailable_colour};
 pub use remodel::{NO_CHANGES_ROW, REMODEL_STYLE_ROWS};
@@ -67,54 +71,6 @@ pub const MOG_GARDEN_ROW: &str = "Mog Garden.";
 /// The text colour code of a row the character cannot choose (dim).
 const DIALOG_COLOR_UNAVAILABLE: u8 = kuluu_snapshot::CHOICE_RUN_UNAVAILABLE;
 
-/// What the exit door offers, derived from session state in one place.
-///
-/// The reference lists several destinations once exit quests or the 2F unlock
-/// are done. The login packet's exit bit is non-zero only after the region's
-/// exit quest (vendor/server/src/map/packets/s2c/0x00a_login.cpp
-/// GetMogHouseLeavingFlag), so a known area list also opens the destinations.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum MogExitOptions {
-    ConfirmOnly,
-    Destinations,
-}
-
-impl MogExitOptions {
-    pub fn for_room(myroom: &MyRoomInfo, mh_2f_unlocked: Option<bool>) -> Self {
-        if myroom.sub_map == ServerLoginMyroom::SUB_MAP_2F
-            || mh_2f_unlocked == Some(true)
-            || !district_rows(myroom.exit_bit).is_empty()
-        {
-            Self::Destinations
-        } else {
-            Self::ConfirmOnly
-        }
-    }
-}
-
-/// Whose Mog House the player stands in.
-///
-/// The 0x067 self sync carries a guest byte: 1 in another character's house and
-/// 0 in the player's own (docs/storage-command-observations.json). The door menu
-/// differs by occupancy (docs/mog-house-visitor-signal-observations-20261215.json).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum MogHouseOccupancy {
-    #[default]
-    Owner,
-    Visitor,
-}
-
-impl MogHouseOccupancy {
-    /// An unknown guest byte gives the owner's door, as before this byte was read.
-    pub fn from_guest(guest: Option<bool>) -> Self {
-        if guest == Some(true) {
-            Self::Visitor
-        } else {
-            Self::Owner
-        }
-    }
-}
-
 // Mog Menu labels, order, prompts, and disabled rules follow a private-server
 // client observed 2026-07-17 (untracked note 2026-07-17-moghouse-menu.md): an
 // unverified lead, not a pinned-executable record.
@@ -131,8 +87,7 @@ pub const CLOSE_MOG_HOUSE_ROW: &str = "Close Mog";
 pub const REMODEL_ROW: &str = "Remodel";
 pub const REMOVE_ALL_ROW: &str = "Remove All";
 /// The line the reference prints each time the Layout view opens.
-pub const LAYOUT_MOOGLE_LINE: &str =
-    "Moogle : You can place new furnishings by selecting \"Layout,\" kupo!";
+pub const LAYOUT_LINE: MoogleLine = MoogleLine::Entry(54);
 pub const CANCEL_ROW: &str = "Cancel";
 
 pub const MOG_SAFE_ROW: &str = "Mog Safe";
@@ -186,7 +141,7 @@ pub const CHANGE_JOBS_MOOGLE_LINE: &str = "Moogle : Chaaange...job! Kupopopooo!"
 /// The job grid is two cells wide and draws a cell for each selectable job.
 const JOB_GRID_COLS: u8 = 2;
 /// Cell text of a job the character has not unlocked.
-const LOCKED_JOB_CELL: &str = "???";
+pub const LOCKED_JOB_CELL: &str = "???";
 
 pub const MAIN_JOB_ROW: &str = "Main Job";
 pub const SUPPORT_JOB_ROW: &str = "Support Job";
@@ -232,7 +187,9 @@ fn district_rows(exit_bit: u8) -> &'static [(&'static str, u8)] {
 enum Action {
     Close,
     Exit(MogHouseExit),
+    /// The district list of the exit bit `listed`; a pick sends `exit_bit`.
     OpenAreas {
+        listed: u8,
         exit_bit: u8,
     },
     OpenJobType,
@@ -290,6 +247,8 @@ enum Action {
     Stub(&'static str),
     /// A row the reference draws dim: the menu stays as it is.
     Inert,
+    /// A dim row whose Enter prints this errors entry; the menu stays.
+    Refused(usize),
     /// Open Mog or Close Mog: open or close the house to visitors.
     ToggleHouse,
     OpenRemodel,
@@ -377,6 +336,16 @@ pub enum Advance {
     /// list and its storage windows, and reopens the Mog Menu when the list
     /// closes (docs/moogle-storage-observations.md).
     OpenStorageList,
+    /// The job grid refused the present main or support job, or the Moogle menu refused a row
+    /// after a job choice: the session reports it and keeps `frame` open.
+    JobRefused {
+        frame: DialogState,
+    },
+    /// Print the errors entry `entry` and keep `frame` open.
+    Refused {
+        entry: usize,
+        frame: DialogState,
+    },
     /// No local action is emitted; keep `frame` open and carry `notice` for diagnostics.
     Stub {
         notice: &'static str,
@@ -384,11 +353,11 @@ pub enum Advance {
     },
     /// Open Mog or Close Mog picked: the session tells the server and shows
     /// `frame`, the menu with the other label.
-    /// Remodel was confirmed: the session sends the style, and the menu is
-    /// the Mog Menu again.
+    /// Remodel was confirmed: the session sends the style. `frame` is the Mog
+    /// Menu again, or `None` when `/remodel` opened the list without it.
     Remodel {
         style: u16,
-        frame: DialogState,
+        frame: Option<DialogState>,
     },
     HouseOpen {
         open: bool,
@@ -397,6 +366,12 @@ pub enum Advance {
     /// The Layout view opened: the session prints the Moogle's line and shows
     /// `frame`.
     LayoutEntered {
+        frame: DialogState,
+    },
+    /// The Moogle refused the furnishing chosen in the Layout list: the session
+    /// prints `line` and shows `frame`, the same list.
+    LayoutRefused {
+        line: MoogleLine,
         frame: DialogState,
     },
     /// The Layout view closed: the session tells the server and shows `frame`,
@@ -471,6 +446,8 @@ pub struct LocalMenuSession {
     job_info: Option<JobInfoState>,
     /// The Mog House is in a city of the player's home nation.
     home_house: bool,
+    /// The player's home nation, once the server has sent it.
+    home_nation: Option<u8>,
     /// The house is open to visitors.
     house_open: bool,
     /// The second floor is unlocked.
@@ -497,6 +474,8 @@ pub struct LocalMenuSession {
     /// The row last chosen in a furnishing's menu and in a mannequin's, which
     /// are two menus with a row memory each.
     item_rows_chosen: [Option<String>; 2],
+    /// The cursor row of the mannequin's item-first list while the grid has the keys.
+    mannequin_row: u32,
 }
 
 impl LocalMenuSession {
@@ -578,11 +557,11 @@ impl LocalMenuSession {
             Some(MogHouseMenuLevel::LayoutPlace) if !self.suspended => {
                 Back::LayoutLeft(self.leave_layout())
             }
-            Some(MogHouseMenuLevel::LayoutPlacing | MogHouseMenuLevel::MannequinEquip)
-                if !self.suspended =>
-            {
-                Back::Frame(self.object_select())
-            }
+            Some(
+                MogHouseMenuLevel::LayoutPlacing
+                | MogHouseMenuLevel::MannequinEquip
+                | MogHouseMenuLevel::MannequinList,
+            ) if !self.suspended => Back::Frame(self.object_select()),
             _ => self.pop().map_or(Back::Close, Back::Frame),
         }
     }
@@ -600,19 +579,6 @@ impl LocalMenuSession {
             self.house_open,
             self.second_floor,
         )
-    }
-
-    /// Back to the Mog Menu with the Remodel row selected.
-    fn return_to_remodel_row(&mut self) -> DialogState {
-        self.levels.truncate(1);
-        let root = self.levels.last().expect("menu still active");
-        let mut dialog = frame(root);
-        dialog.default_choice = root
-            .rows
-            .iter()
-            .position(|(label, _)| label == REMODEL_ROW)
-            .map(|row| row as u32);
-        dialog
     }
 
     /// The items of the Layout safes, which the session loop keeps current.
@@ -703,20 +669,25 @@ impl LocalMenuSession {
         dialog
     }
 
-    /// Opens what the exit door offers. A visitor gets the visitor list. An owner
-    /// with no extra destination gets the Moogle confirm, otherwise the destination list.
+    /// The nation whose districts the second floor's exit list names.
+    pub fn set_home_nation(&mut self, nation: Option<u8>) {
+        self.home_nation = nation;
+    }
+
+    /// Opens what the exit door offers: the Moogle's question, or the list of
+    /// destinations as the owner or another character sees it.
     pub fn open_mh_exit(
         &mut self,
         myroom: &MyRoomInfo,
         mh_2f_unlocked: Option<bool>,
         occupancy: MogHouseOccupancy,
     ) -> DialogState {
-        if occupancy == MogHouseOccupancy::Visitor {
-            return self.open_mh_visitor_destinations(myroom);
-        }
-        match MogExitOptions::for_room(myroom, mh_2f_unlocked) {
-            MogExitOptions::ConfirmOnly => self.open_mh_confirm(myroom),
-            MogExitOptions::Destinations => self.open_mh_destinations(myroom, mh_2f_unlocked),
+        match (MogExitOptions::for_room(myroom, occupancy), occupancy) {
+            (MogExitOptions::ConfirmOnly, _) => self.open_mh_confirm(myroom),
+            (MogExitOptions::Destinations, MogHouseOccupancy::Owner) => {
+                self.open_mh_destinations(myroom, mh_2f_unlocked)
+            }
+            (MogExitOptions::Destinations, _) => self.open_mh_visitor_destinations(myroom),
         }
     }
 
@@ -743,11 +714,10 @@ impl LocalMenuSession {
         dialog
     }
 
-    /// The exit-door destination menu. "Change floors." shows when the player is
-    /// on the 2F — LSB forces the full menu there (0x00a_login.cpp MH branch) —
-    /// or when the 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known true; the server's
-    /// rejection of a locked 2F request is log-only, so an ungated row would
-    /// fail silently.
+    /// The exit-door destination menu. "Change floors." is dim until the
+    /// 2F-unlock bit (char_sync.cpp CCharSyncPacket::CCharSyncPacket) is known
+    /// true or the player stands on the 2F. The server's rejection of a locked
+    /// 2F request is log-only.
     pub fn open_mh_destinations(
         &mut self,
         myroom: &MyRoomInfo,
@@ -763,25 +733,28 @@ impl LocalMenuSession {
                 }),
             ),
         ];
-        if on_2f || mh_2f_unlocked == Some(true) {
-            let exit_bit = myroom.exit_bit;
-            let target = if on_2f {
-                MogHouseExit::Mog1F { exit_bit }
-            } else {
-                MogHouseExit::Mog2F { exit_bit }
-            };
-            rows.push((CHANGE_FLOORS_ROW.to_string(), Action::Exit(target)));
-        }
-        if !district_rows(myroom.exit_bit).is_empty() {
+        let exit_bit = myroom.exit_bit;
+        let other_floor = if on_2f {
+            Action::Exit(MogHouseExit::Mog1F { exit_bit })
+        } else if mh_2f_unlocked == Some(true) {
+            Action::Exit(MogHouseExit::Mog2F { exit_bit })
+        } else {
+            Action::Inert
+        };
+        let colors = rows_with_dim_floors(matches!(other_floor, Action::Inert));
+        rows.push((CHANGE_FLOORS_ROW.to_string(), other_floor));
+        let listed = listed_bit(myroom, self.home_nation);
+        if !district_rows(listed).is_empty() {
             rows.push((
                 SELECT_AREA_ROW.to_string(),
-                Action::OpenAreas {
-                    exit_bit: myroom.exit_bit,
-                },
+                Action::OpenAreas { listed, exit_bit },
             ));
         }
         let mut dialog = self.open_root(Menu {
-            view: MenuView::default(),
+            view: MenuView {
+                colors,
+                ..MenuView::default()
+            },
             level: None,
             npc_id: MH_DOOR_ENTITY_ID,
             npc_name: MH_DOOR_NAME,
@@ -808,17 +781,17 @@ impl LocalMenuSession {
             (CHANGE_FLOORS_ROW.to_string(), Action::Inert),
         ];
         if !district_rows(exit_bit).is_empty() {
-            rows.push((SELECT_AREA_ROW.to_string(), Action::OpenAreas { exit_bit }));
+            rows.push((
+                SELECT_AREA_ROW.to_string(),
+                Action::OpenAreas {
+                    listed: exit_bit,
+                    exit_bit,
+                },
+            ));
         }
-        let mut colors = vec![Vec::new(); rows.len()];
-        colors[2] = vec![ChoiceColorRun {
-            start: 0,
-            end: CHANGE_FLOORS_ROW.len() as u32,
-            code: DIALOG_COLOR_UNAVAILABLE,
-        }];
         let mut dialog = self.open_root(Menu {
             view: MenuView {
-                colors,
+                colors: rows_with_dim_floors(true),
                 ..MenuView::default()
             },
             level: None,
@@ -844,14 +817,21 @@ impl LocalMenuSession {
         let wanted = match row {
             MogMenuRow::Layout => LAYOUT_ROW,
             MogMenuRow::Gardening => GARDENING_ROW,
+            MogMenuRow::Remodel => REMODEL_ROW,
         };
         let choice = self
             .levels
             .last()?
             .rows
             .iter()
-            .position(|(label, action)| label == wanted && !matches!(action, Action::Inert))?;
-        Some(self.advance(Some(choice as u32)))
+            .position(|(label, action)| {
+                label == wanted && !matches!(action, Action::Inert | Action::Refused(_))
+            })?;
+        let advance = self.advance(Some(choice as u32));
+        if row == MogMenuRow::Remodel {
+            self.drop_menu_under_remodel();
+        }
+        Some(advance)
     }
 
     /// Takes the newest job data the server sent, so the grid shows a change
@@ -1078,9 +1058,9 @@ impl LocalMenuSession {
                 self.clear();
                 Advance::Exit(kind)
             }
-            Action::OpenAreas { exit_bit } => {
+            Action::OpenAreas { listed, exit_bit } => {
                 // The reference opens the second list on its first row.
-                let mut list = self.push(areas_menu(exit_bit));
+                let mut list = self.push(areas_menu(listed, exit_bit));
                 list.default_choice = Some(0);
                 Advance::Frame(list)
             }
@@ -1101,19 +1081,7 @@ impl LocalMenuSession {
                     frame: frame(self.levels.last().expect("menu still active")),
                 },
             },
-            // The reference returns to the chooser, and the menu stays open
-            // while the server answers.
-            Action::PickJob { support, job } => {
-                self.levels.pop();
-                let mut frame = frame(self.levels.last().expect("the chooser is below the grid"));
-                // The depth `push` gave the chooser, so its cursor row is restored.
-                frame.query_serial = self.levels.len() as u32 - 1;
-                Advance::ChangeJob {
-                    main_job: (!support).then_some(job),
-                    sub_job: support.then_some(job),
-                    frame,
-                }
-            }
+            Action::PickJob { support, job } => self.pick_job(support, job),
             Action::OpenStorageList => {
                 self.clear();
                 Advance::OpenStorageList
@@ -1183,7 +1151,11 @@ impl LocalMenuSession {
                 notice,
                 frame: frame(self.levels.last().expect("menu still active")),
             },
-            Action::Inert => Advance::Frame(frame(self.levels.last().expect("menu still active"))),
+            Action::Inert => Advance::Frame(self.dim_row_frame()),
+            Action::Refused(entry) => Advance::Refused {
+                entry,
+                frame: frame(self.levels.last().expect("menu still active")),
+            },
             Action::OpenSafeChooser(level) => Advance::Frame(self.push(safe_chooser_menu(level))),
             Action::EnterLayout => {
                 // With furnishings on the floor the reference opens the view
@@ -1211,10 +1183,7 @@ impl LocalMenuSession {
                 list.default_choice = Some(0);
                 Advance::Frame(list)
             }
-            Action::StartPlacing(mut edit) => {
-                edit.mannequin = self.furniture.mannequin(edit.container, edit.slot);
-                Advance::Frame(self.push(placing_menu(edit)))
-            }
+            Action::StartPlacing(edit) => self.start_placing(edit, choice),
             Action::SelectPlaced => {
                 // Without a viewer's object cursor: the first placed
                 // furnishing in slot order, where the cursor starts.
@@ -1249,7 +1218,9 @@ impl LocalMenuSession {
                 list.default_choice = Some(0);
                 Advance::Frame(list)
             }
-            Action::CloseRemodel => Advance::Frame(self.return_to_remodel_row()),
+            Action::CloseRemodel => self
+                .return_to_remodel_row()
+                .map_or(Advance::Close, Advance::Frame),
             Action::AskRemodel(style) => {
                 Advance::Frame(self.push(remodel_confirm_menu(style, self.patio_plan)))
             }
@@ -1257,9 +1228,10 @@ impl LocalMenuSession {
                 style,
                 frame: self.return_to_remodel_row(),
             },
-            Action::KeepStyle => {
-                Advance::Frame(self.pop().unwrap_or_else(|| self.return_to_remodel_row()))
-            }
+            Action::KeepStyle => self
+                .pop()
+                .or_else(|| self.return_to_remodel_row())
+                .map_or(Advance::Close, Advance::Frame),
             Action::ToggleHouse => {
                 self.house_open = !self.house_open;
                 let menu = self.root_menu();
@@ -1352,40 +1324,6 @@ fn frame(menu: &Menu) -> DialogState {
     }
 }
 
-/// The second destination list. The reference keeps the first list's prompt
-/// and help bar, lists the districts and ends on a dim Mog Garden row; it has
-/// no Cancel row, so Escape goes back (docs/mog-house-exit-destinations-
-/// observations-20261215.json).
-fn areas_menu(exit_bit: u8) -> Menu {
-    let mut rows: Vec<(String, Action)> = district_rows(exit_bit)
-        .iter()
-        .map(|&(label, slot)| {
-            (
-                label.to_string(),
-                Action::Exit(MogHouseExit::from_bit_slot(exit_bit, slot)),
-            )
-        })
-        .collect();
-    rows.push((MOG_GARDEN_ROW.to_string(), Action::Inert));
-    let mut colors = vec![Vec::new(); rows.len() - 1];
-    colors.push(vec![ChoiceColorRun {
-        start: 0,
-        end: MOG_GARDEN_ROW.len() as u32,
-        code: DIALOG_COLOR_UNAVAILABLE,
-    }]);
-    Menu {
-        view: MenuView {
-            colors,
-            ..MenuView::default()
-        },
-        level: None,
-        npc_id: MH_DOOR_ENTITY_ID,
-        npc_name: MH_DOOR_NAME,
-        prompt: WHERE_TO_PROMPT.to_string(),
-        rows,
-    }
-}
-
 /// The root has seven rows and no Cancel row in the pinned reference
 /// (docs/mog-house-services-observations.json). Escape closes it.
 fn mog_menu(nomad: bool, home_house: bool, house_open: bool, second_floor: bool) -> Menu {
@@ -1435,12 +1373,7 @@ fn mog_menu(nomad: bool, home_house: bool, house_open: bool, second_floor: bool)
     ]);
     let colors = rows
         .iter()
-        .map(|(label, action)| {
-            unavailable_colour(
-                label,
-                label == REMODEL_ROW && matches!(action, Action::Inert),
-            )
-        })
+        .map(|(label, action)| unavailable_colour(label, matches!(action, Action::Inert)))
         .collect();
     let mut menu = mog_level(MogHouseMenuLevel::Root, rows);
     menu.view.colors = colors;
@@ -1851,29 +1784,87 @@ mod tests {
     }
 
     #[test]
-    fn the_destination_list_waits_for_the_unlock_or_the_second_floor() {
+    fn only_a_gated_city_leaves_the_occupancy_unrecorded() {
+        use MogHouseOccupancy::{Owner, Unrecorded, Visitor};
+        assert_eq!(MogHouseOccupancy::in_zone(None, 230), Unrecorded);
+        assert_eq!(MogHouseOccupancy::in_zone(None, 243), Owner);
+        assert_eq!(MogHouseOccupancy::in_zone(Some(false), 230), Owner);
+        assert_eq!(MogHouseOccupancy::in_zone(Some(true), 230), Visitor);
+    }
+
+    #[test]
+    fn the_destination_list_waits_for_an_exit_quest_or_the_second_floor() {
         use MogExitOptions::{ConfirmOnly, Destinations};
-        let options = |sub, unlocked| MogExitOptions::for_room(&room(sub, 0), unlocked);
-        assert_eq!(options(0, None), ConfirmOnly);
-        assert_eq!(options(0, Some(false)), ConfirmOnly);
-        assert_eq!(options(0, Some(true)), Destinations);
-        assert_eq!(options(ServerLoginMyroom::SUB_MAP_2F, None), Destinations);
+        use MogHouseOccupancy::{Owner, Unrecorded, Visitor};
+        const UPSTAIRS: u8 = ServerLoginMyroom::SUB_MAP_2F;
+        let options = |sub, bit, who| MogExitOptions::for_room(&room(sub, bit), who);
+        for who in [Owner, Visitor, Unrecorded] {
+            assert_eq!(options(0, 0, who), ConfirmOnly);
+            assert_eq!(options(0, 1, who), Destinations);
+        }
+        assert_eq!(options(UPSTAIRS, 0, Owner), Destinations);
+        assert_eq!(options(UPSTAIRS, 1, Unrecorded), ConfirmOnly);
+    }
+
+    #[test]
+    fn upstairs_lists_the_home_nation_and_sends_the_login_bit() {
+        const UPSTAIRS: u8 = ServerLoginMyroom::SUB_MAP_2F;
+        for (floor, bit, nation, second, sent) in [
+            (UPSTAIRS, 0, Some(0), Some("Northern San d'Oria"), (0, 2)),
+            (UPSTAIRS, 0, Some(1), Some("Bastok Markets"), (0, 2)),
+            (UPSTAIRS, 3, Some(2), Some("Windurst Walls"), (3, 2)),
+            (UPSTAIRS, 2, Some(0), Some("Northern San d'Oria"), (2, 2)),
+            (UPSTAIRS, 1, None, Some("Northern San d'Oria"), (1, 2)),
+            (UPSTAIRS, 0, None, None, (0, 0)),
+            (0, 2, Some(0), Some("Bastok Markets"), (2, 2)),
+        ] {
+            let mut s = LocalMenuSession::new();
+            s.set_home_nation(nation);
+            let f = s.open_mh_exit(&room(floor, bit), Some(true), MogHouseOccupancy::Owner);
+            let Some(second) = second else {
+                assert!(!f.choices.iter().any(|row| row == SELECT_AREA_ROW));
+                continue;
+            };
+            let Advance::Frame(areas) = pick(&mut s, &f, SELECT_AREA_ROW) else {
+                panic!("the district list opens");
+            };
+            assert_eq!(areas.choices[1], second);
+            match pick(&mut s, &areas, second) {
+                Advance::Exit(kind) => assert_eq!(kind.wire_pair(), sent),
+                other => panic!("{second}: {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn before_the_house_record_the_door_lists_the_rows_of_another_house() {
+        let mut s = LocalMenuSession::new();
+        let f = s.open_mh_exit(&room(0, 1), None, MogHouseOccupancy::Unrecorded);
+        assert_eq!(
+            f.choices,
+            vec![STAY_ROW, LEAVE_ROW, CHANGE_FLOORS_ROW, SELECT_AREA_ROW]
+        );
+        assert_eq!(colour_code(&f, 2), Some(DIALOG_COLOR_UNAVAILABLE));
     }
 
     /// LSB sends a non-zero exit bit only after the region's exit quest, so the
-    /// area list opens without the 2F unlock and keeps "Select an area to exit to.".
+    /// area list opens without the 2F unlock, with "Change floors." dim.
     #[test]
     fn a_finished_exit_quest_opens_the_destinations_without_the_unlock() {
         use MogExitOptions::Destinations;
         for exit_bit in [1, 9] {
             for unlocked in [None, Some(false)] {
                 assert_eq!(
-                    MogExitOptions::for_room(&room(0, exit_bit), unlocked),
+                    MogExitOptions::for_room(&room(0, exit_bit), MogHouseOccupancy::Owner),
                     Destinations
                 );
                 let mut s = LocalMenuSession::new();
                 let f = s.open_mh_exit(&room(0, exit_bit), unlocked, MogHouseOccupancy::Owner);
-                assert_eq!(f.choices, vec![STAY_ROW, HOME_ROW, SELECT_AREA_ROW]);
+                assert_eq!(
+                    f.choices,
+                    vec![STAY_ROW, HOME_ROW, CHANGE_FLOORS_ROW, SELECT_AREA_ROW]
+                );
+                assert_eq!(colour_code(&f, 2), Some(DIALOG_COLOR_UNAVAILABLE));
             }
         }
     }
@@ -2373,7 +2364,7 @@ mod tests {
         assert_eq!(up.choices, root.choices);
     }
 
-    fn job_info() -> JobInfoState {
+    pub(super) fn job_info() -> JobInfoState {
         let mut job_levels = [0u8; ffxi_proto::decode::JobInfo::MAX_JOBTYPE];
         job_levels[1] = 75;
         job_levels[3] = 37;
@@ -2468,8 +2459,8 @@ mod tests {
 
         let f = s.open_mh_destinations(&room(0, 1), None);
         assert!(
-            !f.choices.iter().any(|c| c == CHANGE_FLOORS_ROW),
-            "unknown 2F unlock hides the row (server rejection is silent)"
+            matches!(pick(&mut s, &f, CHANGE_FLOORS_ROW), Advance::Frame(_)),
+            "an unknown 2F unlock sends nothing (server rejection is silent)"
         );
         s.clear();
     }
@@ -2512,8 +2503,14 @@ mod tests {
         assert_eq!(colour_code(&f, 4), Some(DIALOG_COLOR_UNAVAILABLE));
         assert!(colour_code(&f, 0).is_none());
         assert!(
-            matches!(pick(&mut s, &f, MOG_GARDEN_ROW), Advance::Frame(_)),
-            "the dim row only redraws"
+            matches!(
+                pick(&mut s, &f, MOG_GARDEN_ROW),
+                Advance::Refused {
+                    entry: NOT_READY_FOR_MOG_GARDENS,
+                    ..
+                }
+            ),
+            "the dim row names why and stays"
         );
         match pick(&mut s, &f, "Windurst Walls") {
             Advance::Exit(kind) => assert_eq!(kind.wire_pair(), (3, 2)),
@@ -2624,7 +2621,7 @@ mod tests {
             .find(|level| Some(level.prompt()) == frame.prompt.as_deref())
     }
 
-    fn open_chooser(s: &mut LocalMenuSession, info: JobInfoState) -> DialogState {
+    pub(super) fn open_chooser(s: &mut LocalMenuSession, info: JobInfoState) -> DialogState {
         let root = s.open_mog_menu(Some(info));
         match pick(s, &root, CHANGE_JOBS_ROW) {
             Advance::JobsOpened { frame, .. } => frame,
@@ -2760,10 +2757,10 @@ mod tests {
             Advance::Frame(f) => f,
             other => panic!("{other:?}"),
         };
-        match pick(&mut s, &f, "White Mage") {
+        match pick(&mut s, &f, "Black Mage") {
             Advance::ChangeJob {
                 main_job, sub_job, ..
-            } => assert_eq!((main_job, sub_job), (None, Some(3))),
+            } => assert_eq!((main_job, sub_job), (None, Some(4))),
             other => panic!("support pick must yield ChangeJob: {other:?}"),
         }
     }

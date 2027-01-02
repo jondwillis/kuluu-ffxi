@@ -13637,6 +13637,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Projected shadow of one actor on another actor's model, Shadows High, receiver seen from its lit side",
+   "status": "matched",
+   "reason": "Vana 17:30, zone 100, caster 0.6 yalm toward the sun. The receiver takes no shadow edge in either client; box luma change -3.9 reference, -3.3 Kuluu. No reference draw log was taken.",
+   "bead": "kuluu-next-fk50.39",
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/shadow.png; artifacts/implement-2d89/s60/fk50.39/result.txt",
+   "identity": "implement-2d89-84192ebdf"
+  },
+  {
+   "family": "world-render",
    "scenario": "A partial s2c 0x00D for a player the client does not hold: no player appears until a packet with all update bits (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "reason": "One 0x00D with flags 0x0F for an unknown player index, 2.5 yalms ahead of the camera: neither client lists or draws the player. One with flags 0x1F for another index: both clients list Crowd002 (it stands behind the camera, so the entity lists decide). Whether the reference then asks with c2s 0x016 was not measured.",
@@ -13744,6 +13753,15 @@
    "bead": "kuluu-next-dwfc.8.12",
    "evidence": "artifacts/implement-2d89/s82/skydome/sheet.png; artifacts/implement-2d89/s82/skydome/result.txt",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone pieces whose texture stores alpha above 0x80: overlay strength and cutout edge",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g556: the grass patch blends the same; mean difference 2.4 of 255 on the patch and 3.3 on the ground beside it.",
+   "bead": "kuluu-next-dwfc.8",
+   "evidence": "artifacts/implement-2d89/s87/zonealpha/sheet.png; artifacts/implement-2d89/s87/zonealpha/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

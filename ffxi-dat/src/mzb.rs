@@ -1091,6 +1091,10 @@ pub fn area_resource_id_from_dir_name(name: &[u8; 4]) -> AreaResourceId {
     u32::from_le_bytes(*name)
 }
 
+/// The area that the zone's own indoor light also reaches, whatever the records of the area hold
+/// ([`crate::weather::sample_zone_lit_area`]).
+pub const ZONE_LIT_AREA: AreaResourceId = u32::from_le_bytes(*b"subl");
+
 #[derive(Debug, Clone, Copy)]
 pub struct MmbPlacement {
     pub id: [u8; 16],

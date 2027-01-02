@@ -47,16 +47,14 @@ impl ExtendedJob {
 
     /// Builds the Remove All request: command zero with every retained index in the array.
     /// The reference sent this as one request, with slot one's index and zeros elsewhere
-    /// when only slot one was set.
+    /// when only slot one was set. It is sent with an empty array too
+    /// (docs/charts/audio-system-sound-triggers.md, "Blue magic set spells").
     pub fn remove_all(&self) -> Result<SlotEditRequest, SlotEditError> {
         if self.job != BLUE_MAGE_JOB {
             return Err(SlotEditError::NotBlueMagic);
         }
         if self.table > 1 {
             return Err(SlotEditError::InvalidTable);
-        }
-        if self.selected.iter().all(|&index| index == 0) {
-            return Err(SlotEditError::Unchanged);
         }
         let mut body = [0; SLOT_EDIT_BODY_BYTES];
         body[4..8].copy_from_slice(&[
@@ -251,10 +249,12 @@ mod tests {
     }
 
     #[test]
-    fn remove_all_carries_every_retained_index_and_rejects_an_empty_set() {
+    fn remove_all_carries_every_retained_index_and_an_empty_set() {
         let mut source = record(1);
         source.selected = [0; 20];
-        assert_eq!(source.remove_all(), Err(SlotEditError::Unchanged));
+        let empty = *source.remove_all().unwrap().body();
+        assert_eq!(&empty[..8], &[0, 0, 0, 0, 16, 1, 0xa5, 0x5a]);
+        assert!(empty[8..].iter().all(|&byte| byte == 0));
         source.selected[0] = 5;
         source.selected[19] = 9;
         let body = *source.remove_all().unwrap().body();

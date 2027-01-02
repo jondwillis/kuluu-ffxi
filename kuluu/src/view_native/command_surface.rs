@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use bevy::prelude::Resource;
 
-use ffxi_dat::main_dll::CommandTable;
+use ffxi_dat::main_dll::{CommandClass, CommandTable};
 use kuluu_render::hud::action_names::ActionNames;
 
 /// Retail reserves every line beginning with this, so nothing a player could
@@ -213,6 +213,9 @@ impl WeaponSkillVocabulary {
 /// ([`ffxi_dat::catalogue_icons::OriginalCommandIconTable::kind`]).
 const KIND_PET_COMMAND: u8 = 2;
 const KIND_READY_MOVE: u8 = 18;
+/// The kinds whose name lookup asks for the abilities only while the player holds
+/// none: pet commands, blood pacts and ready moves.
+const PET_LOOKUP_KINDS: [u8; 4] = [KIND_PET_COMMAND, 6, 10, KIND_READY_MOVE];
 /// Job abilities and pet abilities occupy these ranges of the shared
 /// command ordinals; the action request carries the ordinal less
 /// [`ABILITY_ORDINAL_BASE`]. Bit `n` of the server's pet ability list is
@@ -264,6 +267,14 @@ impl PetCommandVocabulary {
             .rev()
             .find(|e| e.name != "." && e.name.eq_ignore_ascii_case(name))
             .map(|e| e.ordinal - ABILITY_ORDINAL_BASE)
+    }
+
+    /// Whether a lookup of this name with a pet out makes the client ask the server
+    /// for the player's abilities. A name that is no ability does not.
+    pub fn name_lookup_asks(&self, name: &str, none_held: bool) -> bool {
+        self.ability_id(name)
+            .and_then(|id| self.kind(id))
+            .is_some_and(|kind| none_held || !PET_LOOKUP_KINDS.contains(&kind))
     }
 
     /// The ability whose recast a named ability reads. A group of charge
@@ -526,6 +537,12 @@ impl CommandSurface {
         self.table.id_for(word)
     }
 
+    /// The states in which the client runs the command `word` names. `None` for a
+    /// word outside the table, and for a table whose rows carry no class.
+    pub fn class_for(&self, word: &str) -> Option<CommandClass> {
+        self.table.class_for(word)
+    }
+
     /// The long form of the command `word` names. Falls back to `word` itself,
     /// which is what lets an unreadable table still resolve `/attack`.
     pub fn canonical<'a>(&'a self, word: &'a str) -> &'a str {
@@ -591,6 +608,8 @@ pub mod system_message {
     /// "There are no party members." The reference adds it to a party chat
     /// line sent outside a party (docs/command-sweep-20261111-b.json).
     pub const NO_PARTY_MEMBERS: u16 = 36;
+    /// "You cannot use that command in the specified chat mode."
+    pub const NOT_IN_CHAT_MODE: u16 = 105;
     /// "Your Friend List online status has been changed to "Online.""
     pub const FRIEND_LIST_ONLINE: u16 = 118;
     /// The same line for "Away."
@@ -622,6 +641,54 @@ pub mod basic_message {
 /// builds. The reference printed each for the state its name gives
 /// (docs/command-feedback-observations.json, docs/command-sweep-20261111.json).
 pub mod error_message {
+    /// "You cannot use that command while viewing the chat log." The cursor is
+    /// on a log window or its full view (docs/charts/chat-client-side-lines.md).
+    pub const WHILE_VIEWING_CHAT_LOG: u16 = 66;
+    /// "You cannot use that command while trading."
+    pub const WHILE_TRADING: u16 = 83;
+    /// "You cannot use that command while making delivery arrangements."
+    pub const WHILE_SENDING_DELIVERY: u16 = 84;
+    /// "You cannot use that command while checking your delivery box."
+    pub const WHILE_CHECKING_DELIVERY: u16 = 85;
+    /// Enter on an auction row while an own bid waits for its result
+    /// (docs/charts/chat-client-side-lines.md#auction-house-result-lines).
+    pub const BID_UNANSWERED: u16 = 110;
+    /// "You must wait longer before repeating that action." A synthesis request still waits for its
+    /// answer.
+    pub const REPEATED_TOO_SOON: u16 = 100;
+    /// "No trade targets in range."
+    pub const NO_TRADE_TARGETS: u16 = 127;
+    /// The wait before the next mount.
+    pub const WAIT_BEFORE_MOUNTING: u16 = 76;
+    /// The MP cost of the row is not held.
+    pub const NOT_ENOUGH_MP: u16 = 88;
+    /// A Blue Magic spell that is not set.
+    pub const BLUE_SPELL_NOT_SET: u16 = 181;
+    /// A change to the automaton's set while the automaton is out.
+    pub const AUTOMATON_IS_OUT: u16 = 184;
+    /// A dance group that the other stance shuts off.
+    pub const STANCE_SHUTS_OFF_DANCE: u16 = 189;
+    /// "Cannot attack target." The answer to `/attack` with a target argument;
+    /// the bare word takes [`super::basic_message::CANNOT_ATTACK_TARGET`].
+    pub const CANNOT_ATTACK: u16 = 149;
+    /// "Incorrect job, job level too low, or required ability not activated."
+    pub const WRONG_JOB_OR_LEVEL: u16 = 87;
+    /// "You must wait longer to use that spell."
+    pub const SPELL_ON_RECAST: u16 = 89;
+    /// "You must specify a valid target for that spell."
+    pub const NO_SPELL_TARGET: u16 = 90;
+    /// "You must specify a valid target for that ability."
+    pub const NO_ABILITY_TARGET: u16 = 93;
+    /// "Not enough TP."
+    pub const NOT_ENOUGH_TP: u16 = 95;
+    /// "You do not possess that chair."
+    pub const CHAIR_NOT_POSSESSED: u16 = 194;
+    /// "You must wait longer to use that ability."
+    pub const ABILITY_ON_RECAST: u16 = 92;
+    /// "You are unable to use Trust magic at this time."
+    pub const TRUST_NOT_NOW: u16 = 191;
+    /// "You cannot perform that action on the selected sub-target."
+    pub const ON_SELECTED_SUB_TARGET: u16 = 164;
     /// "You must close the currently open window to use that command."
     pub const CLOSE_OPEN_WINDOW: u16 = 69;
     /// "You cannot use that command while mounted." The reference printed it
@@ -647,6 +714,10 @@ pub mod error_message {
     /// spell, from the list and from `/ma`, inside the own Mog House
     /// (docs/spell-admission-action-state-restriction-observations.md).
     pub const CANNOT_USE_HERE: u16 = 68;
+    /// "You cannot use that command here." `/layout` and `/remodel` print it in
+    /// a house away from the home nation
+    /// (docs/charts/slash-commands-mog-house-words.md).
+    pub const MOG_HOUSE_AWAY_FROM_HOME: u16 = 71;
     /// "You cannot use that command while changing the layout of your room."
     /// (docs/ui-open-questions-reference-implement-084c-w443-20261225.json).
     pub const WHILE_CHANGING_LAYOUT: u16 = 80;
@@ -659,6 +730,14 @@ pub mod error_message {
     /// reference printed it for `/equip sub` with a weapon on WAR 99
     /// (docs/solo-combat-paired-observations-20261128.json, m04).
     pub const SUB_WEAPON_NEEDS_DUAL_WIELD: u16 = 139;
+    /// "You cannot request to join that player's party."
+    pub const CANNOT_REQUEST_THAT_PARTY: u16 = 196;
+    /// "You are unable to request to join the party of someone you have blacklisted."
+    pub const CANNOT_REQUEST_FROM_BLACKLISTED: u16 = 197;
+    /// "You must have a main weapon equipped before equipping a sub-weapon."
+    pub const SUB_WEAPON_NEEDS_MAIN: u16 = 152;
+    /// "You can only equip a sub-weapon when your main weapon is a one-handed weapon."
+    pub const SUB_WEAPON_NEEDS_ONE_HANDED_MAIN: u16 = 153;
     /// "You were unable to change your equipped items."
     pub const EQUIPMENT_UNCHANGED: u16 = 142;
     /// "You cannot perform that action while sitting."
@@ -696,6 +775,10 @@ pub mod notice_message {
     /// "Spelling of name is incorrect." The reference printed it before the
     /// command error of '/pcmd kick' and '/pcmd leader' with no name.
     pub const NAME_SPELLING: u16 = 101;
+    /// "That furnishing is not placed on this floor."
+    pub const OTHER_FLOOR: u16 = 296;
+    /// "(※ Note: The list of people found has been truncated.)"
+    pub const SEARCH_LIST_TRUNCATED: u16 = 191;
 }
 
 /// The chat mode of both command error lines
@@ -727,12 +810,18 @@ pub enum CommandFeedback {
     /// The reference's two-line refusal of a command it cannot use. `echo` is
     /// the line exactly as typed, alias and spacing included.
     CommandError { echo: String },
-    /// The refusal of a line that a key ran: the reference prints no echo.
+    /// The refusal of a line that a key or a menu ran: the reference prints no echo.
     KeyCommandError,
     /// The command error after a [`MessageResource::Notices`] line that names
     /// its cause. The reference printed the cause line in the command error's
     /// chat mode.
     CommandErrorWithCause { cause: u16, echo: String },
+    /// One [`MessageResource::Errors`] entry and then the command error. `echo`
+    /// is `None` for a line that a key or a menu ran.
+    ErrorLineAndCommandError { index: u16, echo: Option<String> },
+    /// The command error with the error sound of a refused menu row. `echo` is
+    /// `None` for a line that a key or a menu ran.
+    SoundedCommandError { echo: Option<String> },
     /// One entry of an install message table.
     GameMessage {
         resource: MessageResource,

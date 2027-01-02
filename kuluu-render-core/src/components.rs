@@ -80,6 +80,18 @@ pub struct MmbDebugInfo {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LookComp(pub EntityLook);
 
+/// The look the server gave an actor whose [`LookComp`] draws another one, such as another
+/// player under PC Armor Display Static. An actor without it draws the server's look.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReplacedLook(pub EntityLook);
+
+impl ReplacedLook {
+    /// The server's look that `drawn` came from.
+    pub fn source(replaced: Option<&Self>, drawn: &LookComp) -> EntityLook {
+        replaced.map_or(drawn.0, |replaced| replaced.0)
+    }
+}
+
 /// The look a model was loaded for, plus whether it was loaded in its mounted
 /// form. Mounting swaps in a whole extra animation DAT, so it re-keys the model
 /// exactly like a gear change does.
@@ -147,20 +159,16 @@ pub struct CutsceneHidden;
 #[derive(Component, Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct EventModelHidden;
 
-/// Server ids of the actors that take part in the running event, which the
-/// distance cull does not hide: an event stages them away from the player's
-/// place (docs/event-distant-participant-actors-20261225.json).
-/// `EventOtherPcPlugin` of kuluu-render-actors writes it; empty outside an event.
-#[derive(Resource, Debug, Default, Clone, PartialEq, Eq)]
-pub struct DistanceCullExempt(pub std::collections::BTreeSet<u32>);
-
 /// The per-actor fields event opcodes 0xAE subs 1 to 8 and 0xD8 write. An actor without it holds the
-/// default; the fields go with the actor entity. Nothing draws from them yet.
+/// default; the fields go with the actor entity.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventActorFields {
     pub name_colour: u16,
     pub motion_tag: Option<kuluu_snapshot::FourCc>,
+    /// The area whose light the actor takes, or 0 for the area of its floor. Event end clears it.
     pub word_20c: u32,
+    /// The actor keeps the light area that it has, on any floor. Event end clears it.
+    pub light_area_held: bool,
     /// Server id of the actor whose motion frames this one follows.
     pub leader: Option<u32>,
     /// The model rotation opcode 0xD8 wrote, about x, y and z, in 4096ths of a turn.
@@ -173,6 +181,7 @@ impl Default for EventActorFields {
             name_colour: kuluu_snapshot::DEFAULT_EVENT_NAME_COLOUR,
             motion_tag: None,
             word_20c: 0,
+            light_area_held: false,
             leader: None,
             rotation: [0; 3],
         }

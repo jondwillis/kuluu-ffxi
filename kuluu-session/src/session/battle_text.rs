@@ -202,6 +202,8 @@ pub(super) fn decode_battle_message_lines(
     let tar_articleless = battle_name_is_articleless(tar_id, &tar_name, kind_cache);
     let cas_female = is_female(cas_id, kind_cache);
     let tar_female = is_female(tar_id, kind_cache);
+    let cas_plural = is_plural(cas_id, kind_cache);
+    let tar_plural = is_plural(tar_id, kind_cache);
     let sender = if subject_is_tar(message_num) {
         tar_name.clone()
     } else {
@@ -221,6 +223,8 @@ pub(super) fn decode_battle_message_lines(
                 tar_articleless,
                 cas_female,
                 tar_female,
+                cas_plural,
+                tar_plural,
             },
             numbers,
             &cas_name,
@@ -261,6 +265,8 @@ pub(super) fn decode_battle_message_lines(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         numbers,
         &sender,
@@ -286,6 +292,8 @@ pub(super) fn decode_battle_message_lines(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         data1,
         data2,
@@ -640,6 +648,8 @@ pub(super) fn decode_battle2_action(
         let tar_articleless = battle_name_is_articleless(target_id as u32, &tar_name, kind_cache);
         let cas_female = is_female(actor_id, kind_cache);
         let tar_female = is_female(target_id as u32, kind_cache);
+        let cas_plural = is_plural(actor_id, kind_cache);
+        let tar_plural = is_plural(target_id as u32, kind_cache);
 
         for _r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
             let _miss = br.read(3);
@@ -649,7 +659,7 @@ pub(super) fn decode_battle2_action(
             let _scale = br.read(5);
             let value = br.read(17).unwrap_or(0) as u32;
             let message_num = br.read(10).unwrap_or(0) as u16;
-            let _modifier = br.read(31);
+            let result_words = br.read(31).unwrap_or(0) as u32;
 
             let has_proc = br.read(1).unwrap_or(0) != 0;
             let mut proc_message: u16 = 0;
@@ -680,6 +690,7 @@ pub(super) fn decode_battle2_action(
             numbers[MES_PARAM_MAIN_VALUE] = value as i64;
             numbers[MES_PARAM_ADDITIONAL_EFFECT_VALUE] = proc_value as i64;
             numbers[MES_PARAM_SPIKES_VALUE] = react_value as i64;
+            numbers[sysmes::RESULT_WORD_PARAM] = result_words as i64;
 
             for (slot, num, amount) in [
                 (kuluu_snapshot::BattleResultSlot::Main, message_num, value),
@@ -707,6 +718,8 @@ pub(super) fn decode_battle2_action(
                         tar_articleless,
                         cas_female,
                         tar_female,
+                        cas_plural,
+                        tar_plural,
                     },
                     amount,
                     cmd_arg,
@@ -982,6 +995,8 @@ pub(super) struct BattleNames<'a> {
     pub(super) tar_articleless: bool,
     pub(super) cas_female: bool,
     pub(super) tar_female: bool,
+    pub(super) cas_plural: bool,
+    pub(super) tar_plural: bool,
 }
 
 pub(super) fn build_battle2_line(
@@ -1000,6 +1015,8 @@ pub(super) fn build_battle2_line(
         tar_articleless,
         cas_female,
         tar_female,
+        cas_plural,
+        tar_plural,
     } = names;
     let sender = if subject_is_tar(message_num) {
         tar_name
@@ -1016,6 +1033,8 @@ pub(super) fn build_battle2_line(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         numbers,
         sender,
@@ -1046,6 +1065,8 @@ pub(super) fn build_battle2_line(
             tar_articleless,
             cas_female,
             tar_female,
+            cas_plural,
+            tar_plural,
         },
         amount,
         0,
@@ -1132,12 +1153,14 @@ pub(super) fn compose_mes_basic(
         tar_articleless,
         cas_female,
         tar_female,
+        cas_plural,
+        tar_plural,
     } = names;
     let tables = mes_basic?;
     let table = &tables.dat;
     let index = message_num as usize;
     let refs = table.resource_refs(index);
-    let resolved: Vec<String> = refs
+    let resolved: Vec<Option<String>> = refs
         .iter()
         .map(|r| mes_basic_resource_name(tables, r.kind, numbers[r.slot] as u32))
         .collect();
@@ -1158,10 +1181,13 @@ pub(super) fn compose_mes_basic(
         target_article: !tar_articleless,
         caster_female: cas_female,
         target_female: tar_female,
+        caster_plural: cas_plural,
+        target_plural: tar_plural,
+        result_words: tables.result_words.as_ref(),
         ..Default::default()
     };
     for (r, name) in refs.iter().zip(&resolved) {
-        params.names[r.slot] = Some(name);
+        params.names[r.slot] = name.as_deref();
     }
     let merit_label = matches!(message_num, 380 | 381)
         .then(|| merit_name_known(numbers[0] as u32))
@@ -1211,12 +1237,20 @@ pub(super) fn compose_mes_basic(
     )
 }
 
+/// The name a basic message prints for a resource id. `None` when the reference
+/// prints no line for the id.
 pub(super) fn mes_basic_resource_name(
     tables: &MesBasicTables,
     kind: sysmes::MesBasicResource,
     id: u32,
-) -> String {
-    match kind {
+) -> Option<String> {
+    Some(match kind {
+        sysmes::MesBasicResource::KeyItem => return tables.key_item_name(id, false),
+        sysmes::MesBasicResource::KeyItemArticled => return tables.key_item_name(id, true),
+        sysmes::MesBasicResource::AugmentText => {
+            let row = tables.augment_text.format(u16::try_from(id).ok()?)?;
+            row.to_string()
+        }
         sysmes::MesBasicResource::CombatSkill => tables
             .combat_skill_name(id)
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
@@ -1246,7 +1280,7 @@ pub(super) fn mes_basic_resource_name(
             .status_adjective(id as u16)
             .or_else(|| ffxi_vocab::status_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("status #{id}")),
-    }
+    })
 }
 
 /// Battle messages and the item names used by inline tags. Cache failed
@@ -1277,10 +1311,15 @@ pub(crate) struct MesBasicTables {
     mob_skill_names: Option<sysmes::MobSkillNameDat>,
     /// The install's alter ego category names, for basic message 828.
     alter_ego_categories: Option<sysmes::AlterEgoCategoryDat>,
+    result_words: Option<sysmes::ResultWordDat>,
     /// The install's job point category names, for basic message 720.
     job_points: ffxi_dat::job_points::JobPointTable,
     /// The install's Records of Eminence objective names, for inline kind 0x41.
     roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable,
+    /// The install's key item names, for basic messages 706, 758 and 759.
+    key_items: ffxi_dat::KeyItemTextTable,
+    /// The install's synthesis condition texts, for basic message 782.
+    augment_text: ffxi_dat::augment_text::AugmentText,
     /// Items a composed line named since the last take.
     pub(super) item_lookups: ffxi_dat::autotranslate_names::ItemLookups,
 }
@@ -1293,7 +1332,7 @@ impl MesBasicTables {
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
-pub(super) fn install_spell_names(
+pub(crate) fn install_spell_names(
     root: &ffxi_dat::DatRoot,
 ) -> Option<std::collections::HashMap<u16, String>> {
     use ffxi_dat::spell_catalog::{OriginalSpellCatalog, SpellId, SPELL_TEXT_SLOT_COUNT};
@@ -1375,7 +1414,10 @@ impl MesBasicTables {
             job_points: ffxi_dat::job_points::JobPointTable::open(root),
             mob_skill_names: sysmes::MobSkillNameDat::open(root),
             alter_ego_categories: sysmes::AlterEgoCategoryDat::open(root),
+            result_words: sysmes::ResultWordDat::open(root),
             roe_objectives: ffxi_dat::roe_objective::RoeObjectiveTable::open_from_root(root),
+            key_items: ffxi_dat::KeyItemTextTable::open_from_root(root),
+            augment_text: ffxi_dat::augment_text::AugmentText::open(root),
             item_lookups: Default::default(),
         })
     }
@@ -1393,10 +1435,26 @@ impl MesBasicTables {
             skill_names: None,
             mob_skill_names: None,
             alter_ego_categories: None,
+            result_words: None,
             job_points: Default::default(),
             item_lookups: Default::default(),
             roe_objectives: Default::default(),
+            key_items: Default::default(),
+            augment_text: Default::default(),
         }
+    }
+
+    /// A key item's in-text name, after its article when `articled` is set. Id 0
+    /// prints nothing. The id's low 16 bits select the row.
+    fn key_item_name(&self, id: u32, articled: bool) -> Option<String> {
+        if id == 0 {
+            return Some(String::new());
+        }
+        let row = self.key_items.get(id as u16)?;
+        if !articled {
+            return Some(row.name.clone());
+        }
+        Some(format!("{} {}", row.article()?, row.name))
     }
 
     /// A Records of Eminence objective's name from the install table.
@@ -1639,14 +1697,6 @@ pub(super) fn party_invitation_line(data: &[u8], inviter: &str) -> ChatLine {
         result: None,
         battle: None,
     }
-}
-
-/// The line a received party request prints, in [`PARTY_INVITATION_LOG_MODE`]
-/// (docs/party-request-packets-20261220.json).
-pub(super) fn party_request_received_line(sender: &str) -> ChatLine {
-    let mut line = party_request_line(sender);
-    line.text = format!("You have received a request to join your party from {sender}.");
-    line
 }
 
 /// The log mode of the request-removed line. It is unobserved; it follows the
@@ -2143,6 +2193,8 @@ pub(super) struct CachedEntityKind {
     pub(super) female: bool,
     /// The General update named the entity without an article ([`decode::PosHead::PROPER_NAME`]).
     pub(super) proper_name: bool,
+    /// The General update marked the entity's name as a plural ([`decode::PosHead::PLURAL_NAME`]).
+    pub(super) plural_name: bool,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
@@ -2157,6 +2209,7 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
             heading: None,
             female: false,
             proper_name: false,
+            plural_name: false,
         }
     }
 }
@@ -2174,6 +2227,14 @@ pub(super) fn is_female(
     kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
 ) -> bool {
     kind_cache.get(&id).is_some_and(|cached| cached.female)
+}
+
+/// Whether the entity's name takes a plural verb.
+pub(super) fn is_plural(
+    id: u32,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> bool {
+    kind_cache.get(&id).is_some_and(|cached| cached.plural_name)
 }
 
 /// Record the gender of an appearance that names a race.

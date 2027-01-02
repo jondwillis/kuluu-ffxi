@@ -238,13 +238,18 @@ fn the_fade_dims_the_captions_and_the_following_panel_and_restores_them() {
     let full = caption(&mut app);
 
     // Halfway through the fade.
-    tick(&mut app, 3.2);
+    tick(&mut app, 3.0 + 1.0 / 6.0);
     assert!((caption(&mut app) - full * 0.5).abs() < 0.05);
     assert!((fill(&app, frame) - 0.5).abs() < 0.05);
     assert_eq!(fill(&app, content), 1.0, "panel content stays");
 
+    // The bar comes back from its level at the same rate.
     end_pick(&mut app);
     tick(&mut app, 0.0);
+    assert!((fill(&app, frame) - 0.5).abs() < 0.05);
+    tick(&mut app, 0.1);
+    assert!((fill(&app, frame) - 0.8).abs() < 0.05);
+    tick(&mut app, 0.1);
     assert_eq!(caption(&mut app), full);
     assert_eq!(fill(&app, frame), 1.0);
 }

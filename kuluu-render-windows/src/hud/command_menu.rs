@@ -209,7 +209,7 @@ fn project_root_context(
         dynamic.root.entries[11] = label;
     }
     let refusal = snapshot
-        .is_some_and(|s| s.self_in_another_mog_house())
+        .is_some_and(|s| s.self_in_another_mog_house() || s.self_house_record_pending())
         .then(|| {
             status_text
                 .and_then(|text| text.help.get(HOUSE_REFUSAL_HELP).map(str::to_owned))
@@ -227,7 +227,8 @@ pub const CUSTOMIZATION_ROW: &str = "Customization";
 /// Rows the reference draws dim for a monipulator
 /// (docs/monstrosity-paired-observations-20261202.json step 3).
 const MONIPULATOR_DIM_ROWS: [&str; 2] = ["Synthesis", "Party"];
-/// Entry of the menu help table that refuses the Mog House row to a visitor.
+/// Entry of the menu help table that refuses the Mog House row to a visitor,
+/// and to the owner before the own house record arrives.
 const HOUSE_REFUSAL_HELP: u16 = 42;
 
 /// The Abilities row of the monipulator's main menu.
@@ -238,8 +239,8 @@ pub(crate) struct RootMenuModel {
     entries: Vec<&'static str>,
     config_entries: Vec<&'static str>,
     page_hint: bool,
-    /// The help line of the Mog House row while it is refused, in another
-    /// player's house. Empty without an install.
+    /// The help line of the Mog House row while it is refused: in another
+    /// player's house, or before the own house record. Empty without an install.
     house_refusal: Option<String>,
     /// The monipulator rows are on show: Synthesis and Party are refused.
     monipulator: bool,
@@ -274,7 +275,7 @@ impl RootMenuModel {
         }
     }
 
-    /// The refusal help when `label` is the Mog House row of a visitor.
+    /// The refusal help when `label` is the refused Mog House row.
     pub(crate) fn house_refusal(&self, label: &str) -> Option<&str> {
         self.house_refusal.as_deref().filter(|_| label == HOUSE_ROW)
     }
@@ -433,6 +434,17 @@ mod tests {
         let dynamic = app.world().resource::<DynamicMenu>();
         assert!(!dynamic.root_entry_disabled_at(11));
         assert_eq!(dynamic.root.house_refusal(HOUSE_ROW), None);
+        let snapshot = &mut app
+            .world_mut()
+            .resource_mut::<kuluu_render_core::snapshot::SceneState>()
+            .snapshot;
+        snapshot.mh_guest = None;
+        snapshot.zone_id = Some(230);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<DynamicMenu>()
+            .root_entry_disabled_at(11));
     }
 
     #[test]

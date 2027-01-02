@@ -30,6 +30,7 @@ mod party_cause;
 mod pcm;
 mod release;
 mod resume;
+mod scene_sound;
 pub mod se_mixer;
 mod slot_ramp;
 pub mod start_gate;
@@ -53,8 +54,9 @@ use voice::{update_sfx_voices, voice_mix};
 pub use voice::{EarGains, SfxListenerQuery};
 
 pub use kuluu_render_core::audio_state::{
-    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SfxEvent, SfxFollow, SfxSource,
-    SfxStop, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT, UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
+    party_invitation_sound, AudioMuteState, BattleMusicSelfOnly, SceneSound, SceneSoundStop,
+    SfxEvent, SfxFollow, SfxSource, SfxStop, SystemSfxTable, ATTACHED_VERTICAL_WEIGHT,
+    UNATTACHED_VERTICAL_WEIGHT, VOLUME_STEP,
 };
 pub use zone_ambience::{ZoneAmbiencePlugin, ZoneAmbientBed, ZonePlaceCode};
 
@@ -1042,7 +1044,7 @@ pub fn play_sfx_system(
         if volume <= 0.0 {
             continue;
         }
-        let Some(mut handle) = cache.handle(&install, &mut pcm_assets, ev.se_id, false) else {
+        let Some(mut handle) = cache.handle(&install, &mut pcm_assets, ev.se_id, ev.loops()) else {
             continue;
         };
         if !pool.claim() {
@@ -1083,6 +1085,9 @@ pub fn play_sfx_system(
                     pan: mix.pan,
                 },
             ));
+        }
+        if let Some(scene) = ev.scene {
+            player.insert(scene);
         }
         if let Some(actor) = ev.aimed_at {
             player.insert(SfxAimedAt(actor));
@@ -1265,7 +1270,7 @@ impl Plugin for AudioPlugin {
         #[cfg(not(target_arch = "wasm32"))]
         freed_actor::register(app);
         app.add_audio_source::<PcmAudio>();
-        app.add_plugins(voice_pool::SeVoicePoolPlugin);
+        app.add_plugins((voice_pool::SeVoicePoolPlugin, scene_sound::SceneSoundPlugin));
         app.init_resource::<BgmSlots>()
             .init_resource::<BgmPlaybackState>()
             .init_resource::<AudioMuteState>()

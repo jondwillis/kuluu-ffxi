@@ -53,10 +53,17 @@ fn offered(table: Vec<PassageZone>, picker: AreaPicker) -> Option<AreaPickList> 
         .filter(|zone| zone.offered(picker.size, picker.belligerency))
         .map(|zone| AreaPickZone {
             zone: zone.zone,
-            level: zone.level,
+            level: if picker.belligerency {
+                zone.belligerency_cap
+            } else {
+                zone.level
+            },
         })
         .collect();
-    Some(AreaPickList { zones })
+    Some(AreaPickList {
+        zones,
+        belligerency: picker.belligerency,
+    })
 }
 
 #[cfg(test)]
@@ -92,7 +99,9 @@ mod tests {
             size: 2,
             belligerency: true,
         };
-        assert_eq!(ids(offered(table, belligerency)), [5]);
+        let capped = offered(table, belligerency).expect("a table");
+        assert_eq!(capped.level(5), Some(90));
+        assert_eq!(capped.zones.len(), 1);
     }
 
     #[test]

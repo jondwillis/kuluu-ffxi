@@ -54,6 +54,11 @@ impl PosHead {
     /// 2026-11-02 FFXiMain and read by its message setup.
     pub const PROPER_NAME: u32 = 1 << 29;
 
+    /// Bit of [`PosHead::flags2`] on a General CHAR_PC or CHAR_NPC update: the name is a plural,
+    /// so battle lines print the plural verb. Packet byte 0x27 bit 6
+    /// (docs/charts/chat-text-control-codes-dropped.md).
+    pub const PLURAL_NAME: u32 = 1 << 30;
+
     /// Our `flags0..flags3` are the header's `flags1..flags4`: the names are
     /// off by one, the offsets are not.
     const FLAGS0_OFFSET: usize = 20;
@@ -1358,10 +1363,13 @@ pub struct CharSync {
     /// `None` when the packet does not carry the flag.
     pub mh_2f_unlocked: Option<bool>,
     /// Whether the Mog House the player stands in belongs to another
-    /// character. The server sends 1 there and 0 in the player's own
-    /// (docs/storage-command-observations.json). `None` when the packet
-    /// does not carry the byte.
+    /// character. The word holds the owner's id there and 0 in the player's own
+    /// (docs/charts/slash-commands-mog-house-words.md). `None` when the packet
+    /// does not carry the word.
     pub mog_house_guest: Option<bool>,
+    /// Whether the player opened the own Mog House to visitors. `None` when
+    /// the packet does not carry the byte.
+    pub mog_house_open: Option<bool>,
     /// The actor's team word (body 0x10). `None` when the record stops short of it.
     pub team_word: Option<u32>,
     /// The Level Sync icon bit of body 0x0C (vendor/server/src/map/packets/char_sync.cpp
@@ -1377,7 +1385,8 @@ impl CharSync {
     pub(crate) const SIZE: usize = 8;
 
     pub(crate) const MH_2F_UNLOCKED_OFFSET: usize = 0x23;
-    pub(crate) const MOG_HOUSE_GUEST_OFFSET: usize = 0x1C;
+    pub(crate) const MOG_HOUSE_OWNER_OFFSET: usize = 0x1C;
+    pub(crate) const MOG_HOUSE_OPEN_OFFSET: usize = 0x20;
     const TEAM_WORD_OFFSET: usize = 0x10;
     const STATUS_BITS_OFFSET: usize = 0x0C;
     const LEVEL_SYNC_BIT: u8 = 0x04;
@@ -1391,7 +1400,10 @@ impl CharSync {
             targid: u16::from_le_bytes(body[2..4].try_into().unwrap()),
             id: u32::from_le_bytes(body[4..8].try_into().unwrap()),
             mh_2f_unlocked: body.get(Self::MH_2F_UNLOCKED_OFFSET).map(|&b| b & 1 != 0),
-            mog_house_guest: body.get(Self::MOG_HOUSE_GUEST_OFFSET).map(|&b| b != 0),
+            mog_house_guest: body
+                .get(Self::MOG_HOUSE_OWNER_OFFSET..Self::MOG_HOUSE_OWNER_OFFSET + 4)
+                .map(|owner| owner != [0; 4]),
+            mog_house_open: body.get(Self::MOG_HOUSE_OPEN_OFFSET).map(|&b| b != 0),
             team_word: body
                 .get(Self::TEAM_WORD_OFFSET..Self::TEAM_WORD_OFFSET + 4)
                 .map(|b| u32::from_le_bytes(b.try_into().unwrap())),
@@ -2661,24 +2673,40 @@ mod char_sync_tests {
     /// Two server bodies: one sent inside another character's Mog House,
     /// one inside the player's own.
     #[test]
-    fn char_sync_reads_the_mog_house_guest_byte() {
-        let decode = |hex: &str| {
-            let body: Vec<u8> = (0..hex.len())
+    fn char_sync_reads_the_mog_house_owner_and_the_open_byte() {
+        let bytes = |hex: &str| -> Vec<u8> {
+            (0..hex.len())
                 .step_by(2)
                 .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
-                .collect();
-            CharSync::decode(&body).unwrap()
+                .collect()
         };
-        let guest =
-            decode("020900040700000000000000000000000000000000000000000000000100000000010000");
-        let own =
-            decode("020900040700000000000000000000000000000000000000000000000000000000010000");
+        let guest_body =
+            bytes("020900040700000000000000000000000000000000000000000000000100000000010000");
+        let own_body =
+            bytes("020900040700000000000000000000000000000000000000000000000000000000010000");
+        let guest = CharSync::decode(&guest_body).unwrap();
+        let own = CharSync::decode(&own_body).unwrap();
         assert_eq!((guest.id, guest.targid), (7, 0x0400));
         assert_eq!(guest.mog_house_guest, Some(true));
         assert_eq!(own.mog_house_guest, Some(false));
+        assert_eq!(own.mog_house_open, Some(false));
+
+        let mut opened = own_body.clone();
+        opened[CharSync::MOG_HOUSE_OPEN_OFFSET] = 1;
+        let opened = CharSync::decode(&opened).unwrap();
+        assert_eq!(opened.mog_house_open, Some(true));
+        assert_eq!(opened.mog_house_guest, Some(false));
+        assert_eq!(opened.mh_2f_unlocked, own.mh_2f_unlocked);
+
+        let mut round_owner_id = own_body;
+        round_owner_id[CharSync::MOG_HOUSE_OWNER_OFFSET + 1] = 1;
+        let round_owner_id = CharSync::decode(&round_owner_id).unwrap();
+        assert_eq!(round_owner_id.mog_house_guest, Some(true));
+
         let mut short = vec![0u8; 8];
         short[0] = CharSync::SUB_TYPE;
-        assert_eq!(CharSync::decode(&short).unwrap().mog_house_guest, None);
+        let short = CharSync::decode(&short).unwrap();
+        assert_eq!((short.mog_house_guest, short.mog_house_open), (None, None));
     }
 
     #[test]

@@ -193,6 +193,18 @@ fn a_refused_listing_prints_one_refusal_line_and_no_placement_echo() {
 }
 
 #[test]
+fn a_result_with_a_line_of_its_own_prints_no_partial_stack_notice() {
+    let refused = |result| {
+        echoed(&[kuluu_snapshot::ViewerEvent::AuctionSellRefused { result }])
+            .iter()
+            .map(|line| line.text.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(refused(197), [CHAT_PARTIAL_STACK]);
+    assert!(refused(0xF3).is_empty());
+}
+
+#[test]
 fn the_dock_keeps_the_open_tab_in_the_cursor_colour_without_the_pointer() {
     let dock = DockView {
         title: "Auction".into(),
@@ -354,6 +366,11 @@ fn retail_strings_exact() {
     assert_eq!(
         CHAT_PARTIAL_STACK,
         "You can only place a single item or a set of 12 such items on auction."
+    );
+    assert_eq!(partial_stack_text(12), CHAT_PARTIAL_STACK);
+    assert_eq!(
+        partial_stack_text(99),
+        "You can only place a single item or a set of 99 such items on auction."
     );
     assert_eq!(sale_unit(12, 12), SaleUnit::Stack);
     assert_eq!(sale_unit(6, 12), SaleUnit::Single);
@@ -1288,6 +1305,7 @@ fn the_sell_list_card_stands_above_the_chat_and_prompts_move_it() {
             item_no: 4148,
             quantity: 1,
             sellable: true,
+            depleted: false,
         }],
     };
     let sell = SellPick {
@@ -1386,6 +1404,7 @@ fn a_long_list_reports_its_page_to_the_scroll_bar() {
                 item_no: 4148,
                 quantity: 1,
                 sellable: true,
+                depleted: false,
             })
             .collect(),
     };

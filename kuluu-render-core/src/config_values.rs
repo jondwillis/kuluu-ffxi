@@ -23,6 +23,8 @@ impl ConfigKey {
     pub const GAMMA_BLUE: Self = Self("gamma_blue");
     pub const INVENTORY_SORT: Self = Self("inventory_sort");
     pub const INVENTORY_SORT_TYPE: Self = Self("inventory_sort_type");
+    /// How other players' armour draws: 0 is Normal, 1 is Static.
+    pub const PC_ARMOR_DISPLAY: Self = Self("pc_armor_display");
     pub const KEYBOARD_SIZE: Self = Self("keyboard_size");
     pub const AUTO_DISCONNECT: Self = Self("auto_disconnect");
     pub const CHAT_FILTER_TELL: Self = Self("chat_filter_tell");

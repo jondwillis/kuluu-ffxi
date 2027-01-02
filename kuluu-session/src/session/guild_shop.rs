@@ -14,10 +14,10 @@ use ffxi_dat::sysmes;
 const OPEN_STAT_OPEN: u8 = 0;
 const OPEN_STAT_CLOSED: u8 = 1;
 const OPEN_STAT_HOLIDAY: u8 = 2;
-/// `Trade` of a sale that filled the stock before taking the whole offer.
-const TRADE_STOCK_FILLED: i8 = -1;
-/// `Trade` of a sale that sold nothing.
-const TRADE_REFUSED: i8 = -4;
+/// `Trade` of a purchase refused because it came too soon after the last one.
+const TRADE_WAIT_LONGER: i8 = -3;
+/// `Trade` of a purchase refused because the player may hold only one.
+const TRADE_HOLDS_ONE: i8 = -5;
 
 /// Rows one s2c 0x083 or 0x085 packet can carry.
 const ROWS_PER_PAGE: usize = 30;
@@ -253,6 +253,25 @@ pub(super) fn list(shop: &mut ShopSession, side: Side, data: &[u8], event_tx: &E
     shop.publish(event_tx);
 }
 
+/// What a receipt says: the count that changed hands, 0 for no trade, and the
+/// notice beside it. A receipt without an item is a refusal, and a negative
+/// `Trade` is the count of a trade that stopped early
+/// (docs/charts/chat-client-side-lines.md).
+fn receipt(side: Side, item_no: u16, trade: i8) -> (u32, Option<treasure::GuildNotice>) {
+    use treasure::GuildNotice;
+    let count = u32::from(trade.unsigned_abs());
+    match (side, item_no, trade) {
+        (Side::Buy, 0, TRADE_HOLDS_ONE) => (0, Some(GuildNotice::HoldsOne)),
+        (Side::Buy, 0, TRADE_WAIT_LONGER) => (0, Some(GuildNotice::WaitLonger)),
+        (_, 0, _) => (0, Some(GuildNotice::Refused)),
+        (Side::Buy, _, 0) => (0, Some(GuildNotice::NothingBought)),
+        (Side::Sell, _, 0) => (0, Some(GuildNotice::StockFull)),
+        (_, _, 1..) => (count, None),
+        (Side::Buy, _, _) => (count, Some(GuildNotice::OrderCutShort)),
+        (Side::Sell, _, _) => (count, Some(GuildNotice::StockFilled)),
+    }
+}
+
 /// The server's answer to a purchase or a sale. The ware's stock on that
 /// side's list changes and the guild's trade line prints. The other side's
 /// list keeps what it showed: the reference's buy list still read 11 after a
@@ -270,21 +289,14 @@ pub(super) fn traded(
     let Some(guild) = shop.open.as_mut().and_then(|open| open.guild.as_mut()) else {
         return;
     };
-    // A sale that filled the stock answers trade -1 and one that sold nothing
-    // answers -4 (vendor/server/src/map/packets/c2s/0x0ac_guild_sell.cpp). The
-    // reference names one item for -1, whatever it sold
-    // (docs/npc-exchange-paired-observations-20261201.json).
-    let (quantity, notice) = match (side, trade) {
-        (_, 1..) => (u32::from(trade.unsigned_abs()), None),
-        (Side::Sell, TRADE_STOCK_FILLED) => (1, Some(treasure::GuildNotice::StockFilled)),
-        (Side::Sell, TRADE_REFUSED) => {
-            for line in sysmes.guild_notice(treasure::GuildNotice::Refused) {
-                let _ = event_tx.send(AgentEvent::ChatLine { line });
-            }
-            return;
+    let (quantity, notice) = receipt(side, item_no, trade);
+    let mut lines = notice.map_or_else(Vec::new, |notice| sysmes.guild_notice(notice));
+    if quantity == 0 {
+        for line in lines {
+            let _ = event_tx.send(AgentEvent::ChatLine { line });
         }
-        _ => return,
-    };
+        return;
+    }
     let (list, _) = side.list(guild);
     if let Some(ware) = list.iter_mut().find(|ware| ware.item_no == item_no) {
         ware.count = stock;
@@ -294,7 +306,6 @@ pub(super) fn traded(
         Side::Buy => sysmes::guild::BUY,
         Side::Sell => sysmes::guild::SELL,
     };
-    let mut lines = notice.map_or_else(Vec::new, |notice| sysmes.guild_notice(notice));
     lines.extend(
         sysmes
             .trade_line(message, item_no, quantity)
@@ -455,14 +466,72 @@ mod tests {
         traded(&mut shop, Side::Buy, &[0x50, 0x03, 1, 1], &mut sysmes, &tx);
         assert_eq!(guild(&shop).stock[0].count, 1);
 
-        traded(
-            &mut shop,
-            Side::Buy,
-            &[0x50, 0x03, 0, 0xFF],
-            &mut sysmes,
-            &tx,
-        );
+        traded(&mut shop, Side::Buy, &[0, 0, 0, 0xFF], &mut sysmes, &tx);
         assert_eq!(guild(&shop).stock[0].count, 1, "a refusal changes nothing");
+    }
+
+    #[test]
+    fn a_receipt_names_the_count_and_the_notice_of_each_side() {
+        use treasure::GuildNotice as Notice;
+        for (side, item_no, trade, expected) in [
+            (Side::Buy, 0, -1, (0, Some(Notice::Refused))),
+            (Side::Buy, 0, -3, (0, Some(Notice::WaitLonger))),
+            (Side::Buy, 0, -5, (0, Some(Notice::HoldsOne))),
+            (Side::Sell, 0, -3, (0, Some(Notice::Refused))),
+            (Side::Sell, 0, -4, (0, Some(Notice::Refused))),
+            (Side::Buy, 848, 0, (0, Some(Notice::NothingBought))),
+            (Side::Sell, 848, 0, (0, Some(Notice::StockFull))),
+            (Side::Buy, 848, 3, (3, None)),
+            (Side::Buy, 848, -3, (3, Some(Notice::OrderCutShort))),
+            (Side::Sell, 848, -1, (1, Some(Notice::StockFilled))),
+        ] {
+            assert_eq!(receipt(side, item_no, trade), expected, "{item_no} {trade}");
+        }
+    }
+
+    /// The local server answers a purchase it refuses with no item and `Trade` -1.
+    #[test]
+    fn a_refused_purchase_prints_the_refusal_in_chat() {
+        let (mut shop, tx, mut rx) = session_with_open_guild();
+        while rx.try_recv().is_ok() {}
+        let mut sysmes = treasure::SysMesResolver::new(None);
+        traded(&mut shop, Side::Buy, &[0, 0, 0, 0xFF], &mut sysmes, &tx);
+        let mut texts = Vec::new();
+        while let Ok(event) = rx.try_recv() {
+            if let AgentEvent::ChatLine { line } = event {
+                texts.push(line.text);
+            }
+        }
+        assert_eq!(texts, ["You were unable to carry out that transaction."]);
+    }
+
+    /// The refusal table holds the same words as the built-in lines.
+    #[test]
+    fn the_install_holds_every_guild_notice() {
+        use treasure::GuildNotice as Notice;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut install = treasure::SysMesResolver::new(Some(std::sync::Arc::new(root)));
+        let mut built_in = treasure::SysMesResolver::new(None);
+        for notice in [
+            Notice::NothingBought,
+            Notice::StockFull,
+            Notice::OrderCutShort,
+            Notice::StockFilled,
+            Notice::WaitLonger,
+            Notice::Refused,
+            Notice::HoldsOne,
+        ] {
+            let texts = |lines: Vec<ChatLine>| -> Vec<String> {
+                lines.into_iter().map(|line| line.text).collect()
+            };
+            assert_eq!(
+                texts(install.guild_notice(notice)),
+                texts(built_in.guild_notice(notice)),
+                "{notice:?}"
+            );
+        }
     }
 
     /// The reference's 68-row sell list arrived as 30, 30 and 8 rows.

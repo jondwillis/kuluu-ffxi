@@ -249,6 +249,43 @@
    "scorecard_rows": [
     "auction: Auction Sort: two stacked sort keys kept after category re-entry"
    ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction House closed while a bid line is held: the line prints at once",
+   "feature_id": "auction.auction-house-closed-while-a-bid-line-is-0790c5",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "basis": "Static read of 0x101DB940, 0x101D9090, 0x101D8FB0 and 0x101DA8A0. No key test reads the hold mark, so the player can close during the hold. The line prints then, and a later answer at once. Built, not compiled: AhWindowClosed, and the cancel key works while a bid waits.",
+   "reachability": "Shared server; bid, then Escape at once.",
+   "chart": "docs/charts/chat-client-side-lines.md#auction-house-result-lines",
+   "chart_kuluu": "differs",
+   "owner_bead": "kuluu-next-dwfc.6.42",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "auction",
+   "scenario": "Keys in the Auction House windows while a bid waits for its line",
+   "feature_id": "auction.keys-in-the-auction-house-windows-while-145f62",
+   "state": "charted",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.6.45",
+   "basis": "Built, not compiled. Static read (0x101D9B50, 0x101DAB80, 0x101D8FB0): the windows keep their keys, and a bid confirm before the result prints error 110. No trial.",
+   "reachability": "Shared server; bid, then move at once.",
+   "chart": "docs/charts/chat-client-side-lines.md#auction-house-result-lines",
+   "chart_game": "30261102_0"
+  },
+  {
+   "family": "auction",
+   "scenario": "The bid question after error 110 refuses a second bid",
+   "feature_id": "auction.the-bid-question-after-error-110-refuses-945313",
+   "state": "charted",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.6.45",
+   "chart": "docs/charts/chat-client-side-lines.md#auction-house-result-lines",
+   "chart_game": "30261102_0",
+   "basis": "Built, not compiled. Static read (0x101D9B50, 0x101F85B3, 0x101DAB80, 0x101D8FB0): error 110 and sound 4 answer Enter on a bid list or Sales Status row while the flag is set; the bid question is not the test. No trial.",
+   "reachability": "A bid confirm inside one round trip of the first; needs a delayed bid answer."
   }
  ]
 }

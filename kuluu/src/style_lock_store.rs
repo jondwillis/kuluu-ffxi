@@ -6,6 +6,7 @@ use bevy::prelude::{App, IntoScheduleConfigs, Plugin, Res, ResMut, Resource, Upd
 use kuluu_render::SceneState;
 use serde::{Deserialize, Serialize};
 
+use crate::deferred_write::DeferredWrite;
 use crate::view_native::style_lock::{StyleLockRecordHandle, StyleLockSet, StyleLockState};
 
 pub const STYLE_LOCK_FILE_VERSION: u32 = 1;
@@ -97,6 +98,8 @@ pub struct StyleLockStoreRes {
     loaded: Option<(u32, bool)>,
     /// The state last loaded or written, so only real changes are saved.
     saved: Option<bool>,
+    /// The character and state that the persistence member has still to write.
+    pending: Option<(u32, bool)>,
 }
 
 impl StyleLockStoreRes {
@@ -105,6 +108,18 @@ impl StyleLockStoreRes {
             store,
             loaded: None,
             saved: None,
+            pending: None,
+        }
+    }
+}
+
+impl DeferredWrite for StyleLockStoreRes {
+    fn write_pending(&mut self) {
+        let (Some((id, on)), Some(store)) = (self.pending.take(), self.store.as_ref()) else {
+            return;
+        };
+        if let Err(e) = store.save_for(id, on) {
+            tracing::warn!(path = %store.path().display(), error = %e, "style lock: save failed");
         }
     }
 }
@@ -122,7 +137,7 @@ pub fn load_or_default() -> StyleLockStoreRes {
 }
 
 /// Restores the character's saved state when the session identifies it, then
-/// saves each change a request makes.
+/// records each change a request makes for writing.
 pub fn sync_style_lock(
     scene: Option<Res<SceneState>>,
     mut state: ResMut<StyleLockState>,
@@ -156,16 +171,13 @@ pub fn sync_style_lock(
     }
     res.saved = state.on();
     if let Some(on) = state.on() {
-        if let Err(e) = store.save_for(id, on) {
-            tracing::warn!(path = %store.path().display(), error = %e, "style lock: save failed");
-        }
+        res.pending = Some((id, on));
     }
 }
 
-/// Keeps the style lock state per character across relaunches and seeds the
-/// zone entry record with it. Host-side
-/// storage for the state the reference kept; omit it to keep the state
-/// session-only. Needs the action shorthand plugin, which owns the state.
+/// Loads the style lock state per character from the host-side storage for the
+/// state the reference kept, and seeds the zone entry record with it. Omit its
+/// persistence member to keep changes session-only. Needs the action shorthand plugin, which owns the state.
 pub struct StyleLockStorePlugin;
 
 impl Plugin for StyleLockStorePlugin {
@@ -189,11 +201,18 @@ impl Plugin for StyleLockStorePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::deferred_write::StorePersistencePlugin;
     use kuluu_session::state::StyleLockMode;
 
     use crate::view_native::style_lock::add_style_lock_state;
 
     fn store_app(path: &Path, char_id: u32) -> App {
+        let mut app = loading_app(path, char_id);
+        app.add_plugins(StorePersistencePlugin::<StyleLockStoreRes>::default());
+        app
+    }
+
+    fn loading_app(path: &Path, char_id: u32) -> App {
         let mut app = App::new();
         let mut scene = SceneState::default();
         scene.snapshot.self_char_id = Some(char_id);
@@ -246,5 +265,18 @@ mod tests {
         store.seed(&record).unwrap();
         assert_eq!(record.0.zone_entry_mode(13), Some(StyleLockMode::Off));
         assert_eq!(record.0.zone_entry_mode(14), Some(StyleLockMode::OnSilent));
+    }
+
+    #[test]
+    fn without_the_persistence_member_a_sent_request_writes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("style-lock.json");
+        let mut app = loading_app(&path, 13);
+        app.update();
+        app.world_mut()
+            .resource_mut::<StyleLockState>()
+            .note_sent(StyleLockMode::On);
+        app.update();
+        assert!(!path.exists());
     }
 }

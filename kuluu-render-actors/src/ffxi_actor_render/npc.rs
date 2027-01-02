@@ -51,7 +51,8 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     let clips: &mut Vec<_> = Arc::make_mut(&mut animations);
     ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, clips);
     ffxi_dat::motion_prepare::prepare_clips(file_id, bytes, &mut action_assets.animations);
-    let plate_reference = init_timeline(&schedulers, &[])
+    let init = init_timeline(&schedulers, &[]);
+    let plate_reference = init
         .and_then(|init| {
             ffxi_dat::scheduler::routine_plate_reference(init.stages.iter().map(|t| &t.stage))
         })
@@ -80,6 +81,7 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
         engage_routines: EngageRoutines::default(),
         weapon_effects: Default::default(),
         swing_order: swing_dat_order([dir]),
+        mount_dismount: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference,
@@ -115,6 +117,37 @@ pub fn load_npc_init_look(
     global: &[Scheduler],
 ) -> Option<ffxi_dat::scheduler::RoutineLook> {
     npc_init_look(&ResourceDir::from_bytes(read_dat(root, file_id)?), global)
+}
+
+/// What the `init` of a model file sets on its actor and the actor keeps when the same routine
+/// gives it another body (docs/charts/effects-stages-and-commands-ignored.md, "Body stages").
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct KeptInitValues {
+    /// The size in percent. It replaces the size class.
+    pub size_percent: Option<u16>,
+    pub auto_run_starts_off: bool,
+}
+
+/// The [`KeptInitValues`] of the model DAT `file_id`.
+pub fn load_npc_kept_values(root: &DatRoot, file_id: u32, global: &[Scheduler]) -> KeptInitValues {
+    use ffxi_dat::scheduler::{BodyStage, StageKind};
+    let Some(init) = read_dat(root, file_id).and_then(|bytes| {
+        init_timeline(&ResourceDir::from_bytes(bytes).collect_schedulers(), global)
+    }) else {
+        return KeptInitValues::default();
+    };
+    let stages = || init.stages.iter().map(|timed| &timed.stage);
+    KeptInitValues {
+        size_percent: ffxi_dat::scheduler::routine_body_size(stages())
+            .map(|size| (size * 100.0).round() as u16),
+        auto_run_starts_off: stages()
+            .filter_map(|stage| match stage.kind {
+                StageKind::Body(BodyStage::AutoRunStarts { off }) => Some(off),
+                _ => None,
+            })
+            .next_back()
+            .unwrap_or(false),
+    }
 }
 
 /// The model id the monster model `file_id` redirects to, from the stages of its `init` and `spop` routines that set
@@ -391,6 +424,7 @@ fn compose_npc(
         weapon_effects: Default::default(),
         ranged_info: None,
         swing_order: swing_dat_order([base, appearance]),
+        mount_dismount: None,
         server_search: ServerSearch::default(),
         weapon_mesh_slots: Default::default(),
         plate_reference: ffxi_dat::scheduler::DEFAULT_PLATE_REFERENCE,
@@ -599,6 +633,21 @@ mod tests {
                     "model {model}: every section keeps its alpha test"
                 );
             }
+        }
+    }
+
+    /// The elementals (models 8 to 15 but 11) hold only untextured triangles, which the client does
+    /// not draw. Their particles are the body.
+    #[test]
+    fn installed_elementals_draw_no_skeletal_part() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for model in [8, 9, 10, 12, 13, 14, 15] {
+            let loaded =
+                load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("installed model");
+            let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+            assert!(parts.skel_built.is_empty(), "model {model}");
         }
     }
 
@@ -1056,6 +1105,35 @@ mod tests {
 #[cfg(test)]
 mod plate_reference_tests {
     use super::*;
+
+    /// Each file that sets a size has no body of its own: model 471 names a body by its look
+    /// stages and model 760 by its model id.
+    #[test]
+    fn installed_files_without_a_body_keep_what_their_init_sets() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (model, size_percent, auto_run_starts_off) in [
+            (471, Some(125), false),
+            (760, Some(150), true),
+            (2179, Some(125), false),
+            (1012, None, false),
+        ] {
+            let file_id = crate::look_resolver::npc_dat_id(model);
+            assert!(
+                load_npc(&root, file_id).is_err(),
+                "model {model} has a body"
+            );
+            assert_eq!(
+                load_npc_kept_values(&root, file_id, &[]),
+                KeptInitValues {
+                    size_percent,
+                    auto_run_starts_off,
+                },
+                "model {model}"
+            );
+        }
+    }
 
     #[test]
     fn init_stage_sets_the_plate_reference_of_model_1154_and_not_funguar() {

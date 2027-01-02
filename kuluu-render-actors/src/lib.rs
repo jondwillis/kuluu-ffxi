@@ -27,6 +27,8 @@ pub mod actor_pose;
 pub mod actor_scene;
 pub mod actor_visibility;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod body_scene_shift;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod chair_seat;
 pub mod combat_stance;
 #[cfg(not(target_arch = "wasm32"))]
@@ -40,6 +42,8 @@ pub mod drawn_targets;
 pub mod event_full_alpha;
 #[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod event_model_release;
 pub mod event_other_pcs;
 pub mod event_walk;
 #[cfg(not(target_arch = "wasm32"))]
@@ -50,6 +54,8 @@ pub mod fishing_nudge;
 pub mod fishing_rod;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod held_look_change;
+#[cfg(not(target_arch = "wasm32"))]
+mod hidden_parts;
 pub mod item_use_presentation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod jump;
@@ -91,6 +97,7 @@ pub mod self_battle_status;
 pub mod self_facing;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod skeleton_authority;
+pub mod static_armor;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod target_point_hold;
 #[cfg(not(target_arch = "wasm32"))]

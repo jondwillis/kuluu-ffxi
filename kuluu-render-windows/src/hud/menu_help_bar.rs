@@ -117,6 +117,21 @@ const PANE_SWITCH_HINT: HintText = HintText::MenuPage("page");
 const BAZAAR_TITLE: &str = "Bazaar";
 const BAZAAR_HINT: &str = "Purchase merchandise.";
 
+/// The help line over another player's wares. A tax of at least one percent
+/// replaces it with a note of the whole percent (format entry 19); the last
+/// received ware carries the rate (docs/charts/chat-client-side-lines.md,
+/// "Bazaar tax note").
+fn bazaar_hint(bazaar: Option<&kuluu_snapshot::BazaarView>) -> String {
+    const RATE_PER_PERCENT: u16 = 100;
+    let percent = bazaar
+        .and_then(|view| view.items.last())
+        .map_or(0, |ware| ware.tax_rate / RATE_PER_PERCENT);
+    if percent == 0 {
+        return BAZAAR_HINT.to_string();
+    }
+    format!("Purchasing merchandise. (Note: A {percent}% tax is levied in this area.)")
+}
+
 /// Retail frames the active menu title in its own boxed segment, flush left.
 /// The retail framing is unverified here.
 pub const TITLE_BOX_W: f32 = 113.0;
@@ -523,6 +538,8 @@ fn entry_help(
             _ => "Select an action.".to_string(),
         },
         MenuKind::ItemDropConfirm { .. } => ITEM_DROP_CONFIRM_HELP.to_string(),
+        // The bar is blank under the reference's side-by-side question box.
+        MenuKind::ItemDropQuestion { .. } => String::new(),
         MenuKind::ItemRetrieve { .. } => crate::hud::trade::TRADE_QUANTITY_HINT.to_string(),
         // The reference help bar is blank on the examine confirm and detail
         // screens.
@@ -546,6 +563,10 @@ fn entry_help(
             .map_or("", |row| row.help)
             .to_string(),
         MenuKind::PartyAlliance => crate::hud::party_menu::ALLIANCE_ROWS
+            .get(cursor)
+            .map_or("", |row| row.help)
+            .to_string(),
+        MenuKind::PartyInvitation => crate::hud::party_menu::INVITATION_ROWS
             .get(cursor)
             .map_or("", |row| row.help)
             .to_string(),
@@ -618,6 +639,11 @@ pub const ITEM_DROP_CONFIRM_HELP: &str = "Dispose of item?";
 /// Help-bar title and hint of the reference Recycle Bin window.
 pub const RECYCLE_BIN_TITLE: &str = "Recycling Bin";
 pub const RECYCLE_BIN_HINT: &str = "Move an item to your inventory.";
+
+/// The menu help entry of Done in the Treasure Pool, and its text without the install's table.
+const POOL_DONE_HELP_ID: u16 = 922;
+const POOL_DONE_HELP: &str =
+    "Relinquish rights on all spoils for which the player has yet to cast lots.";
 
 /// Help-bar hint while an Items window use waits for its target.
 const ITEM_TARGET_HINT: &str = "Select target to use item on.";
@@ -752,6 +778,8 @@ fn help_bar_title(kind: MenuKind) -> &'static str {
         crate::hud::party_menu::LANGUAGES_TITLE
     } else if kind == MenuKind::PartyAlliance {
         crate::hud::party_menu::ALLIANCE_TITLE
+    } else if kind == MenuKind::PartyInvitation {
+        menu::menu_title(MenuKind::Party(Default::default()))
     } else if matches!(kind, MenuKind::Blacklist | MenuKind::BlacklistOptions) {
         crate::hud::blacklist::help_for(kind).0
     } else if matches!(kind, MenuKind::FriendList | MenuKind::FriendView(_)) {
@@ -947,6 +975,13 @@ pub fn update_menu_help_bar(
                 hint: crate::hud::search_criteria::pick_help(
                     pick,
                     sources.search_comment.as_deref(),
+                    &crate::hud::player_search::scope_rows(
+                        sources
+                            .search_areas
+                            .as_deref()
+                            .and_then(|table| table.0.as_ref()),
+                        scene.snapshot.zone_id,
+                    ),
                 ),
             }),
             false,
@@ -970,7 +1005,15 @@ pub fn update_menu_help_bar(
             Some(BarContent {
                 title: "Search".to_string(),
                 counter: None,
-                hint: crate::hud::player_search::area_help(mode).to_string(),
+                hint: crate::hud::player_search::area_help(
+                    mode,
+                    sources
+                        .search_areas
+                        .as_deref()
+                        .and_then(|table| table.0.as_ref()),
+                    scene.snapshot.zone_id,
+                )
+                .to_string(),
             }),
             false,
         ),
@@ -1078,10 +1121,31 @@ pub fn update_menu_help_bar(
                             hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
+                    None if l.kind == MenuKind::TreasurePool
+                        && *item_focus == ItemMenuFocus::PoolDone =>
+                    {
+                        BarContent {
+                            title: help_bar_title(l.kind).to_string(),
+                            counter: None,
+                            hint: table_line(
+                                POOL_DONE_HELP_ID,
+                                POOL_DONE_HELP,
+                                sources.status_text.as_deref(),
+                            ),
+                        }
+                    }
+                    None if l.kind == MenuKind::PartyInvitation => BarContent {
+                        title: help_bar_title(l.kind).to_string(),
+                        counter: None,
+                        hint: crate::hud::party_menu::invitation_question(&scene.snapshot)
+                            .unwrap_or_else(|| entry_help(l.kind, l.cursor, &dynamic, None)),
+                    },
                     // The macro editor shows its own hint.
                     None if matches!(
                         l.kind,
-                        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. }
+                        MenuKind::MacroEditor { .. }
+                            | MenuKind::MacroEdit { .. }
+                            | MenuKind::MacroSetConfirm { .. }
                     ) =>
                     {
                         let (title, hint) = sources
@@ -1402,7 +1466,7 @@ pub fn update_menu_help_bar(
             Some(BarContent {
                 title: BAZAAR_TITLE.to_string(),
                 counter: None,
-                hint: BAZAAR_HINT.to_string(),
+                hint: bazaar_hint(scene.snapshot.bazaar.as_ref()),
             }),
             false,
         ),
@@ -1446,7 +1510,18 @@ pub fn update_menu_help_bar(
                         .macro_bar
                         .as_ref()
                         .and_then(|help| help.0.clone())
-                        .or_else(|| sources.objective.as_ref().and_then(|help| help.0.clone()))
+                        .or_else(|| {
+                            sources
+                                .objective
+                                .as_ref()
+                                .filter(|_| {
+                                    sources
+                                        .objective_return
+                                        .as_ref()
+                                        .is_none_or(|wait| wait.ready())
+                                })
+                                .and_then(|help| help.0.clone())
+                        })
                 };
                 let line = match sources.death.as_deref() {
                     Some(death) => death.bar_or_else(other),
@@ -1706,6 +1781,7 @@ pub struct HelpSources<'w> {
     config_submenu: Option<Res<'w, crate::hud::config_submenu::ConfigSubmenuHelp>>,
     death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
     objective: Option<Res<'w, crate::hud::objective_utility::ObjectiveHelpText>>,
+    objective_return: Option<Res<'w, crate::hud::objective_utility::ObjectiveHelpReturn>>,
     // Map presentation providers are not installed on wasm.
     #[cfg(not(target_arch = "wasm32"))]
     map: Option<Res<'w, crate::hud::map_screen::MapScreenState>>,
@@ -1720,6 +1796,7 @@ pub struct HelpSources<'w> {
     automaton_screen: Option<Res<'w, crate::hud::automaton_equipment::AutomatonScreen>>,
     blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
     search_comment: Option<Res<'w, crate::hud::search_comment::SearchCommentText>>,
+    search_areas: Option<Res<'w, crate::hud::player_search::SearchAreaTable>>,
     search_criteria: Option<Res<'w, crate::hud::search_criteria::SearchCriteriaText>>,
     status_icons: Option<Res<'w, crate::hud::status_ribbon::StatusIconCache>>,
     friend_list: Option<Res<'w, crate::hud::friend_list::FriendListState>>,
@@ -2526,6 +2603,29 @@ mod tests {
         assert_eq!(
             entry_help(MenuKind::Items, 0, &dynamic, None),
             "Select an item."
+        );
+    }
+
+    #[test]
+    fn the_bazaar_help_names_a_tax_from_one_percent_up() {
+        let view = |rates: &[u16]| kuluu_snapshot::BazaarView {
+            items: rates
+                .iter()
+                .map(|&tax_rate| kuluu_snapshot::BazaarEntry {
+                    tax_rate,
+                    ..Default::default()
+                })
+                .collect(),
+            ..Default::default()
+        };
+        assert_eq!(bazaar_hint(None), "Purchase merchandise.");
+        let untaxed: [&[u16]; 3] = [&[], &[0], &[99]];
+        for low in untaxed {
+            assert_eq!(bazaar_hint(Some(&view(low))), "Purchase merchandise.");
+        }
+        assert_eq!(
+            bazaar_hint(Some(&view(&[0, 550]))),
+            "Purchasing merchandise. (Note: A 5% tax is levied in this area.)"
         );
     }
 

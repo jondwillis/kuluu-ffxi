@@ -1720,7 +1720,7 @@ mod tests {
     // at 0.19 of an opaque texel, and an opaque vertex (0x80) needs 0.375.
     #[test]
     fn zone_alpha_saturates_only_the_product() {
-        const RULE: &str = "saturate(in.color.a * texel.a)";
+        const RULE: &str = "saturate(D3D_MODULATE_2X * in.color.a * texel.a)";
         let fragment = wgsl_body(ZONE_WGSL, "fn fragment(in: VertexOutput)");
         let gated = format!(
             "@if(!{GENERATOR_STAGE_CHAIN_DEF} && !{SKY_CANOPY_CHAIN_DEF})\n    \
@@ -1732,7 +1732,9 @@ mod tests {
             "fn prepass_alpha_discard(",
         );
         assert!(
-            prepass.contains("saturate(vertex_alpha * texel.a) < material_flags.flags.w"),
+            prepass.contains(
+                "saturate(D3D_MODULATE_2X * vertex_alpha * texel.a) < material_flags.flags.w"
+            ),
             "{prepass}"
         );
     }

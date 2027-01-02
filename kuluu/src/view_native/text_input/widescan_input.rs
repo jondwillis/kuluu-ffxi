@@ -6,6 +6,7 @@
 
 use super::map_screen::{nav_dir, page_cursor, page_dir, return_to_command, wrap_cursor};
 use super::*;
+use std::time::Instant;
 
 /// The map's Wide Scan row asks the server for a fresh list (0x0F4).
 fn begin(
@@ -58,7 +59,7 @@ pub(super) fn handle_stop_prompt_key(
     }
 }
 
-/// One key in the Wide Scan submode. Track closes the map to the world.
+/// One key in the Wide Scan submode. A Track that leaves closes the map to the world.
 pub(super) fn handle_widescan_key(
     key: &Key,
     bindings: &Bindings,
@@ -96,7 +97,6 @@ pub(super) fn handle_widescan_key(
             map_state.widescan_action = Some(0);
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
-        let _ = cmd_tx.try_send(AgentCommand::WidescanEnd);
         return_to_command(map_state);
     }
     None
@@ -104,8 +104,10 @@ pub(super) fn handle_widescan_key(
 
 /// Keys for the chosen Wide Scan row's action menu. Cancel returns to the
 /// list and keeps the map where the choice panned it.
-// Track sends the track request and reports `true` so the caller closes the
-// map, as the reference does. Remote Scan was not observed and does nothing.
+// A Track that leaves reports `true` so the caller closes the map. One that the send interval
+// refuses closes this menu alone; the session refuses the request itself and its report plays the
+// error sound (docs/charts/packet-request-bytes.md, Send interval). Remote Scan was not observed
+// and does nothing.
 fn handle_action_key(
     key: &Key,
     bindings: &Bindings,
@@ -131,6 +133,12 @@ fn handle_action_key(
                 push_debug_chat_line(scene_state, format!("[widescan] track dropped: {e}"));
             }
         }
+        let now = Instant::now();
+        if !kuluu_session::session::interval_passed(map_state.last_track, now) {
+            map_state.widescan_action = None;
+            return false;
+        }
+        map_state.last_track = Some(now);
         return true;
     } else if bindings.matches_logical(Action::NavCancel, key) {
         map_state.widescan_action = None;
@@ -195,6 +203,54 @@ mod tests {
     }
 
     #[test]
+    fn a_track_inside_the_send_interval_keeps_the_map_open() {
+        use std::time::Duration;
+        let bindings = Bindings::default();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = tracking(false);
+        scene
+            .snapshot
+            .widescan
+            .entries
+            .push(kuluu_snapshot::WidescanEntry {
+                act_index: 60,
+                level: 0,
+                kind: 2,
+                rel_x: 1,
+                rel_z: 1,
+                name: "Mob".into(),
+            });
+        let mut press = |last_track| {
+            let mut map = MapScreenState {
+                mode: MapSubMode::WideScan,
+                widescan_action: Some(0),
+                last_track,
+                ..Default::default()
+            };
+            let next = handle_widescan_key(&Key::Enter, &bindings, &mut scene, &mut map, &tx);
+            assert!(matches!(
+                drain(&mut rx).as_slice(),
+                [AgentCommand::WidescanTrack { act_index: 60 }]
+            ));
+            assert_eq!(map.widescan_action, None);
+            (next.is_some(), map.mode, map.last_track)
+        };
+        let (closed, mode, first) = press(None);
+        assert!(closed);
+        assert_eq!(mode, MapSubMode::Command);
+        assert!(first.is_some(), "the closed map keeps the time");
+
+        let (closed, mode, second) = press(first);
+        assert!(!closed);
+        assert_eq!(mode, MapSubMode::WideScan, "the list has the keys again");
+        assert_eq!(second, first, "a refusal does not restart the interval");
+
+        let old = Instant::now().checked_sub(Duration::from_millis(1100));
+        assert!(old.is_some());
+        assert!(press(old).0);
+    }
+
+    #[test]
     fn choosing_wide_scan_while_tracking_asks_with_no_selected() {
         let (tx, mut rx) = tokio::sync::mpsc::channel(8);
         let mut map = MapScreenState::default();
@@ -215,6 +271,22 @@ mod tests {
             drain(&mut rx).as_slice(),
             [AgentCommand::WidescanRequest]
         ));
+    }
+
+    /// The reference sends c2s 0x0F6 only for Yes on the stop question and for an unfinished list.
+    #[test]
+    fn leaving_the_list_sends_nothing() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut map = MapScreenState {
+            mode: MapSubMode::WideScan,
+            ..Default::default()
+        };
+        let mut scene = tracking(false);
+        let bindings = Bindings::default();
+        let next = handle_widescan_key(&Key::Escape, &bindings, &mut scene, &mut map, &tx);
+        assert!(next.is_none());
+        assert_eq!(map.mode, MapSubMode::Command);
+        assert!(drain(&mut rx).is_empty());
     }
 
     #[test]

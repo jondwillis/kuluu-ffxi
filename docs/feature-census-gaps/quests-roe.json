@@ -529,6 +529,34 @@
     "quests-roe: Records of Eminence: No and Escape on the second Remove objective confirmation"
    ],
    "chart_held": true
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Unity Ranking Info and Records of Eminence: data requests when the window opens (c2s 0x116, 0x117)",
+   "feature_id": "quests-roe.unity-ranking-info-and-records-of-eminen-a306fd",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.10",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7), read further by kuluu-next-dwfc.6.10: the Unity submenu sends 0x116, not Ranking Info.",
+   "reachability": "Shared server, outbound tap in both clients; open each window twice.",
+   "chart": "docs/charts/packet-requests-not-sent.md#unity-and-records",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "whether the Quests window counts as opened again when one of its lists closes"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Quest and mission lists: a held trigger, Ctrl or Alt makes Left and Right page the list",
+   "feature_id": "quests-roe.quest-and-mission-lists-a-held-trigger-c-311f72",
+   "state": "charted",
+   "priority": 2,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. The lines of a mission page are paged with its headings; that part is inferred.",
+   "chart": "docs/charts/input-window-gamepad.md#page-modifier",
+   "chart_game": "30261102_0"
   }
  ]
 }

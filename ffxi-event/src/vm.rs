@@ -506,6 +506,8 @@ const ITEMINFO_ITEM_OFS: usize = 2;
 /// (docs/leftover-cause-specs-implement-8d80-w19-20261223.json).
 const ITEMINFO_AREA_OPEN: u8 = 0x10;
 const ITEMINFO_AREA_WAIT: u8 = 0x11;
+/// 0xCC case 0x20: the key item examine page. Its operand is the key item id at +2.
+const ITEMINFO_KEY_ITEM: u8 = 0x20;
 const AREA_SIZE_OFS: usize = 2;
 const AREA_MODE_OFS: usize = 4;
 const AREA_RESULT_OFS: usize = 2;
@@ -833,6 +835,7 @@ const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
 const LOOKSET_WORD_FIRST: u8 = 0x01;
 const LOOKSET_WORD_LAST: u8 = 0x0A;
 const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
+const LOOKSET_ACTOR_INITIALIZED_MODEL: u8 = 0x0C;
 const LOOKSET_ACTOR_CHOCOBO_LOOK: u8 = 0x0D;
 /// Case 0x0D with a legs word after its last operand.
 const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
@@ -840,6 +843,10 @@ const LOOKSET_ACTOR_CHOCOBO_LOOK_LEGS: u8 = 0x0E;
 const CHOCOBO_RACE: i32 = 32;
 const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
 const LOOKSET_FURNISHING: u8 = 0x11;
+/// 0xB6 subs that accept and refuse the named actor as a target
+/// ([`EventActorFlag::TargetRefused`]).
+const LOOKSET_TARGET_ACCEPT: u8 = 0x14;
+const LOOKSET_TARGET_REFUSE: u8 = 0x15;
 const LOOKSET_PLAYER_LOOK: u8 = 0x16;
 const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
@@ -1049,6 +1056,15 @@ const AUTO_CONFIRM: u8 = 0x05;
 /// (static reading of the 30261102_0 handler).
 const WEATHER_FACTOR_HOLD: u8 = 0x09;
 const WEATHER_FACTOR_RELEASE: u8 = 0x0A;
+/// 0xAB sub that releases the actor models at the event end. The value of its operand is not used.
+const ACTOR_MODELS_RELEASE: u8 = 0x11;
+/// 0xAB subs that hold and free the light area of an actor
+/// ([`ActorFieldChange::LightAreaHeld`]): the event entity, then the actor at +2.
+const LIGHT_AREA_HOLD: u8 = 0x19;
+const LIGHT_AREA_FREE: u8 = 0x1A;
+const LIGHT_AREA_HOLD_NAMED: u8 = 0x1B;
+const LIGHT_AREA_FREE_NAMED: u8 = 0x1C;
+const LIGHT_AREA_ACTOR_OFS: usize = 2;
 /// 0xAB subs that clear and set the event actor's idle-step flag
 /// ([`EventActorFlag::IdleSteps`]).
 const IDLE_STEPS_CLEAR: u8 = 0x07;
@@ -1152,7 +1168,10 @@ const TEXT_STRING_READ: u8 = 0x31;
 const TEXT_STRING_OPEN_TYPED_LIMITED: u8 = 0x32;
 /// 0x9D case 2 `<code offset u16> <t>` registers string table t; case 4
 /// `<t> <ws> <i>` copies its 16-byte entry i into work string ws.
+/// Case 0x0C adds a bound operand: a table index at or over a bound that is not 0
+/// registers table 0.
 const STRING_TABLE_REGISTER: u8 = 0x02;
+const STRING_TABLE_REGISTER_BOUNDED: u8 = 0x0C;
 const STRING_TABLE_READ: u8 = 0x04;
 /// 0x9D case 3 `<t> <w> <i>` reads entry i of table t as an operand word into
 /// work w. Case 0x0D adds a bound operand.
@@ -1164,6 +1183,11 @@ const STRING_TABLE_ENTRY_LEN: usize = 16;
 /// [`OP_WINDOW`] case 4 `<ws> <n>` writes work string ws to event string
 /// slot n; an n outside the slots writes slot 0.
 const EVENT_STRING_WRITE: u8 = 0x04;
+/// [`OP_WINDOW`] case 2 `<ws> <n>` shows work string ws and a gauge of n percent in the
+/// target window, and case 3 closes that window. An n outside 0 to 100 changes nothing.
+const TARGET_GAUGE_OPEN: u8 = 0x02;
+const TARGET_GAUGE_CLOSE: u8 = 0x03;
+const TARGET_GAUGE_PERCENT: std::ops::RangeInclusive<i16> = 0..=100;
 const EVENT_STRING_SLOTS: usize = 4;
 
 /// C `atoi` over a NUL-padded reply: leading white space, an optional sign,
@@ -1404,6 +1428,8 @@ pub struct EventVm {
     /// A fresh press of the event cancel input that the next owner
     /// [`step`](Self::step) reads after its actor pass, then drops.
     cancel_input: bool,
+    /// The event took a cancel input press; see [`Self::take_cancel_input_taken`].
+    cancel_input_taken: bool,
     /// Diagnostics: execution ran off the end of the bytecode without an
     /// END/EXECEND opcode. Kuluu ends the event here as a safety policy; it
     /// usually signals a decode or entry-point bug — see [`Self::ran_past_end`].
@@ -2014,6 +2040,7 @@ impl EventVm {
             last_waiting: false,
             force_cancelled: false,
             cancel_input: false,
+            cancel_input_taken: false,
             ran_past_end: false,
             wait: None,
             initial_tag: 0,
@@ -3555,6 +3582,12 @@ impl EventVm {
         self.cancel_input
     }
 
+    /// Whether a cancel input press cancelled the event since the last call. A press that the
+    /// event dropped does not count.
+    pub fn take_cancel_input_taken(&mut self) -> bool {
+        std::mem::take(&mut self.cancel_input_taken)
+    }
+
     /// The late input branch after the actor pass.
     /// It reads the input only for an active event with cancellation enabled,
     /// bootstrap ready, no message open and no pending server tag. A press
@@ -3588,6 +3621,7 @@ impl EventVm {
             signals.completion.request(true);
             signals.completion.phase = CompletionPhase::Reset;
             signals.server_cancel.clear();
+            self.cancel_input_taken = true;
         }
     }
 
@@ -5478,12 +5512,26 @@ impl EventVm {
                             });
                             self.request_look_model();
                         }
+                        (OP_LOOKSET, LOOKSET_ACTOR_INITIALIZED_MODEL) => {
+                            self.cues.push(EventCue::ActorInitializedModel {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                model: self.getworkofs(2, 0) as u16,
+                            });
+                            self.request_look_model();
+                        }
                         // The model changes in place, with no model update request.
                         (OP_LOOKSET, LOOKSET_FURNISHING) => {
                             self.cues.push(EventCue::ActorFurnishing {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
                             });
+                        }
+                        (OP_LOOKSET, sub @ (LOOKSET_TARGET_ACCEPT | LOOKSET_TARGET_REFUSE)) => {
+                            self.cues.push(EventCue::ActorFlag {
+                                target: ActorLookup(self.eventgetcode2(2)),
+                                flag: EventActorFlag::TargetRefused,
+                                set: sub == LOOKSET_TARGET_REFUSE,
+                            })
                         }
                         // One word of the look the event entity has. Each case asks for
                         // the same model update as case 0.
@@ -5806,6 +5854,20 @@ impl EventVm {
                         (OP_RENDERFLAG, WEATHER_FACTOR_RELEASE) => {
                             self.cues.push(EventCue::WeatherFactorHold { hold: false })
                         }
+                        (OP_RENDERFLAG, ACTOR_MODELS_RELEASE) => {
+                            self.cues.push(EventCue::ActorModelsReleased)
+                        }
+                        (OP_RENDERFLAG, sub @ LIGHT_AREA_HOLD..=LIGHT_AREA_FREE_NAMED) => {
+                            let actor = match sub {
+                                LIGHT_AREA_HOLD | LIGHT_AREA_FREE => ActorLookup::EVENT_ENTITY,
+                                _ => ActorLookup(self.eventgetcode2(LIGHT_AREA_ACTOR_OFS)),
+                            };
+                            let held = matches!(sub, LIGHT_AREA_HOLD | LIGHT_AREA_HOLD_NAMED);
+                            self.cues.push(EventCue::ActorEventField {
+                                actor,
+                                change: ActorFieldChange::LightAreaHeld(held),
+                            });
+                        }
                         (OP_RENDERFLAG, sub @ (IDLE_STEPS_CLEAR | IDLE_STEPS_SET)) => {
                             self.cues.push(EventCue::ActorFlag {
                                 target: ActorLookup::EVENT_ENTITY,
@@ -5819,6 +5881,19 @@ impl EventVm {
                                 Some(1) => self.cues.push(EventCue::AutoConfirm { on: false }),
                                 _ => {}
                             }
+                        }
+                        (OP_WINDOW, TARGET_GAUGE_OPEN) => {
+                            let percent = self.getworkofs(4, 0) as i16;
+                            if TARGET_GAUGE_PERCENT.contains(&percent) {
+                                let mut name = self.getworkstr(2);
+                                name[15] = 0;
+                                self.cues.push(EventCue::TargetGauge {
+                                    gauge: Some((name, percent as u8)),
+                                });
+                            }
+                        }
+                        (OP_WINDOW, TARGET_GAUGE_CLOSE) => {
+                            self.cues.push(EventCue::TargetGauge { gauge: None });
                         }
                         (OP_WINDOW, EVENT_STRING_WRITE) => {
                             let slot = usize::try_from(self.getworkofs(4, 0))
@@ -5841,9 +5916,16 @@ impl EventVm {
                         ) => self.step_chocobet_window(sub),
                         // A table index outside the 64 registers nothing;
                         // the reference's result there is not observed.
-                        (OP_STRINGOPS, STRING_TABLE_REGISTER) => {
+                        (OP_STRINGOPS, STRING_TABLE_REGISTER | STRING_TABLE_REGISTER_BOUNDED) => {
                             let offset = usize::from(self.eventgetcode(2));
-                            let table = usize::try_from(self.getworkofs(4, 0)).ok();
+                            let mut table = self.getworkofs(4, 0);
+                            if sub == STRING_TABLE_REGISTER_BOUNDED {
+                                let bound = self.getworkofs(6, 0);
+                                if bound != 0 && table >= bound {
+                                    table = 0;
+                                }
+                            }
+                            let table = usize::try_from(table).ok();
                             if let Some(table) = table.filter(|&t| t < STRING_TABLE_COUNT) {
                                 let registered = RegisteredTable {
                                     data: self.event_data.get(offset..).unwrap_or(&[]).into(),
@@ -5979,6 +6061,11 @@ impl EventVm {
                         // (docs/limbus-furnace-event-params-20261203.md).
                         (OP_ITEMINFO, 0x00 | 0x01 | 0x03) => {
                             self.set_item_card(self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16);
+                        }
+                        (OP_ITEMINFO, ITEMINFO_KEY_ITEM) => {
+                            let id = self.getworkofs(ITEMINFO_ITEM_OFS, 0) as u16;
+                            let id = (id != 0).then_some(id);
+                            self.cues.push(EventCue::KeyItemView { id });
                         }
                         // Opens the zone window and runs on; case 0x11 waits.
                         (OP_ITEMINFO, ITEMINFO_AREA_OPEN) => {
@@ -9480,6 +9567,32 @@ mod tests {
         assert_eq!(e.item_card(), None, "0xCC case 3 with item 0 closes it");
     }
 
+    /// 0xCC case 0x20 shows the page of a key item, runs on without a wait, and closes on 0.
+    #[test]
+    fn iteminfo_case_0x20_shows_and_closes_a_key_item_page() {
+        let data = vec![
+            OP_ITEMINFO,
+            ITEMINFO_KEY_ITEM,
+            0x00,
+            0x80,
+            OP_ITEMINFO,
+            ITEMINFO_KEY_ITEM,
+            0x01,
+            0x80,
+            OP_END,
+        ];
+        let mut e = vm(data, vec![2842, 0]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(
+            e.take_cues(),
+            [
+                EventCue::KeyItemView { id: Some(2842) },
+                EventCue::KeyItemView { id: None },
+            ]
+        );
+        assert_eq!(e.item_card(), None, "the item card is another window");
+    }
+
     /// `0x93` is a three-byte instruction: opcode and one work operand.
     #[test]
     fn item_card_advances_three_bytes() {
@@ -12644,6 +12757,25 @@ mod tests {
         assert_eq!(e.work_zone(6), 88);
     }
 
+    /// Case 0x0C is the only registration in four events, such as zone 230 event 3610, whose
+    /// menu rows then come from the table.
+    #[test]
+    fn a_bounded_table_registration_falls_back_to_table_zero() {
+        const TABLE: u8 = 17;
+        for (index, bound, read) in [(0, 0, 77), (0, 2, 77), (2, 2, 77), (1, 2, 42), (1, 0, 42)] {
+            let mut data = vec![OP_STRINGOPS, STRING_TABLE_REGISTER_BOUNDED, TABLE, 0];
+            data.extend_from_slice(&[0x01, 0x80, 0x02, 0x80]);
+            data.extend_from_slice(&[OP_STRINGOPS, TABLE_OPERAND_READ, 0x00, 0x80, 0x05, 0x10]);
+            data.extend_from_slice(&[0x00, 0x80, OP_END]);
+            assert_eq!(data.len(), usize::from(TABLE));
+            data.extend_from_slice(&[0x03, 0x80]);
+            let mut e = vm(data, vec![0, index, bound, 77]);
+            e.work_zone.lock().unwrap()[5] = 42;
+            assert_eq!(e.step(), StepResult::Done);
+            assert_eq!(e.work_zone(5), read, "index {index} bound {bound}");
+        }
+    }
+
     /// Case 3 on a table nobody registered leaves its destination as it was.
     #[test]
     fn an_unregistered_operand_table_writes_nothing() {
@@ -13014,6 +13146,84 @@ mod tests {
                 [EventCue::WeatherFactorHold { hold }]
             );
         }
+    }
+
+    /// The Mog Garden scripts refuse the Flotsam (0x01118036) once its marker effect is off.
+    #[test]
+    fn look_set_subs_20_and_21_accept_and_refuse_an_actor_as_a_target() {
+        for (sub, set) in [
+            (LOOKSET_TARGET_ACCEPT, false),
+            (LOOKSET_TARGET_REFUSE, true),
+        ] {
+            assert_eq!(
+                cues_of(OP_LOOKSET, &[sub, 0x36, 0x80, 0x11, 0x01], vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup(0x0111_8036),
+                    flag: EventActorFlag::TargetRefused,
+                    set,
+                }]
+            );
+        }
+    }
+
+    /// Zone 72 event 124 holds the light area of seven named actors and frees them again.
+    #[test]
+    fn render_flag_subs_25_to_28_hold_and_free_the_light_area() {
+        const NAMED: u32 = 0x0104_80F7;
+        for (sub, actor, held) in [
+            (LIGHT_AREA_HOLD, ActorLookup::EVENT_ENTITY, true),
+            (LIGHT_AREA_FREE, ActorLookup::EVENT_ENTITY, false),
+            (LIGHT_AREA_HOLD_NAMED, ActorLookup(NAMED), true),
+            (LIGHT_AREA_FREE_NAMED, ActorLookup(NAMED), false),
+        ] {
+            let mut operands = vec![sub];
+            if actor.0 == NAMED {
+                operands.extend_from_slice(&NAMED.to_le_bytes());
+            }
+            assert_eq!(
+                cues_of(OP_RENDERFLAG, &operands, vec![]),
+                [EventCue::ActorEventField {
+                    actor,
+                    change: ActorFieldChange::LightAreaHeld(held),
+                }],
+                "sub {sub:#04x}"
+            );
+        }
+    }
+
+    /// Zone 230 event 823 shows the name and the energy of the chocobo while its care menu is open.
+    #[test]
+    fn window_subs_2_and_3_show_and_close_the_target_gauge() {
+        let open = |percent: u32| {
+            let mut data = vec![OP_WINDOW, TARGET_GAUGE_OPEN, 0x03, 0x00, 0x00, 0x80];
+            data.push(OP_END);
+            let mut e = vm(data, vec![percent]);
+            set_work_str(&e, 3, *b"Boko\0\0\0\0\0\0\0\0\0\0\0\0");
+            assert_eq!(step_through_yields(&mut e), StepResult::Done);
+            e.take_cues()
+        };
+        for percent in [0, 63, 100] {
+            assert_eq!(
+                open(percent),
+                [EventCue::TargetGauge {
+                    gauge: Some((*b"Boko\0\0\0\0\0\0\0\0\0\0\0\0", percent as u8)),
+                }]
+            );
+        }
+        assert!(open(101).is_empty(), "out of range");
+        assert!(open(0xFFFF).is_empty(), "negative");
+        assert_eq!(
+            cues_of(OP_WINDOW, &[TARGET_GAUGE_CLOSE], vec![]),
+            [EventCue::TargetGauge { gauge: None }]
+        );
+    }
+
+    #[test]
+    fn render_flag_sub_17_releases_the_actor_models() {
+        assert_eq!(
+            cues_of(OP_RENDERFLAG, &[ACTOR_MODELS_RELEASE, 0x00, 0x80], vec![0]),
+            [EventCue::ActorModelsReleased]
+        );
     }
 
     /// 0xAB subs 8 and 7 set and clear the idle-step flag of the event actor.
@@ -14879,6 +15089,22 @@ mod tests {
                 race: 33,
                 face: 0,
                 equipment: [6, 5, 8, 4, 7, 0, 0, 0],
+            }]
+        );
+    }
+
+    /// Zone 112 event 68 gives actor 0x10701B8 model 1710 through entry 2.
+    #[test]
+    fn lookset_case_twelve_names_an_initialized_model() {
+        assert_eq!(
+            cues_of(
+                OP_LOOKSET,
+                &[LOOKSET_ACTOR_INITIALIZED_MODEL, 0x00, 0x80],
+                vec![1710]
+            ),
+            [EventCue::ActorInitializedModel {
+                actor: ActorLookup::EVENT_ENTITY,
+                model: 1710,
             }]
         );
     }

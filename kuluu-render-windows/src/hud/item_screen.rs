@@ -2,7 +2,8 @@ use crate::hud::detail_line_fit::{add_detail_line_fit, FitDetailLines, FitDetail
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
-use bevy::picking::events::{PointerClick, PointerPress};
+use crate::hud::window_pane::WindowPane;
+use bevy::picking::events::{PointerClick, PointerRelease};
 use bevy::picking::hover::Hovered;
 use bevy::picking::Pickable;
 use bevy::prelude::*;
@@ -10,9 +11,11 @@ use bevy::text::LineHeight;
 use bevy::ui::UiGlobalTransform;
 use bevy::ui_widgets::Button;
 pub use kuluu_render_ui::hud_hide::CompassClockCluster;
+use kuluu_render_ui::hud_hide::{CompassHides, HudHidden};
 use kuluu_render_ui::row_budget::{cap_card, fit_rows, top_of, FLOOR_GAP_PT};
 
 use crate::hud::chrome::{self, menu_frame};
+use crate::hud::compass::presence::{self, CompassPresence};
 use crate::hud::detail_badges::{spawn_title_row, DetailBadges, TitleInset};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
@@ -22,6 +25,7 @@ use crate::hud::menu::{self, DynamicMenuRow, MenuRowActivated};
 use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::stack_count::{self, StackCount, StackCountPart};
 use crate::hud::style;
+use kuluu_render_core::audio_state::MenuCue;
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_ui::input_hints::InputHints;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
@@ -463,14 +467,30 @@ struct ItemDetailContinue;
 #[derive(Component)]
 pub struct CoversCompassClock;
 
-/// Removes the compass and clock from the layout while a
-/// [`CoversCompassClock`] surface or the map is displayed, or while the server
-/// locks the player. It must run after the systems that show those surfaces.
+/// Shows and hides the compass and clock: the one place that combines every
+/// reason. The cluster leaves the layout while a [`CoversCompassClock`] surface
+/// or the map is displayed, or while the server locks the player; a
+/// [`CompassHides`] reason keeps its place. It must run after the systems that
+/// show those surfaces.
+///
+/// With a [`CompassPresence`] the cluster stays drawn until the transition ends,
+/// out of the flow, so the window that takes its place stands there at once. A
+/// zone change cuts it, and it opens again on arrival.
 pub(crate) fn yield_compass_and_clock(
     mode: Option<Res<InputMode>>,
     scene: Option<Res<SceneState>>,
     covers: Query<&Node, (With<CoversCompassClock>, Without<CompassClockCluster>)>,
-    mut cluster: Query<&mut Node, With<CompassClockCluster>>,
+    hidden: Option<Res<HudHidden>>,
+    time: Option<Res<Time>>,
+    mut cluster: Query<
+        (
+            &mut Node,
+            &mut Visibility,
+            &CompassHides,
+            Option<&mut CompassPresence>,
+        ),
+        With<CompassClockCluster>,
+    >,
 ) {
     // The reference map screen draws no compass or clock.
     #[cfg(not(target_arch = "wasm32"))]
@@ -485,8 +505,25 @@ pub(crate) fn yield_compass_and_clock(
     };
     let locked = scene.is_some_and(|scene| scene.snapshot.self_server_locked());
     let covered = map_open || locked || covers.iter().any(|node| node.display != Display::None);
-    for mut node in &mut cluster {
-        set_display(&mut node, !covered);
+    let zone_change =
+        hidden.is_some_and(|hidden| hidden.zoning || hidden.mog_house_exit || hidden.zone_load);
+    let dt = time.map_or(0.0, |time| time.delta_secs());
+    for (mut node, mut visibility, hides, transition) in &mut cluster {
+        let away = covered || hides.any();
+        let gone = match transition {
+            Some(mut transition) => {
+                let mut next = *transition;
+                if zone_change {
+                    next.cut();
+                } else {
+                    next.step(away, dt);
+                }
+                transition.set_if_neq(next);
+                next.hidden()
+            }
+            None => away,
+        };
+        presence::place(&mut node, &mut visibility, covered, gone);
     }
 }
 
@@ -556,6 +593,7 @@ pub fn is_item_submenu(kind: MenuKind) -> bool {
         kind,
         MenuKind::ItemAction { .. }
             | MenuKind::ItemDropConfirm { .. }
+            | MenuKind::ItemDropQuestion { .. }
             | MenuKind::ItemRetrieve { .. }
             | MenuKind::TreasureAction { .. }
     )
@@ -1187,84 +1225,92 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     };
     n.flex_direction = FlexDirection::Row;
     n.column_gap = pt(4.0);
-    col.spawn((ItemListBox, n, bg, bd)).with_children(|p| {
-        p.spawn(Node {
-            flex_direction: FlexDirection::Column,
-            flex_grow: 1.0,
-            min_width: pt(0.0),
-            row_gap: pt(0.0),
-            ..default()
-        })
-        .with_children(|list| {
-            // The reference draws all ten rows, empty slots included.
-            for i in 0..ITEM_LIST_ROWS {
-                // A zero-height node at the row's top edge. A window that opens
-                // beside a row hangs from it, because the row clips overflow.
-                list.spawn((
-                    ItemRowAnchor(i),
-                    Pickable::IGNORE,
-                    Node {
-                        width: Val::Percent(100.0),
-                        height: Val::ZERO,
-                        flex_shrink: 0.0,
-                        ..default()
-                    },
-                ));
-                list_view::spawn_compact_item_row(
-                    list,
-                    placeholder.clone(),
-                    ItemListRow(i),
-                    ItemRowBar(i),
-                    ItemIcon(IconSlot::ListRow(i)),
-                    ItemText(ItemRole::ListBadge(i)),
-                    ItemText(ItemRole::ListRowText(i)),
-                );
-            }
+    col.spawn((ItemListBox, WindowPane::ItemList, n, bg, bd))
+        .with_children(|p| {
+            p.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                min_width: pt(0.0),
+                row_gap: pt(0.0),
+                ..default()
+            })
+            .with_children(|list| {
+                // The reference draws all ten rows, empty slots included.
+                for i in 0..ITEM_LIST_ROWS {
+                    // A zero-height node at the row's top edge. A window that opens
+                    // beside a row hangs from it, because the row clips overflow.
+                    list.spawn((
+                        ItemRowAnchor(i),
+                        Pickable::IGNORE,
+                        Node {
+                            width: Val::Percent(100.0),
+                            height: Val::ZERO,
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                    ));
+                    list_view::spawn_compact_item_row(
+                        list,
+                        placeholder.clone(),
+                        ItemListRow(i),
+                        ItemRowBar(i),
+                        ItemIcon(IconSlot::ListRow(i)),
+                        ItemText(ItemRole::ListBadge(i)),
+                        ItemText(ItemRole::ListRowText(i)),
+                    );
+                }
+            });
+            p.spawn(list_view::scrollbar_dock()).with_children(|dock| {
+                list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
+            });
         });
-        p.spawn(list_view::scrollbar_dock()).with_children(|dock| {
-            list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
-        });
-    });
 }
 
 fn spawn_options_box(root: &mut ChildSpawnerCommands) {
     let (list, node, bg, border) = menu_list::frame();
-    root.spawn((ItemOptionsPanel, list, node, bg, border))
-        .with_children(|p| {
-            chrome::spawn_title_row(p, |row| {
-                style::spawn_title(row, ItemText(ItemRole::OptionsTitle), OPTIONS_TITLE);
-            });
-            p.spawn(Node {
-                height: menu_list::ROW_HEIGHT.val(),
-                padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
-                align_items: AlignItems::Center,
-                ..default()
-            })
-            .with_children(|row| {
-                style::spawn_outlined(
-                    row,
-                    Node::default(),
-                    ItemText(ItemRole::OptionsSortLabel),
-                    "",
-                    menu_list::LABEL_SIZE,
-                    theme::TEXT,
-                );
-            });
-            menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
-                row.insert(ItemOptionsAction::Sort(SORT_OPTIONS[slot]));
-            });
-            spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
-            for i in 0..CONFIRM_ROWS.len() {
-                p.spawn((
-                    ItemText(ItemRole::ConfirmRow(i)),
-                    ItemOptionsAction::Confirm(i),
-                    Button,
-                    Text::new(""),
-                    text_font(12.0),
-                    TextColor(theme::LIST_TEXT),
-                ));
-            }
+    root.spawn((
+        ItemOptionsPanel,
+        WindowPane::ItemOptions,
+        list,
+        node,
+        bg,
+        border,
+    ))
+    .with_children(|p| {
+        chrome::spawn_title_row(p, |row| {
+            style::spawn_title(row, ItemText(ItemRole::OptionsTitle), OPTIONS_TITLE);
         });
+        p.spawn(Node {
+            height: menu_list::ROW_HEIGHT.val(),
+            padding: UiRect::horizontal(menu_list::FRAME_PADDING.val()),
+            align_items: AlignItems::Center,
+            ..default()
+        })
+        .with_children(|row| {
+            style::spawn_outlined(
+                row,
+                Node::default(),
+                ItemText(ItemRole::OptionsSortLabel),
+                "",
+                menu_list::LABEL_SIZE,
+                theme::TEXT,
+            );
+        });
+        menu_list::spawn_slots(p, SORT_OPTIONS.len(), |row, slot| {
+            row.insert(ItemOptionsAction::Sort(SORT_OPTIONS[slot]));
+        });
+        spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
+        for i in 0..CONFIRM_ROWS.len() {
+            p.spawn((
+                ItemText(ItemRole::ConfirmRow(i)),
+                ItemOptionsAction::Confirm(i),
+                Button,
+                Text::new(""),
+                text_font(12.0),
+                TextColor(theme::LIST_TEXT),
+            ));
+        }
+    });
 }
 
 /// Room left of each Options bar.
@@ -1444,15 +1490,10 @@ pub(crate) fn update_item_screen(
             })
         })
         .collect();
-    // Spent or busy items and the equipped Linkshell draw dim.
+    let items_window = screen_mode == ItemScreenMode::Inventory;
     let dim: Vec<bool> = slots
         .iter()
-        .map(|slot| {
-            slot.is_some_and(|it| {
-                crate::hud::item_meta::item_unusable(it, now_vana)
-                    || item_ui::is_equipped_linkshell(it, snap)
-            })
-        })
+        .map(|slot| slot.is_some_and(|it| item_ui::item_row_dim(items_window, it, snap, now_vana)))
         .collect();
     let equipped: Vec<bool> = slots
         .iter()
@@ -1669,6 +1710,8 @@ fn options_menu_list(screen_mode: ItemScreenMode, focus: ItemMenuFocus) -> Optio
         ItemScreenMode::Usable => None,
         ItemScreenMode::Treasure => Some(MenuList {
             rows: vec![options_button(TREASURE_DONE)],
+            cursor: (focus == ItemMenuFocus::PoolDone).then_some(0),
+            focused: focus == ItemMenuFocus::PoolDone,
             ..default()
         }),
     }
@@ -1995,6 +2038,7 @@ pub(crate) fn item_row_mouse_hover_system(
     mut focus: ResMut<ItemMenuFocus>,
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &ItemListRow)>,
+    cues: Option<ResMut<Messages<MenuCue>>>,
 ) {
     let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
     let Some((_, _, row)) = pointed.and_then(|row| rows.get(row).ok()) else {
@@ -2016,8 +2060,9 @@ pub(crate) fn item_row_mouse_hover_system(
     };
     let list_idx = start + row.0;
     if list_idx < total {
-        if focus.sort_focused() {
+        if focus.beside_list() {
             focus.exit_sort();
+            sound_pane_switch(cues);
         }
         if level.cursor != list_idx {
             level.cursor = list_idx;
@@ -2063,6 +2108,14 @@ pub(crate) fn item_row_mouse_click_system(
     }
 }
 
+/// The pointer moves the keys to another pane with the sound of the window key
+/// (docs/charts/input-window-pointer.md#windows-with-panes).
+fn sound_pane_switch(cues: Option<ResMut<Messages<MenuCue>>>) {
+    if let Some(mut cues) = cues {
+        cues.write(MenuCue::Switch);
+    }
+}
+
 pub(crate) fn sort_option_mouse_system(
     mut mode: ResMut<InputMode>,
     state: Res<SceneState>,
@@ -2073,11 +2126,12 @@ pub(crate) fn sort_option_mouse_system(
     mut hover: ListHover,
     rows: Query<(Entity, &Hovered, &ItemOptionsAction)>,
     targets: Query<&ItemOptionsAction>,
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     parents: Query<&ChildOf>,
+    cues: Option<ResMut<Messages<MenuCue>>>,
 ) {
     let pointed = hover.take(rows.iter().map(|(row, hovered, _)| (row, hovered.0)));
-    let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
+    let pressed_rows = super::primary_released_rows(&mut releases, &targets, &parents);
     if !matches!(*mode, InputMode::Menu(_)) {
         return;
     }
@@ -2089,8 +2143,12 @@ pub(crate) fn sort_option_mouse_system(
     let prompt_open = matches!(*focus, ItemMenuFocus::SortConfirm { .. });
     if let Some((_, _, ItemOptionsAction::Sort(id))) = pointed.and_then(|row| rows.get(row).ok()) {
         if !prompt_open {
+            let from_list = !focus.beside_list();
             sort.cursor = *id;
             focus.enter_sort(*id);
+            if from_list {
+                sound_pane_switch(cues);
+            }
         }
     }
     for action in pressed_rows {
@@ -2357,7 +2415,10 @@ mod tests {
         assert_eq!(done.rows.len(), 1);
         assert_eq!(done.rows[0].label, "Done");
         assert!(done.rows[0].pill, "Done is drawn as a button");
-        assert_eq!(done.cursor, None);
+        assert_eq!((done.cursor, done.focused), (None, false));
+        let done = options_menu_list(ItemScreenMode::Treasure, ItemMenuFocus::PoolDone)
+            .expect("pool options");
+        assert_eq!((done.cursor, done.focused), (Some(0), true));
     }
 
     #[test]

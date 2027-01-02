@@ -16,6 +16,8 @@ Keys:
     linked:0xNN        the linked resource kind of creation command 0x01
     header:0xBIT       a set bit of the generator flags word at body +0x68
     attach:M, attachbit:0xBIT   attach mode, and other bits of the attach words
+    case:0xNN/...      the words inside a stage that select what its handler does (CASES)
+    follow:...         header bit 0x200: the 0x11 life word, and whether each element keeps a frame
     kind:0xNN          chunks of that kind, for scale
 
 A file counts once for a key, in one class. Files that share one path count once.
@@ -51,6 +53,30 @@ RACE_TABLES = [
     (0xB9E2B9E2, 384, 'ability'),
 ]
 RACES = 9
+ELEMENTS_FOLLOW, OWN_FRAME, ASSOCIATION = 0x200, 0x800000, 0x11
+
+
+def _path_case(record):
+    flags, easing = struct.unpack_from('<2I', record, 16)
+    return f'flags={flags:#x},easing={easing if easing <= 6 else "track"}'
+
+
+def _shove_case(record):
+    authored, reverse, *floats = struct.unpack_from('<2H3f', record, 8)
+    return f'authored={bool(authored):d},reverse={bool(reverse):d},values={"/".join(f"{v:g}" for v in floats)}'
+
+
+# Stage: (bytes that the case needs, its text).
+# docs/charts/effects-stages-and-commands-ignored.md, "Cases inside the stages that Kuluu handles".
+CASES = {
+    0x27: (24, _path_case),
+    0x5E: (24, _shove_case),
+    0xBF: (24, _shove_case),
+    0x73: (20, lambda r: 'named' if any(r[8:12]) else 'no name'),
+    0x9F: (9, lambda r: f'reference={r[8]}'),
+    0xA9: (21, lambda r: f'mode={r[20]}'),
+    0xAA: (21, lambda r: f'mode={r[20]}'),
+}
 
 
 def blocks(body, start):
@@ -97,7 +123,11 @@ def keys_of(kind, body):
                 start = 0x40
             name = 'stage' if number == 2 else f'stage{number}'
             for command, words, at in blocks(body, start):
-                yield f'{name}:{command:#04x}/{words}', body[at:at + words * 4]
+                record = body[at:at + words * 4]
+                yield f'{name}:{command:#04x}/{words}', record
+                needs, case = CASES.get(command, (0, None))
+                if number == 2 and case and len(record) >= needs:
+                    yield f'case:{command:#04x}/{case(record)}', record
         return
     if len(body) < 0x80:
         return
@@ -106,6 +136,8 @@ def keys_of(kind, body):
     for key in bits('header', header & ~0x1FF) + bits('attachbit', attach2 << 16):
         yield key, body[:0x80]
     yield f'attach:{attach & 15 | (attach2 & 1) << 4}', body[:0x80]
+    if header & ELEMENTS_FOLLOW:
+        yield follow_case(body), body[:0x80]
     for number, slot in ((1, 0x70), (2, 0x74), (3, 0x78), (4, 0x7C)):
         for command, words, at in blocks(body, section(body, slot)):
             record = body[at:at + words * 4]
@@ -114,6 +146,16 @@ def keys_of(kind, body):
                 for key in bits('setup', struct.unpack_from('<I', record, 4)[0]):
                     yield key, record
                 yield f'linked:{record[33]:#04x}', record
+
+
+def follow_case(body):
+    def words(slot, wanted):
+        return next((struct.unpack_from('<I', body, at + 4)[0]
+                     for command, size, at in blocks(body, section(body, slot))
+                     if command == wanted and size >= 2), None)
+    follow, setup = words(0x70, ASSOCIATION), words(0x74, 0x01) or 0
+    frame = 'own' if setup & OWN_FRAME else 'shared'
+    return f'follow:{"none" if follow is None else f"{follow:#x}"}/{frame} frame'
 
 
 def race_ranges(dll):

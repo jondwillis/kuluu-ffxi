@@ -188,8 +188,11 @@ fn nation_name(control: ConquestControl) -> Option<&'static str> {
         .find_map(|(name, nation)| (*nation == control).then_some(*name))
 }
 
-/// The help line for the cursor's context. Only the observed sentences are
-/// given; unrecognized control values have none. Jeuno is no nation's region
+/// The control value of an area that no country can hold.
+const NO_COUNTRY_AREA: ConquestControl = ConquestControl::Unknown(6);
+
+/// The help line for the cursor's context. Unrecognized control values have
+/// none. Jeuno is no nation's region
 /// and names itself.
 fn help_for(selected: Option<ConquestMarker>, world: Option<&ConquestWorld>) -> String {
     if selected == Some(ConquestMarker::City(JEUNO_CITY)) {
@@ -200,6 +203,7 @@ fn help_for(selected: Option<ConquestMarker>, world: Option<&ConquestWorld>) -> 
             "This region is under the control of the beastmen.".into()
         }
         Some(ConquestControl::Neutral) => "This region is not under any country's control.".into(),
+        Some(NO_COUNTRY_AREA) => "This area is not under any country's control.".into(),
         Some(control) => nation_name(control)
             .map(|name| format!("This region is currently under the control of {name}."))
             .unwrap_or_default(),
@@ -1456,6 +1460,12 @@ mod tests {
             "This region is currently under the control of Bastok."
         );
         assert_eq!(help_for(Some(ConquestMarker::Region(8)), None), "");
+        let mut area = world.clone();
+        area.controls[8] = ConquestControl::Unknown(6);
+        assert_eq!(
+            help_for(Some(ConquestMarker::Region(8)), Some(&area)),
+            "This area is not under any country's control."
+        );
     }
 
     #[test]

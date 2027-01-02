@@ -3,6 +3,10 @@
 use bevy::prelude::*;
 use kuluu_snapshot::EntityLook;
 
+mod body_anchor;
+
+pub use body_anchor::{marker_anchor, AnchorLift, MarkerPoint};
+
 /// Skeletons whose nameplate hangs on a joint, not on the above-head reference.
 ///
 /// Observed once, on the Mhaura Laughing Bison sign (NPC DAT 2615, kuluu-next-fk50.110): the

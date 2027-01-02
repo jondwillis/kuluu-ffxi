@@ -97,7 +97,12 @@ impl Plugin for AbilityMenuPlugin {
         )
         .add_systems(
             Update,
-            (ability_sort_actions, ability_actions, mount_outcome)
+            (
+                ability_sort_actions,
+                ability_actions,
+                mount_outcome,
+                super::ability_list_request::ask_for_empty_pet_list,
+            )
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
                 .after(super::world_commands::WorldCommandsSet::Effects)

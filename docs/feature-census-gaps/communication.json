@@ -1102,7 +1102,7 @@
    "owner_bead": "kuluu-next-1yjl.83",
    "residual_of": "communication: /lsmes date line month abbreviation for January to October",
    "confidence": "exists",
-   "basis": "Observed only with the host clock in December (standard time).",
+   "basis": "No check is possible: the rule takes daylight time from the message's own date, and the reference host returns one offset and no transition dates for every date (GetTimeZoneInformation in runtime/portable/k32_io.c). A TZ trial therefore cannot show the original's rule; no Windows run exists. Kuluu follows the original code (d07e71146, unit test linkshell_stamp).",
    "reachability": "Both clients under a host time zone that is in daylight time today (TZ of a southern zone, for both launches), one winter and one summer message date.",
    "chart": "docs/charts/communication-lsmes.md#date-line-hour-in-daylight-time",
    "chart_game": "30261102_0",
@@ -1146,6 +1146,38 @@
    "basis": "Static read of pin 4cb22de1: event end does not restore a 0xB5 name; Kuluu restores it. docs/packet-audit-static-answers-implement-2d89-w140-20261228.json",
    "scorecard_rows": [
     "communication: Name that an event gave an NPC (0xB5) after the event is cancelled: nameplate, target window and zone-in"
+   ]
+  },
+  {
+   "family": "communication",
+   "scenario": "Search > Edit Comment: genres other than Exp. Party and Seek Party (c2s 0x0E0)",
+   "feature_id": "communication.search-edit-comment-genres-other-than-ex-832504",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.13",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7).",
+   "reachability": "Shared server, outbound tap in both clients; one comment for each genre.",
+   "chart": "docs/charts/packet-requests-not-sent.md#search-comment-types",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "the words drawn on the Item and Linkshell subtype rows"
+   ],
+   "chart_kuluu": "matches"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote List and its deeper lists open on the row where each last stood",
+   "feature_id": "communication.emote-list-and-its-deeper-lists-open-on-39e469",
+   "state": "scored 2027-01-01 (implement-2d89)",
+   "priority": 3,
+   "basis": "Static read of the window (0x10226A70, 0x10226F70, 0x10226980, 0x10222F10). Built, uncompiled.",
+   "reachability": "Shared server; close and open the list.",
+   "chart": "docs/charts/chat-client-side-lines.md#refusals-of-other-menus",
+   "owner_bead": "kuluu-next-dwfc.6.32",
+   "chart_game": "30261102_0",
+   "scorecard_rows": [
+    "communication: Emote List and its deeper lists open on the row where each last stood"
    ]
   }
  ]

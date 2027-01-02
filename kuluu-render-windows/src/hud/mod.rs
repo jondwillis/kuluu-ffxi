@@ -89,6 +89,7 @@ pub use kuluu_render_ui::ui_layout as layout;
 pub mod link_menu;
 pub mod linkshell;
 pub mod list_hover;
+pub mod list_page_turn;
 pub mod list_view;
 pub mod log_view;
 pub mod own_bazaar;
@@ -204,13 +205,14 @@ pub mod vanabout_list;
 pub mod view_house;
 pub mod weather_icon;
 pub mod window_effect;
+pub mod window_pane;
 pub mod window_pattern;
 pub mod world_commands;
 pub mod zone_flash;
 
 use crate::hud::style::pt;
 use bevy::picking::{
-    events::{PointerClick, PointerPress},
+    events::{PointerClick, PointerPress, PointerRelease},
     pointer::PointerButton,
 };
 use bevy::prelude::*;
@@ -227,6 +229,27 @@ pub(crate) fn primary_pressed_rows<'a, T: Component>(
         .filter_map(|press| {
             std::iter::once(press.entity)
                 .chain(parents.iter_ancestors(press.entity))
+                .find_map(|entity| rows.get(entity).ok().map(|row| (entity, row)))
+        })
+        .filter_map(|(entity, row)| seen.insert(entity).then_some(row))
+        .collect()
+}
+
+/// Rows on which the primary button came up. The reference confirms the row under the pointer at
+/// the release, wherever the press was (docs/charts/input-window-pointer.md#every-window). A
+/// release that ends a press on a scroll bar never gets here.
+pub(crate) fn primary_released_rows<'a, T: Component>(
+    releases: &mut MessageReader<PointerRelease>,
+    rows: &'a Query<&T>,
+    parents: &Query<&ChildOf>,
+) -> Vec<&'a T> {
+    let mut seen = bevy::platform::collections::HashSet::<Entity>::default();
+    releases
+        .read()
+        .filter(|release| release.button == PointerButton::Primary)
+        .filter_map(|release| {
+            std::iter::once(release.entity)
+                .chain(parents.iter_ancestors(release.entity))
                 .find_map(|entity| rows.get(entity).ok().map(|row| (entity, row)))
         })
         .filter_map(|(entity, row)| seen.insert(entity).then_some(row))
@@ -338,12 +361,17 @@ pub fn spawn_bottom_left_stack(
                 // clock and weather icon.
                 col.spawn((
                     item_screen::CompassClockCluster,
+                    // The insets place the cluster while it leaves out of the flow.
                     Node {
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::FlexStart,
                         row_gap: pt(4.0),
+                        left: pt(0.0),
+                        bottom: pt(0.0),
                         ..default()
                     },
+                    // A window that takes the place draws over the leaving compass.
+                    ZIndex(-1),
                 ));
             });
         });

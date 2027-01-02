@@ -103,8 +103,11 @@ fn page_counters(
     mode: Option<&InputMode>,
     category: AbilityCategory,
     rows: &[MenuProviderRow],
+    monster: bool,
+    art: &CatalogueArtAccess,
     now: u32,
 ) -> Vec<CatalogueCounter> {
+    let selected = rows.get(selected_cursor(mode, MenuRoute::Abilities, category.page()));
     match category {
         AbilityCategory::Traits => vec![],
         AbilityCategory::Weapon => snapshot
@@ -112,13 +115,31 @@ fn page_counters(
             .iter()
             .find(|m| Some(m.id) == snapshot.self_char_id)
             .filter(|_| snapshot.self_vitals_ready)
-            .map(|m| vec![monster::tp_counter(snapshot.is_monipulator(), m.tp)])
+            .map(|m| {
+                let skill = selected.and_then(row_ability).unwrap_or(u16::MAX);
+                let cost = monster.then(|| monster::skill_tp_cost(art, skill));
+                vec![monster::tp_counter(cost, m.tp)]
+            })
             .unwrap_or_default(),
-        _ => recast_counters(
-            snapshot,
-            rows.get(selected_cursor(mode, MenuRoute::Abilities, category.page())),
-            now,
-        ),
+        _ => recast_counters(snapshot, selected, now),
+    }
+}
+
+/// A group that is refused keeps its row, which answers with a line and opens
+/// no list: the row carries its ability instead of its page.
+fn refuse_group_rows(rows: &mut [MenuProviderRow], refused: &[bool]) {
+    for (row, _) in rows
+        .iter_mut()
+        .zip(refused)
+        .filter(|(_, refused)| **refused)
+    {
+        let MenuRowAction::OpenPage(page) = row.action else {
+            continue;
+        };
+        let Some(ability) = group_of_page(page) else {
+            continue;
+        };
+        row.action = MenuRowAction::Domain(MenuActionId(u64::from(ability)));
     }
 }
 
@@ -220,8 +241,8 @@ pub(super) fn publish_abilities(
     let now = kuluu_snapshot::recast_now_unix();
     let consulted = abilities_consulted(mode.as_deref());
     let mut pages = Vec::new();
-    // The lists that take Manual sort: Job Abil. and the lists its groups open.
-    let mut sort_lists = vec![ABILITY_SORT_LIST.page()];
+    // The lists that take Manual sort: Job Abil., Mount and the lists the groups open.
+    let mut sort_lists = vec![AbilityCategory::Job.page(), AbilityCategory::Mount.page()];
     for category in AbilityCategory::ALL {
         if !categories.contains(&category) {
             providers.clear_page(MenuRoute::Abilities, category.page());
@@ -264,7 +285,7 @@ pub(super) fn publish_abilities(
             category_rows(text, &art, category, &ids)
         };
         let Some(CategoryRows {
-            rows,
+            mut rows,
             icons,
             groups,
         }) = built
@@ -273,6 +294,8 @@ pub(super) fn publish_abilities(
             models.abilities.remove(&category.page());
             continue;
         };
+        let dim = refusals::dim_ability_rows(snapshot, &rows, category, monster, &art, now);
+        refuse_group_rows(&mut rows, &dim);
         let empty = if category == AbilityCategory::Mount {
             "No mounts available."
         } else {
@@ -289,8 +312,15 @@ pub(super) fn publish_abilities(
             AbilityCategory::Weapon => (CatalogueOptions::Manual, Some(CatalogueOptions::None)),
             _ => (CatalogueOptions::None, None),
         };
-        let counters = page_counters(snapshot, mode.as_deref(), category, &rows, now);
-        let dim = recast_dim(snapshot, &rows, category, now);
+        let counters = page_counters(
+            snapshot,
+            mode.as_deref(),
+            category,
+            &rows,
+            monster,
+            &art,
+            now,
+        );
         let model = CataloguePage {
             context: CataloguePageContext::Ordinary,
             phase: CataloguePhase::Browse,
@@ -307,7 +337,7 @@ pub(super) fn publish_abilities(
         };
         for (ability, members) in groups {
             let child = group_page(ability);
-            if category == ABILITY_SORT_LIST {
+            if category == AbilityCategory::Job {
                 sort_lists.push(child);
             }
             let cursor = selected_cursor(mode.as_deref(), MenuRoute::Abilities, child);
@@ -509,8 +539,13 @@ pub(super) fn publish_ability_sort_pages(
             model.manual_picked = state
                 .picked
                 .filter(|_| kind == MagicSortPage::Destination)
-                .and_then(|id| command_row_namespaces(ABILITY_SORT_LIST, id))
-                .map(|namespaces| MenuRowId(u64::from(namespaces.text.0)));
+                .and_then(|id| match manual_category(list)? {
+                    // A mount row has the mount number as its id.
+                    AbilityCategory::Mount => Some(u64::from(id)),
+                    category => command_row_namespaces(category, id)
+                        .map(|namespaces| u64::from(namespaces.text.0)),
+                })
+                .map(MenuRowId);
             if kind == MagicSortPage::Options {
                 model.sort = Some(CatalogueSortView {
                     list_rows: base_rows.clone(),

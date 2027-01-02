@@ -20,11 +20,15 @@ use crate::state::{
 };
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
+mod ability_list;
+mod actor_sync;
 mod ballista;
 mod battle_log_mode;
 mod battle_text;
+mod blacklisted_names;
 mod chain_lines;
 pub(crate) use battle_log_mode::{DefeatTags, PartyRoster};
+pub(crate) use battle_text::install_spell_names;
 use battle_text::*;
 pub use battle_text::{decode_battle2_header, unrendered_battle_message_count, Battle2Header};
 #[cfg(test)]
@@ -37,22 +41,31 @@ mod combine;
 mod context;
 mod equipset;
 mod handlers;
+mod help_desk;
 mod inbound_services;
 mod keepalive;
 use context::MapConnectionContext;
 use keepalive::keepalive_loop;
 mod combat_popups;
 mod guild_shop;
+mod job_choice;
+mod job_lock_off;
 mod key_items;
 pub(crate) mod level_up_hold;
+mod linkshell_level;
+mod moogle_hold;
+mod party_loot;
 mod party_names;
 mod party_poll;
 pub(crate) mod rest_send_gate;
 mod send_cadence;
 mod spell_recasts;
+mod status_query;
 mod synthesis;
 mod trailing_request;
 mod treasure;
+mod unity_requests;
+pub use rest_send_gate::interval_passed;
 use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
 pub(crate) use codec::*;
@@ -80,6 +93,8 @@ pub use codec::{
 };
 pub(crate) use combine::*;
 use equipset::*;
+use party_poll::*;
+use status_query::*;
 
 struct NpcNameResolver {
     root: Option<std::sync::Arc<ffxi_dat::DatRoot>>,
@@ -243,12 +258,13 @@ struct SelfMogState {
     /// the zoneline seed repair, but the area line names the zone, not a floor.
     in_myroom: bool,
     mh_2f_unlocked: Option<bool>,
-    /// The 0x067 self-sync guest byte: true in another character's house.
+    /// The 0x067 self-sync names an owner: true in another character's house.
     mh_guest: Option<bool>,
     job_info: Option<crate::state::JobInfoState>,
     /// Home nation from the last s2c 0x061.
     nation: Option<u8>,
-    /// The player opened the house to visitors in this zone visit.
+    /// The player's own house is open to visitors: the 0x067 self-sync byte, or
+    /// the request sent since.
     house_open: bool,
     /// The item number in each occupied slot, by (container, slot), from
     /// s2c 0x01F and 0x020. The item search answer reads it.
@@ -897,6 +913,8 @@ async fn run_map_session(
         pending_event_end,
         pending_linkshell_requests: Vec::new(),
         pending_actor_requests: Default::default(),
+        actor_sync: Default::default(),
+        unity_requests: Default::default(),
         cutscene,
         self_act_index,
         name_cache,
@@ -935,7 +953,14 @@ async fn run_map_session(
         emote_files,
         chocobo_race: context::ChocoboRaceScope(cfg.chocobo_race_data.clone()),
         party_poll: Default::default(),
+        blacklisted: Default::default(),
+        widescan_listing: false,
         party_names: Default::default(),
+        party_loot: Default::default(),
+        linkshell_level_asks: 0,
+        support_openings: 0,
+        support_calls: 0,
+        gm_answer: Default::default(),
         chain_lines: Default::default(),
     };
     let self_login_received = drain_zone_flood(
@@ -2575,6 +2600,8 @@ fn zone_message_chat_line(
         nums,
         items,
     );
+    let substituted = crate::event_dialog::substitute_spell_names(substituted, nums, items);
+    let substituted = crate::event_dialog::substitute_numbered_names(substituted, player);
     let spans: Vec<crate::state::ChatSpan> =
         crate::event_dialog::spanned_entity_names(&substituted, nums, items)
             .into_iter()
@@ -2588,7 +2615,7 @@ fn zone_message_chat_line(
                 },
             })
             .collect();
-    let mut spans = split_highlight_runs(spans);
+    let mut spans = split_color_spans(spans);
     if let Some(name) = speaker.as_deref().filter(|name| !name.is_empty()) {
         let prefix = format!("{name} : ");
         match spans.first_mut() {
@@ -2608,14 +2635,25 @@ fn zone_message_chat_line(
     ChatLine::spanned(channel, spans)
 }
 
-/// Takes the colour marks out of a zone line and makes each run of text colour
-/// 5 a highlight span. A run lasts until the next mark, and a name keeps its
+/// The span kind that text colour `code` draws. Codes 2 and 3 are the colours of
+/// item and key item names, and code 5 is the keyword colour.
+fn text_color_span(code: u8) -> Option<crate::state::ChatSpanKind> {
+    use crate::state::ChatSpanKind;
+    match code {
+        2 => Some(ChatSpanKind::Item),
+        3 => Some(ChatSpanKind::KeyItem),
+        5 => Some(ChatSpanKind::Highlight),
+        _ => None,
+    }
+}
+
+/// Takes the colour marks out of a zone line and makes each run of a colour in
+/// [`text_color_span`] a span of that kind. A run lasts until the next mark, and a name keeps its
 /// own colour inside it (docs/assist-ko-lights-paired-implement-1462-w73-20261222.json).
-fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
+fn split_color_spans(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state::ChatSpan> {
     use crate::state::{ChatSpan, ChatSpanKind};
-    const HIGHLIGHT_COLOR_CODE: u8 = 5;
     let mut out: Vec<ChatSpan> = Vec::with_capacity(spans.len());
-    let mut highlighted = false;
+    let mut kind = ChatSpanKind::Text;
     for span in spans {
         if span.kind != ChatSpanKind::Text {
             out.push(span);
@@ -2633,15 +2671,11 @@ fn split_highlight_runs(spans: Vec<crate::state::ChatSpan>) -> Vec<crate::state:
             if !run.is_empty() {
                 out.push(ChatSpan {
                     text: run.to_string(),
-                    kind: if highlighted {
-                        ChatSpanKind::Highlight
-                    } else {
-                        ChatSpanKind::Text
-                    },
+                    kind,
                 });
             }
             if let Some((_, _, code)) = mark {
-                highlighted = code == HIGHLIGHT_COLOR_CODE;
+                kind = text_color_span(code).unwrap_or(ChatSpanKind::Text);
             }
             rest = after;
         }
@@ -3312,6 +3346,16 @@ fn decode_abil_recast(data: &[u8]) -> Vec<(u16, u32)> {
         }
         out.push((timer_id, now_unix.saturating_add(timer as u32)));
     }
+    let mount = data
+        .get(AbilRecast::MOUNT_RECAST_OFFSET..AbilRecast::MOUNT_RECAST_OFFSET + 4)
+        .and_then(|word| word.try_into().ok())
+        .map_or(0, u32::from_le_bytes);
+    if mount != 0 {
+        out.push((
+            AbilRecast::MOUNT_RECAST_GROUP,
+            now_unix.saturating_add(mount),
+        ));
+    }
     out
 }
 
@@ -3578,8 +3622,8 @@ fn event_speech_channel(log_mode: Option<u8>, has_speaker: bool) -> ChatChannel 
 }
 
 /// Split event speech around every coloured run it carries: an item or key
-/// item it names, and each keyword the event string marked with
-/// `{SetColor:5}`. The frame's text is already substituted, so each item
+/// item it names, and each run the event string marked with a colour in
+/// [`text_color_span`]. The frame's text is already substituted, so each item
 /// name is found again by its wording: the install's log name, else the
 /// built-in display name. Item names keep their colour over a highlight.
 fn event_speech_spans(
@@ -3592,9 +3636,11 @@ fn event_speech_spans(
     let mut found = event_speech_item_ranges(text, nums, items);
     for run in colors {
         let kind = match run.code {
-            5 => ChatSpanKind::Highlight,
-            kuluu_snapshot::CHOICE_RUN_OBJECTIVE => ChatSpanKind::Objective,
-            _ => continue,
+            kuluu_snapshot::CHOICE_RUN_OBJECTIVE => Some(ChatSpanKind::Objective),
+            code => text_color_span(code),
+        };
+        let Some(kind) = kind else {
+            continue;
         };
         let (start, end) = (run.start as usize, run.end as usize);
         if start >= end

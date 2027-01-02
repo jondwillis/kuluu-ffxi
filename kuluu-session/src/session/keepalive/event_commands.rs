@@ -13,13 +13,6 @@ use super::*;
 pub(super) const MENU_ANSWER_DELAY: std::time::Duration =
     std::time::Duration::from_micros(3 * 1_000_000 / 30);
 
-/// Whether a job pick starts the job-change effect with its request. The
-/// reference was observed only on a Main Job pick in the player's own Mog
-/// House, so a Nomad Moogle pick and a Support Job pick play none.
-fn plays_job_change_effect(in_own_mog_house: bool, main_job: Option<u8>) -> bool {
-    in_own_mog_house && main_job.is_some()
-}
-
 /// A menu choice held until [`MENU_ANSWER_DELAY`] has run.
 pub(super) struct DeferredChoice {
     due: std::time::Instant,
@@ -85,6 +78,11 @@ impl Keepalive<'_> {
                 carrying,
             } => {
                 if let Some(dialog) = self.local_menu.select_placed(container, slot, carrying) {
+                    let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
+                }
+            }
+            AgentCommand::SwitchMannequinPane { cursor } => {
+                if let Some(dialog) = self.local_menu.switch_mannequin_pane(cursor) {
                     let _ = self.event_tx.send(AgentEvent::EventDialog { dialog });
                 }
             }
@@ -423,7 +421,12 @@ impl Keepalive<'_> {
         // A job change the server confirmed reached `ctx.mog` after the menu
         // opened; the next job grid shows it.
         self.local_menu.set_job_info(self.ctx.mog.job_info);
-        let advance = self.local_menu.advance(Some(choice));
+        let held = self
+            .moogle_hold
+            .held()
+            .then(|| self.local_menu.held_row(choice))
+            .flatten();
+        let advance = held.unwrap_or_else(|| self.local_menu.advance(Some(choice)));
         self.apply_local_menu(advance).await;
     }
 
@@ -447,9 +450,10 @@ impl Keepalive<'_> {
                 {
                     tracing::warn!(error = %e, style, "remodel send failed");
                 }
-                let _ = self
-                    .event_tx
-                    .send(AgentEvent::EventDialog { dialog: frame });
+                let _ = self.event_tx.send(match frame {
+                    Some(dialog) => AgentEvent::EventDialog { dialog },
+                    None => AgentEvent::EventEnded,
+                });
             }
             crate::local_menu::Advance::HouseOpen { open, frame } => {
                 let payload = build_subpacket_house_open(self.sub_seq, open);
@@ -466,26 +470,20 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, open, "house open send failed");
                 } else {
                     self.ctx.mog.house_open = open;
+                    let _ = self.event_tx.send(AgentEvent::MogHouseOpenUpdated { open });
                 }
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
             }
             crate::local_menu::Advance::LayoutEntered { frame } => {
-                let _ = self.event_tx.send(AgentEvent::ChatLine {
-                    line: ChatLine {
-                        spans: Vec::new(),
-                        channel: ChatChannel::GameMessage {
-                            log_mode: Some(LAYOUT_LINE_LOG_MODE),
-                        },
-                        sender: String::new(),
-                        text: crate::local_menu::LAYOUT_MOOGLE_LINE.into(),
-                        server_ts: 0,
-                        relation: None,
-                        result: None,
-                        battle: None,
-                    },
-                });
+                self.print_moogle_line(crate::local_menu::LAYOUT_LINE);
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::LayoutRefused { line, frame } => {
+                self.print_moogle_line(line);
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
@@ -531,6 +529,15 @@ impl Keepalive<'_> {
             crate::local_menu::Advance::Stub { notice, frame } => {
                 // The reference prints nothing for these rows.
                 tracing::debug!(%notice, "ctx.mog menu stub row");
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
+            }
+            crate::local_menu::Advance::Refused { entry, frame } => {
+                let table = crate::delivery_box::RefusalTable::Errors;
+                if let Some(line) = self.ctx.sysmes_resolver.table_line(table, entry) {
+                    let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+                }
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
@@ -583,20 +590,21 @@ impl Keepalive<'_> {
                 let _ = self
                     .event_tx
                     .send(AgentEvent::EventDialog { dialog: frame });
-                if plays_job_change_effect(self.ctx.mog.myroom.is_some(), main_job) {
-                    let _ = self.event_tx.send(AgentEvent::JobChangeEffectStart {
-                        player_id: self.self_char_id,
-                    });
+                self.hold_moogle_menu();
+                if !self.last_job_choice.admit(main_job, sub_job) {
+                    self.show_refusal(ffxi_proto::map::c2s::MYROOM_JOB);
+                    return;
                 }
-                send_myroom_job(
-                    self.map,
-                    main_job,
-                    sub_job,
-                    &mut self.sub_seq,
-                    self.server_last_seq,
-                    &self.event_tx,
-                )
-                .await;
+                let _ = self.event_tx.send(AgentEvent::JobChangeEffectStart {
+                    player_id: self.self_char_id,
+                });
+                self.change_job(main_job, sub_job).await;
+            }
+            crate::local_menu::Advance::JobRefused { frame } => {
+                self.show_refusal(ffxi_proto::map::c2s::MYROOM_JOB);
+                let _ = self
+                    .event_tx
+                    .send(AgentEvent::EventDialog { dialog: frame });
             }
             // Storage bags are browsed client-side (the server
             // already streamed every container); the native
@@ -679,12 +687,27 @@ impl Keepalive<'_> {
         }
     }
 
+    /// Prints a line of the house Moogle and starts the motion it carries.
+    fn print_moogle_line(&mut self, line: crate::local_menu::MoogleLine) {
+        let Some((line, motion)) = self.ctx.sysmes_resolver.moogle_line(line) else {
+            return;
+        };
+        let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+        if let (Some(key), Some(moogle)) = (motion, self.ctx.house_moogle_id()) {
+            let _ = self.event_tx.send(AgentEvent::ActorRoutineStart {
+                caster_id: moogle,
+                target_id: moogle,
+                key,
+                zone_id: self.ctx.current_zone_id,
+                zone_dat: false,
+            });
+        }
+    }
+
     /// Prints the step's Moogle lines, sends its request and shows its frame.
     async fn gardening_step(&mut self, step: crate::local_menu::GardeningStep) {
         for line in step.lines {
-            if let Some(line) = self.ctx.sysmes_resolver.moogle_line(line) {
-                let _ = self.event_tx.send(AgentEvent::ChatLine { line });
-            }
+            self.print_moogle_line(line);
         }
         if let Some(request) = step.request {
             let payload = build_subpacket_gardening(self.sub_seq, request);
@@ -709,18 +732,6 @@ fn layout_place_bundle(sync: u16, edits: &[crate::furnishing::LayoutPlacement]) 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const PICKED_JOB: u8 = 1;
-
-    #[test]
-    fn only_a_main_job_pick_at_home_plays_the_job_change_effect() {
-        assert!(plays_job_change_effect(true, Some(PICKED_JOB)));
-        assert!(!plays_job_change_effect(true, None), "a Support Job pick");
-        assert!(
-            !plays_job_change_effect(false, Some(PICKED_JOB)),
-            "a Nomad Moogle pick"
-        );
-    }
 
     /// A desk carried with a pitcher and a bowl on it left the reference as
     /// one bundle, the two riders first.

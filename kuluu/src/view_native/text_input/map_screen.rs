@@ -301,7 +301,7 @@ fn handle_markers_key(
     cmd_tx: &Sender<AgentCommand>,
     map_state: &mut kuluu_render::hud::map_screen::MapScreenState,
     // `Mut` so change detection (which triggers the markers.json rewrite in
-    // marker_store::sync_markers) fires only on the branch that actually
+    // marker_store::persist_markers) fires only on the branch that actually
     // mutates a marker, not on every keypress routed through here (kuluu-df0x).
     mut map_markers: Mut<kuluu_render::hud::map_screen::MapMarkers>,
     visible_aabb: Option<kuluu_render::minimap::MinimapAabb>,

@@ -125,10 +125,26 @@ impl Plugin for UnityMenuPlugin {
                         .chain()
                         .in_set(NativeProviderMenuSet::Effects),
                     resend.after(NativeProviderMenuSet::Effects),
+                    request_rankings,
                 )
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), reset);
+    }
+}
+
+/// Asks for new rankings each time the Unity menu comes to the front
+/// (docs/charts/packet-requests-not-sent.md#unity-and-records). The session sends
+/// nothing while the last answer is outstanding.
+fn request_rankings(
+    mode: Option<Res<InputMode>>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut open: Local<bool>,
+) {
+    if super::provider_menu::root_opened(mode.as_deref(), MenuRoute::Unity, &mut open) {
+        if let Some(cmd_tx) = cmd_tx {
+            let _ = cmd_tx.0.try_send(AgentCommand::RequestUnityRankings);
+        }
     }
 }
 

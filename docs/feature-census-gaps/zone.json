@@ -165,12 +165,12 @@
    "family": "zone",
    "scenario": "Ordinary zone line and Mog House entry: time from s2c 0x00B to the next s2c 0x00A and black-screen length",
    "feature_id": "zone.ordinary-zone-line-and-mog-house-entry-t-c3bc2f",
-   "basis": "2026-12-27 implement-084c-w795, walked 230/100 on both: reference 3.25 to 3.38 s and about 5.0 to 5.2 s black, Kuluu 2.14 to 2.41 s and about 4.0 s. The row is different and undecided until the user states a preference.",
+   "basis": "Scored different, intentional (port-addition): the shorter wait was kept by the reversible decision of 2026-12-27 on kuluu-next-yxn4.141. build/implement-2d89/checks/g366_zoneblack.py repeated it on stage 82 (artifacts/implement-2d89/s82/zoneblack/result.txt): Kuluu about 1 s shorter, all before 0x00A. kuluu-next-yxn4.147 notes that the question is still open for the user.",
    "reachability": "Walk zone lines 230/100 and into the Mog House on both clients with packet timestamps; compare 0x00B to 0x00A and black frames.",
    "owner_bead": "kuluu-next-yxn4.147",
    "priority": 3,
    "confidence": "exists",
-   "state": "charted 2026-12-27",
+   "state": "scored 2026-12-30 (implement-2d89-w336)",
    "triage": {
     "fixture_group": "world-zones",
     "provider": "xi-trial"
@@ -185,7 +185,10 @@
     "screen content while the zone is absent",
     "a fade from other code on a server-ordered change"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "zone: Ordinary zone line: time from s2c 0x00B to the next s2c 0x00A and black-screen length"
+   ]
   },
   {
    "family": "zone",
@@ -213,6 +216,18 @@
    "scorecard_rows": [
     "map: Map screen: area name in the Abyssea zones 215 and 216"
    ]
+  },
+  {
+   "family": "zone",
+   "scenario": "c2s 0x05E at an ordinary zone line: body bytes after the line id",
+   "feature_id": "zone.c2s-0x05e-at-an-ordinary-zone-line-body-d4cdb0",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.29",
+   "chart": "docs/charts/packet-request-bytes.md#zone-line-request",
+   "chart_game": "30261102_0",
+   "basis": "Static read of the sender (0x1008ABE0). The reference writes no position and no index. Kuluu sent both; now zeros, uncompiled.",
+   "reachability": "Shared server; walk any zone line with an outbound tap."
   }
  ]
 }

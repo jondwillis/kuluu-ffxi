@@ -31,8 +31,9 @@
 //! other players (docs/water-ripple-trail-step-splash-20261224.json).
 //!
 //! Another player's runner leaves the footmarks too
-//! (docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json); its dust puff is the
-//! same step's ground effect by the chart, not yet seen paired.
+//! (docs/footmark-remote-runner-paired-survey-b64a-w98-20261227.json). So does every other
+//! actor, an NPC or a monster included: the handler tests no actor kind
+//! (docs/charts/effects-footmark-lifetime.md, "Footmarks of NPCs and monsters").
 //!
 //! A step draws only when it passes the handler's tests: the camera eye under 30 yalms, a
 //! footstep group above 0, a loaded step directory and a movement type other than 3. A footmark
@@ -45,7 +46,7 @@
 //! step that is not a run.
 //!
 //! Not reproduced: the walking `w` variants of the other materials, an actor's own `fmrk`, the
-//! wet directory, steps of non-player actors, and whether OFF removes marks already placed (Kuluu
+//! wet directory, and whether OFF removes marks already placed (Kuluu
 //! lets them fade). `0900` carries a follow word and no
 //! birth frame, so the reference likely moves its live ring with the actor (unobserved); Kuluu
 //! leaves it where the step landed. The step cadence is the sound plugin's landing test. The
@@ -147,8 +148,7 @@ pub fn landing_generators(terrain: TerrainType, running: bool) -> &'static [Land
 /// interval is many frames, so a generator stopped on its first update would emit nothing.
 const EMIT_UPDATES: u8 = 120;
 
-/// A foot landed on terrain at a world position, for an actor whose steps draw effects
-/// ([`landing_is_drawn`]).
+/// A foot landed on terrain at a world position, in a step that passed [`StepTests`].
 #[derive(Message, Debug, Clone, Copy)]
 pub struct FootLanded {
     pub position: Vec3,
@@ -177,19 +177,14 @@ pub struct StepTests {
 }
 
 impl StepTests {
-    fn pass(self) -> bool {
+    /// Whether the landing reaches the footstep effects.
+    pub fn pass(self) -> bool {
         self.eye_yalms
             .is_some_and(|yalms| yalms < STEP_EYE_RANGE_YALMS)
             && self.footstep_group > 0
             && self.directory_loaded
             && !self.flying
     }
-}
-
-/// Whether an actor's landing reaches the footstep effects: a landing of a player, the local
-/// one included, that passes `step`.
-pub fn landing_is_drawn(player: bool, step: StepTests) -> bool {
-    player && step.pass()
 }
 
 /// Where a landing's generators start: a water step on the water surface over the feet, any
@@ -273,6 +268,7 @@ fn place_footmarks(
                 ZoneGeneratorOptions {
                     directory,
                     name: Some(name),
+                    at_actor_feet: true,
                     ..default()
                 },
                 &mut meshes,
@@ -424,9 +420,8 @@ mod tests {
     };
 
     #[test]
-    fn a_players_step_draws_only_when_it_passes_the_handler_tests() {
-        assert!(landing_is_drawn(true, NEAR_STEP));
-        assert!(!landing_is_drawn(false, NEAR_STEP));
+    fn a_step_draws_only_when_it_passes_the_handler_tests() {
+        assert!(NEAR_STEP.pass());
         for step in [
             StepTests {
                 eye_yalms: Some(STEP_EYE_RANGE_YALMS),
@@ -449,7 +444,7 @@ mod tests {
                 ..NEAR_STEP
             },
         ] {
-            assert!(!landing_is_drawn(true, step), "{step:?}");
+            assert!(!step.pass(), "{step:?}");
         }
     }
 

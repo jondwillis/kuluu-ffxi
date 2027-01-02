@@ -4,15 +4,16 @@
 //! The Help Desk owner publishes each page through the shared provider
 //! projection and describes its drawing in [`HelpDeskListPages`]. This plugin
 //! draws the framed list that replaces the Commands window, compass and clock
-//! while a page is open, and turns pointer presses into row activation. Rows
+//! while a page is open, and turns pointer releases into row activation. Rows
 //! keep their provider identity, so a stale projection cannot activate.
 
 use crate::hud::list_hover::ListHover;
 use std::collections::BTreeMap;
 
 use bevy::ecs::system::SystemParam;
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
+use bevy::text::RemSize;
 use bevy::ui::{ComputedNode, ScrollPosition, UiGlobalTransform, UiSystems};
 use bevy::ui_widgets::Button;
 
@@ -20,16 +21,19 @@ use super::help_desk::HelpDeskArt;
 use super::help_desk_page::PrimerPageView;
 use super::item_screen::CoversCompassClock;
 use super::layout::{HudPlace, HudRegion};
-use super::list_view::{ScrollGripDrag, ScrollGripKey};
+use super::list_page_turn::{self, ListPageTurn};
+use super::list_view::{ScrollGripDrag, ScrollGripKey, ScrollStep};
 use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
-    MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute, MenuRowSelection,
+    MenuNavigationSet, MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered,
+    MenuRoute, MenuRowSelection,
 };
 use super::style::{space, text_size, theme, Length};
 use super::HudCursorArt;
 use super::{chrome, list_view, menu_list, style};
 use crate::hud::window_effect::WindowIdentity;
 use kuluu_render_ui::input_mode::{InputMode, MenuKind};
+use kuluu_render_ui::pointer_marks::ScrollGrip;
 use kuluu_render_ui::row_budget::{BudgetFixed, RowBudget};
 use kuluu_render_ui::ui_element_atlas::spawn_element_quads;
 use kuluu_render_ui::ui_layout::HudLayoutSet;
@@ -146,7 +150,7 @@ struct Surface {
 
 #[derive(Clone, PartialEq, Eq)]
 struct DrawKey {
-    projection: super::menu_navigation::MenuProjectionKey,
+    projection: MenuProjectionKey,
     cursor: usize,
     start: usize,
     visible: usize,
@@ -185,6 +189,8 @@ fn drag_grip(
         .0
         .get(&page)
         .map(|drawing| drawing.layout.metrics().visible)
+        // A page that shows every row leaves the wheel to [`scroll_wrapped`].
+        .filter(|&full| full != usize::MAX)
         .map(|full| budgets.single().map_or(full, RowBudget::visible))
         .filter(|_| window.page == Some(page))
     else {
@@ -209,13 +215,84 @@ fn drag_grip(
     }
 }
 
+/// Turns a paged list; the wrapped pages show every row and take no turn.
+fn turn_page(
+    mut turns: MessageReader<ListPageTurn>,
+    mut mode: ResMut<InputMode>,
+    mut window: ResMut<ListWindow>,
+    dynamic: Option<Res<DynamicMenu>>,
+    pages: Res<HelpDeskListPages>,
+    budgets: Query<&RowBudget, With<Surface>>,
+) {
+    if turns.is_empty() {
+        return;
+    }
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        turns.clear();
+        return;
+    };
+    let list = stack.current_mut().and_then(|level| {
+        let MenuKind::Provided { page, .. } = level.kind else {
+            return None;
+        };
+        let full = pages.0.get(&page)?.layout.metrics().visible;
+        let projection = dynamic.as_deref()?.provider_projection(level.kind)?;
+        (window.page == Some(page) && full != usize::MAX).then_some((
+            level,
+            projection.rows.len(),
+            full,
+        ))
+    });
+    let Some((level, total, full)) = list else {
+        turns.clear();
+        return;
+    };
+    let visible = budgets.single().map_or(full, RowBudget::visible);
+    if list_page_turn::apply(
+        &mut turns,
+        &mut window.start,
+        &mut level.cursor,
+        total,
+        visible,
+    ) {
+        mode.set_changed();
+    }
+}
+
 /// The first row in view; it follows the cursor and resets with the page. A
-/// wrapped page keeps a scroll offset in logical pixels instead.
+/// wrapped page keeps a scroll offset in logical pixels instead, which follows the
+/// cursor only when the cursor moves.
 #[derive(Resource, Default)]
 struct ListWindow {
     page: Option<MenuPageId>,
     start: usize,
     scroll: f32,
+    /// The page's content and cursor that the offset followed last.
+    followed: Option<(MenuProjectionKey, usize)>,
+}
+
+impl ListWindow {
+    /// Whether the offset of a wrapped page goes to the cursor `cursor` of `projection` now. A
+    /// page that opens on its first row stays at its top, so a long answer is read from there.
+    fn follows(&mut self, projection: MenuProjectionKey, cursor: usize) -> Option<Follow> {
+        if self.followed == Some((projection, cursor)) {
+            return None;
+        }
+        let opened = self.followed.is_none_or(|(shown, _)| shown != projection);
+        self.followed = Some((projection, cursor));
+        Some(if opened && cursor == 0 {
+            Follow::Top
+        } else {
+            Follow::Cursor
+        })
+    }
+}
+
+/// Where a wrapped page goes when it follows its cursor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Follow {
+    Top,
+    Cursor,
 }
 
 /// The scrolled area of a wrapped page.
@@ -239,13 +316,14 @@ impl Plugin for HelpDeskListPlugin {
         app.init_resource::<HelpDeskListPages>()
             .init_resource::<ListWindow>()
             .init_resource::<HelpDeskArt>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuRowActivated>()
             .add_message::<MenuProviderHovered>()
+            .add_message::<ListPageTurn>()
             .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
             .add_systems(
                 Update,
-                drag_grip
+                (drag_grip, turn_page)
                     .run_if(resource_exists::<InputMode>)
                     .before(MenuNavigationSet::Presentation),
             )
@@ -328,6 +406,7 @@ fn update_surface(
         for (entity, ..) in &surfaces {
             commands.entity(entity).despawn();
         }
+        window.followed = None;
         return;
     };
     let mut metrics = drawing.layout.metrics();
@@ -603,6 +682,8 @@ fn spawn_wrapped_scrollbar(panel: &mut ChildSpawnerCommands) {
         .with_children(|track| {
             track.spawn((
                 ScrollThumb,
+                GRIP,
+                ScrollGrip,
                 Node {
                     position_type: PositionType::Absolute,
                     width: Val::Percent(100.0),
@@ -640,6 +721,10 @@ fn scroll_for(offset: f32, top: f32, bottom: f32, pitch: f32, view: f32, content
 
 fn scroll_wrapped(
     mut window: ResMut<ListWindow>,
+    mut drag: ResMut<ScrollGripDrag>,
+    mut turns: MessageReader<ListPageTurn>,
+    rem: Option<Res<RemSize>>,
+    surfaces: Query<&Surface>,
     mut viewports: Query<(&ComputedNode, &UiGlobalTransform, &mut ScrollPosition), With<Viewport>>,
     selected: Query<(&ComputedNode, &UiGlobalTransform), With<SelectedRow>>,
     rows: Query<&ComputedNode, With<Row>>,
@@ -647,12 +732,14 @@ fn scroll_wrapped(
     mut thumbs: Query<&mut Node, With<ScrollThumb>>,
 ) {
     let Ok((view_node, view_at, mut position)) = viewports.single_mut() else {
+        turns.clear();
         return;
     };
     let scale = view_node.inverse_scale_factor;
     let view = view_node.size.y * scale;
     let content = view_node.content_size.y * scale;
     if view <= 0.0 {
+        turns.clear();
         return;
     }
     // The shortest row is one line, so its height scales the row pitch.
@@ -664,14 +751,36 @@ fn scroll_wrapped(
     let pitch =
         line * (metrics.row_min_height.plus(metrics.row_gap).pt()) / metrics.row_min_height.pt();
     let offset = view_node.scroll_position.y * scale;
-    if let Ok((row, row_at)) = selected.single() {
-        let center = (row_at.translation.y - view_at.translation.y) * scale + view / 2.0;
-        let half = row.size.y * scale / 2.0;
-        let target = scroll_for(offset, center - half, center + half, pitch, view, content);
-        if (target - window.scroll).abs() > 0.5 || (position.0.y - target).abs() > 0.5 {
-            window.scroll = target;
-            position.0.y = target;
+    let mut target = window.scroll.min((content - view).max(0.0));
+    if let (Ok((row, row_at)), Ok(surface)) = (selected.single(), surfaces.single()) {
+        match window.follows(surface.key.projection, surface.key.cursor) {
+            Some(Follow::Top) => target = 0.0,
+            Some(Follow::Cursor) => {
+                let center = (row_at.translation.y - view_at.translation.y) * scale + view / 2.0;
+                let half = row.size.y * scale / 2.0;
+                target = scroll_for(offset, center - half, center + half, pitch, view, content);
+            }
+            None => {}
         }
+    }
+    let rem = rem.map_or_else(RemSize::default, |rem| *rem);
+    let per_point = rem.0 / style::ROOT_SIZE;
+    for turn in turns.read() {
+        let step = ScrollStep::Page {
+            forward: turn.forward,
+        };
+        let next = step.scrolled(target, view, content, per_point);
+        if (next - target).abs() >= 0.5 {
+            target = next;
+            drag.report_page_moved();
+        }
+    }
+    if let Some(next) = drag.offset_for(GRIP, target, view, content, per_point) {
+        target = next;
+    }
+    if (target - window.scroll).abs() > 0.5 || (position.0.y - target).abs() > 0.5 {
+        window.scroll = target;
+        position.0.y = target;
     }
     let shows = content > view + 0.5;
     for mut track in &mut tracks {
@@ -788,7 +897,7 @@ fn animate_hand(time: Option<Res<Time>>, mut frames: Query<(&HandFrame, &mut Vis
 }
 
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     list: OpenList,
     rows: Query<&Row>,
     mut pointing: ListHover,
@@ -798,7 +907,7 @@ fn pointer_intents(
     mut activate: MessageWriter<MenuRowActivated>,
 ) {
     let pointed = pointing.take(hovered.iter().map(|(row, _, over)| (row, over.0)));
-    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let pressed = super::primary_released_rows(&mut releases, &rows, &parents);
     if list.current().is_none() {
         return;
     }
@@ -820,6 +929,7 @@ mod tests {
         MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
     };
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
     use kuluu_render_ui::ui_element_atlas::UiElementQuad;
 
     const PAGE: MenuPageId = MenuPageId(0x100);
@@ -953,6 +1063,25 @@ mod tests {
     }
 
     #[test]
+    fn a_wrapped_page_follows_the_cursor_only_when_it_moves() {
+        let app = app(12, ListLayout::Wrapped, None);
+        let key = app
+            .world()
+            .resource::<DynamicMenu>()
+            .provider
+            .as_ref()
+            .unwrap()
+            .key;
+        let mut window = ListWindow::default();
+        assert_eq!(window.follows(key, 0), Some(Follow::Top));
+        assert_eq!(window.follows(key, 0), None);
+        assert_eq!(window.follows(key, 11), Some(Follow::Cursor));
+        assert_eq!(window.follows(key, 0), Some(Follow::Cursor));
+        window.followed = None;
+        assert_eq!(window.follows(key, 3), Some(Follow::Cursor));
+    }
+
+    #[test]
     fn a_wrapped_page_spawns_every_row_inside_a_viewport() {
         let mut app = app(12, ListLayout::Wrapped, None);
         app.update();
@@ -996,6 +1125,42 @@ mod tests {
         follow(&mut window, PAGE, 11, 8, 12);
         follow(&mut window, MenuPageId(7), 0, 8, 12);
         assert_eq!(window.start, 0);
+    }
+
+    #[test]
+    fn a_page_turn_moves_the_entries_and_leaves_a_wrapped_page() {
+        for (layout, cursors) in [
+            (ListLayout::Entries, [6, 11, 7]),
+            (ListLayout::Wrapped, [2, 2, 2]),
+        ] {
+            let mut app = app(12, layout, Some("Basics"));
+            app.insert_resource(ListWindow {
+                page: Some(PAGE),
+                ..default()
+            })
+            .add_message::<ListPageTurn>();
+            let cursor = |app: &App| {
+                let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                    unreachable!()
+                };
+                stack.current().unwrap().cursor
+            };
+            {
+                let mut mode = app.world_mut().resource_mut::<InputMode>();
+                let InputMode::Menu(stack) = &mut *mode else {
+                    unreachable!()
+                };
+                stack.current_mut().unwrap().cursor = 2;
+            }
+            for (forward, want) in [true, true, false].into_iter().zip(cursors) {
+                app.world_mut().write_message(ListPageTurn { forward });
+                app.world_mut().run_system_once(turn_page).unwrap();
+                app.world_mut()
+                    .resource_mut::<Messages<ListPageTurn>>()
+                    .clear();
+                assert_eq!(cursor(&app), want, "forward {forward}");
+            }
+        }
     }
 
     /// The paged list draws whole rows clear of the log and keeps the cursor's

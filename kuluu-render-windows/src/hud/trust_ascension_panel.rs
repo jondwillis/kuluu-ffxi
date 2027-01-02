@@ -4,6 +4,7 @@
 //! view is empty. The reference windows are described in
 //! docs/trust-ascension-research-20261202.md, F4.
 
+use crate::hud::window_pane::mark_waiting;
 use bevy::prelude::*;
 
 use super::chrome;
@@ -24,6 +25,16 @@ const PANE_ROWS: f32 = 11.0;
 const PREVIEW_ROWS: f32 = 2.0;
 const ICON_SIDE: Length = Length::points(12.0);
 const LIST_GRIP: ScrollGripKey = ScrollGripKey("trust-ascension-celestite");
+
+/// The first row and the cursor row of the Celestite list after the pointer scrolled it.
+pub fn scrolled_by_pointer(
+    drag: &mut list_view::ScrollGripDrag,
+    (top, row): (usize, usize),
+    total: usize,
+    page: usize,
+) -> Option<(usize, usize)> {
+    drag.page_for_own_cursor(LIST_GRIP, top, row, total, page)
+}
 
 /// The badge of an open slot, drawn in Kuluu's own art.
 const BADGE_FILL: Color = Color::Srgba(Srgba::new(0.16, 0.22, 0.45, 0.95));
@@ -90,6 +101,7 @@ pub struct TrustAscensionPanelPlugin;
 impl Plugin for TrustAscensionPanelPlugin {
     fn build(&self, app: &mut App) {
         add_tinted_text(app);
+        list_view::add_scroll_grip(app);
         app.init_resource::<TrustAscensionPanelView>()
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
@@ -185,16 +197,19 @@ fn update_surface(
                 ..default()
             })
             .with_children(|row| {
-                row.spawn((
+                let on_list = view.list_cursor.is_some();
+                let mut slots = row.spawn((
                     WindowIdentity::new("trust-ascension-slots"),
                     pane(PANE_WIDTH, PANE_ROWS),
-                ))
-                .with_children(|slots| spawn_slots(slots, &view));
-                row.spawn((
+                ));
+                mark_waiting(&mut slots, on_list);
+                slots.with_children(|slots| spawn_slots(slots, &view));
+                let mut list = row.spawn((
                     WindowIdentity::new("trust-ascension-list"),
                     pane(PANE_WIDTH, PANE_ROWS),
-                ))
-                .with_children(|list| {
+                ));
+                mark_waiting(&mut list, !on_list);
+                list.with_children(|list| {
                     spawn_list(list, &view, &icons);
                     spawn_list_scrollbar(list, &view);
                 });

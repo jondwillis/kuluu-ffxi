@@ -15,6 +15,10 @@
 //! target. `0xB1`/`0xB2` write neutral to a defeated actor
 //! (docs/charts/effects-routine-colour-stage.md).
 //!
+//! The event fade 0x6C writes the alpha byte of the same colour, so the later of an event fade and
+//! a colour stage owns the opacity and starts from the value the other one left
+//! ([`crate::ffxi_actor_render::CutsceneOpacity`], docs/charts/effects-routine-colour-stage.md).
+//!
 //! The component sits on the wire entity, which survives a look publication that replaces
 //! the render root. A publication of another NPC model file ends it, because the reference
 //! keeps the colour on the model object and a new model starts neutral
@@ -33,7 +37,9 @@ use ffxi_dat::scheduler::StageKind;
 use kuluu_snapshot::EntityKind;
 
 use crate::defeat_latch::DeadFromAction;
-use crate::ffxi_actor_render::{ActorLookPublished, FfxiRenderActor, FfxiRenderRoot};
+use crate::ffxi_actor_render::{
+    ActorLookPublished, CutsceneOpacity, CutsceneTranspar, FfxiRenderActor, FfxiRenderRoot,
+};
 use crate::routine_timeline::SchedulerStageEvent;
 use crate::scene::mount_actor_rider;
 use kuluu_render_core::components::WorldEntity;
@@ -137,6 +143,21 @@ impl RoutineActorColour {
         Self::starting(CLEAR.map(f32::from), CLEAR, 0, false)
     }
 
+    /// The colour alpha moves to an event fade: this task ends on the RGB it reached and leaves
+    /// the opacity alone. Returns the alpha it had reached.
+    pub fn hand_over_alpha(&mut self) -> f32 {
+        let alpha = self.alpha();
+        let [red, green, blue, _] = self.current();
+        let colour = [red, green, blue, NEUTRAL_CHANNEL];
+        *self = Self::starting(
+            colour,
+            colour.map(|byte| byte as u8),
+            0,
+            self.set_while_dead,
+        );
+        alpha
+    }
+
     /// The colour now, in the DAT byte scale. Each byte truncates to an integer.
     pub fn current(&self) -> [f32; 4] {
         let progress = if self.frames == 0 {
@@ -236,7 +257,11 @@ pub fn dispatch_routine_colour_stages(
     table: Option<Res<EntityTable>>,
     worlds: Query<(&WorldEntity, Option<&FfxiRenderRoot>)>,
     current: Query<&RoutineActorColour>,
-    (locks, actors): (Query<&RoutineColourLock>, Query<&FfxiRenderActor>),
+    (locks, actors, event_opacities): (
+        Query<&RoutineColourLock>,
+        Query<&FfxiRenderActor>,
+        Query<&CutsceneOpacity>,
+    ),
     latched: Query<(), With<DeadFromAction>>,
     published: Option<MessageReader<ActorLookPublished>>,
 ) {
@@ -324,7 +349,12 @@ pub fn dispatch_routine_colour_stages(
             }
             continue;
         }
-        let from = task.map_or(INITIAL_COLOUR, |task| task.colour_on_end());
+        let mut from = task.map_or(INITIAL_COLOUR, |task| task.colour_on_end());
+        if !started.contains_key(&owner) {
+            if let Ok(event) = event_opacities.get(owner) {
+                from[3] = (event.0 * NEUTRAL_CHANNEL).floor();
+            }
+        }
         let dead = is_dead(table.as_deref(), world, root, &latched);
         let new = RoutineActorColour::starting(from, to, stage.duration_u16(), dead)
             .finishing_on_end(finishes);
@@ -332,7 +362,10 @@ pub fn dispatch_routine_colour_stages(
         started.insert(owner, if blocked { new.ended() } else { new });
     }
     for (owner, task) in started {
-        commands.entity(owner).try_insert(task);
+        commands
+            .entity(owner)
+            .try_remove::<(CutsceneOpacity, CutsceneTranspar)>()
+            .try_insert(task);
     }
     for (owner, lock) in locked {
         commands.entity(owner).try_insert(lock);

@@ -18,7 +18,7 @@ use crate::camera::{plate_anchor, CameraMode, OperatorCamera};
 use crate::nameplate_icons::REFERENCE_LETTER;
 use kuluu_render_actors::scene::NameplateLocator;
 use kuluu_render_core::components::{InGameEntity, Nameplate, WorldEntity};
-use kuluu_render_core::nameplate_locator::chair_name_anchor;
+use kuluu_render_core::nameplate_locator::{chair_name_anchor, AnchorLift};
 use kuluu_render_core::snapshot::SceneState;
 use kuluu_render_effects::scheduler_runtime::RETAIL_FPS;
 pub use kuluu_render_ui::entity_typography::BillboardFont;
@@ -700,6 +700,7 @@ pub fn update_nameplate_billboards_system(
             Option<&kuluu_render_actors::actor_visibility::ActorVisibility>,
             Option<&kuluu_render_core::components::EventActorFields>,
             Has<kuluu_render_core::components::BodylessLook>,
+            Option<&AnchorLift>,
         ),
         Without<NameplateBillboard>,
     >,
@@ -747,7 +748,9 @@ pub fn update_nameplate_billboards_system(
     let mut bodyless = std::collections::HashSet::new();
     let mut event_colours = std::collections::HashMap::new();
     let seated = seated_status(&state.snapshot);
-    for (t, w, locator, visual, mounted, sequence, visibility, event_fields, no_body) in &world_q {
+    for (t, w, locator, visual, mounted, sequence, visibility, event_fields, no_body, lift) in
+        &world_q
+    {
         if no_body {
             bodyless.insert(w.id);
         }
@@ -758,7 +761,8 @@ pub fn update_nameplate_billboards_system(
             visibility_withheld.insert(w.id);
         }
         let placement = visual.map_or(*t, |position| position.transform(t));
-        let anchor = plate_anchor(&placement, locator, mounted);
+        let anchor = plate_anchor(&placement, locator, mounted)
+            .map(|anchor| AnchorLift::raise(lift, anchor));
         if let (Some(anchor), Some(_)) = (anchor, locator.and_then(|l| l.plate_reference)) {
             tracing::trace!(target: "nameplate_anchor", id = w.id, root = ?placement.translation,
                 anchor = ?anchor, below_root = placement.translation.y - anchor.y,

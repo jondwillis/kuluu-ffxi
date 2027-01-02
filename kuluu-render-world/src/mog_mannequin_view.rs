@@ -325,6 +325,7 @@ mod tests {
             slot: 11,
             item: 256,
             focus: None,
+            held: None,
             worn: [None; 8],
             rows: Vec::new(),
         };
@@ -382,6 +383,7 @@ mod tests {
             slot: 11,
             item: 256,
             focus: None,
+            held: None,
             worn: [None; 8],
             rows: Vec::new(),
         };
@@ -446,6 +448,7 @@ mod tests {
             slot: 11,
             item: 256,
             focus: None,
+            held: None,
             worn: [None; 8],
             rows: Vec::new(),
         };

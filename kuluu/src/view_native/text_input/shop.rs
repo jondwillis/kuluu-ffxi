@@ -1,7 +1,9 @@
+use super::window_cues::{shop_cue, shop_cursor_row, WindowCues};
 use super::*;
 
 use tokio::sync::mpsc::error::TrySendError;
 
+use kuluu_render::audio_state::MenuCue;
 use kuluu_render::hud::shop::{
     self, GuildSellView, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated,
     ShopScreenState, INVENTORY_ROW_ITEM, SHOP_NO, VENDOR_RANGE_YALMS,
@@ -50,7 +52,7 @@ fn shop_input_system(
     bindings: Res<Bindings>,
     cmd_tx: Res<CommandTx>,
     mut scene_state: ResMut<SceneState>,
-    mut screen: ResMut<ShopScreenState>,
+    (mut screen, mut cues): (ResMut<ShopScreenState>, WindowCues),
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys = events.keyboard.read().chain(pad_synth.iter());
@@ -64,13 +66,24 @@ fn shop_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        if let Some(next) = handle_shop_key(
+        let before = screen.clone();
+        let rows = shop::screen_rows(&before, &scene_state.snapshot);
+        let next = handle_shop_key(
             &ev.logical_key,
             &bindings,
             &mut screen,
             &mut scene_state,
             &cmd_tx.0,
-        ) {
+        );
+        cues.report(shop_cue(
+            &ev.logical_key,
+            &bindings,
+            &before,
+            &screen,
+            &rows,
+            &scene_state.snapshot,
+        ));
+        if let Some(next) = next {
             *mode = next;
         }
     }
@@ -232,12 +245,21 @@ pub fn shop_mouse_activate_system(
     mut screen: ResMut<ShopScreenState>,
     mut scene_state: ResMut<SceneState>,
     cmd_tx: Res<CommandTx>,
+    mut cues: WindowCues,
 ) {
     for event in activated.read() {
         if scene_state.snapshot.shop.is_none() || screen.dismissed {
             continue;
         }
         let rows = shop::screen_rows(&screen, &scene_state.snapshot);
+        let row = shop_cursor_row(&screen, &rows, &scene_state.snapshot);
+        let answers = matches!(
+            (event.region, screen.focus),
+            (ShopRegion::Menu, ShopFocus::Menu)
+                | (ShopRegion::List, ShopFocus::List)
+                | (ShopRegion::Confirm, ShopFocus::Confirm)
+        );
+        cues.report(row.filter(|_| answers).map(MenuCue::of_row));
         match (event.region, screen.focus) {
             (ShopRegion::Menu, ShopFocus::Menu) => {
                 enter_list(&mut screen, &mut scene_state, &cmd_tx.0)

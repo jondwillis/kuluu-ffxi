@@ -21,9 +21,10 @@ use super::{chrome, list_view, menu_list, style};
 use crate::hud::list_hover::ListHover;
 use crate::hud::style::pt;
 use crate::hud::window_effect::WindowIdentity;
+use crate::hud::window_pane::mark_waiting;
 use bevy::ecs::change_detection::Tick;
 use bevy::ecs::system::{SystemChangeTick, SystemParam};
-use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::picking::{events::PointerRelease, hover::Hovered};
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 use ffxi_dat::catalogue_icons::{CatalogueIconOption, CatalogueIconSelectors};
@@ -221,6 +222,8 @@ pub struct CatalogueSortView {
 pub struct CatalogueSortRequested {
     pub projection: super::menu_navigation::MenuProjectionKey,
     pub cancel: bool,
+    /// The window key asked, and not the cancel key or the pointer.
+    pub window: bool,
 }
 /// Feature projections and painting data share their source lifetime; existing asset providers retain ownership.
 #[derive(Resource, Default)]
@@ -305,7 +308,7 @@ impl Plugin for CataloguePresentationCorePlugin {
             .init_resource::<CataloguePresentationAvailable>()
             .init_resource::<CursorArt>()
             .init_resource::<CatalogueCursorReady>()
-            .add_message::<PointerPress>()
+            .add_message::<PointerRelease>()
             .add_message::<MenuProviderHovered>()
             .add_message::<MenuRowActivated>()
             .add_message::<CatalogueSortRequested>()
@@ -1330,6 +1333,7 @@ fn paint(
             }
             let identity = WindowIdentity::page("catalogue-list", route, page.0);
             let mut panel = surface.spawn((CataloguePanel, identity, node));
+            mark_waiting(&mut panel, model.phase == CataloguePhase::SortOptions);
             if resolved.list.is_none() {
                 panel.insert(owned_body_chrome(
                     resolved.list_style == Some(CatalogueBodyStyle::Highlighted),
@@ -1364,7 +1368,7 @@ fn paint(
     }
 }
 fn pointer_intents(
-    mut presses: MessageReader<PointerPress>,
+    mut releases: MessageReader<PointerRelease>,
     mode: Option<Res<InputMode>>,
     rows: Query<&Row>,
     mut pointing: ListHover,
@@ -1395,12 +1399,13 @@ fn pointer_intents(
             hover.write(MenuProviderHovered(row.selection));
         }
     }
-    for row in super::primary_pressed_rows(&mut presses, &rows, &parents) {
+    for row in super::primary_released_rows(&mut releases, &rows, &parents) {
         if valid(row) {
             if row.sort {
                 sort.write(CatalogueSortRequested {
                     projection: row.selection.projection,
                     cancel: false,
+                    window: false,
                 });
                 continue;
             }

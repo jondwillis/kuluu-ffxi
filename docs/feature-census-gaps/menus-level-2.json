@@ -273,6 +273,23 @@
     "menus-level-2: Quick Commands menu sits above a visible chat log line",
     "menus-level-2: A menu list opened under a stationary pointer keeps its first row focused"
    ]
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Weapon Skills list with no entry: command data request (c2s 0x01C)",
+   "feature_id": "menus-level-2.weapon-skills-list-with-no-entry-command-04661b",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.11",
+   "confidence": "exists",
+   "basis": "Static census of the outbound packet senders (kuluu-next-dwfc.6.7), corrected by kuluu-next-dwfc.6.11: the list is Pet Command with a pet out, not Weapon Skills. An ability named in a command with a pet out sends it too.",
+   "reachability": "WAR 75 with a pet spawned by !exec; outbound tap in both clients.",
+   "chart": "docs/charts/packet-requests-not-sent.md#ability-list-again",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "one more caller of the ability name lookup, a text path"
+   ],
+   "chart_kuluu": "matches"
   }
  ]
 }

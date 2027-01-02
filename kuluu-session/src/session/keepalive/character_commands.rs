@@ -1,6 +1,13 @@
 //! Agent commands for settings, social lists, status, equipment, inventory and the delivery box.
 
 use super::*;
+use crate::session::linkshell_level::{
+    build_subpacket_linkshell_message_level, next_linkshell_level_ask,
+};
+use crate::session::party_loot::{
+    build_subpacket_alliance_quartermaster, build_subpacket_group_lottery,
+    build_subpacket_group_quartermaster,
+};
 
 /// The System level in the config word: a 2-bit value at bits 11 and 12.
 const CHAT_SYSTEM_LEVEL_SHIFT: u32 = 11;
@@ -82,14 +89,17 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, "server message request send failed");
                 }
             }
-            AgentCommand::RegisterSearchComment => {
-                let empty = self.search_comment.iter().all(String::is_empty);
-                if empty || self.search_comment_sent.as_ref() != Some(&self.search_comment) {
+            AgentCommand::RegisterSearchComment { genre, subtype } => {
+                let origin = ffxi_proto::map::search_comment::Origin::Slash { genre, subtype };
+                let comment = (self.search_comment.clone(), origin.comment_type());
+                let empty = comment.0.iter().all(String::is_empty);
+                if empty || self.search_comment_sent.as_ref() != Some(&comment) {
                     let payload = build_subpacket_search_comment(
                         self.sub_seq,
                         &self.search_comment,
                         self.login,
                         search_record_now(),
+                        origin,
                     );
                     self.sub_seq = self.sub_seq.wrapping_add(1);
                     if let Err(e) = self
@@ -103,7 +113,7 @@ impl Keepalive<'_> {
                     {
                         tracing::warn!(error = %e, "search comment send failed");
                     } else {
-                        self.search_comment_sent = Some(self.search_comment.clone());
+                        self.search_comment_sent = Some(comment);
                         let _ = self.event_tx.send(AgentEvent::SearchCommentUpdated {
                             lines: self.search_comment.clone(),
                         });
@@ -117,16 +127,13 @@ impl Keepalive<'_> {
                         .take(codec::SEARCH_COMMENT_LINE_LEN)
                         .collect::<String>()
                 });
-                let Some(payload) = build_subpacket_search_comment_for(
+                let payload = build_subpacket_search_comment(
                     self.sub_seq,
                     &lines,
                     self.login,
                     search_record_now(),
                     origin,
-                ) else {
-                    tracing::warn!(?origin, "search comment origin has no observed wire form");
-                    return Ok(Flow::Next);
-                };
+                );
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
@@ -140,7 +147,7 @@ impl Keepalive<'_> {
                     tracing::warn!(error = %e, ?origin, "search comment send failed");
                 } else {
                     self.search_comment = lines.clone();
-                    self.search_comment_sent = Some(lines.clone());
+                    self.search_comment_sent = Some((lines.clone(), origin.comment_type()));
                     let _ = self
                         .event_tx
                         .send(AgentEvent::SearchCommentUpdated { lines });
@@ -196,7 +203,11 @@ impl Keepalive<'_> {
                     }
                 }
             }
-            AgentCommand::PartyRequest { name } => {
+            AgentCommand::PartyRequest { name } | AgentCommand::PartyRequestRemove { name } => {
+                let build = match command {
+                    AgentCommand::PartyRequestRemove { .. } => build_subpacket_party_request_remove,
+                    _ => build_subpacket_party_request,
+                };
                 let target =
                     party_invite_target(name, &self.ctx.name_cache, Some(self.self_char_id));
                 match target {
@@ -207,7 +218,7 @@ impl Keepalive<'_> {
                             .iter()
                             .find_map(|(index, known)| (*known == id).then_some(*index))
                             .unwrap_or(0);
-                        Some(build_subpacket_party_request(self.sub_seq, id, index))
+                        Some(build(self.sub_seq, id, index))
                     }
                     None => {
                         tracing::info!(%name, "party request: name not known; nothing sent");
@@ -225,6 +236,12 @@ impl Keepalive<'_> {
             AgentCommand::PartyLeader { name } => {
                 Some(build_subpacket_group_leader(self.sub_seq, name))
             }
+            AgentCommand::PartyQuartermaster { name } => {
+                Some(build_subpacket_group_quartermaster(self.sub_seq, name))
+            }
+            AgentCommand::AllianceQuartermaster { name } => {
+                Some(build_subpacket_alliance_quartermaster(self.sub_seq, name))
+            }
             AgentCommand::AllianceLeader { name } => {
                 Some(build_subpacket_alliance_leader(self.sub_seq, name))
             }
@@ -237,15 +254,46 @@ impl Keepalive<'_> {
                 Some(build_subpacket_group_level_sync(self.sub_seq, name, *on))
             }
             AgentCommand::PartyMemberList => Some(build_subpacket_group_checkid(self.sub_seq)),
-            AgentCommand::PartyPollPropose { text } => {
-                Some(build_subpacket_poll_propose(self.sub_seq, text))
+            AgentCommand::PartyPollPropose { text, audience } => {
+                Some(build_subpacket_poll_propose(self.sub_seq, *audience, text))
             }
-            AgentCommand::PartyPollVote { choice } => Some(build_subpacket_poll_vote(
-                self.sub_seq,
-                *choice,
-                self.ctx.party_poll.proposer(),
-            )),
+            AgentCommand::PartyPollVote { choice, proposer } => {
+                let name = self.poll_proposer(proposer.as_deref());
+                Some(build_subpacket_poll_vote(self.sub_seq, *choice, &name))
+            }
             _ => Some(build_subpacket_group_breakup(self.sub_seq)),
+        }
+    }
+
+    /// The player a `/vote` names: the typed one, or the last proposer.
+    fn poll_proposer(&self, typed: Option<&str>) -> String {
+        match typed {
+            Some(name) => party_search_name(name),
+            None => self.ctx.party_poll.proposer().to_owned(),
+        }
+    }
+
+    /// Whether a poll command may leave; every other party command may. A `/vote`
+    /// before the blacklist arrives, or for a player on it, starts the interval and is
+    /// refused, as in the reference.
+    fn admit_poll_command(&mut self, command: &AgentCommand) -> bool {
+        use ffxi_proto::map::c2s;
+        match command {
+            AgentCommand::PartyPollPropose { .. } => self.admit_request(c2s::POLL_PROPOSE),
+            AgentCommand::PartyPollVote { proposer, .. } => {
+                if !self.admit_request(c2s::POLL_VOTE) {
+                    return false;
+                }
+                let admitted = self
+                    .ctx
+                    .blacklisted
+                    .admits_vote(&self.poll_proposer(proposer.as_deref()));
+                if !admitted {
+                    self.show_refusal(c2s::POLL_VOTE);
+                }
+                admitted
+            }
+            _ => true,
         }
     }
 
@@ -308,6 +356,9 @@ impl Keepalive<'_> {
             | AgentCommand::PartyBreakup
             | AgentCommand::PartyKick { .. }
             | AgentCommand::PartyLeader { .. }
+            | AgentCommand::PartyQuartermaster { .. }
+            | AgentCommand::AllianceQuartermaster { .. }
+            | AgentCommand::PartyRequestRemove { .. }
             | AgentCommand::PartyLevelSync { .. }
             | AgentCommand::AllianceLeader { .. }
             | AgentCommand::AllianceKick { .. }
@@ -316,6 +367,9 @@ impl Keepalive<'_> {
             | AgentCommand::PartyMemberList
             | AgentCommand::PartyPollPropose { .. }
             | AgentCommand::PartyPollVote { .. }) => {
+                if !self.admit_poll_command(&command) {
+                    return Ok(Flow::Next);
+                }
                 let payload = self.party_payload(&command);
                 if let Some(payload) = payload {
                     self.sub_seq = self.sub_seq.wrapping_add(1);
@@ -346,6 +400,15 @@ impl Keepalive<'_> {
                     }
                 }
             }
+            AgentCommand::PartyLottery => {
+                for name in self.ctx.party_loot.quartermasters(self.self_char_id) {
+                    let payload = build_subpacket_group_lottery(self.sub_seq, &name);
+                    self.send_or_report(&payload, "party lottery").await;
+                }
+            }
+            AgentCommand::LinkshellMessageLevel { index, level } => {
+                self.send_linkshell_level(index, level).await;
+            }
             command @ (AgentCommand::LinkshellName { .. }
             | AgentCommand::LinkshellEquip { .. }
             | AgentCommand::LinkshellUnequip { .. }
@@ -355,20 +418,7 @@ impl Keepalive<'_> {
             | AgentCommand::LinkshellSetMessage { .. }
             | AgentCommand::LinkshellSetRank { .. }
             | AgentCommand::LinkshellKick { .. }) => {
-                for payload in linkshell_requests(&command, self.sub_seq) {
-                    self.sub_seq = self.sub_seq.wrapping_add(1);
-                    if let Err(error) = self
-                        .map
-                        .send_encrypted(
-                            &payload,
-                            datagram_header_id(self.sub_seq),
-                            self.server_last_seq,
-                        )
-                        .await
-                    {
-                        tracing::warn!(%error, "linkshell request send failed");
-                    }
-                }
+                self.send_linkshell_requests(&command).await;
             }
             AgentCommand::LinkshellRoster { shell_id, request } => {
                 // The search server answers on its own connection; the
@@ -578,30 +628,173 @@ impl Keepalive<'_> {
             }
             AgentCommand::LinkRequestCancel { target_id } => {
                 let payload = build_subpacket_link_request_cancel(self.sub_seq, target_id);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
-                {
-                    tracing::warn!(error = %e, target_id, "link request cancel send failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("link request cancel send: {e}"),
-                    });
-                }
+                self.send_or_report(&payload, "link request cancel send")
+                    .await;
             }
             _ => unreachable!("on_command routes no other command here"),
         }
         Ok(Flow::Next)
     }
 
+    /// The requests that a window sends as it opens.
+    async fn window_request(&mut self, cmd: AgentCommand) {
+        use ffxi_proto::map::c2s;
+        let now = std::time::Instant::now();
+        match cmd {
+            AgentCommand::RequestAbilityList => {
+                let Some(own) = self.ctx.self_act_index else {
+                    return;
+                };
+                if self.rest_send_gate.admit(c2s::ABILITY_LIST_REQUEST, now) {
+                    let payload =
+                        ability_list::build_subpacket_ability_list_request(self.sub_seq, own);
+                    self.send_or_report(&payload, "ability list request").await;
+                }
+            }
+            AgentCommand::RequestUnityRankings => {
+                for kind in self.ctx.unity_requests.take_rankings(now) {
+                    let payload = unity_requests::build_subpacket_unity_request(
+                        c2s::UNITY_RANKING_REQUEST,
+                        self.sub_seq,
+                        kind,
+                    );
+                    self.send_or_report(&payload, "Unity ranking request").await;
+                }
+            }
+            AgentCommand::RequestRoeTotals if self.ctx.unity_requests.take_records(now) => {
+                let payload = unity_requests::build_subpacket_unity_request(
+                    c2s::ROE_TOTALS_REQUEST,
+                    self.sub_seq,
+                    0,
+                );
+                self.send_or_report(&payload, "Records of Eminence request")
+                    .await;
+            }
+            AgentCommand::ReportSupportOpened => {
+                let count = help_desk::next_support_opening(self.ctx.support_openings);
+                self.ctx.support_openings = count;
+                let payload = help_desk::build_subpacket_support_opened(self.sub_seq, count);
+                self.send_or_report(&payload, "Help Desk request").await;
+            }
+            _ => {}
+        }
+    }
+
+    /// The requests of the Help Desk's support pages.
+    async fn support_request(&mut self, cmd: AgentCommand) {
+        match cmd {
+            AgentCommand::ReportSupport {
+                report_type,
+                data_set,
+                visited,
+                page_keys,
+                input,
+            } => {
+                let call = help_desk::next_support_call(self.ctx.support_calls);
+                self.ctx.support_calls = call;
+                let report = help_desk::SupportReport {
+                    report_type,
+                    data_set,
+                    visited: &visited,
+                    page_keys: &page_keys,
+                    input: &input,
+                };
+                for payload in help_desk::build_subpackets_support_report(
+                    self.sub_seq,
+                    call,
+                    &report,
+                    self.ctx.self_pos.pos,
+                    self.last_keepalive_pos,
+                ) {
+                    self.send_or_report(&payload, "Help Desk report").await;
+                }
+                if report_type != ffxi_proto::map::support_report::VISIT {
+                    self.print_call_queued();
+                }
+            }
+            AgentCommand::DeleteGmAnswer => {
+                let payload = help_desk::build_subpacket_gm_answer_delete(self.sub_seq);
+                self.send_or_report(&payload, "GM answer delete").await;
+            }
+            AgentCommand::RequestRescue => {
+                let payload = help_desk::build_subpacket_rescue(self.sub_seq);
+                self.send_or_report(&payload, "rescue request").await;
+            }
+            _ => {}
+        }
+    }
+
+    /// "Your call has been placed in the queue.", system message 20.
+    fn print_call_queued(&mut self) {
+        let message = decode::SystemMessage {
+            para: 0,
+            para2: 0,
+            message_id: help_desk::CALL_QUEUED_MESSAGE,
+        };
+        let lines = self
+            .ctx
+            .sysmes_resolver
+            .system_message(&message, &self.character_name)
+            .unwrap_or_else(|| vec![build_system_message_line(message)]);
+        for line in lines {
+            let _ = self.event_tx.send(AgentEvent::ChatLine { line });
+        }
+    }
+
+    async fn send_linkshell_level(
+        &mut self,
+        index: u8,
+        level: Option<crate::state::LinkshellPostLevel>,
+    ) {
+        if level.is_none() {
+            self.ctx.linkshell_level_asks = next_linkshell_level_ask(self.ctx.linkshell_level_asks);
+        }
+        let payload = build_subpacket_linkshell_message_level(
+            self.sub_seq,
+            index,
+            level,
+            self.ctx.linkshell_level_asks,
+        );
+        self.send_or_report(&payload, "linkshell message level")
+            .await;
+    }
+
+    /// Sends a linkshell command. A refused c2s 0x0C4 shows only for the naming window; the
+    /// reference loses a wear or take-off request without a sign.
+    async fn send_linkshell_requests(&mut self, command: &AgentCommand) {
+        use ffxi_proto::map::c2s::LINKSHELL_ITEM;
+        let payloads = linkshell_requests(command, self.sub_seq);
+        let names = matches!(command, AgentCommand::LinkshellName { .. });
+        let gated = names
+            || matches!(
+                command,
+                AgentCommand::LinkshellEquip { .. } | AgentCommand::LinkshellUnequip { .. }
+            );
+        if gated && !payloads.is_empty() && !self.admit_request(LINKSHELL_ITEM) {
+            if names {
+                self.show_refusal(LINKSHELL_ITEM);
+            }
+            return;
+        }
+        for payload in payloads {
+            self.sub_seq = self.sub_seq.wrapping_add(1);
+            if let Err(error) = self
+                .map
+                .send_encrypted(
+                    &payload,
+                    datagram_header_id(self.sub_seq),
+                    self.server_last_seq,
+                )
+                .await
+            {
+                tracing::warn!(%error, "linkshell request send failed");
+            }
+        }
+    }
+
     /// Sends one subpacket built with the current sequence number. A failure
     /// is logged and shown to the player, with `what` as its name.
-    async fn send_or_report(&mut self, payload: &[u8], what: &str) {
+    pub(super) async fn send_or_report(&mut self, payload: &[u8], what: &str) {
         self.sub_seq = self.sub_seq.wrapping_add(1);
         if let Err(e) = self
             .map
@@ -833,29 +1026,32 @@ impl Keepalive<'_> {
                     });
                 }
             }
-            AgentCommand::RequestCharacterStatus => {
-                let payload = build_subpacket_clistatus(self.sub_seq);
-                self.sub_seq = self.sub_seq.wrapping_add(1);
-                if let Err(e) = self
-                    .map
-                    .send_encrypted(
-                        &payload,
-                        datagram_header_id(self.sub_seq),
-                        self.server_last_seq,
-                    )
-                    .await
+            AgentCommand::RequestCharacterStatus { equipment_opened } => {
+                let now = std::time::Instant::now();
+                if equipment_opened
+                    && self
+                        .rest_send_gate
+                        .admit(ffxi_proto::map::c2s::CLISTATUS, now)
                 {
-                    tracing::warn!(error = %e, "character status request failed");
-                    let _ = self.event_tx.send(AgentEvent::Error {
-                        message: format!("character status request: {e}"),
-                    });
+                    let payload =
+                        build_subpacket_clistatus_for(self.sub_seq, CLISTATUS_EQUIPMENT_OPENED);
+                    self.send_or_report(&payload, "equipment status request")
+                        .await;
                 }
+                self.status_query.arm(now);
             }
             AgentCommand::RequestAlterEgoPoints => {
                 let payload = build_subpacket_alter_ego_points_request(self.sub_seq);
                 self.send_or_report(&payload, "alter ego points request")
                     .await;
             }
+            AgentCommand::RequestAbilityList
+            | AgentCommand::RequestUnityRankings
+            | AgentCommand::RequestRoeTotals
+            | AgentCommand::ReportSupportOpened => self.window_request(cmd).await,
+            AgentCommand::ReportSupport { .. }
+            | AgentCommand::DeleteGmAnswer
+            | AgentCommand::RequestRescue => self.support_request(cmd).await,
             AgentCommand::RequestCelestite => {
                 let payload = build_subpacket_celestite_request(self.sub_seq);
                 self.send_or_report(&payload, "Celestite request").await;
@@ -894,6 +1090,9 @@ impl Keepalive<'_> {
     pub(super) async fn equipment_command(&mut self, cmd: AgentCommand) -> Result<Flow> {
         match cmd {
             AgentCommand::StyleLockSet { items, from_menu } => {
+                if !self.admit_request(ffxi_proto::map::c2s::LOCK_STYLE) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_style_lock(
                     self.sub_seq,
                     ffxi_proto::map::style_lock::SET,
@@ -904,6 +1103,9 @@ impl Keepalive<'_> {
                 self.send_or_report(&payload, "style lock set").await;
             }
             AgentCommand::StyleLock { mode } => {
+                if !self.admit_request(ffxi_proto::map::c2s::LOCK_STYLE) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_style_lock(self.sub_seq, mode.as_u8(), false, &[]);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
@@ -928,13 +1130,9 @@ impl Keepalive<'_> {
                 container_index,
                 equip_slot,
             } => {
-                let (payload, next_seq) = build_equip_and_status_request(
-                    self.sub_seq,
-                    container_index,
-                    equip_slot,
-                    container,
-                );
-                self.sub_seq = next_seq;
+                let payload =
+                    build_subpacket_equip_set(self.sub_seq, container_index, equip_slot, container);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
                     .send_encrypted(
@@ -951,8 +1149,8 @@ impl Keepalive<'_> {
                 }
             }
             AgentCommand::EquipSet { entries } => {
-                let (payload, next_seq) = build_equipset_and_status_request(self.sub_seq, &entries);
-                self.sub_seq = next_seq;
+                let payload = build_subpacket_equipset(self.sub_seq, &entries);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
                     .map
                     .send_encrypted(
@@ -972,6 +1170,29 @@ impl Keepalive<'_> {
                         count = entries.len(),
                         "sent 0x051 EQUIPSET_SET"
                     );
+                }
+            }
+            AgentCommand::CheckEquipSetPiece {
+                equip_slot,
+                piece,
+                pieces,
+            } => {
+                let payload =
+                    build_subpacket_equipset_check(self.sub_seq, equip_slot, piece, &pieces);
+                self.sub_seq = self.sub_seq.wrapping_add(1);
+                if let Err(e) = self
+                    .map
+                    .send_encrypted(
+                        &payload,
+                        datagram_header_id(self.sub_seq),
+                        self.server_last_seq,
+                    )
+                    .await
+                {
+                    tracing::warn!(error = %e, "equipset check send failed");
+                    let _ = self.event_tx.send(AgentEvent::Error {
+                        message: format!("equipset check send: {e}"),
+                    });
                 }
             }
             AgentCommand::EditAutomatonSet {
@@ -1220,6 +1441,9 @@ impl Keepalive<'_> {
                 index,
                 quantity,
             } => {
+                if !self.admit_request(ffxi_proto::map::c2s::ITEM_DUMP) {
+                    return Ok(Flow::Next);
+                }
                 let payload = build_subpacket_item_dump(self.sub_seq, quantity, container, index);
                 self.sub_seq = self.sub_seq.wrapping_add(1);
                 if let Err(e) = self
@@ -1517,16 +1741,21 @@ impl Keepalive<'_> {
         scope: kuluu_snapshot::PlayerSearchScope,
         zones: Vec<u16>,
     ) {
-        use ffxi_proto::search::PlayerSearchRequest;
+        use ffxi_proto::search::{PlayerSearchRequest, SearchCriterion};
         let _ = self
             .event_tx
             .send(AgentEvent::PlayerSearchRequested { revision, scope });
-        let request = if scope == kuluu_snapshot::PlayerSearchScope::Region {
-            PlayerSearchRequest::MonstrosityRegion(zones)
-        } else {
-            PlayerSearchRequest::MonstrosityAllAreas
+        let request = match (scope, zones.first()) {
+            // A zone row of the list asks as Current Area does, about its own zone.
+            (kuluu_snapshot::PlayerSearchScope::CurrentArea, Some(zone)) => {
+                PlayerSearchRequest::criterion(*zone, SearchCriterion::Monstrosity)
+            }
+            (kuluu_snapshot::PlayerSearchScope::Region, _) => {
+                Some(PlayerSearchRequest::MonstrosityRegion(zones))
+            }
+            _ => Some(PlayerSearchRequest::MonstrosityAllAreas),
         };
-        if request.fits_frame() {
+        if let Some(request) = request.filter(PlayerSearchRequest::fits_frame) {
             self.spawn_search_request(revision, scope, request);
         } else {
             tracing::warn!("monstrosity search: more zones than the observed frame holds");

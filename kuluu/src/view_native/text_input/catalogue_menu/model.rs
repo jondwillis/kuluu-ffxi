@@ -320,9 +320,16 @@ pub(super) fn sort_page_of(list_page: MenuPageId, kind: MagicSortPage) -> MenuPa
 }
 /// Places a group list's sort kind above every group page number.
 const GROUP_SORT_SHIFT: u32 = 24;
-/// Job Abil. and the lists its groups open are the ability lists the reference
-/// sorts. They offer Manual only, and share the Job Abil. order.
-pub(super) const ABILITY_SORT_LIST: AbilityCategory = AbilityCategory::Job;
+/// The ability list whose order takes Manual sort on `page`. Job Abil. and the lists its groups
+/// open share the Job Abil. order; Mount has its own. They offer Manual only.
+pub(super) fn manual_category(page: MenuPageId) -> Option<AbilityCategory> {
+    if group_of_page(page).is_some() {
+        return Some(AbilityCategory::Job);
+    }
+    [AbilityCategory::Job, AbilityCategory::Mount]
+        .into_iter()
+        .find(|category| category.page() == page)
+}
 pub(super) const ABILITY_SORT_KINDS: [MagicSortPage; 3] = [
     MagicSortPage::Options,
     MagicSortPage::Source,
@@ -346,7 +353,7 @@ pub(super) fn ability_sort(page: MenuPageId) -> Option<(MenuPageId, MagicSortPag
     let sortable = if group {
         group_of_page(list).is_some()
     } else {
-        list == ABILITY_SORT_LIST.page()
+        manual_category(list).is_some()
     };
     sortable.then_some((list, kind))
 }
@@ -386,7 +393,7 @@ pub(in super::super) enum SortBoxKey {
     Cancel,
     /// Into the Options box.
     Open,
-    /// The window key on an empty Magic List, which does nothing.
+    /// The window key on an empty list, which does nothing.
     Ignored,
 }
 
@@ -401,15 +408,18 @@ pub(in super::super) fn sort_box_key(
     rows: usize,
 ) -> Option<SortBoxKey> {
     let is_sort = is_sort_page(route, page);
-    let magic_options = route == MenuRoute::Magic
-        && matches!(magic_sort_page(page), Some((_, MagicSortPage::Options)));
-    if (cancel && is_sort) || (window && magic_options) {
+    let kind = match route {
+        MenuRoute::Magic => magic_sort_page(page).map(|(_, kind)| kind),
+        MenuRoute::Abilities => ability_sort_page(page),
+        _ => None,
+    };
+    if (cancel && is_sort) || (window && kind == Some(MagicSortPage::Options)) {
         return Some(SortBoxKey::Cancel);
     }
     if !window || !sort_available(route, page) {
         return None;
     }
-    if route == MenuRoute::Magic && !is_sort && rows == 0 {
+    if !is_sort && rows == 0 {
         return Some(SortBoxKey::Ignored);
     }
     Some(SortBoxKey::Open)
@@ -420,8 +430,9 @@ pub(in super::super) fn sort_box_key(
 pub(in super::super) fn sort_available(route: MenuRoute, page: MenuPageId) -> bool {
     match route {
         MenuRoute::Magic => true,
-        MenuRoute::Abilities => ability_focus_page(page)
-            .is_some_and(|list| list == ABILITY_SORT_LIST.page() || group_of_page(list).is_some()),
+        MenuRoute::Abilities => {
+            ability_focus_page(page).is_some_and(|list| manual_category(list).is_some())
+        }
         _ => false,
     }
 }
@@ -449,6 +460,8 @@ pub(in super::super) struct CatalogueSortNavigation {
     pub destination: kuluu_render::hud::menu_navigation::MenuProjectionKey,
     pub pop: usize,
     pub push: Option<MenuPageId>,
+    /// The window key moved the focus, which has a sound of its own.
+    pub window: bool,
     pub cursor: usize,
     pub sync_list: bool,
     pub list_cursor: usize,
@@ -1014,11 +1027,8 @@ pub(super) fn mount_rows<'a>(
     icon: impl Fn(u8) -> Option<u16>,
     owned: &[u8],
 ) -> CategoryRows {
-    let mut owned = owned.to_vec();
-    owned.sort_unstable();
-    owned.dedup();
     let (mut rows, mut icons) = (Vec::new(), std::collections::BTreeMap::new());
-    for mount_id in owned {
+    for &mount_id in owned {
         let Some((name, help)) = text(mount_id) else {
             continue;
         };
@@ -1149,7 +1159,7 @@ pub(super) fn group_child_page(
         .collect();
     let rows: Vec<MenuProviderRow> = built.into_iter().map(|(entry_row, _)| entry_row).collect();
     let model = CataloguePage {
-        dim: recast_dim(snapshot, &rows, AbilityCategory::Job, now),
+        dim: refusals::dim_ability_rows(snapshot, &rows, AbilityCategory::Job, false, art, now),
         icons: Some(icons),
         counters: recast_counters(snapshot, rows.get(cursor), now),
         ..parent.clone()

@@ -38,6 +38,10 @@ pub struct WeatherRecord {
     pub sunlight_diffuse_landscape: [f32; 4],
     pub moonlight_diffuse_landscape: [f32; 4],
     pub indoor_light_dir_landscape: [f32; 3],
+    /// Direction toward the zone's indoor light, for terrain that takes it on top of the area's
+    /// own light. [`Self::moonlight_diffuse_landscape`] then holds its colour. Only
+    /// [`sample_zone_lit_area`] sets it.
+    pub zone_light_dir_landscape: Option<[f32; 3]>,
     pub ambient_landscape: [f32; 4],
     pub fog_landscape: [f32; 4],
     pub max_fog_dist_landscape: f32,
@@ -152,6 +156,41 @@ impl WeatherRecord {
             ..StoredColours::default()
         });
         record
+    }
+
+    /// This untinted area record under the indoor light of `zone`: the zone's ambient and fog
+    /// replace the area's, and the zone's terrain light joins the area's own. The area's
+    /// multipliers scale the zone's colours.
+    fn lit_by_zone(mut self, zone: &Self, sun: ZoneLitActorSun) -> Self {
+        let rescaled = |[r, g, b, a]: [f32; 4], from: f32, to: f32| {
+            let scale = if from > 0.0 { to / from } else { 0.0 };
+            [r * scale, g * scale, b * scale, a]
+        };
+        self.zone_light_dir_landscape = Some(zone.indoor_light_dir_landscape);
+        self.moonlight_diffuse_landscape = rescaled(
+            zone.sunlight_diffuse_landscape,
+            zone.diffuse_mul_landscape,
+            self.diffuse_mul_landscape,
+        );
+        if sun == ZoneLitActorSun::Zone {
+            self.sunlight_diffuse_entity = rescaled(
+                zone.sunlight_diffuse_entity,
+                zone.diffuse_mul_entity,
+                self.diffuse_mul_entity,
+            );
+            self.environment_light.sun = zone.environment_light.sun;
+        }
+        self.environment_light.ambient = zone.environment_light.ambient;
+        self.ambient_entity = zone.ambient_entity;
+        self.fog_entity = zone.fog_entity;
+        self.max_fog_dist_entity = zone.max_fog_dist_entity;
+        self.min_fog_dist_entity = zone.min_fog_dist_entity;
+        self.ambient_landscape = zone.ambient_landscape;
+        self.fog_landscape = zone.fog_landscape;
+        self.max_fog_dist_landscape = zone.max_fog_dist_landscape;
+        self.min_fog_dist_landscape = zone.min_fog_dist_landscape;
+        self.stored = None;
+        self
     }
 
     /// Whether the reference draws the sky for this record.
@@ -887,11 +926,56 @@ pub fn sample_weather(records: &[WeatherRecord], time_minutes: u32) -> Option<We
 /// The lower key is the one with the latest time at or before now. The upper key is the
 /// next one, wrapping past midnight. The weight is linear in minutes over that span.
 pub fn sample_weather_at(records: &[WeatherRecord], time_minutes: f32) -> Option<WeatherRecord> {
-    if records.is_empty() {
-        return None;
+    interpolate_weather_at(records, time_minutes).map(with_tinted_diffuse)
+}
+
+/// Whose light colour an actor in [`crate::mzb::ZONE_LIT_AREA`] takes. The direction is the
+/// area's in both cases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ZoneLitActorSun {
+    Area,
+    Zone,
+}
+
+impl ZoneLitActorSun {
+    /// The reference names these two maps in its code. Every other map uses the area's colour.
+    const ZONE_COLOUR_MAPS: [u16; 2] = [132, 182];
+
+    pub fn of_zone_file(file_id: Option<u32>) -> Self {
+        let named = Self::ZONE_COLOUR_MAPS
+            .iter()
+            .any(|&map| file_id == Some(crate::zone_dat::scene_map_dat_file_id(map)));
+        if named {
+            Self::Zone
+        } else {
+            Self::Area
+        }
     }
-    if records.len() == 1 {
-        return Some(with_tinted_diffuse(records[0]));
+}
+
+/// Samples `area`, the keyframes of [`crate::mzb::ZONE_LIT_AREA`], as [`sample_weather_at`] does.
+///
+/// Under an indoor `zone` record, the reference also gives this area the zone's terrain light,
+/// ambient and fog (docs/charts/world-render-zone-lit-area.md). Without one, or for an area
+/// record that is not indoor, the area keeps its own record.
+pub fn sample_zone_lit_area(
+    area: &[WeatherRecord],
+    zone: &[WeatherRecord],
+    time_minutes: f32,
+    sun: ZoneLitActorSun,
+) -> Option<WeatherRecord> {
+    let own = interpolate_weather_at(area, time_minutes)?;
+    let lit = match interpolate_weather_at(zone, time_minutes) {
+        Some(zone) if own.indoors && zone.indoors => own.lit_by_zone(&zone, sun),
+        _ => own,
+    };
+    Some(with_tinted_diffuse(lit))
+}
+
+/// [`sample_weather_at`] before the light tint.
+fn interpolate_weather_at(records: &[WeatherRecord], time_minutes: f32) -> Option<WeatherRecord> {
+    if records.len() <= 1 {
+        return records.first().copied();
     }
     let now = time_minutes.rem_euclid(1440.0);
     let key = |r: &WeatherRecord| (r.time_minutes % 1440) as f32;
@@ -906,7 +990,7 @@ pub fn sample_weather_at(records: &[WeatherRecord], time_minutes: f32) -> Option
         .filter(|r| key(r) != key(lower))
         .min_by(|a, b| ahead(now, key(a)).total_cmp(&ahead(now, key(b))));
     let Some(upper) = upper else {
-        return Some(with_tinted_diffuse(*lower));
+        return Some(*lower);
     };
     let span = ahead(key(lower), key(upper));
     let alpha = (ahead(key(lower), now) / span).clamp(0.0, 1.0);
@@ -915,7 +999,7 @@ pub fn sample_weather_at(records: &[WeatherRecord], time_minutes: f32) -> Option
     if let (Some(from), Some(to)) = (lower.stored, upper.stored) {
         blended.decode_colours(from.blend(&to, alpha));
     }
-    Some(with_tinted_diffuse(blended))
+    Some(blended)
 }
 
 // Forms the per-frame sun and moon lights of both banks from the interpolated
@@ -984,6 +1068,7 @@ fn lerp_records(a: &WeatherRecord, b: &WeatherRecord, t: f32, time_minutes: u32)
             b.moonlight_diffuse_landscape,
         ),
         indoor_light_dir_landscape: a.indoor_light_dir_landscape,
+        zone_light_dir_landscape: a.zone_light_dir_landscape,
         ambient_landscape: lerp4(a.ambient_landscape, b.ambient_landscape),
         fog_landscape: lerp4(a.fog_landscape, b.fog_landscape),
         max_fog_dist_landscape: lerp(a.max_fog_dist_landscape, b.max_fog_dist_landscape),
@@ -1798,6 +1883,7 @@ mod tests {
             sunlight_diffuse_landscape: [0.0; 4],
             moonlight_diffuse_landscape: [0.0; 4],
             indoor_light_dir_landscape: [0.0; 3],
+            zone_light_dir_landscape: None,
             ambient_landscape: [0.0; 4],
             fog_landscape: [0.0; 4],
             max_fog_dist_landscape: 0.0,
@@ -1811,6 +1897,100 @@ mod tests {
             skybox_altitudes: [0.0; 8],
             stored: None,
         }
+    }
+
+    fn indoor_rec(sun: u32, direction: u32, ambient: u32, fog: u32) -> WeatherRecord {
+        let mut rec = WeatherRecord {
+            indoors: true,
+            diffuse_mul_entity: 1.0,
+            diffuse_mul_landscape: 2.0,
+            indoor_light_dir_entity: indoor_light_direction(direction),
+            indoor_light_dir_landscape: indoor_light_direction(direction),
+            ..WeatherRecord::default()
+        };
+        rec.decode_colours(StoredColours {
+            sun_entity: sun.to_le_bytes(),
+            sun_landscape: sun.to_le_bytes(),
+            ambient_entity: ambient.to_le_bytes(),
+            ambient_landscape: ambient.to_le_bytes(),
+            fog_entity: fog.to_le_bytes(),
+            fog_landscape: fog.to_le_bytes(),
+            ..StoredColours::default()
+        });
+        rec
+    }
+
+    /// The terrain colours of zone 182: the zone lights from above and the area from below.
+    #[test]
+    fn the_zone_lit_area_takes_the_zone_light_ambient_and_fog() {
+        const ZONE_SUN: u32 = 0x80_67_3F_54;
+        const ZONE_AMBIENT: u32 = 0x808F_5264;
+        const AREA_SUN: u32 = 0x80_40_80_FF;
+        let mut zone = indoor_rec(ZONE_SUN, 0x00_28_0C, ZONE_AMBIENT, 0x80_20_0B_20);
+        zone.max_fog_dist_landscape = 1700.0;
+        zone.max_fog_dist_entity = 1700.0;
+        let mut area = indoor_rec(AREA_SUN, 0x00_80_00, 0x80A3_5164, 0x80_16_1A_11);
+        area.diffuse_mul_landscape = 1.5;
+        let (zone, area) = ([zone], [area]);
+        let plain = sample_weather_at(&area, 0.0).unwrap();
+        let lit = |sun| sample_zone_lit_area(&area, &zone, 0.0, sun).unwrap();
+
+        let got = lit(ZoneLitActorSun::Area);
+        assert_eq!(
+            got.zone_light_dir_landscape,
+            Some(zone[0].indoor_light_dir_landscape)
+        );
+        // Blue is 103 / 255 * 1.5 = 0.606, below the threshold, so the light takes the tint.
+        let want = tint_diffuse_light(diffuse_to_color(ZONE_SUN, 1.5));
+        for (got, want) in got.moonlight_diffuse_landscape[..3].iter().zip(want) {
+            assert!((got - want).abs() < 1e-5, "{got} {want}");
+        }
+        assert_eq!(
+            got.sunlight_diffuse_landscape,
+            plain.sunlight_diffuse_landscape
+        );
+        assert_eq!(
+            got.indoor_light_dir_landscape,
+            plain.indoor_light_dir_landscape
+        );
+        assert_eq!(got.ambient_landscape, ambient_to_color(ZONE_AMBIENT));
+        assert_eq!(got.ambient_entity, ambient_to_color(ZONE_AMBIENT));
+        assert_eq!(
+            (got.fog_landscape, got.fog_entity),
+            (zone[0].fog_landscape, zone[0].fog_entity)
+        );
+        assert_eq!(
+            (got.max_fog_dist_landscape, got.max_fog_dist_entity),
+            (1700.0, 1700.0)
+        );
+
+        assert_eq!(got.sunlight_diffuse_entity, plain.sunlight_diffuse_entity);
+        let got = lit(ZoneLitActorSun::Zone);
+        let zone_sun = sample_weather_at(&zone, 0.0)
+            .unwrap()
+            .sunlight_diffuse_entity;
+        assert_eq!(got.sunlight_diffuse_entity[..3], zone_sun[..3]);
+        assert_eq!(got.indoor_light_dir_entity, plain.indoor_light_dir_entity);
+    }
+
+    #[test]
+    fn the_zone_lit_area_keeps_its_record_under_an_outdoor_zone() {
+        let area = [indoor_rec(0x80_40_80_FF, 0x00_80_00, 0x80A3_5164, 0)];
+        let zone = [mk_rec(0, 1.0)];
+        assert_eq!(
+            sample_zone_lit_area(&area, &zone, 0.0, ZoneLitActorSun::Zone),
+            sample_weather_at(&area, 0.0)
+        );
+    }
+
+    #[test]
+    fn only_two_maps_give_actors_the_zone_light_colour() {
+        let sun = |file| ZoneLitActorSun::of_zone_file(Some(file));
+        assert_eq!(sun(232), ZoneLitActorSun::Zone);
+        assert_eq!(sun(282), ZoneLitActorSun::Zone);
+        assert_eq!(sun(280), ZoneLitActorSun::Area);
+        assert_eq!(sun(83_914), ZoneLitActorSun::Area);
+        assert_eq!(ZoneLitActorSun::of_zone_file(None), ZoneLitActorSun::Area);
     }
 
     #[test]

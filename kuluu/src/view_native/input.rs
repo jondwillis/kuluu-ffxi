@@ -220,6 +220,18 @@ pub struct WorldOutputParams<'w> {
     pub command_line: Option<MessageWriter<'w, super::engage::CommandKeyPressed>>,
     /// Present with the feedback presenter; without it a refused rest key prints nothing.
     pub feedback: Option<MessageWriter<'w, super::command_feedback::CommandFeedbackEmitted>>,
+    /// Both are present with the system sound owner; without it the keys are silent.
+    pub sfx: Option<MessageWriter<'w, kuluu_render::audio::SfxEvent>>,
+    pub sfx_table: Option<Res<'w, kuluu_render::audio::SystemSfxTable>>,
+}
+
+impl WorldOutputParams<'_> {
+    fn play(&mut self, pick: fn(&kuluu_render::audio::SystemSfxTable) -> Option<u32>) {
+        let se_id = self.sfx_table.as_deref().and_then(pick);
+        if let (Some(sfx), Some(se_id)) = (self.sfx.as_mut(), se_id) {
+            sfx.write(kuluu_render::audio::SfxEvent::new(se_id));
+        }
+    }
 }
 use kuluu_render::lock_on::retarget_relocks;
 use kuluu_render::{
@@ -1444,6 +1456,7 @@ pub fn handle_input_system(
         chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
         camera_transition.begin(**camera_mode, chase.distance);
         cursor_lock.locked = false;
+        output.play(|table| table.view_toggle);
     }
 
     if !matches!(*mode, InputMode::Chat(_)) {
@@ -1652,6 +1665,8 @@ fn press_lock_or_rest(
         }
         LockOnToggle::Cleared => "lock-on cleared".into(),
         LockOnToggle::NoTarget => {
+            // Before any refusal, which the reference decides after the cue.
+            output.play(|table| table.ui_menu_confirm);
             toggle_heal(rest, state.snapshot.self_wears_costume(), output, cmd_tx);
             return;
         }
@@ -5020,8 +5035,13 @@ mod tests {
     }
 
     #[test]
-    fn an_event_scene_map_floor_does_not_move_the_wire_pose() {
+    fn an_event_scene_map_floor_moves_the_wire_pose_only_after_the_event() {
         let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
         drive
             .app
             .world_mut()
@@ -5058,6 +5078,16 @@ mod tests {
             let scene = drive.app.world().resource::<SceneState>();
             assert_eq!(scene.snapshot.self_pos.pos.z, 7.5);
         }
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        for _ in 0..60 {
+            drive.tick();
+        }
+        let scene = drive.app.world().resource::<SceneState>();
+        assert!((scene.snapshot.self_pos.pos.z - 3.6).abs() < 1e-3);
     }
 
     #[test]
@@ -5800,8 +5830,8 @@ mod tests {
         lifts.set_height(u32::from_le_bytes(SHAFT), -PLATFORM_HEIGHT);
         assert!(
             ground_recovery_candidate(&collision, &idle, &lifts, Some(103), Some(7), rider)
-                .is_some(),
-            "the platform at the far floor carries nobody here"
+                .is_none(),
+            "the platform at the far floor carries every body in the box"
         );
     }
 
@@ -5835,7 +5865,7 @@ mod tests {
         let above = Vec3::new(0.0, 0.0, -40.0);
         assert_eq!(seed_floor_on_deck(&lifts, above, -25.8), -28.0);
         let under = Vec3::new(0.0, 0.0, -20.0);
-        assert_eq!(seed_floor_on_deck(&lifts, under, -8.0), -8.0);
+        assert_eq!(seed_floor_on_deck(&lifts, under, -8.0), -28.0);
     }
 
     #[test]

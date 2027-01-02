@@ -92,10 +92,12 @@ ABSOLUTE_NODE_REASONS = {
         "list_view/plates": "item art and stack count drawn over the slot plate",
         "chrome": "panel chrome layers and the title that straddles the top rule",
         "compass": "compass art placed from the heading",
+        "compass/presence": "the leaving compass drawn at the place of the window that covers it",
         "entity_hover_card": "card follows the pointer",
         "equipment_screen": "slot, badge and icon overlays on their plates, and the scrollbar dock on the frame edge",
         "equipment_screen/captions": "caption glyph art drawn over its cell from glyph coordinates",
         "equipment_screen/cell_plates": "cell plate art layered over its cell",
+        "equipment_screen/compare": "comparison card standing on the top edge of the item card",
         "equipment_screen/reticle": "reticle art over the selected cell",
         "equipment_screen/reticle/owned": "reticle art over the selected cell",
         "equipment_screen/wardrobe_badges": "badge art over the cell corner",
@@ -137,7 +139,7 @@ CHROME_IMPORT_RE = re.compile(r"\btheme::\{([^}]*)\}")
 # A window calls these only to put a selection mark on a row it built itself.
 HAND_ROW_RE = re.compile(r"(?<!fn )\b(?:row_bar|name_row_bar|focus_cell|spawn_list_pointer_anchor)\s*\(")
 ITEM_DESCRIPTION_RE = re.compile(
-    r"\b(?:focus_detail|focus_detail_with_footer|focus_card|focus_event_card|compose_item_detail)\s*\("
+    r"\b(?:focus_detail|focus_detail_page|focus_detail_with_footer|focus_card|focus_event_card|compose_item_detail)\s*\("
 )
 SHARED_CARD_RE = re.compile(r"\b(?:detail_card_text|detail_text_style|spawn_item_detail_card_as_child)\s*\(")
 # The modules that compose an item description or own the shared card.

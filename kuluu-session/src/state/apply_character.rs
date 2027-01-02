@@ -361,15 +361,12 @@ impl SessionState {
                 changed
             }
             AgentEvent::MogHouse2fUnlockUpdated { unlocked } => {
-                let changed = self.mh_2f_unlocked != Some(*unlocked);
-                self.mh_2f_unlocked = Some(*unlocked);
-                changed
+                self.mh_2f_unlocked.replace(*unlocked) != Some(*unlocked)
             }
             AgentEvent::MogHouseGuestUpdated { guest } => {
-                let changed = self.mh_guest != Some(*guest);
-                self.mh_guest = Some(*guest);
-                changed
+                self.mh_guest.replace(*guest) != Some(*guest)
             }
+            AgentEvent::MogHouseOpenUpdated { open } => self.mh_open.replace(*open) != Some(*open),
             AgentEvent::StorageAccessUpdated { facts } => {
                 let changed = self.storage_access.as_ref() != Some(facts);
                 self.storage_access = Some(facts.clone());
@@ -1221,6 +1218,38 @@ impl SessionState {
         true
     }
 
+    /// An event and the server's entity update write the same untargetable bit, so the later
+    /// write holds.
+    fn apply_event_actor_flag(
+        &mut self,
+        target: CutsceneActor,
+        flag: kuluu_snapshot::EventActorFlag,
+        set: bool,
+    ) -> bool {
+        let Some(id) = self.event_actor_id(target) else {
+            return false;
+        };
+        if flag == kuluu_snapshot::EventActorFlag::TargetRefused {
+            let index = self.entity_index.get(&id).copied();
+            return index
+                .and_then(|index| self.entities.get_mut(index))
+                .is_some_and(|entity| {
+                    let flags = entity.char_flags.get_or_insert_default();
+                    std::mem::replace(&mut flags.untargetable, set) != set
+                });
+        }
+        let flags =
+            self.event_actor_flags
+                .entry(id)
+                .or_insert_with(|| kuluu_snapshot::EventActorFlags {
+                    id,
+                    ..Default::default()
+                });
+        let before = *flags;
+        flags.assign(flag, set);
+        *flags != before
+    }
+
     /// Event, cutscene actor and event dialog facts.
     pub(super) fn apply_event_scene_event(&mut self, event: &AgentEvent) -> bool {
         match event {
@@ -1320,18 +1349,7 @@ impl SessionState {
                 }
                 CutsceneCue::WeatherRestore => self.event_weather.take().is_some(),
                 CutsceneCue::ActorFlag { target, flag, set } => {
-                    let Some(id) = self.event_actor_id(*target) else {
-                        return false;
-                    };
-                    let flags = self.event_actor_flags.entry(id).or_insert_with(|| {
-                        kuluu_snapshot::EventActorFlags {
-                            id,
-                            ..Default::default()
-                        }
-                    });
-                    let before = *flags;
-                    flags.assign(*flag, *set);
-                    *flags != before
+                    self.apply_event_actor_flag(*target, *flag, *set)
                 }
                 // A later 0x00E that carries an animation replaces this value.
                 CutsceneCue::DoorStatusKept { actor, status } => {
@@ -1395,8 +1413,7 @@ impl SessionState {
                     || lock_before != self.control_lock
                     || weather_released
                     || self.cs_mount_armed
-                    || self.event_scene_zone.is_some()
-                    || self.event_scene_sub_area.is_some()
+                    || (self.event_scene_zone.is_none() && self.event_scene_sub_area.is_some())
                     || self.event_wind.is_some()
                     || self.event_weather.is_some()
                     || self.fish_ranking.is_some()
@@ -1408,8 +1425,11 @@ impl SessionState {
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
-                self.event_scene_zone = None;
-                self.event_scene_sub_area = None;
+                // A scene map stays, with its interior, until a script loads another map or
+                // the zone changes (docs/charts/npc-event-scene-map-at-end.md).
+                if self.event_scene_zone.is_none() {
+                    self.event_scene_sub_area = None;
+                }
                 let mut released = false;
                 for flags in self.event_actor_flags.values_mut() {
                     let before = *flags;
@@ -1604,13 +1624,18 @@ impl SessionState {
                 self.auction.open = true;
                 self.auction.open_generation = self.auction.open_generation.wrapping_add(1);
                 self.auction.busy = None;
+                self.auction.bid_unanswered = false;
                 true
             }
             AgentEvent::AuctionOpStarted { op } => {
-                let changed = self.auction.busy != Some(*op);
+                let bid = *op == crate::state::AuctionBusy::PlacingBid;
+                let changed =
+                    self.auction.busy != Some(*op) || (bid && !self.auction.bid_unanswered);
                 self.auction.busy = Some(*op);
+                self.auction.bid_unanswered |= bid;
                 changed
             }
+            AgentEvent::AuctionBidAnswered => std::mem::take(&mut self.auction.bid_unanswered),
             AgentEvent::AuctionBrowseResults {
                 category,
                 total,

@@ -4,7 +4,7 @@ use kuluu_render::menu_nav::OptionsAbout;
 
 use kuluu_render::hud::menu::{DynamicMenu, MenuRowActivated};
 use kuluu_render::hud::party_menu::{
-    row_needs_target, LevelSyncQuestion, PartyIntent, PartyRoleRows, ALLIANCE_ROWS,
+    row_needs_target, LevelSyncQuestion, PartyIntent, PartyRoleRows, ALLIANCE_ROWS, INVITATION_ROWS,
 };
 
 /// Owns the keys and row clicks of the Party submenu: confirm records the
@@ -39,6 +39,7 @@ fn owns_party_menu(kind: MenuKind) -> bool {
         MenuKind::Party(_)
             | MenuKind::PartyDistribution
             | MenuKind::PartyAlliance
+            | MenuKind::PartyInvitation
             | MenuKind::PartyAlarmType
             | MenuKind::PartyLanguages
     )
@@ -262,7 +263,9 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
             }
         }
         MenuKind::PartyDistribution => {
-            stack.party_request = Some(PartyIntent::DistributionMethod);
+            if let Some(row) = kuluu_render::hud::party_menu::DISTRIBUTION_ROWS.get(cursor) {
+                stack.party_request = Some(row.intent);
+            }
         }
         MenuKind::PartyLanguages => {
             if let Some(row) = kuluu_render::hud::party_menu::LANGUAGE_ROWS.get(cursor) {
@@ -271,6 +274,11 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, has_target: b
         }
         MenuKind::PartyAlarmType => {
             stack.party_request = Some(PartyIntent::AlarmTypeSelect(cursor as u8));
+        }
+        MenuKind::PartyInvitation => {
+            if let Some(row) = INVITATION_ROWS.get(cursor) {
+                stack.party_request = Some(row.intent);
+            }
         }
         MenuKind::PartyAlliance => {
             if let Some(row) = ALLIANCE_ROWS.get(cursor) {

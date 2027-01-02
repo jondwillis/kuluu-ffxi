@@ -23,6 +23,7 @@ pub(super) const OPCODES: &[u16] = &[
     s2c::DUNGEON,
     s2c::CHOCOBO_TOTEBOARD,
     s2c::CHOCOBO_LIST,
+    s2c::GM_ANSWER,
 ];
 
 /// Handles one sub-packet. Returns false when the opcode is not one of [`OPCODES`].
@@ -38,6 +39,8 @@ pub(super) fn handle(
         mog,
         vana_clock,
         main_job,
+        unity_requests,
+        gm_answer,
         ..
     } = ctx;
     let self_char_id = *self_char_id;
@@ -55,6 +58,11 @@ pub(super) fn handle(
                         z: member.z,
                     },
                 });
+            }
+        }
+        s2c::GM_ANSWER => {
+            if let Some((id, text)) = gm_answer.take(sub.data) {
+                let _ = event_tx.send(AgentEvent::GmAnswerReceived { id, text });
             }
         }
         s2c::FISH => {
@@ -141,6 +149,7 @@ pub(super) fn handle(
             }
         }
         s2c::ROE_UNITY => {
+            unity_requests.observe_records();
             if let Ok(c) = decode::RoeCurrencies::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
@@ -218,6 +227,7 @@ pub(super) fn handle(
             }
         }
         s2c::MISCDATA => {
+            unity_requests.observe_misc(sub.data);
             if let Ok(Some(record)) = ffxi_proto::unity_info::RankingRecord::decode(sub.data) {
                 let _ = event_tx.send(AgentEvent::UnityRankingReceived { record });
             }

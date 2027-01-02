@@ -1,7 +1,7 @@
 use super::*;
 
 /// Build a synthetic DialogTable from per-entry (already-plain) text bytes.
-fn synth(entries: &[&[u8]]) -> Vec<u8> {
+pub(crate) fn synth(entries: &[&[u8]]) -> Vec<u8> {
     let count = entries.len();
     let table_size = 4 * count;
     let mut offsets = Vec::with_capacity(count);
@@ -44,6 +44,11 @@ fn game_symbols_and_the_log_mode_decode() {
     assert_eq!(
         decode_dialog_text(&[0xEF, 0x20, CC_AUTO, AUTO_PADDED_NUM, 0x01, b' ']),
         "\u{E001}{PaddedNum:1} "
+    );
+    // Zone 267 entry 8808 holds the four-digit code.
+    assert_eq!(
+        decode_dialog_text(b"\x7F\x98\x02 \x7F\x99\x00 \x7F\x9A\x01"),
+        "{PaddedNum3:2} {PaddedNum4:0} {PaddedNum5:1}"
     );
 }
 
@@ -474,6 +479,27 @@ fn case_modes_emit_their_markers() {
         };
         assert_eq!(dat.text(i).as_deref(), Some(want.as_str()), "case {i}");
     }
+}
+
+/// The operand 7 must not start a new row, and the parameter counts as read.
+#[test]
+fn a_spell_name_code_reads_its_parameter() {
+    let mut entry = b"Learned ".to_vec();
+    entry.extend([CC_SPELL_NAME, 7, b'!', CC_AUTO, 0x31, 0]);
+    let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+    assert_eq!(dat.param_slots(0), Some(1 << 7));
+    assert!(dat.text(0).unwrap().starts_with("Learned {SpellName:7}!"));
+    assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
+}
+
+/// The operand is a member number, not a message parameter.
+#[test]
+fn a_member_number_code_reads_no_parameter() {
+    let entry = [b'(', CC_MEMBER_NUMBER, 3, b')', CC_AUTO, 0x31, 0];
+    let dat = StringDat::parse(&synth(&[&entry])).expect("parse");
+    assert!(dat.text(0).unwrap().starts_with("({NumberedMemberName:3})"));
+    assert_eq!(dat.param_slots(0), Some(0));
+    assert_eq!(dat.prompt_segments(0).unwrap().len(), 1);
 }
 
 #[test]
@@ -968,7 +994,7 @@ fn decodes_inline_substitution_tags() {
     let dat = StringDat::parse(&synth(&[&obtain])).expect("parse");
     assert_eq!(
         dat.text(0).as_deref(),
-        Some("get {Num:1} {ItemNumber:1}{Item:0}!")
+        Some("get {ItemCount:1} {ItemNumber:1}{Item:0}!")
     );
 
     let singular = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM, 0x82, 0x80];
@@ -1252,6 +1278,21 @@ fn installed_lines_keep_the_text_after_the_string_code_and_name_each_date_width(
 
 /// A mission-name tag with another operand form prints nothing, as before
 /// the tag was known. A truncated tag emits no mission marker.
+/// Zone 71 entries 11569 and 11561 of game 30261102_0.
+#[test]
+fn pankration_tags_name_their_parameters() {
+    assert_eq!(
+        decode_dialog_text(
+            b"Name: \x01\x09\x82\x82\x80\x80\x80\x82\x81\x80\x80\x07Family: \x7f\x80\x01\x01\x05\x15\x82\x82\x80\x80\x07Level: \x0a\x03"
+        ),
+        "Name: {MonsterNameWord:0} {MonsterNameWord:1}\nFamily: {Capitalize}{MonsterFamily:2}\nLevel: {Num:3}"
+    );
+    assert_eq!(
+        decode_dialog_text(b"The feral skill \x7f\xb5\x03 is"),
+        "The feral skill {FeralSkill:3} is"
+    );
+}
+
 #[test]
 fn a_malformed_mission_name_tag_prints_no_name() {
     let register_operand = [
@@ -1480,7 +1521,8 @@ fn inline_tag_malformed_drops_only_the_control_byte() {
 
     let low_data = [CC_INLINE_TAG, 0x05, INLINE_KIND_ITEM, b'h', b'i'];
     let dat = StringDat::parse(&synth(&[&low_data])).expect("parse");
-    assert_eq!(dat.text(0).as_deref(), Some("#hi"), "kind byte re-renders");
+    // The length byte 0x05 is a code of its own, and takes the kind byte as its operand.
+    assert_eq!(dat.text(0).as_deref(), Some("hi"));
 }
 
 /// Message index Southern San d'Oria event 503's epilogue SAY references —

@@ -1,8 +1,11 @@
 use crate::{DatError, DatRoot, Result};
 
+mod body_stage;
 mod clock_gate;
 mod target_point;
+mod weapon_trace;
 
+pub use body_stage::{routine_body_size, BodyStage, StageFloat};
 pub use clock_gate::{
     ClockGateCheck, ClockGatedRoutine, ClockWindow, CLOCK_TICKS_PER_DAY,
     CLOCK_TICKS_PER_VANA_SECOND,
@@ -10,6 +13,8 @@ pub use clock_gate::{
 use clock_gate::{CLOCK_GATE_OPCODE, CLOCK_GATE_PAYLOAD_LEN};
 pub use target_point::TargetPoint;
 use target_point::{TARGET_POINT_HOLD_OPCODE, TARGET_POINT_HOLD_PAYLOAD_LEN};
+pub use weapon_trace::{TraceFade, WeaponTraceStage};
+use weapon_trace::{WEAPON_TRACE_OPCODE, WEAPON_TRACE_PAYLOAD_LEN};
 
 // The effect list of a routine whose control-flow section (section 1) is empty. Kept as the
 // fallback for chunks whose section table reads implausibly — see `effect_section_start`.
@@ -64,8 +69,8 @@ const ANIMATION_LOCK_MAGIC_OPCODE: u8 = 0x59;
 // FFXiMain.dll 30261102_0: the 0x08 case (VA 0x1005A2CD) builds the 0x07 lock task on the routine's target.
 const TARGET_ANIMATION_LOCK_OPCODE: u8 = 0x08;
 // research/xim EffectRoutineParser.kt parseSection2 — the argument-less stages: StartRoutineMarker,
-// the frozen position proxies (0x15, 0x16) and their ends (0x17, 0x18), MovementLockEffect, FacingLockEffect, and the 0x31/0x32 pair
-// (xim's ToggleBroadcastEffect; see `StageKind::TargetLoopLabel` for the observed meaning).
+// the frozen position proxies (0x15, 0x16) and their ends (0x17, 0x18), MovementLockEffect, FacingLockEffect, and
+// the 0x31/0x32 pair (xim's ToggleBroadcastEffect; see `StageKind::TargetLoopLabel` for the observed meaning).
 const START_ROUTINE_MARKER_OPCODE: u8 = 0x01;
 // The position proxy stages replace the routine's caster or target with a copy of that actor
 // (docs/scheduler-position-proxy-stages-implement-d433-w189-20261226.json).
@@ -312,11 +317,10 @@ const MODEL_TRANSFORM_PAYLOAD_LEN: usize = 24;
 const MODEL_TRANSFORM_VECTOR_OFFSET: usize = 8;
 const MODEL_TRANSFORM_SUBCHUNK_OFFSET: usize = 20;
 
-// research/xim EffectRoutineParser.kt parseFlinchEffect: after delay/duration the
-// flinch payload is f32, f32, u32, f32, f32 animationDuration, u32, u32 - a 9-dword stage.
-// The duration drives retail's flinch transition times (animationDuration/2 each side,
-// EffectRoutineInterpolatedEffects.kt FlinchAnimationInstance). Verified against the shipped
-// DATs: Rarab's `damg` carries 10.0 here and its stage is exactly nine dwords.
+// The flinch payload after delay/duration is f32, f32, u32, f32, f32 animationDuration, u32, u32 - a 9-dword
+// stage, matching the shipped DATs: Rarab's `damg` carries 10.0 here and its stage is exactly nine dwords.
+// Unverified: that the duration drives the flinch transition times (animationDuration/2 each side); the
+// identified binary's consumer of it was not traced (docs/reference-citation-formats-scheduler-contracts.json).
 const FLINCH_LOOP_OFFSET: usize = 16;
 const FLINCH_STRENGTH_OFFSET: usize = 8;
 const FLINCH_BLEND_IN_OFFSET: usize = 20;
@@ -340,14 +344,7 @@ const SOUND_FAR_OFFSET: usize = ID_OFFSET + 12;
 const SOUND_NEAR_OFFSET: usize = ID_OFFSET + 16;
 const SOUND_EMITTER_PAYLOAD_LEN: usize = SOUND_NEAR_OFFSET + 4;
 
-// research/xim EffectRoutineParser.kt parseSection2, 0x5E / 0xBF: after delay/duration the
-// knockback payload is u16, u16, f32 animationDuration, f32, u32. The duration is how long
-// the victim's bf0? knock-down plays before the bf1? stand-up
-// (EffectRoutineInterpolatedEffects.kt KnockBackInstance).
-const KNOCKBACK_ANIMATION_DURATION_OFFSET: usize = ID_OFFSET + 4;
-const KNOCKBACK_DURATION_PAYLOAD_LEN: usize = KNOCKBACK_ANIMATION_DURATION_OFFSET + 4;
-
-// The motion fields of the same payload
+// The fields of a 0x5E / 0xBF payload
 // (docs/knockback-event-door-trigger-map-static-research-20261202.md, dwfc.7.7).
 const KNOCKBACK_MODE_OFFSET: usize = ID_OFFSET;
 const KNOCKBACK_VELOCITY_OFFSET: usize = ID_OFFSET + 4;
@@ -359,7 +356,7 @@ const CONTROL_FLOW_OPERAND_OFFSET: usize = ID_OFFSET + 4;
 const CONTROL_FLOW_OPERAND_PAYLOAD_LEN: usize = CONTROL_FLOW_OPERAND_OFFSET + 4;
 
 // A stage addresses a slot of the group `mzb::underscore_at_groups` builds, so the bound is
-// that builder's rather than a second reading of the same retail array.
+// that builder's rather than a second reading of the same array.
 pub const MODEL_TRANSFORM_SUBCHUNK_SLOTS: u32 =
     crate::mzb::UNDERSCORE_AT_GROUP_MAX_SUBCHUNKS as u32;
 
@@ -928,7 +925,8 @@ pub enum WeaponHand {
 }
 
 impl WeaponHand {
-    /// The index retail keeps per-hand state at: +0 main, +1 sub.
+    /// The index of per-hand state: +0 main, +1 sub (identified binary: `FFXiMain.dll retail-2026-09` keeps the
+    /// hold overrides at actor +0x83E and +0x83F).
     pub fn index(self) -> usize {
         match self {
             Self::Main => 0,
@@ -1016,11 +1014,8 @@ pub struct SchedulerStage {
     pub idle_transition_time: Option<f32>,
 
     // The stage's animationDuration. `Some` for the two flinch kinds when the stage carries
-    // the full 9-dword payload (the f32 at +24, research/xim EffectRoutineParser.kt
-    // parseFlinchEffect; retail plays the dfi?/dfm? flinch clip with transition in/out of
-    // animationDuration/2 frames each, EffectRoutineInterpolatedEffects.kt
-    // FlinchAnimationInstance), and for the knockback kind (the f32 at +12,
-    // parseSection2 0x5E / 0xBF; the bf0? knock-down's length, KnockBackInstance).
+    // the full 9-dword payload (the f32 at +24; unverified that the dfi?/dfm? flinch clip takes transition
+    // in/out of animationDuration/2 frames each).
     pub flinch_duration: Option<f32>,
 
     /// `Some` for the two flinch kinds when the stage carries the full payload.
@@ -1063,7 +1058,8 @@ pub struct SchedulerStage {
     /// texture name in `id`.
     pub overlay: Option<OverlayStage>,
 
-    /// `Some` for the four hand kinds when their +8 payload names a hand retail can act on: the dword is a hand
+    /// `Some` for the four hand kinds when their +8 payload names a hand the client can act on (identified binary,
+    /// see the hand opcode constants): the dword is a hand
     /// (or, for [`StageKind::HandRoutine`], two words), not a DatId.
     pub hand: Option<HandStage>,
 
@@ -1094,9 +1090,9 @@ pub struct SchedulerStage {
     // `Some` for CONTROL_FLOW_CONDITION stages (ROM/0/0.DAT dam0/daml/crtl switch tests); payload, not a DatId.
     pub control_flow: Option<ControlFlowArg>,
 
-    // research/xim EffectRoutineParser.kt parseSection2,553-559 — stages between a 0x3D and its 0x3E
-    // are children of one RandomChildRoutine, not siblings on the timeline: retail runs exactly
-    // one of them per activation (`vatk`'s four atk1..atk4 grunts). Members of the same block
+    // Stages between a 0x3D and its 0x3E are alternatives of one random block, not siblings on the timeline:
+    // one of them runs per activation (`vatk`'s four atk1..atk4 grunts; identified binary handler
+    // 0x1005D7D9, docs/reference-citation-formats-scheduler-contracts.json). Members of the same block
     // share a group index; `None` is an ordinary unconditional stage.
     pub random_group: Option<u16>,
 
@@ -1105,12 +1101,11 @@ pub struct SchedulerStage {
     /// members carry it; `None` is not part of a gated block.
     pub random_gate_bit: Option<u32>,
 
-    // research/xim EffectRoutineInstance.kt appendChildSequences findResource — a stage's ids resolve against
-    // `resource.localDir`, the chunk directory the routine itself lives in, BEFORE any wider
-    // scope. Retail relies on that: ROM/0/0.DAT holds four generators named `g010` in four
-    // different directories, and only the one beside the routine that names it is meant. Carried
-    // on the stage because a flatten merges many routines into one timeline. All-zero when the
-    // routine was parsed without directory context.
+    // A stage's ids resolve against the chunk directory the routine itself lives in, BEFORE any wider
+    // scope (identified binary lookup chain 0x100597EF, docs/reference-citation-formats-scheduler-contracts.json).
+    // The DATs rely on that: ROM/0/0.DAT holds four generators named `g010` in four different directories, and only
+    // the one beside the routine that names it is meant. Carried on the stage because a flatten merges many
+    // routines into one timeline. All-zero when the routine was parsed without directory context.
     pub local_dir: [u8; 4],
 }
 
@@ -1245,9 +1240,9 @@ pub enum StageKind {
     /// (docs/actor-swing-and-gait-rules-implement-b978-w6-20261221.json).
     BearingSwing,
 
-    // research/xim EffectRoutineParser.kt parseSection2 0x0C ModelTranslationRoutine / 0x0D
-    // ModelRotationRoutine. Retail's swinging doors are these: `door/<BlockID>/open` rotates the
-    // group's leaves to 80 degrees about Y, `clos` back to 0.
+    // Opcodes 0x0C (translation) and 0x0D (rotation), identified binary handlers 0x1005A21F and 0x1005A1BE
+    // (docs/reference-citation-formats-scheduler-contracts.json). Swinging doors are these: `door/<BlockID>/open`
+    // rotates the group's leaves to 80 degrees about Y, `clos` back to 0.
     ModelTranslation,
     ModelRotation,
 
@@ -1283,6 +1278,18 @@ pub enum StageKind {
 
     /// A global sound without a world emitter.
     SoundNonPositional,
+    /// 0x8A - [`Self::SoundNonPositional`] whose voice a numbered slot holds, so that
+    /// [`Self::SceneSoundStop`] can end it. A slot at or above [`SCENE_SOUND_SLOTS`] makes the
+    /// stage [`Self::Unknown`]
+    /// (docs/charts/effects-routine-camera-end-and-scene-sounds.md).
+    SceneSound {
+        slot: u8,
+    },
+    /// 0x8B - end the voice that the slot holds, at once. `id` must name a sound, but the slot
+    /// alone picks the voice.
+    SceneSoundStop {
+        slot: u8,
+    },
     /// [`FOOTSTEP_SOUND_OPCODE`] - the body-fall footstep: the actor's feet entry of the zone
     /// footstep table on terrain [`crate::footstep::BODY_FALL_TERRAIN`].
     FootstepSound,
@@ -1323,9 +1330,9 @@ pub enum StageKind {
 
     /// 0x07 / 0x59 - AnimationLock for `duration_frames` frames of the routine clock
     /// (SE: `BondageActor` /
-    /// `LockCasterMagic`; xim treats both as AnimationLockEffect). Retail's ActionTimer1
-    /// lock; refcounted across overlapping routines, and a routine without a lock stage does
-    /// not lock.
+    /// `LockCasterMagic`; identified binary handlers 0x1005A280 and 0x1005C907 build a lock task each,
+    /// docs/reference-citation-formats-scheduler-contracts.json). Unverified: that this is the ActionTimer1 lock,
+    /// refcounted across overlapping routines, and that a routine without a lock stage does not lock.
     AnimationLock,
 
     /// 0x08 - the [`StageKind::AnimationLock`] of the routine's target. The same task as 0x07 on the other actor
@@ -1388,6 +1395,11 @@ pub enum StageKind {
     /// and faces against the target's yaw. It has no effect without a target, or when the actor is
     /// its own target.
     TargetPointHold(TargetPoint),
+
+    /// 0x2C - draw the ribbon of the weapon trace that `id` names. The first three characters
+    /// select it, because the fourth is a `?` in most records. `duration_frames` sets the speed
+    /// of the path, not the life of the ribbon.
+    WeaponTrace(WeaponTraceStage),
 
     /// 0x79 (battle) / 0x8C (idle) / 0xA4 (walking) / 0xA5 (running) — AdjustAnimationModeRoutine
     /// (`research/xim EffectRoutineParser.kt parseSection2`): from this stage on the actor resolves that
@@ -1515,11 +1527,10 @@ pub enum StageKind {
     /// first result. Zero plays nothing.
     AdditionalEffect,
 
-    /// 0x01 - StartRoutineMarker: argument-less; retail's handler is a no-op
-    /// (research/xim EffectRoutineInstance.kt handleEffect: StartRoutineMarker ->
-    /// EffectResult.noop()), so the stage only marks the routine's start on the timeline.
-    /// The same byte in section 3, which this parser does not read as stages, makes the
-    /// routine loop ([`RoutineActivation::loops`]).
+    /// 0x01 - StartRoutineMarker: argument-less and a no-op in the identified binary's dispatcher
+    /// (docs/reference-citation-formats-scheduler-contracts.json), so the stage only marks the routine's start on
+    /// the timeline. The same byte in section 3, which this parser does not read as stages, makes the routine loop
+    /// ([`RoutineActivation::loops`]).
     StartRoutineMarker,
 
     /// 0x31 - the start of a per-target block, argument-less. The pinned reference's stage
@@ -1551,8 +1562,8 @@ pub enum StageKind {
     /// 0x73 - start the routine named by `id` on the same actor and target as a separate
     /// entry with the loop flag set. The name resolves nearest-first from the running
     /// routine's directory. A looping routine restarts at its end until a
-    /// [`StageKind::StopRoutine`] or [`StageKind::StopLinkedRoutine`] names it. A street lamp's `evst` starts its `lton` this way
-    /// (docs/door-type-lamp-light-routines-static-research-20261205.md).
+    /// [`StageKind::StopRoutine`] or [`StageKind::StopLinkedRoutine`] names it. A street lamp's `evst` starts its
+    /// `lton` this way (docs/door-type-lamp-light-routines-static-research-20261205.md).
     StartLoopingRoutine,
 
     /// `FLINCH_CASTER_OPCODE` / `FLINCH_TARGET_OPCODE` - flinch (research/xim
@@ -1625,6 +1636,11 @@ pub enum StageKind {
     /// resource up by the tag's four-char name and calls CameraResource::CreateCameraTask).
     CameraRoute,
 
+    /// 0xB0 - end the camera route named by `id` before its scaled duration is over. A route of
+    /// another name keeps the camera
+    /// (docs/charts/effects-routine-camera-end-and-scene-sounds.md).
+    CameraRouteEnd,
+
     /// 0x1D - a lift platform's travel between the two floor heights its zone-DAT
     /// RID entry states, over `duration_frames`. The `@`-group routines
     /// research/xim/src/jsMain/kotlin/xim/poc/Actor.kt updateElevatorDisplay names
@@ -1632,6 +1648,9 @@ pub enum StageKind {
     /// in the shipped zone DATs its length is the lift's travel time (480 frames
     /// for the Metalworks lifts, 720 for Pso'Xja's three tall shafts).
     ElevatorTravel,
+
+    /// A value that the routine sets on its actor; the operands are in the [`BodyStage`].
+    Body(BodyStage),
 
     Unknown,
 }
@@ -1701,6 +1720,17 @@ pub const SCREEN_COLOR_ADD_OPCODE: u8 = 0x72;
 /// The whole-frame screen colour stage; see [`StageKind::FrameColorDrive`].
 pub const FRAME_COLOR_OPCODE: u8 = 0x51;
 
+/// The stages that start and stop a sound in a slot; see [`StageKind::SceneSound`].
+pub const SCENE_SOUND_OPCODE: u8 = 0x8A;
+pub const SCENE_SOUND_STOP_OPCODE: u8 = 0x8B;
+/// The sound slots of the client. A stage with a slot number outside them does nothing.
+pub const SCENE_SOUND_SLOTS: usize = 8;
+const SCENE_SOUND_SLOT_OFFSET: usize = 0x20;
+const SCENE_SOUND_PAYLOAD_LEN: usize = SCENE_SOUND_SLOT_OFFSET + 4;
+
+/// The stage that ends a camera route; see [`StageKind::CameraRouteEnd`].
+pub const CAMERA_ROUTE_END_OPCODE: u8 = 0xB0;
+
 impl StageKind {
     /// Whether the stage's id dword is a [`ScreenColor`].
     pub const fn stages_screen_color(self) -> bool {
@@ -1712,7 +1742,7 @@ impl StageKind {
 
     pub fn from_stage(b: u8, length_words: usize) -> Self {
         match b {
-            // Opcodes empirically confirmed against retail spell DATs (e.g. Cure = file 0xAF1):
+            // Opcodes empirically confirmed against the shipped spell DATs (e.g. Cure = file 0xAF1):
             // 0x02 spawns a particle generator, 0x03 calls a sub-routine, 0x05 plays motion,
             // 0x0B/0x53 play sound on target/caster.
             0x02 => Self::Particle,
@@ -1720,6 +1750,7 @@ impl StageKind {
             // research/XIClient Game/Scheduler/Tags/0x04.cpp HandleTag0x04 - the camera route
             // stage; `id` is the kind 0x06 chunk name in the same file.
             0x04 => Self::CameraRoute,
+            CAMERA_ROUTE_END_OPCODE => Self::CameraRouteEnd,
             0x05 => Self::Motion,
             BEARING_SWING_OPCODE => Self::BearingSwing,
             // research/xim EffectRoutineParser.kt parseSection2.
@@ -1751,10 +1782,10 @@ impl StageKind {
             // damage/battle-message callback is invoked on (EffectRoutineInstance.kt handleDamageCallbackRoutine).
             // Every spell routine tail-calls a `mdam` sub-routine that holds exactly this stage.
             0x2B => Self::DamageCallback,
-            // research/xim EffectRoutineParser.kt parseSection2 - AnimationLockEffect; SE
-            // `BondageActor` / `LockCasterMagic`, xim treats both as the same lock. Retail's
-            // ActionTimer1 animation lock, refcounted across overlapping routines. The first
-            // form carries a zero dword after delay/duration; the magic form is argument-less.
+            // AnimationLock, SE `BondageActor` / `LockCasterMagic`. The first
+            // form carries a zero dword after delay/duration; the magic form is argument-less (DAT scan,
+            // docs/reference-citation-formats-scheduler-contracts.json). Unverified: that both are one ActionTimer1
+            // animation lock, refcounted across overlapping routines.
             ANIMATION_LOCK_OPCODE | ANIMATION_LOCK_MAGIC_OPCODE => Self::AnimationLock,
             TARGET_ANIMATION_LOCK_OPCODE => Self::TargetAnimationLock,
             // research/xim EffectRoutineParser.kt parseSection2 - MovementLockEffect, argument-less.
@@ -1763,6 +1794,9 @@ impl StageKind {
             // actor's orientation for its duration; see `StageKind::HoldRotation`.
             FACING_LOCK_OPCODE => Self::HoldRotation,
             TURN_TOWARD_OPCODE => Self::TurnToward,
+            WEAPON_TRACE_OPCODE if length_words * 4 >= WEAPON_TRACE_PAYLOAD_LEN => {
+                Self::WeaponTrace(WeaponTraceStage::default())
+            }
             TARGET_POINT_HOLD_OPCODE if length_words * 4 >= TARGET_POINT_HOLD_PAYLOAD_LEN => {
                 Self::TargetPointHold(TargetPoint::default())
             }
@@ -1813,8 +1847,8 @@ impl StageKind {
             // research/xim EffectRoutineParser.kt parseSection2 - SpellEffect: the +8 u32 is
             // the spell animation index, not a DatId.
             SPELL_EFFECT_OPCODE => Self::SpellEffect,
-            // research/xim EffectRoutineParser.kt parseSection2 - StartRoutineMarker:
-            // argument-less; retail's handler is a no-op.
+            // StartRoutineMarker: argument-less; a no-op in the identified binary's dispatcher
+            // (docs/reference-citation-formats-scheduler-contracts.json).
             START_ROUTINE_MARKER_OPCODE => Self::StartRoutineMarker,
             ADDITIONAL_EFFECT_OPCODE => Self::AdditionalEffect,
             TARGET_LOOP_LABEL_OPCODE => Self::TargetLoopLabel,
@@ -1861,6 +1895,12 @@ impl StageKind {
             // The local-player gate changes who hears this target-sited sound.
             PLAYER_ONLY_SOUND_OPCODE => Self::SoundOnTarget,
             0x60 => Self::SoundNonPositional,
+            SCENE_SOUND_OPCODE if length_words * 4 >= SCENE_SOUND_PAYLOAD_LEN => {
+                Self::SceneSound { slot: 0 }
+            }
+            SCENE_SOUND_STOP_OPCODE if length_words * 4 >= SCENE_SOUND_PAYLOAD_LEN => {
+                Self::SceneSoundStop { slot: 0 }
+            }
             FOOTSTEP_SOUND_OPCODE => Self::FootstepSound,
             // research/xim EffectRoutineParser.kt parseSection2 — a plain LinkedEffectRoutine, the
             // form every melee routine uses (`ati0` links the weapon's `skaz` whoosh, `atk0`
@@ -1942,6 +1982,29 @@ impl StageKind {
             },
             kind => kind,
         }
+    }
+
+    /// The scene sound kinds take their slot from the dword at +0x20.
+    fn with_scene_slot(self, slot: impl Fn() -> u32) -> Self {
+        let in_range = || {
+            u8::try_from(slot())
+                .ok()
+                .filter(|slot| usize::from(*slot) < SCENE_SOUND_SLOTS)
+        };
+        match self {
+            Self::SceneSound { .. } => {
+                in_range().map_or(Self::Unknown, |slot| Self::SceneSound { slot })
+            }
+            Self::SceneSoundStop { .. } => {
+                in_range().map_or(Self::Unknown, |slot| Self::SceneSoundStop { slot })
+            }
+            kind => kind,
+        }
+    }
+
+    /// Whether the camera tasks run the stage instead of the routine's own consumers.
+    pub const fn is_camera_route(self) -> bool {
+        matches!(self, Self::CameraRoute | Self::CameraRouteEnd)
     }
 
     pub fn is_model_transform(self) -> bool {
@@ -2091,7 +2154,8 @@ fn parse_stage_fields(
     let kind = kind
         .with_operand(|| read_u32(ID_OFFSET))
         .with_weather_blend(|| read_u32(WEATHER_TABLE_BLEND_OFFSET))
-        .with_target_point(&body[cursor..cursor + stage_bytes]);
+        .with_scene_slot(|| read_u32(SCENE_SOUND_SLOT_OFFSET))
+        .with_record(raw_type, &body[cursor..cursor + stage_bytes]);
     let model_transform = kind.is_model_transform().then(|| {
         let component = |i: usize| f32::from_bits(read_u32(MODEL_TRANSFORM_VECTOR_OFFSET + i * 4));
         ModelTransform {
@@ -2230,9 +2294,6 @@ fn parse_stage_fields(
         {
             Some(f32::from_bits(read_u32(FLINCH_ANIMATION_DURATION_OFFSET)))
         }
-        StageKind::Knockback if stage_bytes >= KNOCKBACK_DURATION_PAYLOAD_LEN => Some(
-            f32::from_bits(read_u32(KNOCKBACK_ANIMATION_DURATION_OFFSET)),
-        ),
         _ => None,
     };
     let flinch_blend = (matches!(kind, StageKind::FlinchOnCaster | StageKind::FlinchOnTarget)
@@ -2521,7 +2582,7 @@ pub struct SoundEvent {
 /// Tower -> Full Moon Fountain, (194, 192) Outer Horutoto Ruins -> Inner
 /// Horutoto Ruins, (31, 34) Monarch's Linn -> Grand Palace of Hu'Xzoi,
 /// (32, 11) Sealion's Den -> Oldton Movalpolos, (32, 8) Sealion's Den ->
-/// Boneyard Gully. Hand-built; retail's loader rule for the partner fallback is
+/// Boneyard Gully. Hand-built; unverified: the client's loader rule for the partner fallback is
 /// unknown, and these five are the observed clean instance/entrance cases.
 const ZONE_SCENE_PARTNERS: [(u16, u16); 5] = [(242, 170), (194, 192), (31, 34), (32, 11), (32, 8)];
 
@@ -2529,12 +2590,13 @@ const ZONE_SCENE_PARTNERS: [(u16, u16); 5] = [(242, 170), (194, 192), (31, 34), 
 /// per-zone slot owns: the Spire of Holla/Dem/Mea, Sealion's Den and Al'Taieu
 /// scene families (`sc11..sc41` / `kc51..kc54` / `kci1..kci4`), file ids 641
 /// (ROM/3/48.DAT), 30705 (ROM/123/85.DAT), 57075 (ROM/213/92.DAT), 57082
-/// (ROM/216/12.DAT), 57204 (ROM/241/3.DAT). Hand-built; retail's loader rule
+/// (ROM/216/12.DAT), 57204 (ROM/241/3.DAT). Hand-built; unverified: the client's loader rule
 /// for these is unknown. `zz-walk-errors` re-checks that all five walk clean.
 pub const NON_MODEL_SCENE_CARRIERS: [u32; 5] = [641, 30705, 57075, 57082, 57204];
 
 /// Resolve a MAPSCHEDULOR key (the `ffxi_event::vm` scene opcode) to the DAT file
-/// that carries its routine, following retail's per-zone rule: the routine lives in the
+/// that carries its routine, following a per-zone rule seen in the DATs (unverified as the client's loader
+/// rule): the routine lives in the
 /// CURRENT zone's own model DAT (already loaded for rendering via
 /// [`zone_dat::zone_id_to_mzb_file_id`]); on a miss, the entrance/instance partner
 /// zone's model DAT; on a further miss, the non-model scene carriers. Returns the
@@ -2877,6 +2939,64 @@ mod tests {
         assert_eq!(snd.len(), 1);
         assert!(snd[0].on_caster);
         assert_eq!(snd[0].frame, 30);
+    }
+
+    #[test]
+    fn a_scene_sound_stage_reads_its_slot_and_refuses_a_ninth() {
+        let kind_of = |op: u8, words: u8, slot: u32| {
+            let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+            body.extend_from_slice(&[op, words, 0, 0, 0, 0, 0, 0]);
+            body.extend_from_slice(b"6040");
+            body.extend_from_slice(&[0; 20]);
+            if words > 8 {
+                body.extend_from_slice(&slot.to_le_bytes());
+            }
+            let s = Scheduler::parse(*b"6040", &body).unwrap();
+            assert_eq!(&s.stages[0].stage.id, b"6040");
+            s.stages[0].stage.kind
+        };
+        for slot in 0..SCENE_SOUND_SLOTS as u8 {
+            let word = u32::from(slot);
+            assert_eq!(
+                kind_of(SCENE_SOUND_OPCODE, 9, word),
+                StageKind::SceneSound { slot }
+            );
+            assert_eq!(
+                kind_of(SCENE_SOUND_STOP_OPCODE, 9, word),
+                StageKind::SceneSoundStop { slot }
+            );
+        }
+        for op in [SCENE_SOUND_OPCODE, SCENE_SOUND_STOP_OPCODE] {
+            assert_eq!(kind_of(op, 9, SCENE_SOUND_SLOTS as u32), StageKind::Unknown);
+            assert_eq!(kind_of(op, 9, u32::MAX), StageKind::Unknown);
+            assert_eq!(kind_of(op, 8, 0), StageKind::Unknown);
+        }
+    }
+
+    #[test]
+    fn a_camera_route_end_names_the_route_it_ends() {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        for (op, delay) in [(0x04u8, 40u16), (CAMERA_ROUTE_END_OPCODE, 0)] {
+            body.extend_from_slice(&[op, 0x06, 0, 0]);
+            body.extend_from_slice(&delay.to_le_bytes());
+            body.extend_from_slice(&0u16.to_le_bytes());
+            body.extend_from_slice(b"rm00");
+            body.extend_from_slice(&[0; 12]);
+        }
+        let s = Scheduler::parse(*b"kc00", &body).unwrap();
+        let read: Vec<_> = s
+            .stages
+            .iter()
+            .map(|t| (t.stage.kind, t.stage.id, t.frame))
+            .collect();
+        assert_eq!(
+            read,
+            [
+                (StageKind::CameraRoute, *b"rm00", 0),
+                (StageKind::CameraRouteEnd, *b"rm00", 40),
+            ]
+        );
+        assert!(s.stages.iter().all(|t| t.stage.kind.is_camera_route()));
     }
 
     #[test]
@@ -3387,7 +3507,7 @@ mod tests {
     // `id` was the four zero bytes of rotation.x.
     #[test]
     fn real_dat_ssandy_stable_door_rotates_two_subchunks() {
-        // The DAT stores 1.3962256 rad; retail authored the round degree figure.
+        // The DAT stores 1.3962256 rad, the round degree figure.
         const SWING_DEGREES: f32 = 80.0;
         // f32 radians round-tripped through degrees land ~0.003 deg off the authored value.
         const DEGREE_TOLERANCE: f32 = 0.01;
@@ -3465,7 +3585,7 @@ mod tests {
     // Retail-byte guard (skips without an install). Pso'Xja's sliding stone blocks are the
     // translation opcode and Tavnazian Safehold's doors the rotation one, so between them these
     // three zones exercise both. Every transform stage in them must fit the same layout: a
-    // subchunk inside the four slots retail keeps, and a rotation inside one turn.
+    // subchunk inside the four slots of the group (unverified lead for the client), and a rotation inside one turn.
     #[test]
     fn real_dat_model_transform_layout_holds_across_zones() {
         // vendor/server/src/map/zone.h ZONE_PSOXJA / ZONE_TAVNAZIAN_SAFEHOLD.
@@ -3610,8 +3730,8 @@ mod tests {
         assert_eq!(&s.stages[1].stage.id, b"skaz");
     }
 
-    // research/xim EffectRoutineParser.kt parseSection2,553-559 — 0x3D opens a block whose children
-    // are alternatives, not siblings; retail runs exactly one per activation.
+    // 0x3D opens a block whose children are alternatives, not siblings; one runs per activation
+    // (identified binary handler 0x1005D7D9, docs/reference-citation-formats-scheduler-contracts.json).
     #[test]
     fn random_block_tags_its_children_with_one_group() {
         let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
@@ -3649,9 +3769,9 @@ mod tests {
     }
 
     // Retail-byte guard (skips without an install). `daml` in the global effect dir is the hit
-    // reaction switch: four `context.hitTypeFlag` cases (research/xim
-    // EffectRoutineInstance.kt resolveControlFlowVariable) whose branch order pins ActionResolution
-    // Hit/Miss/Guard/Parry (vendor/server/src/map/enums/action/resolution.h) against the DAT.
+    // reaction switch: four `context.hitTypeFlag` cases whose branch order the DAT gives as ActionResolution
+    // Hit/Miss/Guard/Parry (vendor/server/src/map/enums/action/resolution.h names; unverified that the client
+    // maps its hit-type value that way).
     // Parsed to ZERO stages before the section table was read.
     #[test]
     fn real_dat_daml_switches_hit_type_to_reaction_routines() {
@@ -3765,7 +3885,8 @@ mod tests {
     }
 
     // Retail-byte guard on ROM/27/87.DAT (HumeM face 0): `vatk` is a random block of four
-    // grunts. Retail plays ONE; without the block they would all fire at frame 0 together.
+    // grunts. The client plays ONE (identified binary handler 0x1005D7D9,
+    // docs/reference-citation-formats-scheduler-contracts.json); without the block they would all fire at frame 0.
     #[test]
     fn real_dat_vatk_random_block_holds_the_four_grunts() {
         const HUME_M_FACE_FILE: u32 = 7080;
@@ -3785,7 +3906,7 @@ mod tests {
         grouped.sort();
         assert_eq!(grouped, vec![*b"atk1", *b"atk2", *b"atk3", *b"atk4"]);
         // The routine opens with an unconditional `START_ROUTINE_MARKER_OPCODE` marker
-        // whose retail handler is a no-op, so the inert stages are the unknowns plus
+        // whose handler in the identified binary is a no-op, so the inert stages are the unknowns plus
         // that marker.
         assert!(
             vatk.stages.iter().all(|t| {
@@ -4388,28 +4509,6 @@ mod tests {
         assert_eq!(s.stages[0].stage.id, NO_STAGE_ID);
         assert_eq!(s.stages[1].stage.kind, StageKind::Knockback);
         assert_eq!(s.stages[1].stage.id, NO_STAGE_ID);
-    }
-
-    // research/xim EffectRoutineParser.kt parseSection2 0x5E: u16, u16, then the f32
-    // animationDuration, so it sits four bytes into the payload.
-    #[test]
-    fn knockback_stage_reads_its_animation_duration() {
-        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
-        body.extend(timed_stage_bytes(
-            KNOCKBACK_OPCODE,
-            KNOCKBACK_STAGE_WORDS,
-            0,
-            0,
-        ));
-        body.extend_from_slice(&0u16.to_le_bytes());
-        body.extend_from_slice(&0u16.to_le_bytes());
-        body.extend_from_slice(&12.5f32.to_le_bytes());
-        body.extend_from_slice(&0f32.to_le_bytes());
-        body.extend_from_slice(&0u32.to_le_bytes());
-
-        let s = Scheduler::parse(*b"kb00", &body).unwrap();
-        assert_eq!(s.stages[0].stage.kind, StageKind::Knockback);
-        assert_eq!(s.stages[0].stage.flinch_duration, Some(12.5));
     }
 
     #[test]
@@ -5263,7 +5362,8 @@ mod vehicle_contract_tests {
         let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
         body.extend(three_word_stage(0x9B, 4, 30, 1u32.to_le_bytes()));
         body.extend(three_word_stage(0xA7, 6, 0, 0u32.to_le_bytes()));
-        // Retail sends 2 and up to the main hand; a negative hand indexes outside the pair.
+        // The client sends 2 and up to the main hand (identified binary, `FFXiMain.dll retail-2026-09` RVA
+        // 0x5C6AC..0x5C6B4); a negative hand indexes outside the pair.
         body.extend(three_word_stage(0xA8, 0, 0, 5u32.to_le_bytes()));
         body.extend(three_word_stage(0xA7, 0, 0, (-1i32).to_le_bytes()));
 

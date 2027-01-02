@@ -53,7 +53,7 @@ Other `gap` ids link an existing gap: S2C 0x039 (position-track MAPSCHEDULOR gap
 ## Aliases and exclusions
 
 - S2C aliases: 0x02D = 0x029; 0x033 = 0x032; 0x03B = 0x036; 0x04F = 0x050; 0x081 = 0x115; 0x0E2 = 0x0DD.
-- C2S aliases: 0x052 = 0x051; 0x066 = 0x110. 0x0FE and 0x0FF follow their Gardening gap, which is an alias (2026-11-30).
+- C2S aliases: 0x066 = 0x110. 0x0FE and 0x0FF follow their Gardening gap, which is an alias (2026-11-30).
 - S2C excluded, operator or GM tool: 0x006, 0x013, 0x0B7.
 - S2C excluded, empty or unregistered handler: 0x011, 0x024, 0x02B, 0x02C, 0x096, 0x097, 0x098, 0x099, 0x09A, 0x09B, 0x09C, 0x09D, 0x09E, 0x0FA.
 - S2C excluded, no player-visible effect (no reader, or a report only): 0x054, 0x0AB, 0x0B5.
@@ -254,7 +254,7 @@ K = Kuluu handles the id. Conf = confidence (h, m, l).
 | 0x112 | ROE_LOG | Records of Eminence: completion bitmap |  | observed | m |
 | 0x113 | CURRENCIES_1 | Status > Currencies page | y | observed | h |
 | 0x115 | FISH | Fishing fight (hooked fish) | y | observed | m |
-| 0x116 | EQUIPSET_VALID | Equip. Set validity check |  | observed | m |
+| 0x116 | EQUIPSET_VALID | Equip. Set validity check | y | observed | m |
 | 0x117 | EQUIPSET_RES | Equip. Set failure lines |  | observed | m |
 | 0x118 | CURRENCIES_2 | Status > Currencies 2 page | y | observed | h |
 | 0x119 | ABIL_RECAST | Ability recast timers | y | observed | h |
@@ -308,7 +308,7 @@ Sites = constant-id send call sites in the reference. K = Kuluu sends the id.
 | 0x04E | AUC | 1 | Auction House | y | observed | h |
 | 0x050 | EQUIP_SET | 1 | Equip one item | y | observed | h |
 | 0x051 | EQUIPSET_SET | 2 | Equip. Set apply |  | observed | m |
-| 0x052 | EQUIPSET_CHECK | 1 | Equip. Set validity check |  | alias | m |
+| 0x052 | EQUIPSET_CHECK | 1 | Equip. Set validity check | y | observed | m |
 | 0x053 | LOCKSTYLE | 2 | Style Lock | y | observed | h |
 | 0x058 | RECIPE | 5 | Guild recipe advice query |  | observed | m |
 | 0x059 | EFFECTEND | 2 | Synthesis animation end |  | observed | m |

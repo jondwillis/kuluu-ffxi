@@ -128,6 +128,27 @@ fn currency_list_key(
     true
 }
 
+/// One arrow on the Equipment grid. While an item waits for its slot, the cursor stays on the
+/// slots that take it (docs/charts/ui-menus-equipment-window.md, "The two orders").
+fn step_equipment_grid(
+    stack: &mut MenuStack,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    (dx, dy): (i32, i32),
+) {
+    use kuluu_render::hud::equipment_screen::{grid_move, held_item_slots, step_among};
+    let held = stack
+        .equipment_pending_item
+        .and_then(|choice| held_item_slots(snapshot, choice));
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    let slot = level.cursor as u8;
+    level.cursor = usize::from(match held {
+        Some(slots) => step_among(&slots, slot, dx),
+        None => grid_move(slot, dx, dy),
+    });
+}
+
 /// Takes every arrow on the two-choice boxes the menu stack holds: Log out and Shut down ask in
 /// the side-by-side `comyn` box, a job gesture's "Examine" in the stacked `evitem01` window.
 fn move_question_box(stack: &mut MenuStack, bindings: &Bindings, key: &Key) -> bool {
@@ -310,11 +331,12 @@ pub(super) fn confirm_menu_at_cursor(
             None
         }
         MenuDispatch::OpenSubmenu(submenu) => {
-            // The Party rows depend on the role at the time the menu opens.
+            // The Party rows depend on the role at the time the menu opens, and
+            // a pending invitation opens its question instead.
             let submenu = match submenu {
-                MenuKind::Party(_) => MenuKind::Party(
-                    kuluu_render::hud::party_menu::PartyRole::of(&scene_state.snapshot),
-                ),
+                MenuKind::Party(_) => {
+                    kuluu_render::hud::party_menu::party_row_menu(&scene_state.snapshot)
+                }
                 other => other,
             };
             // Refresh the job-emote/chair unlock bits whenever the Emote List
@@ -600,7 +622,9 @@ pub(super) fn dispatch_menu_key(
         scene_state,
         current_target: pressed.current_target,
     };
-    if let Some(next) = super::emote_list::handle_emote_list_key(emote_key, stack, slash_writers) {
+    if let Some(next) =
+        super::emote_list::handle_emote_list_key(emote_key, stack, cmd_tx, slash_writers)
+    {
         return next;
     }
     handle_menu_key(
@@ -813,9 +837,7 @@ pub(super) fn handle_menu_key(
             None
         };
         if let Some((dx, dy)) = delta {
-            let level = stack.current_mut()?;
-            level.cursor =
-                kuluu_render::hud::equipment_screen::grid_move(level.cursor as u8, dx, dy) as usize;
+            step_equipment_grid(stack, &scene_state.snapshot, (dx, dy));
             return None;
         }
     }

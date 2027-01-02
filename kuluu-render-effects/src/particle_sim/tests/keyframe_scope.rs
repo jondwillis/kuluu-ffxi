@@ -49,10 +49,40 @@ fn bound_tracks<'a>(
     for (id, track) in def.tod_scale_tracks.iter().zip(&tracks.tod_scale) {
         out.push((*id, track));
     }
+    let rates = def.rate_tracks;
+    let curves = &tracks.rate;
+    let scroll = rates.uv.iter().zip(&curves.uv);
+    for (track, curve) in scroll.chain(rates.rotation.iter().zip(&curves.rotation)) {
+        out.push((track.map(|t| t.name), curve));
+    }
+    for (track, curve) in def.velocity_tracks.iter().zip(&tracks.velocity) {
+        out.push((track.map(|t| t.name), curve));
+    }
     out.push((def.emission_rate_track, &tracks.emission_rate));
     out.push((def.clock_emission_rate_track, &tracks.clock_emission_rate));
-    for (id, track) in def.velocity_tracks.iter().zip(&tracks.velocity) {
-        out.push((*id, track));
+    let (names, curves) = (&def.specular_tracks, &tracks.specular);
+    let angles = names.rotation.iter().zip(&curves.rotation);
+    for (track, curve) in angles.chain(names.color.iter().zip(&curves.color)) {
+        out.push((track.map(|t| t.name), curve));
+    }
+    let (names, curves) = (&def.generator_tracks, &tracks.generator);
+    for (name, curve) in [
+        (names.speed, &curves.speed),
+        (names.ring_radius_variance, &curves.ring_radius_variance),
+        (names.ring_radius, &curves.ring_radius),
+        (names.ring_rotation_z, &curves.ring_rotation_z),
+        (names.ring_rotation_y, &curves.ring_rotation_y),
+    ] {
+        out.push((name.map(|t| t.name), curve));
+    }
+    for (names, curves) in [
+        (&names.base_position, &curves.base_position),
+        (&names.frame_turn, &curves.frame_turn),
+        (&names.velocity, &curves.velocity),
+    ] {
+        for (name, curve) in names.iter().zip(curves) {
+            out.push((name.map(|t| t.name), curve));
+        }
     }
     out
 }

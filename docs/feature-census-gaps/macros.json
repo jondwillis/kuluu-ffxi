@@ -352,6 +352,30 @@
     "What Up and Down do on an open palette while a trigger is held"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros: a cancelled Options box plays 3 and 13",
+   "feature_id": "macros.edit-macros-a-cancelled-options-box-play-578a43",
+   "state": "charted 2026-12-30",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.36",
+   "chart_game": "30261102_0",
+   "chart": "docs/charts/audio-system-sound-triggers.md#macro-options-boxes",
+   "chart_kuluu": "same",
+   "basis": "Static read of both Options boxes (0x101A7750, 0x101A7920). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
+   "reachability": "Shared server; the button grid, the window key, Escape, with a sound log."
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro button edit window: the left trigger is Prev and the right trigger is Next",
+   "feature_id": "macros.macro-button-edit-window-the-left-trigge-eae503",
+   "state": "charted",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.49",
+   "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. An open text edit is cancelled first; the first and last button refuse. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Unknown: whether the reference keeps the text of the open edit, and the sound.",
+   "chart": "docs/charts/input-window-gamepad.md#macro-windows",
+   "chart_game": "30261102_0"
   }
  ]
 }

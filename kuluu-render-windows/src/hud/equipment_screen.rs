@@ -1,13 +1,16 @@
 mod captions;
 mod cell_plates;
+mod compare;
 mod memory;
 mod ordering;
 mod reticle;
 mod wardrobe_badges;
+pub use compare::EquipmentCompare;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
 use crate::hud::style::{self, pt};
 use crate::hud::tinted_text::{add_tinted_text, write_game_text, TintedText};
+use crate::hud::window_pane::WindowPane;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -91,6 +94,40 @@ pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
     let nr = (r as i32 + dy).rem_euclid(EQUIP_GRID.len() as i32) as usize;
     let nc = (c as i32 + dx).rem_euclid(EQUIP_GRID[0].len() as i32) as usize;
     EQUIP_GRID[nr][nc] as u8
+}
+
+/// The slots that take the item, in the grid's reading order. `None` without a record of it.
+pub(super) fn fitting_slots(item_no: u16) -> Option<Vec<u8>> {
+    let info = ffxi_vocab::equip_info::lookup(item_no)?;
+    let slots = EQUIP_GRID.iter().flatten().map(|slot| *slot as u8);
+    Some(
+        slots
+            .filter(|&slot| ffxi_vocab::equip_info::fits_slot(&info, slot))
+            .collect(),
+    )
+}
+
+/// The slots that the grid cursor may stand on while `choice` waits for its slot. A worn item has
+/// only its own (docs/charts/ui-menus-equipment-window.md, "The two orders").
+pub fn held_item_slots(
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    choice: kuluu_render_ui::input_mode::EquipmentItemChoice,
+) -> Option<Vec<u8>> {
+    let worn = snapshot
+        .equipped_refs
+        .iter()
+        .position(|reference| *reference == Some(choice.reference));
+    worn.map(|slot| vec![slot as u8])
+        .or_else(|| fitting_slots(choice.item_no))
+}
+
+/// Left or Right among `slots`, wrapping. Up and Down (`dx` 0) leave the cursor.
+pub fn step_among(slots: &[u8], slot: u8, dx: i32) -> u8 {
+    if dx == 0 || slots.is_empty() {
+        return slot;
+    }
+    let at = slots.iter().position(|&s| s == slot).unwrap_or(0);
+    slots[(at + slots.len()).saturating_add_signed(dx as isize) % slots.len()]
 }
 
 const STORAGE_ROWS: usize = super::list_view::LIST_ROWS;
@@ -195,6 +232,7 @@ impl Plugin for EquipmentUiPlugin {
         ordering::install(app);
         wardrobe_badges::install(app);
         captions::install(app);
+        compare::install(app);
         reticle::install(app);
         super::list_view::add_scroll_grip(app);
         if !app.is_plugin_added::<super::menu_cell_art::MenuCellArtPlugin>() {
@@ -375,6 +413,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         upper
                             .spawn((
                                 EquipGridBox,
+                                WindowPane::EquipmentGrid,
                                 equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)),
                             ))
                             .with_children(|middle| {
@@ -416,7 +455,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                 });
                             });
                         upper
-                            .spawn((EquipStorageBox, {
+                            .spawn((EquipStorageBox, WindowPane::EquipmentItems, {
                                 let (mut node, background, border) =
                                     equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT));
                                 node.flex_shrink = 1.0;
@@ -551,6 +590,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                         (node, background, border)
                     })
                     .with_children(|detail| {
+                        compare::spawn(detail, placeholder.clone());
                         detail
                             .spawn(Node {
                                 flex_direction: FlexDirection::Row,
@@ -1446,20 +1486,19 @@ fn equipment_storage_rows(
                 .container(container)
                 .and_then(|bag| bag.items.iter().find(|it| it.index == container_index))
                 .and_then(|it| super::item_screen::stack_count_label(item_no, it.quantity));
-            let equippable = ffxi_vocab::equip_info::lookup(item_no)
-                .is_none_or(|info| super::menu::equipment_job_fits(snap, &info))
-                && table
-                    .and_then(|table| table.lookup(item_no))
-                    .is_none_or(|item| super::menu::equipment_race_fits(snap, item.races_mask));
+            let reference = kuluu_snapshot::EquippedRef {
+                container,
+                container_index,
+            };
+            let needs = table
+                .and_then(|table| table.lookup(item_no))
+                .map(|item| super::item_name_tone::EquipNeeds::from_dat(&item));
             Some(StorageItem {
                 count,
                 label: super::item_meta::ItemDisplayName::list(table, item_no),
                 item_no,
-                reference: kuluu_snapshot::EquippedRef {
-                    container,
-                    container_index,
-                },
-                equippable,
+                reference,
+                equippable: super::menu::equipment_item_open(snap, reference, item_no, needs),
             })
         })
         .collect()
@@ -2278,6 +2317,29 @@ mod tests {
         assert_eq!(row(0), (AlignSelf::Auto, wrap, theme::TEXT));
         assert_eq!(row(1), (AlignSelf::FlexEnd, wrap, theme::TIMER));
         assert_eq!(row(2), (AlignSelf::FlexEnd, one_line, theme::RANK_CAP));
+    }
+
+    #[test]
+    fn a_held_item_walks_its_own_slots_and_a_worn_one_stays() {
+        const BRONZE_DAGGER: u16 = 16448;
+        let reference = kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 1,
+        };
+        let choice = kuluu_render_ui::input_mode::EquipmentItemChoice {
+            reference,
+            item_no: BRONZE_DAGGER,
+        };
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        let slots = held_item_slots(&snapshot, choice).unwrap();
+        assert_eq!(slots, [0, 1]);
+        assert_eq!(step_among(&slots, 1, 1), 0);
+        assert_eq!(step_among(&slots, 0, -1), 1);
+        assert_eq!(step_among(&slots, 0, 0), 0, "Up and Down");
+        snapshot.equipped_refs[1] = Some(reference);
+        let own = held_item_slots(&snapshot, choice).unwrap();
+        assert_eq!(own, [1]);
+        assert_eq!(step_among(&own, 1, 1), 1);
     }
 
     #[test]

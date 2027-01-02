@@ -8,6 +8,13 @@ pub const NO_PARTY: u8 = 3;
 /// `GROUP_TBL.PartyNo : 2` (vendor/server/src/map/packets/s2c/0x0c8_group_tbl.h GROUP_TBL).
 pub const PARTY_NO_MASK: u8 = 0x03;
 
+/// The quartermaster bit of a member's flags, in GROUP_TBL and in GROUP_LIST
+/// (`PartyRFlg` in the two headers).
+const QUARTERMASTER_FLAG: u32 = 1 << 4;
+
+/// The bit beside it: the member collects the alliance's treasure (`AllianceRFlg`).
+const ALLIANCE_QUARTERMASTER_FLAG: u32 = 1 << 5;
+
 /// One entry in the GROUP_TBL packet (12 bytes each, up to 20 entries).
 /// vendor/server/src/map/packets/s2c/0x0c8_group_tbl.h.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -34,6 +41,10 @@ pub enum GroupKind {
 pub struct GroupTbl {
     pub kind: GroupKind,
     pub members: Vec<GroupTblEntry>,
+    /// The members that collect their party's treasure.
+    pub quartermasters: Vec<u32>,
+    /// The members that collect the alliance's treasure.
+    pub alliance_quartermasters: Vec<u32>,
 }
 
 impl GroupTbl {
@@ -63,6 +74,8 @@ impl GroupTbl {
         const MAX_ENTRIES: usize = 20;
 
         let mut members = Vec::new();
+        let mut quartermasters = Vec::new();
+        let mut alliance_quartermasters = Vec::new();
         let entry_data = &body[ENTRY_START..];
         let entry_count = (entry_data.len() / ENTRY_SIZE).min(MAX_ENTRIES);
 
@@ -81,6 +94,12 @@ impl GroupTbl {
             let party_no = flags & PARTY_NO_MASK;
             let is_party_leader = (flags >> 2) & 1 == 1;
             let is_alliance_leader = (flags >> 3) & 1 == 1;
+            if u32::from(flags) & QUARTERMASTER_FLAG != 0 {
+                quartermasters.push(unique_no);
+            }
+            if u32::from(flags) & ALLIANCE_QUARTERMASTER_FLAG != 0 {
+                alliance_quartermasters.push(unique_no);
+            }
             let zone_no = u16::from_le_bytes(e[8..10].try_into().unwrap());
             members.push(GroupTblEntry {
                 unique_no,
@@ -102,7 +121,12 @@ impl GroupTbl {
             v => GroupKind::Unknown(v),
         };
 
-        Ok(Self { kind, members })
+        Ok(Self {
+            kind,
+            members,
+            quartermasters,
+            alliance_quartermasters,
+        })
     }
 }
 
@@ -142,6 +166,12 @@ pub struct PartyListExtra {
 
     /// `GAttr.LevelSyncFlg`: the member is the Level Sync designee.
     pub is_level_sync: bool,
+
+    /// The member collects the party's treasure.
+    pub is_quartermaster: bool,
+
+    /// The member collects the alliance's treasure.
+    pub is_alliance_quartermaster: bool,
 
     pub name: Option<String>,
 }
@@ -253,6 +283,8 @@ impl PartyAttrs {
             is_alliance_leader,
             party_no,
             is_level_sync,
+            is_quartermaster: gattr & QUARTERMASTER_FLAG != 0,
+            is_alliance_quartermaster: gattr & ALLIANCE_QUARTERMASTER_FLAG != 0,
             name,
         };
         Ok((attrs, extra))
@@ -382,21 +414,29 @@ fn poll_text(body: &[u8], offset: usize, end: usize) -> String {
 
 /// s2c 0x11D: a party request. Body offsets from the reference capture
 /// (docs/party-request-packets-20261220.json): sender id u32 at 0, sender
-/// entity index u32 at 4, name (16 bytes) at 8, the sender id again at 24.
+/// entity index u16 at 4, status byte at 7, name (16 bytes) at 8, the sender id
+/// again at 24.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PartyRequestReceived {
+    /// [`Self::STATUS_REQUESTING`] or [`Self::STATUS_STOPPED`]. The reference ignores others.
+    pub status: u8,
     pub sender_id: u32,
     pub sender_index: u16,
     pub sender: String,
 }
 
 impl PartyRequestReceived {
+    pub const STATUS_REQUESTING: u8 = 0;
+    /// The sender took the request back.
+    pub const STATUS_STOPPED: u8 = 1;
+
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
         const FIXED: usize = 24;
         if body.len() < FIXED {
             return Err(DecodeError::Truncated(FIXED, body.len()));
         }
         Ok(Self {
+            status: body[7],
             sender_id: u32::from_le_bytes(body[0..4].try_into().unwrap()),
             sender_index: u16::from_le_bytes(body[4..6].try_into().unwrap()),
             sender: poll_text(body, 8, FIXED),
@@ -501,6 +541,13 @@ pub struct LinkshellMessage {
     /// [`Self::OP_RESULT`] is the result form, which carries no message.
     #[serde(default)]
     pub op_type: u16,
+    /// The low four bits of body byte 0, 0 for success.
+    #[serde(default)]
+    pub status: u8,
+    /// Who may write the message: 0 the linkshell holder, 1 pearlsack holders too,
+    /// 2 all members.
+    #[serde(default)]
+    pub write_level: u8,
 }
 
 impl LinkshellMessage {
@@ -508,11 +555,26 @@ impl LinkshellMessage {
     /// vendor/server/src/map/packets/s2c/0x0cc_linkshell_message.cpp: the
     /// `Result` constructor sets opType 3.
     pub const OP_RESULT: u16 = 0x03;
+    /// The form that tells the group of a new message
+    /// (`MessageOp::Post`, vendor/server/src/map/packets/s2c/0x0cc_linkshell_message.cpp).
+    const OP_POST: u16 = 0x01;
+    /// The form that answers a request to read the message.
+    pub const OP_REQUEST: u16 = 0x02;
+    /// The status of a request that the player's rank does not permit.
+    pub const STATUS_DENIED: u8 = 3;
+    /// A status that carries a message all the same.
+    const STATUS_WITH_MESSAGE: u8 = 5;
     const OP_TYPE_OFFSET: usize = 152;
 
     /// Whether this is the result form, which answers a request with no message.
     pub fn is_result(&self) -> bool {
         self.op_type == Self::OP_RESULT
+    }
+
+    /// Whether this message form reports a failure, so its text fields are empty.
+    pub fn is_refusal(&self) -> bool {
+        matches!(self.op_type, Self::OP_POST | Self::OP_REQUEST)
+            && !matches!(self.status, 0 | Self::STATUS_WITH_MESSAGE)
     }
 
     pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
@@ -526,6 +588,8 @@ impl LinkshellMessage {
         };
         Ok(Self {
             slot: ((body[1] >> 6) & 3) + 1,
+            status: body[0] & 0x0F,
+            write_level: (body[1] >> 2) & 3,
             message: text(4..132),
             posted_unix: u32::from_le_bytes(body[132..136].try_into().unwrap()),
             poster: text(136..152),
@@ -542,6 +606,23 @@ impl LinkshellMessage {
 #[cfg(test)]
 mod linkshell_message_tests {
     use super::*;
+
+    #[test]
+    fn a_result_form_carries_its_status_and_write_level() {
+        let mut body = vec![0u8; LinkshellMessage::BODY_LEN];
+        body[1] = 0b01_00_01_10;
+        body[152] = 3;
+        let level = LinkshellMessage::decode(&body).unwrap();
+        assert!(level.is_result() && !level.is_refusal());
+        assert_eq!((level.slot, level.status, level.write_level), (2, 0, 1));
+        body[0] = 0x73;
+        body[152] = 1;
+        let denied = LinkshellMessage::decode(&body).unwrap();
+        assert_eq!(denied.status, LinkshellMessage::STATUS_DENIED);
+        assert!(denied.is_refusal());
+        body[0] = 0x75;
+        assert!(!LinkshellMessage::decode(&body).unwrap().is_refusal());
+    }
 
     #[test]
     fn linkshell_message_decodes_the_reference_capture_layout() {
@@ -857,6 +938,37 @@ mod group_tbl_tests {
     }
 
     #[test]
+    fn group_tbl_and_group_list_read_the_quartermaster_bit() {
+        let mut body = vec![0u8; 4 + 2 * 12];
+        body[4..16].copy_from_slice(&entry(5, 1, 0b0_0100, 1));
+        body[16..28].copy_from_slice(&entry(6, 2, 0b1_0000, 1));
+        let tbl = GroupTbl::decode(&body).unwrap();
+        assert_eq!(tbl.quartermasters, [6]);
+        assert!(!tbl.members[1].is_party_leader);
+
+        let mut list = vec![0u8; 60];
+        list[16] = 0b1_0000;
+        let (_, extra) = PartyAttrs::decode_group_list(&list).unwrap();
+        assert!(extra.is_quartermaster);
+        assert!(!extra.is_party_leader && !extra.is_level_sync);
+        assert!(!extra.is_alliance_quartermaster);
+    }
+
+    #[test]
+    fn group_tbl_and_group_list_read_the_alliance_quartermaster_bit() {
+        let mut body = vec![0u8; 4 + 12];
+        body[4..16].copy_from_slice(&entry(6, 2, 0b10_0000, 1));
+        let tbl = GroupTbl::decode(&body).unwrap();
+        assert_eq!(tbl.alliance_quartermasters, [6]);
+        assert!(tbl.quartermasters.is_empty());
+
+        let mut list = vec![0u8; 60];
+        list[16] = 0b10_0000;
+        let (_, extra) = PartyAttrs::decode_group_list(&list).unwrap();
+        assert!(extra.is_alliance_quartermaster && !extra.is_quartermaster);
+    }
+
+    #[test]
     fn group_tbl_alliance_kind_and_truncated() {
         let mut body = vec![0u8; 4 + 12];
         // PartyKind::Alliance == 5 (vendor/server/src/map/enums/party_kind.h) — the
@@ -963,9 +1075,14 @@ mod party_request_tests {
         body[8..18].copy_from_slice(b"Shadecheck");
         body[24] = 7;
         let request = PartyRequestReceived::decode(&body).expect("body");
+        assert_eq!(request.status, PartyRequestReceived::STATUS_REQUESTING);
         assert_eq!(request.sender_id, 7);
         assert_eq!(request.sender_index, 0x0401);
         assert_eq!(request.sender, "Shadecheck");
         assert!(PartyRequestReceived::decode(&body[..20]).is_err());
+        body[7] = 1;
+        let stopped = PartyRequestReceived::decode(&body).expect("body");
+        assert_eq!(stopped.status, PartyRequestReceived::STATUS_STOPPED);
+        assert_eq!(stopped.sender_index, 0x0401);
     }
 }

@@ -65,8 +65,8 @@
    "family": "camera",
    "scenario": "Default chase frame substituted at a camera route end or invalid route: eye at locator 2 height, target at pivot height",
    "feature_id": "camera.default-chase-frame-substituted-at-a-cam-fc3b6c",
-   "basis": "implement-5f9d-w59 2026-12-29 static read of pinned f_10021280: eye at locator 2 (above-head nameplate) world height 3.0 behind, target 0.6 x box span above the feet (1.2 with no box), first person through f_10020ba0. Kuluu default_chase_endpoint puts the eye at the pivot height and keeps third-person geometry in first person. END_AT_CURRENT_POS is unused in installed camera data, so no scored row covers it.",
-   "reachability": "Drive a camera route that ends without END_AT_CURRENT_POS or with an invalid route and read the operator camera after the route stops; compare eye height, target height and first-person framing in both clients.",
+   "basis": "implement-5f9d-w59 2026-12-29 static read of pinned f_10021280: eye at locator 2 (above-head nameplate) world height 3.0 behind, target 0.6 x box span above the feet (1.2 with no box), first person through f_10020ba0. Drawn for an END_AT_CURRENT_POS route, a camera chunk with no authored point, or scheduler stage 0x58. implement-2d89-w322 2026-12-30 scanned 30261102_0 and found none of the three (artifacts/implement-2d89-w322/default-chase-route-scan.json).",
+   "reachability": "No installed data draws this frame. A trial needs authored input: a camera route with flag 0x10 or no point, or a scheduler stage 0x58.",
    "owner_bead": "kuluu-next-dwfc.7.19",
    "priority": 3,
    "confidence": "exists",
@@ -81,6 +81,62 @@
     "How the live chase camera takes over after the substituted frame"
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera height point of a body that its init routine sets (routine stage 0xAD)",
+   "feature_id": "camera.camera-height-point-of-a-body-that-its-i-f6f0fe",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Lock on to a monster of model 1072 (file 2372) or 2162 (file 52457)."
+  },
+  {
+   "family": "camera",
+   "scenario": "Free camera look height of the own body in a costume that sets its own point (routine stage 0xBD)",
+   "feature_id": "camera.free-camera-look-height-of-the-own-body-cb0533",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "The own character in a costume of model 2917 (file 53212) or 2957 (file 53252)."
+  },
+  {
+   "family": "camera",
+   "scenario": "Lock-on aim height at a sliding or large monster: 0.8 of its head point",
+   "feature_id": "camera.lock-on-aim-height-at-a-sliding-or-large-d1c639",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "Lock on to a monster whose Info byte 0 is 1 or 2, first person and chase camera."
+  },
+  {
+   "family": "camera",
+   "scenario": "Lock-on aim height of a Tarutaru player: 0.8 of the height that other races aim at",
+   "feature_id": "camera.lock-on-aim-height-of-a-tarutaru-player-06a65c",
+   "state": "charted 2026-12-30",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.4.76",
+   "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
+   "chart": "docs/charts/effects-stages-and-commands-ignored.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs",
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
+   "reachability": "The same lock with a Tarutaru and with a Hume, first person and chase camera."
   }
  ]
 }

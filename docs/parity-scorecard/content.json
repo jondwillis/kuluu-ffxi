@@ -4058,6 +4058,15 @@
    "bead": "kuluu-next-f6s0.27.69.8",
    "evidence": "artifacts/implement-2d89/s82/einherfade/result.txt",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "content",
+   "scenario": "Battlefield time-limit box: the digits dip once a second in the warning time",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g568: one dip a second in both clients; dimmed for 28 percent of the time in Kuluu and 35 percent in the reference.",
+   "bead": "kuluu-next-dwfc.6.47",
+   "evidence": "artifacts/implement-2d89/s87/hudtiming3/result.txt; artifacts/implement-2d89/s87/hudtiming3/sheet.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

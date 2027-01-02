@@ -404,6 +404,7 @@ fn update_water_ripples(
                     ZoneGeneratorOptions {
                         directory,
                         name: Some(RIPPLE_GENERATOR),
+                        at_actor_feet: true,
                         ..default()
                     },
                     &mut meshes,

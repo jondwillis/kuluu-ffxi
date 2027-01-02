@@ -275,8 +275,10 @@ pub(super) fn update_target_lock_art_system(
         (Entity, &mut Node, Has<TargetLockArtLoaded>),
         (With<TargetLockArt>, Without<TargetLockRow>),
     >,
+    cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
 ) {
-    let actor = shown_target(Some(&mode), target.id);
+    let actor =
+        shown_target(Some(&mode), target.id).filter(|_| event_gauge(cutscene.as_deref()).is_none());
     let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
         && actor.is_some_and(|id| {
             lock_on.held_target() == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
@@ -458,8 +460,11 @@ pub fn update_target_marker_system(
     dat_root: Res<kuluu_render_ui::ui_element_atlas::UiElementDatRoot>,
     mut images: ResMut<Assets<Image>>,
     mut icons: Query<(Entity, Option<&TargetMarkerGlyph>, &mut Visibility), With<TargetMarkerIcon>>,
+    cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
 ) {
-    let wanted = shown_target(mode.as_deref(), target.id).and_then(|id| {
+    let selected = shown_target(mode.as_deref(), target.id)
+        .filter(|_| event_gauge(cutscene.as_deref()).is_none());
+    let wanted = selected.and_then(|id| {
         state
             .snapshot
             .entities
@@ -719,6 +724,14 @@ impl TargetGauge<'_, '_> {
     }
 }
 
+/// The name and gauge that the running event puts in the target window (opcode 0xB4 case 2).
+/// The window then shows nothing of the selected target.
+fn event_gauge(
+    cutscene: Option<&kuluu_render_core::cutscene_mode::CutsceneMode>,
+) -> Option<kuluu_snapshot::EventTargetGauge> {
+    cutscene?.target_gauge
+}
+
 /// While the sub-target picker is up the frame tracks the live cursor
 /// candidate, so the swap shows before the commit.
 pub fn update_target_panel_system(
@@ -731,6 +744,7 @@ pub fn update_target_panel_system(
     cutscene: Option<Res<kuluu_render_core::cutscene_mode::CutsceneMode>>,
     hidden: Option<Res<kuluu_render_core::target_state::TargetMarksHidden>>,
     live_dead: Option<Res<kuluu_render_core::live_dead::LiveDead>>,
+    event_names: Option<Res<kuluu_render_core::cutscene_mode::EventNameOverrides>>,
     mut panel_q: Query<&mut Node, (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         (&mut Text, &mut TextColor),
@@ -750,6 +764,7 @@ pub fn update_target_panel_system(
             .is_some_and(|cutscene| cutscene.is_changed())
         && !hidden.as_ref().is_some_and(|hidden| hidden.is_changed())
         && !live_dead.as_ref().is_some_and(|live| live.is_changed())
+        && !event_names.as_ref().is_some_and(|names| names.is_changed())
     {
         return;
     }
@@ -757,6 +772,26 @@ pub fn update_target_panel_system(
     let Ok(mut panel_node) = panel_q.single_mut() else {
         return;
     };
+
+    if let Some(shown) = event_gauge(cutscene.as_deref()) {
+        if panel_node.display != Display::Flex {
+            panel_node.display = Display::Flex;
+        }
+        if let Ok(mut lock) = lock_q.single_mut() {
+            if !lock.is_empty() {
+                lock.clear();
+            }
+        }
+        if let Ok((mut text, mut color)) = header_q.single_mut() {
+            color.set_if_neq(TextColor(Color::WHITE));
+            let want = shown.text();
+            if **text != want {
+                **text = want;
+            }
+        }
+        gauge.apply(true, shown.percent);
+        return;
+    }
 
     let target_id = match &*mode {
         kuluu_render_ui::input_mode::InputMode::SubTarget(_) => {
@@ -824,7 +859,8 @@ pub fn update_target_panel_system(
         if color.0 != want_color {
             color.0 = want_color;
         }
-        let want = format_header(ent, master_name(snap, ent));
+        let event_name = event_names.as_deref().and_then(|names| names.get(ent.id));
+        let want = format_header(ent, event_name, master_name(snap, ent));
         if **text != want {
             **text = want;
         }
@@ -898,9 +934,10 @@ fn fit_target_name_system(
 }
 
 /// The header is the name, as on the reference, with the master's name in
-/// parentheses on a second line for a pet, Trust or charmed monster.
-fn format_header(ent: &WireEntity, master: Option<&str>) -> String {
-    let raw = ent.name.as_deref().unwrap_or("?");
+/// parentheses on a second line for a pet, Trust or charmed monster. A name that
+/// an event gave the actor replaces its own.
+fn format_header(ent: &WireEntity, event_name: Option<&str>, master: Option<&str>) -> String {
+    let raw = event_name.or(ent.name.as_deref()).unwrap_or("?");
     let name = if ent.is_door() {
         door_name_lines(raw)
     } else {
@@ -1256,9 +1293,48 @@ mod tests {
         *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::active_locked();
         app.update();
         assert_eq!(panel_display(&mut app), Display::None);
+
+        let gauge_text = |app: &mut App, gauge| {
+            app.world_mut().resource_mut::<CutsceneMode>().target_gauge = gauge;
+            app.update();
+            let world = app.world_mut();
+            let text = world
+                .query_filtered::<&Text, With<TargetHeader>>()
+                .single(world)
+                .unwrap()
+                .0
+                .clone();
+            let fill = world
+                .query_filtered::<&Node, With<TargetHpFill>>()
+                .single(world)
+                .unwrap()
+                .width;
+            (text, fill)
+        };
+        let gauge = kuluu_snapshot::EventTargetGauge {
+            name: *b"Boko\0\0\0\0\0\0\0\0\0\0\0\0",
+            percent: 63,
+        };
+        assert_eq!(
+            gauge_text(&mut app, Some(gauge)),
+            ("Boko".to_string(), Val::Percent(63.0)),
+            "opcode 0xB4 case 2 opens the window with its own name and gauge"
+        );
+        assert_eq!(panel_display(&mut app), Display::Flex);
+        gauge_text(&mut app, None);
+        assert_eq!(panel_display(&mut app), Display::None);
+
         *app.world_mut().resource_mut::<CutsceneMode>() = CutsceneMode::default();
         app.update();
         assert_eq!(panel_display(&mut app), Display::Flex);
+        let world = app.world_mut();
+        let header = world
+            .query_filtered::<&Text, With<TargetHeader>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone();
+        assert_eq!(header, "Fixture");
     }
 
     #[test]
@@ -1851,10 +1927,44 @@ mod tests {
     #[test]
     fn header_is_the_name_alone() {
         assert_eq!(
-            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None),
+            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), None, None),
             "Mandy"
         );
         assert_eq!(EntityKind::Npc.tag(), "npc");
+    }
+
+    #[test]
+    fn a_name_from_an_event_replaces_the_header_until_it_is_removed() {
+        use kuluu_render_core::cutscene_mode::EventNameOverrides;
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<kuluu_render_ui::input_mode::InputMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<kuluu_render_ui::nameplate_color::NameColorTable>()
+            .init_resource::<EventNameOverrides>()
+            .add_systems(Startup, spawn_target_panel)
+            .add_systems(Update, update_target_panel_system);
+        let logan = ent("Logan", EntityKind::Npc, Some(100), 0.0);
+        let id = logan.id;
+        app.world_mut().resource_mut::<SceneState>().snapshot = kuluu_snapshot::SceneSnapshot {
+            entities: vec![logan],
+            ..Default::default()
+        };
+        app.world_mut().resource_mut::<Target>().id = Some(id);
+        let header = |app: &mut App| {
+            app.update();
+            let world = app.world_mut();
+            let mut texts = world.query_filtered::<&Text, With<TargetHeader>>();
+            texts.single(world).unwrap().0.clone()
+        };
+        assert_eq!(header(&mut app), "Logan");
+        let mut names = app.world_mut().resource_mut::<EventNameOverrides>();
+        names.set(id, "Chalvava".into());
+        assert_eq!(header(&mut app), "Chalvava");
+        let mut names = app.world_mut().resource_mut::<EventNameOverrides>();
+        names.remove(id);
+        assert_eq!(header(&mut app), "Logan");
     }
 
     #[test]
@@ -1874,7 +1984,10 @@ mod tests {
             master_act_index: 0x0400,
         });
         let master = master_name(&snap, &hare);
-        assert_eq!(format_header(&hare, master), "Forest Hare\n(Surveyref)");
+        assert_eq!(
+            format_header(&hare, None, master),
+            "Forest Hare\n(Surveyref)"
+        );
 
         hare.kind = EntityKind::Mob;
         assert_eq!(master_name(&snap, &hare), None);
