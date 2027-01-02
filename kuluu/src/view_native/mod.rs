@@ -86,6 +86,7 @@ pub mod target_selection;
 pub mod text_input;
 pub mod walker;
 pub mod widgets;
+mod window_colour;
 mod world_plugins;
 pub mod zone_streaming_bar;
 pub mod zone_transition;
@@ -547,7 +548,10 @@ fn compose_client(app: &mut App, args: NativeRunArgs, selections: ClientSelectio
         dat_root,
     } = args;
 
-    app.add_plugins(world_plugins::WorldPlugins);
+    app.add_plugins((
+        world_plugins::WorldPlugins,
+        window_colour::WindowColourPlugin,
+    ));
     app.add_systems(
         Update,
         walker::debug::sync_field_debug_enabled.run_if(in_state(AppPhase::InGame)),

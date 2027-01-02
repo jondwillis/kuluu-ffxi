@@ -45,6 +45,15 @@
    "bead": "kuluu-next-dwfc.27",
    "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
    "identity": "implement-d433-w312-e4e3d7744"
+  },
+  {
+   "family": "render",
+   "scenario": "Wide-gamut display: on-screen colours of the whole client (Display P3 screen)",
+   "status": "matched",
+   "reason": "Kuluu b1d319b07 tags its window sRGB, so a P3 screen converts its colours as it converts the reference window's. MacBook P3 panel, launcher screen: on saturated flat areas the capture converted to sRGB equals the key-drive screenshot within 1 level (screencapture) and 2 levels (capture_windows.py, 99.8 percent of points), windowed, resized, full screen and back. Reference side: the w33 measurement; no new live pair.",
+   "bead": "kuluu-next-2jj0.38",
+   "evidence": "artifacts/implement-ae58-w47/results.txt",
+   "identity": "november"
   }
  ]
 }
