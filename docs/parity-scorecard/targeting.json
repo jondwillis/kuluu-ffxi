@@ -1414,6 +1414,15 @@
    "bead": "kuluu-next-zdd.6.15",
    "evidence": "artifacts/implement-2d89/s82/alliancetarget/sheet.png; artifacts/implement-2d89/s82/alliancetarget/result.txt",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Body size and name height of monsters whose init routine sets a size or a marker point (models 471, 760, 282)",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g622: equal body size and name height; the plate rows differ by at most one pixel. The arrow point of 282 was near in both in g353.",
+   "bead": "kuluu-next-dwfc.4.68",
+   "evidence": "artifacts/implement-2d89/s87/modelsize/m471.png; artifacts/implement-2d89/s87/modelsize/m760.png; artifacts/implement-2d89/s87/modelsize/m282.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

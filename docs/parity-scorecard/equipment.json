@@ -252,6 +252,35 @@
    "bead": "kuluu-next-k8n6j",
    "evidence": "docs/mog-house-mannequin-fade-check-implement-d433-w187-20261226.json; artifacts/implement-d433-w187/p1",
    "identity": "d433-w187-stored"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: row of the cursor when a slot list opens a second time",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g517 case A: the list opens again on row 2 in both clients.",
+   "bead": "kuluu-next-dwfc.6.36",
+   "evidence": "artifacts/implement-2d89/s87/slotlist/sheet.png; artifacts/implement-2d89/s87/slotlist/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set name line: Escape stores the typed name, and the title box shows the stored name",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g316: the reference stores the typed name on Escape and heads the list with the set name; Kuluu drops the text and heads it with the numbered label. A fix is written, not built.",
+   "bead": "kuluu-next-f6s0.103",
+   "evidence": "artifacts/implement-2d89/s87/equipset/sheet.png; artifacts/implement-2d89/s87/equipset/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment window: a slot list that opens a second time starts at the top of its page and keeps the cursor line",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g517 case B: the reference goes from row 11 to row 9 with the page at the top; Kuluu stays on row 11. A fix is written, not built.",
+   "bead": "kuluu-next-dwfc.6.36",
+   "evidence": "artifacts/implement-2d89/s87/slotlist/sheet.png; artifacts/implement-2d89/s87/slotlist/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

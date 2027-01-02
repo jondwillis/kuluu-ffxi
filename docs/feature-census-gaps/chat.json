@@ -1287,7 +1287,7 @@
    "family": "chat",
    "scenario": "Chat log frame: 0.33 s fade out after the last row leaves and 0.33 s fade in with the next line",
    "feature_id": "chat.chat-log-frame-0-33-s-fade-out-after-the-320031",
-   "state": "charted 2026-12-31",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.47",
    "chart": "docs/charts/hud-animation-timing.md#chat-log-frame",
@@ -1295,7 +1295,10 @@
    "chart_kuluu": "same",
    "basis": "Static reading by implement-2d89-w335. Kuluu cut the frame; fixed, uncompiled.",
    "reachability": "Hide the log with Escape, then send /echo; g568_hud_timing.py part B.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "scorecard_rows": [
+    "chat: Chat log frame fades out after the last row leaves and fades in with the next line"
+   ]
   }
  ]
 }

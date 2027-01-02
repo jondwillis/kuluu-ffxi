@@ -620,7 +620,7 @@
    "family": "targeting",
    "scenario": "Marker height, camera point and size of large monsters set by their init routine (stages 0x9E, 0xAD, 0xB4, 0x99)",
    "feature_id": "targeting.marker-height-camera-point-and-size-of-l-e9f60d",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.4.68",
    "basis": "Static read of the reference handlers and a scan of the installed DATs. No client ran.",
@@ -632,7 +632,10 @@
     "Which camera modes read the 0xAD height"
    ],
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json",
+   "scorecard_rows": [
+    "targeting: Body size and name height of monsters whose init routine sets a size or a marker point (models 471, 760, 282)"
+   ]
   }
  ]
 }

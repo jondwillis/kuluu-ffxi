@@ -608,7 +608,7 @@
    "family": "mog-house",
    "scenario": "The Moogle speaks the Delivery Box and remaining Mog House lines",
    "feature_id": "mog-house.the-moogle-speaks-the-delivery-box-and-r-585ad4",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.3.57",
    "basis": "Static read of every call of the two message print functions: no client call has the numbers 47 to 49, 51 to 53, 55 to 57 or 60. No client ran.",
@@ -619,13 +619,16 @@
    "chart_unknowns": [
     "Whether the retail server names these messages in s2c 0x053"
    ],
-   "evidence": "docs/charts/mog-house-moogle-lines.md"
+   "evidence": "docs/charts/mog-house-moogle-lines.md",
+   "scorecard_rows": [
+    "mog-house: The Moogle speaks the /bank and /layout lines and the server lines 47, 53 and 57"
+   ]
   },
   {
    "family": "mog-house",
    "scenario": "Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu",
    "feature_id": "mog-house.gardening-a-safe-without-a-placed-flower-d9f4be",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.3.57",
    "chart_kuluu": "same",
@@ -633,7 +636,10 @@
    "chart": "docs/charts/mog-house-moogle-lines.md",
    "chart_game": "30261102_0",
    "basis": "Static read of the reference. No client ran.",
-   "evidence": "docs/charts/mog-house-moogle-lines.md"
+   "evidence": "docs/charts/mog-house-moogle-lines.md",
+   "scorecard_rows": [
+    "mog-house: Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu"
+   ]
   },
   {
    "family": "mog-house",
@@ -776,6 +782,15 @@
     "Whether a lamp left in slot 2, 3 or 4 also lights a furnishing"
    ],
    "chart_kuluu": "differs, fixed uncompiled"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Menu: row of the cursor when the menu opens after a refused /garden",
+   "feature_id": "mog-house.mog-menu-row-of-the-cursor-when-the-menu-09ee4b",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.57",
+   "basis": "g381 2027-01-01 on stage 87: after the no-flowerpot line the reference menu stands on Delivery Box, a row used earlier in that visit, and Kuluu's on Gardening. One sample: whether the reference keeps the last row is not known."
   }
  ]
 }

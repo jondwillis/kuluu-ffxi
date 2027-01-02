@@ -5622,22 +5622,20 @@
   {
    "family": "npc",
    "scenario": "Chamber of Oracles cs 5: the warp routine shows the player that the script hid",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zone 168 event 5: the reference draws the player on the warp circle from about 12 s. Kuluu draws only the name until about 29 s, because it multiplies the script fade of 0x6C with the routine colour.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g338: the player appears on the bright warp circle and runs off in both clients; Kuluu is about 1 s ahead by key timing.",
    "bead": "kuluu-next-dwfc.3.60",
-   "evidence": "artifacts/implement-2d89/s82/fullalpha/result.txt",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s87/fullalpha/sheet-5-01.png; artifacts/implement-2d89/s87/fullalpha/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   },
   {
    "family": "npc",
    "scenario": "Windurst Waters cs 884: the cast routine of an event draws the light around the caster",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Before the Tarutaru warps out, both play the casting pose. The reference draws light pillars and purple sparks around the caster; Kuluu draws none, because its lookup of an owned event routine leaves out the shared effect file.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g338: coloured beams and purple sparks during the cast, then the yellow curtain and the purple flash, in both clients; the part with the cast takes 17.4 s in Kuluu and 17.0 s in the reference.",
    "bead": "kuluu-next-dwfc.3.61",
-   "evidence": "artifacts/implement-2d89/s82/fullalpha/cast.png; artifacts/implement-2d89/s82/fullalpha/sheet-884-03.png",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s87/fullalpha/sheet-884-02.png; artifacts/implement-2d89/s87/fullalpha/sheet-884-03.png; artifacts/implement-2d89/s87/fullalpha/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   },
   {
    "family": "npc",
@@ -5712,6 +5710,15 @@
    "bead": "kuluu-next-dwfc.3.63",
    "evidence": "artifacts/implement-2d89/s82/puppet/sheet.png; artifacts/implement-2d89/s82/puppet/result.txt",
    "identity": "implement-2d89-9c89204d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xCC case 0x20 opens the key item page during an event",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g353 on zone 257 event 5227: the page opens with line 1 and closes before line 2; same window, name and text.",
+   "bead": "kuluu-next-dwfc.3.34",
+   "evidence": "artifacts/implement-2d89/s87/keyitempage/event-sheet.png; artifacts/implement-2d89/s87/keyitempage/event_0_kuluu.png; artifacts/implement-2d89/s87/keyitempage/event_0_ref.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

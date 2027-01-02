@@ -803,6 +803,16 @@
    "reason": "s2c blackholed 30 s: both leave the slot empty and points unchanged at 4 s and 18 s, then show the spell after the block clears. Kuluu send times were not observed.",
    "evidence": "artifacts/survey-b64a-w111/xfr-blackhole-18s.png, xfr-after-clear.png",
    "identity": "b64a-w111-29fae3e3a"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells list: colours of (Remove All) and of a set spell",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g586, core colours: (Remove All) (255,255,181) in the reference and (250,205,76) in Kuluu; a set spell (201,255,223) and (114,227,139). A fix is written, not built.",
+   "bead": "kuluu-next-dwfc.6.53",
+   "evidence": "artifacts/implement-2d89/s87/bluespells/list-colours.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

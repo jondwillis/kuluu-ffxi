@@ -6482,7 +6482,7 @@
    "family": "world-render",
    "scenario": "Zone pieces whose texture stores alpha above 0x80: overlay strength and cutout edge",
    "feature_id": "world-render.zone-pieces-whose-texture-stores-alpha-a-17e06b",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.8",
    "chart": "docs/charts/world-render-zone-alpha.md",
@@ -6490,7 +6490,10 @@
    "chart_kuluu": "differs, fixed uncompiled",
    "reachability": "Zone 119 ground patch at 74 23 -34; zone 51 forest canopy edges",
    "basis": "Static read and installed-data scan by implement-2d89-w328 of game 30261102_0: the zone stage is min(1, 4 T V). Kuluu clamped the doubled texture alpha before the vertex alpha: 239 placed cutout pieces and 3 blended ones change",
-   "evidence": "artifacts/implement-2d89-w328/zone-alpha/placed.txt"
+   "evidence": "artifacts/implement-2d89-w328/zone-alpha/placed.txt",
+   "scorecard_rows": [
+    "world-render: Zone pieces whose texture stores alpha above 0x80: overlay strength and cutout edge"
+   ]
   },
   {
    "family": "world-render",

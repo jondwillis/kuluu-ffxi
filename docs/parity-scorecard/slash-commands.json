@@ -3057,6 +3057,15 @@
    "bead": "kuluu-next-1yjl.131.1",
    "evidence": "artifacts/implement-2d89/s81/jumpevent/result.txt; artifacts/implement-2d89/s81/jumpevent/event_ref.png; artifacts/implement-2d89/s81/jumpevent/event_kuluu.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Typed /mount during a synthesis and inside a Mog House: the refusal comes before the name is read",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g505: a known and an unknown mount name print the same line in both clients: during synthesis, and cannot use that command here.",
+   "bead": "kuluu-next-dwfc.6.32",
+   "evidence": "artifacts/implement-2d89/s87/mountrefusal/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

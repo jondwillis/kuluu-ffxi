@@ -931,6 +931,15 @@
    "bead": "kuluu-next-f6s0.118",
    "evidence": "artifacts/implement-2d89/s81/compass/area_ref.png; artifacts/implement-2d89/s81/compass/area_kuluu.png; artifacts/implement-2d89/s81/compass/gmtell_ref.png; artifacts/implement-2d89/s81/compass/gmtell_kuluu.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass hide and show: scale, opacity and half-turn transition, and the clock cuts",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g569: out 0.25 s in Kuluu and 0.39 s in the reference, in 0.42 and 0.39 s; the same turn, shrink and fade; the clock cuts in both.",
+   "bead": "kuluu-next-dwfc.6.47",
+   "evidence": "artifacts/implement-2d89/s87/compass/result.txt; artifacts/implement-2d89/s87/compass/sheet.png",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }
