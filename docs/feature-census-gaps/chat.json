@@ -1315,7 +1315,7 @@
   {
    "family": "chat",
    "scenario": "NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave",
-   "feature_id": "chat.npc-message-that-waits-for-a-key-while-n-a2208b",
+   "feature_id": "chat.one-row-npc-message-that-waits-for-a-key-7bb979",
    "state": "scored 2027-01-02 (survey-29e5-w1)",
    "priority": "3",
    "owner_bead": "kuluu-next-zdd.166",
