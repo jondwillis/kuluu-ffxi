@@ -2250,6 +2250,16 @@
    "bead": "kuluu-next-dwfc.6.54",
    "evidence": "artifacts/implement-2d89/s88/menurows2/communication_again_kuluu.png; artifacts/implement-2d89/s88/menurows2/communication_again_ref.png; artifacts/implement-2d89/s88/menurows2/result.txt",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet while the performer or named alter ego is engaged: no emote motion (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference plays no emote motion on the engaged player or engaged alter egos; Kuluu plays che0-2 on all of them.",
+   "bead": "kuluu-next-dwfc.41",
+   "evidence": "artifacts/implement-ae58-w44/r-busy-eng.json, k-busy-eng.json",
+   "identity": "implement-ae58-w44-1404ed96f"
   }
  ]
 }

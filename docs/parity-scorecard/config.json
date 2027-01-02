@@ -3747,22 +3747,20 @@
   {
    "family": "config",
    "scenario": "Emote packet names an alter ego with an NPC model: it plays the emote motion while linked (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Zazarg (NPC model 3028) plays bow0, and che0 and che1 with extent 45, in the reference and only its idle in Kuluu: a standard look has no race, so no emote file is resolved. An alter ego with an equipped look plays them in both clients.",
+   "status": "matched",
+   "reason": "Naji (race 1) and Kupipi (race 6) play che0-2 with extents 46 and 45, and bow0-2 with 38 and 37, in both clients (stored reference half). Lion, an NPC model with no race, plays no emote in either client while Naji, named in the same packet, does. Kuluu one-shot traces end without the reference loop and finish events, as before the fix.",
    "bead": "kuluu-next-dwfc.40",
-   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json",
-   "identity": "implement-ae58-w4-100198ac7"
+   "evidence": "artifacts/implement-ae58-w20/race-emo12-ref.json, race-emo1-ref.json; artifacts/implement-ae58-w44/k-emo12.json, k-emo1.json, r-lion.json, k-lion.json",
+   "identity": "implement-ae58-w44-1404ed96f"
   },
   {
    "family": "config",
    "scenario": "Emote by a body with a skirt: slot 2 plays the clip of the race's waist emote file (che2, bow2), own player and alter ego",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "An alter ego with waist byte above 0 plays che0, che1 and che2 in the reference; Kuluu plays che0 and che1 and keeps idl2. The reference also plays che2 and bow2 on the own player with waist byte 2 (Kuluu player not traced). Kuluu loads the emote file of the race without its waist file (docs/charts/trust-emote-race-files.md).",
+   "status": "matched",
+   "reason": "che2 and bow2 play on the player and on both alter egos with the extents of the stored reference half. /cheer, /dance1 (dc02, 84) and /jobemote whm (tos2, 40) on the player match the reference clip names and extents.",
    "bead": "kuluu-next-dwfc.40",
-   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json; artifacts/implement-ae58-w20/race-emo12-ref.json, race-emo1-ref.json",
-   "identity": "implement-ae58-w4-100198ac7"
+   "evidence": "artifacts/implement-ae58-w20/race-emo12-ref.json, race-emo1-ref.json; artifacts/implement-ae58-w44/k-emo12.json, k-emo1.json, k-dance1.json, r-dance1.json, k-jobemote.json, r-jobemote.json",
+   "identity": "implement-ae58-w44-1404ed96f"
   }
  ]
 }
