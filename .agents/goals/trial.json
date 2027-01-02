@@ -251,7 +251,8 @@
     {"date": "2026-12-29", "change": "scripts/recomp_oracle.py calls one pure translated reference function over chosen inputs; recomp_oracle_compare.py records Kuluu comparisons (kuluu-next-f6s0.76.3). Cause: a formula needed a live paired trial per input. Check: Beads that answer a formula question from an oracle table without a reference launch."},
     {"date": "2026-12-29", "change": "rust_format.py --fix without paths formats only the files that differ from the hub branch; --all keeps the old behaviour. Cause: 1834 rustfmt starts dropped a live client on the same host from 28 to 5 FPS for 20 s, and seven such drops spoiled timing checks. Check: no frame-rate drop in Kuluu's perf summary while a worker formats."},
     {"date": "2026-12-30", "change": "`synthetic_provider.py local N lock acquire` by the current holder restarts the 20-minute idle time of the stack, though it still exits as held. Cause: the idle cleanup removed a held server 2 s before its clients logged in, after a 30-minute build. Check: no `reaped: idle` stop within 5 minutes of a holder's acquire."},
-    {"date": "2027-01-01", "change": "Five stacked write-ahead stages (83 to 87) build and test as one stage; their live lists run one after another on one binary"}
+    {"date": "2027-01-01", "change": "Five stacked write-ahead stages (83 to 87) build and test as one stage; their live lists run one after another on one binary"},
+    {"date": "2027-01-02", "change": "The Agent capacity hook matches a reserved actor at the end of a sentence; 'Actor: NAME.' was denied at 0 slots although NAME held a reservation"}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
