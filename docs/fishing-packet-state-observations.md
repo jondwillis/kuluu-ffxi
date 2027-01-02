@@ -19,13 +19,17 @@ Read from the fishing machine at `0x10089100`, with its status table at `0x10089
 1. Statuses 56 to 62 run the normal phases.
 2. Statuses 0, 5 to 55 and above 62 end fishing in any phase. The client frees the fight, returns to the wait phase and sends nothing.
    Statuses 6, 38 to 43 and 50 to 53 return before this step, so they leave the phase as it is.
-3. Statuses 1 to 4 select the release phase, but only when a second flag is set. The trial with status 3 sent no packet.
+3. Statuses 1 to 4 select the release phase, but only when a second flag is set. Each trial with status 3 sent no packet.
 
 | Input | Reference | Kuluu |
 | --- | --- | --- |
 | Status 0 during the bite wait (`!exec player:setAnimation(0)`) | No c2s 0x110 | Mode 2 when the old wait ends, then mode 4 |
 | Status 0 three seconds into the fight | No further c2s 0x110 in 38 s | Mode 5 (6), mode 3 (300), mode 4 |
 | K.O. during the bite wait (`!hp 0`) | No c2s 0x110; stays K.O. with status 3 | Mode 2, then mode 4; own status becomes 0 |
+
+K.O. three seconds into the fight (`!hp 0`), observed 2027-01-02 on the local server with Kuluu `1404ed96f`:
+the reference sent no further c2s 0x110 in 45 s, hid the gauge and stayed K.O. with status 3.
+Kuluu sent mode 5 (6), mode 3 (300) and mode 4, and its own status became 62, then 0.
 
 One cast for each row. LSB normally also sends s2c 0x052 when it ends fishing, and Kuluu obeys that packet.
 
@@ -47,8 +51,19 @@ The reference sent mode 3 with 100 and intuition 100, so it used the early packe
 - In the fight, the reference repeats the water test of `/fish` every 64 frames. On failure it sends mode 3 (200).
   Trial: a move to the dry spot three seconds into the fight. The reference sent mode 3 (200) about three seconds later. Kuluu sent nothing until mode 3 (300) at the time limit.
   Moves to `(40,1.04142,-44.5)` and to heading 192 at the fishing spot gave up in neither client; both spots accept `/fish`.
+- Not compared: the reference also tests water from mode 2 while it waits for the bite data. Kuluu tests only from the fight start.
+  The server here answers mode 2 at once, so no trial separates the two.
 - `/fish` on the dry spot directly after a zone-in. The reference refused its first accepted `/fish` and each later one.
   Kuluu cast, because its gate passes while the zone collision is not loaded, in two of two zone-ins. In the first it later printed "You didn't catch anything.", and then it refused.
+
+## Kuluu check of the fixes
+
+2027-01-02, Kuluu `1404ed96f`, baseline menu profile, `--timing`, local server with every zone loaded. Evidence: `artifacts/implement-ae58-w43/`.
+
+- Status 0 in the wait and in the fight: no further c2s 0x110, and the gauge hidden. K.O. in the wait: no c2s 0x110, status 3 stayed.
+- Early 0x115: Enter sent mode 3 with 100 and intuition 100, and the gauge stayed hidden in the wait. After Esc in the wait, the next fight sent intuition 28.
+- Dry spot in the fight: mode 3 (200) 2.2 s after the move line. The two wet moves sent nothing.
+- `/fish` after a zone-in on the dry spot: "You cannot fish here." in two of two zone-ins, and no cast. A cast at the water spot still worked.
 
 ## Fight music and cue
 
@@ -59,6 +74,8 @@ Kuluu main `9df2669e4`, `--timing --sound --master-volume 0.001`. Local server, 
 Fixture `fishing-0x115-fight-serve-known`; flag bytes 1 and 2 are `render ... --set 0x12:u8=N --name fight-flagN`, named in `fish-fight.cfg`.
 One fight for each client and flag byte. The reference 0x115 bodies carried 0, 1 and 2. Evidence: `artifacts/implement-ae58-w26/`.
 
+The Kuluu column is the build before the fix. Kuluu `1404ed96f` played 129, 136 and 129, returned to 112, and requested 41014 only for byte 2.
+
 | Flag byte | Reference song in the fight | Reference after the release | Reference cue | Kuluu |
 | --- | --- | --- | --- | --- |
 | 0 | 129 | 112 (Selbina) | none | 112 throughout, no cue |
@@ -68,7 +85,9 @@ One fight for each client and flag byte. The reference 0x115 bodies carried 0, 1
 - The reference opened song 129 or 136 about 2 s after the 0x115. It opened the zone song again about 2 s after Esc, before status 0.
   The host was loaded, so these are not timing measurements.
 - The cue sound is in ROM/306/50.DAT, spell effect table file 3705 (`0xAF0 + 0x389`), which holds routine `main`.
-- No frame of the cue was captured, so its particles and motion are not compared.
+- Cue frames, 2027-01-02, flag byte 2, one fight for each client at Kuluu `1404ed96f`: both drew one white glow above the player's head.
+  It had the same place and size, and lasted about 1 to 1.5 s in each. The captures were at different Vana'diel times, so its tint is not compared.
+  Particle detail below the capture rate of 5 to 8 frames a second is not compared.
 
 Static read:
 
