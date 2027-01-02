@@ -558,6 +558,15 @@
     "No paired trial covers this row."
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "lobby",
+   "scenario": "PlayOnline content ID list reload after the rename and race change operations",
+   "feature_id": "lobby.playonline-content-id-list-reload-after-e77afc",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-7m8.27.34",
+   "basis": "Static reading only: the game reloads the list after lobby operations 5 and 6; not observed. Kuluu sends no reload there."
   }
  ]
 }

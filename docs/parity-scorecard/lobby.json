@@ -1139,11 +1139,12 @@
    "family": "lobby",
    "scenario": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
    "status": "different",
-   "reason_class": "undecided",
-   "reason": "Kuluu ed1642174 still sends one request at lobby sign-in; the reference game sent none there (stub, w19). Kuluu keeps it because its character-select status needs the handle and position, which the game finds already in the PlayOnline core's content table. Whether the Viewer sends it at its own sign-in is unknown. The reload after registration has its own row. From code, the game also reloads after lobby operations 5 and 6 (likely rename and race change); Kuluu does not.",
+   "reason_class": "intentional",
+   "reason": "Kuluu ed1642174 sends one content list request at lobby sign-in; the reference game sends none there (stub, w19). The game finds the handle and position already in the PlayOnline core's content table. Kuluu has no PlayOnline core, and its character-select status needs both values, so it loads the list itself. The reload after registration is a matched row; the rename and race change reload is kuluu-next-7m8.27.34.",
    "bead": "kuluu-next-7m8.27.23",
    "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/requests.jsonl; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
-   "identity": "implement-ae58-w53-ed1642174"
+   "identity": "implement-ae58-w53-ed1642174",
+   "intent": "port-addition"
   },
   {
    "family": "lobby",
