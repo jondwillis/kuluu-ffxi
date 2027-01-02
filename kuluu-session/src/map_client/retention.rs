@@ -20,7 +20,8 @@ use ffxi_proto::{framing, map::c2s};
 
 use crate::net_health::is_fresh_server_seq;
 
-/// Packets one connection keeps, as many as the reference's ring.
+/// Packets one connection keeps, as many as the reference's ring. The size was
+/// read from the client, not observed; the cited record does not show it.
 pub(super) const RING_SLOTS: usize = 30;
 
 /// Sub-packet bytes one datagram takes before the backlog waits for a later
@@ -36,7 +37,8 @@ const ACTOR_REQUEST: u16 = 0x016;
 type Key = (u16, u16);
 
 /// The reference keys the position update and the actor request, the latter
-/// by actor index so that requests for two actors both stay.
+/// by actor index so that requests for two actors both stay. The 0x016 key was
+/// read from the client, not observed; the cited record has no 0x016.
 fn replacement_key(opcode: u16, body: &[u8]) -> Option<Key> {
     match opcode {
         c2s::POS => Some((opcode, 0)),
