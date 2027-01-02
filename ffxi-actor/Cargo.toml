@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Pure-Rust (no Bevy) runtime actor pose, animation and selection logic."
+description = "Pure-Rust (no Bevy) port of XIM's runtime actor pose + animation + selection logic."
 
 [dependencies]
 ffxi-dat = { path = "../ffxi-dat" }
