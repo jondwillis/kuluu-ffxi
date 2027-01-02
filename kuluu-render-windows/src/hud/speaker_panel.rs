@@ -19,10 +19,10 @@
 //! - While a row shows, the log's idle shrink does not run.
 //! - The full log and a zone entry close the panel.
 //!
-//! The same ruled frame holds a waited message that new rows pushed to the top
-//! of a full log, above any speaker rows
-//! (docs/charts/chat-waited-message-box.md). Its order among speaker rows is
-//! not observed.
+//! The same node holds a waited message that new rows pushed to the top of a
+//! full log, above any speaker rows, as a window of its own; the log's chrome
+//! starts below it (docs/charts/chat-waited-message-box.md). Its order among
+//! speaker rows is not observed.
 //!
 //! [`SpeakerPanel`] holds the per-panel state. Its systems run before
 //! [`update_chat_panel`](super::chat_panel::update_chat_panel), which reads
@@ -37,6 +37,7 @@ use super::chat_panel::{
     continuation_indent_px, line_runs, page_row, row_reserve_px, sync_row_spans, ActiveChatTab,
     ChatPaint, ChatPanel, ChatPanelDecay, ChatRowSpan, ChatSpanItem, ZoneEntry,
 };
+use super::chrome::{panel_frame, ChromeTopInset, PanelChrome};
 use super::config_page::ConfigFieldValuesExt;
 use super::config_page::{ConfigFieldValues, ConfigKey, STATE_HOLD, STATE_MASK};
 use super::style::{self, theme};
@@ -51,6 +52,11 @@ pub const SPEAKER_MAX_ROWS: usize = 4;
 const ROW_PX: f32 = 16.0;
 /// Puts a pinned row's text in the column of the log rows below it.
 const FRAME_PADDING: style::Length = style::Length::points(4.0);
+/// The waited message's window reaches over the frame's padding and the panel's border, so
+/// its edges meet the log window's.
+const WAITED_BLEED: style::Length = style::Length::points(-5.0);
+/// Panel chrome inside the waited message's window above its text, and its shared rule.
+const WAITED_CHROME_PX: f32 = 3.0;
 
 /// The Chat Filters row key of each channel that has a Hold state.
 const HOLD_KEYS: [(ChatChannel, ConfigKey); 10] = [
@@ -184,7 +190,7 @@ pub(crate) struct SpeakerRow {
     slot: usize,
 }
 
-/// The row of a pinned waited message.
+/// The window of a pinned waited message.
 #[derive(Component)]
 pub(crate) struct WaitedRow;
 
@@ -216,10 +222,24 @@ pub(crate) fn spawn_frame(panel: &mut ChildSpawnerCommands) {
             frame
                 .spawn((
                     WaitedRow,
+                    panel_frame(PanelChrome::CHAT_LOG),
                     Node {
-                        width: Val::Percent(100.0),
                         flex_shrink: 0.0,
                         display: Display::None,
+                        // The log window's border and padding, without its bottom padding.
+                        border: UiRect::all(super::chat_panel::PANEL_BORDER.val()),
+                        padding: UiRect::new(
+                            FRAME_PADDING.val(),
+                            FRAME_PADDING.val(),
+                            style::Length::points(2.0).val(),
+                            Val::ZERO,
+                        ),
+                        margin: UiRect::new(
+                            WAITED_BLEED.val(),
+                            WAITED_BLEED.val(),
+                            style::Length::points(-1.0).val(),
+                            style::Length::points(-2.0).val(),
+                        ),
                         ..default()
                     },
                 ))
@@ -348,8 +368,14 @@ type WaitedBodies<'w, 's> = Query<
     (
         Option<&'static Children>,
         &'static mut ContinuationLineIndent,
+        &'static mut Node,
     ),
-    With<SpeakerRowBody>,
+    (
+        With<SpeakerRowBody>,
+        Without<WaitedRow>,
+        Without<SpeakerRow>,
+        Without<SpeakerFrame>,
+    ),
 >;
 
 /// Draws the pinned rows and measures the height they take.
@@ -357,7 +383,15 @@ pub(crate) fn present_speaker_panel(
     mut commands: Commands,
     paint: ChatPaint,
     state: Res<SceneState>,
-    mut panels: Query<(&mut SpeakerPanel, &ChatPanelDecay, &Children), With<ChatPanel>>,
+    mut panels: Query<
+        (
+            &mut SpeakerPanel,
+            &ChatPanelDecay,
+            &mut ChromeTopInset,
+            &Children,
+        ),
+        With<ChatPanel>,
+    >,
     mut frames: Query<(&ComputedNode, &mut Node, &Children), With<SpeakerFrame>>,
     mut rows: Query<(&SpeakerRow, &Children, &mut Node), Without<SpeakerFrame>>,
     bodies: Query<Option<&Children>, With<SpeakerRowBody>>,
@@ -368,7 +402,7 @@ pub(crate) fn present_speaker_panel(
     mut waited_bodies: WaitedBodies,
     mut spans: Query<ChatSpanItem, With<ChatRowSpan>>,
 ) {
-    for (mut speaker, decay, panel_children) in &mut panels {
+    for (mut speaker, decay, mut inset, panel_children) in &mut panels {
         let Some(frame) = panel_children.iter().find(|child| frames.contains(*child)) else {
             continue;
         };
@@ -391,6 +425,26 @@ pub(crate) fn present_speaker_panel(
         if frame_node.display != want_display {
             frame_node.display = want_display;
         }
+        inset.set_if_neq(ChromeTopInset(
+            waited.map_or(0.0, |(_, lines)| lines as f32 * ROW_PX + WAITED_CHROME_PX),
+        ));
+        // The waited message's window draws past the frame, and has its own bottom rule.
+        let overflow = if waited.is_some() {
+            Overflow::visible()
+        } else {
+            Overflow::clip()
+        };
+        if frame_node.overflow != overflow {
+            frame_node.overflow = overflow;
+        }
+        let rule = if lines.is_empty() {
+            Val::ZERO
+        } else {
+            style::space::LOG_DIVIDER.val()
+        };
+        if frame_node.border.bottom != rule {
+            frame_node.border.bottom = rule;
+        }
         for row_entity in frame_children.iter() {
             if let Ok((row_children, mut row_node)) = waited_rows.get_mut(row_entity) {
                 let line = waited.map(|(line, _)| line);
@@ -402,15 +456,18 @@ pub(crate) fn present_speaker_panel(
                 if row_node.display != want {
                     row_node.display = want;
                 }
-                page_row(&mut row_node, line.is_some());
-                let want_reserve = crate::hud::style::pt(line.map_or(0.0, row_reserve_px));
+                let want_reserve =
+                    crate::hud::style::pt(FRAME_PADDING.pt() + line.map_or(0.0, row_reserve_px));
                 if row_node.padding.right != want_reserve {
                     row_node.padding.right = want_reserve;
                 }
                 for body in row_children.iter() {
-                    let Ok((span_children, mut indent)) = waited_bodies.get_mut(body) else {
+                    let Ok((span_children, mut indent, mut body_node)) =
+                        waited_bodies.get_mut(body)
+                    else {
                         continue;
                     };
+                    page_row(&mut body_node, line.is_some());
                     let want_indent = line.map_or(0.0, continuation_indent_px);
                     if indent.0 != want_indent {
                         indent.0 = want_indent;
