@@ -868,6 +868,7 @@
   {
    "family": "mog-house",
    "scenario": "Mog House Layout: furnishings standing on a turned surface turn with it",
+   "feature_id": "mog-house.mog-house-layout-furnishings-standing-on-8f9c49",
    "state": "scored 2027-01-02 (implement-ae58-w60)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.155",
