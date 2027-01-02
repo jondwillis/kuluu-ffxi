@@ -693,6 +693,40 @@ fn a_routine_motion_on_a_stance_npc_leaves_the_waist_role_on_idle() {
     }
 }
 
+/// Zone 252 event 189: Ryoma spawns in stance 1, and the event rebuilds the model with variant 0.
+/// The reference then plays `wlk2` and `lau2`.
+#[test]
+fn an_event_model_variant_replaces_the_stance_that_gates_the_waist_role() {
+    let own = ["idl0", "idl1", "idl2", "lau0", "lau1", "lau2"];
+    for (stance, event_variant, expected) in [
+        (1, None, vec![0, 1]),
+        (1, Some(0), vec![0, 1, 2]),
+        (0, Some(1), vec![0, 1]),
+        (0, None, vec![0, 1, 2]),
+    ] {
+        let mut actor = baseline_actor(&own, &[]);
+        actor.set_routine_stance_gates_waist(true);
+        actor.inputs.special = actor_state::SpecialPose {
+            stance,
+            ..Default::default()
+        }
+        .with_event_variant(event_variant);
+        step(&mut actor, 1);
+        actor.action = Some(cast_action("lau?"));
+        step(&mut actor, 2);
+        let played: Vec<usize> = (0..3)
+            .filter(|&index| {
+                actor
+                    .prepared_motions()
+                    .unwrap()
+                    .nodes(role(index))
+                    .any(|node| node.clip.as_str().starts_with("lau"))
+            })
+            .collect();
+        assert_eq!(played, expected, "stance={stance} event={event_variant:?}");
+    }
+}
+
 #[test]
 fn a_model_with_waist_byte_zero_never_fills_the_waist_role() {
     let own = ["idl0", "idl1", "idl2", "mw10", "mw11", "mw12"];

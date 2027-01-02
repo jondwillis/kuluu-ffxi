@@ -10898,16 +10898,15 @@ pub fn tick_live_ffxi_actors(
             actor.locked_on = drives_from_self_input && !self_reactor_driven && self_move_locked;
             let modes = actor.anim_modes;
             // An event variant replaces the record's own, which only a non-PC record authors.
-            let variant_two = context
+            let event_variant = context
                 .cutscene
                 .as_ref()
-                .and_then(|cutscene| cutscene.event_model_variant(world_id))
-                .map_or_else(
-                    || {
-                        snap.is_some_and(|s| s.motion_variant_two)
-                    },
-                    |variant| variant == 2,
-                );
+                .and_then(|cutscene| cutscene.event_model_variant(world_id));
+            let special = special.with_event_variant(event_variant);
+            let variant_two = event_variant.map_or_else(
+                || snap.is_some_and(|s| s.motion_variant_two),
+                |variant| variant == 2,
+            );
             actor.inputs = ActorAnimInputs {
                 variant_two,
                 moving: moving_flag,
