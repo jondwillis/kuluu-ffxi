@@ -211,7 +211,8 @@
     "Any later set list refresh when the server acknowledges but never answers",
     "Sent intervals in whole frames, not measured"
    ],
-   "chart_kuluu": "same"
+   "chart_kuluu": "same",
+   "chart_held": true
   },
   {
    "family": "jobs",
