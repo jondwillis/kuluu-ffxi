@@ -5683,12 +5683,11 @@
   {
    "family": "npc",
    "scenario": "Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Local server, zone 245, !cs 20089 in both clients. The reference draws a harp, a piano, a wardrobe, a crate, plants, baskets and other furnishings in the room. Kuluu draws only the actors and the zone model. The server sends none of the 32 props; both clients know them from the NPC list of the game.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g611 on stage 88: the harp, the piano, the wardrobe, the crate with bottles, the plants, the pots, the baskets and the other furnishings stand in the same places in both clients. How long the black between two lines of this scene lasts is a separate gap.",
    "bead": "kuluu-next-dwfc.3.40",
-   "evidence": "artifacts/implement-2d89/s82/furnishshow",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s88/furnishshow/sheet.png; artifacts/implement-2d89/s88/furnishshow/result.txt; artifacts/implement-2d89/s88/furnishshow/t047_kuluu.png; artifacts/implement-2d89/s88/furnishshow/t047_ref.png",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",

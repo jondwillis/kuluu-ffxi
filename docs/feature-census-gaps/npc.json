@@ -2495,6 +2495,15 @@
    "scorecard_rows": [
     "npc: Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 245/20089: time from Enter on a line to the next line, through a fade to black",
+   "feature_id": "npc.event-245-20089-time-from-enter-on-a-lin-185730",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.67",
+   "basis": "g611 2027-01-02 on stage 88: 11.5 s in Kuluu and about 3.9 s in the reference; an older run had the reference over 8 s. Not settled; an event trace of both clients decides."
   }
  ]
 }
