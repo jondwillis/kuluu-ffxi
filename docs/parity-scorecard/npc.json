@@ -5788,11 +5788,20 @@
    "family": "npc",
    "scenario": "Fish Ranking: View ranking board on a server with no board data (refusal line and event end)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Selbina event 10006, stock LSB: the reference prints 'I must apologize. I was unable to access the ranking board.' about 5 s after Yes and waits for a key. Kuluu 1404ed96f prints nothing and the event still holds the player after 60 s.",
+   "reason_class": "undecided",
+   "reason": "The premise was wrong: stock LSB answers the ranking request, and its list has no ranked entry. Kuluu opens the empty board and Escape closes it; the earlier run did not press Escape. The reference refuses because its datagrams left about 2 s apart: it repeated the request, and the second answer failed its transfer (docs/charts/fish-ranking-transfer-timeout.md). Kuluu gets answers in milliseconds. To decide: keep the board on a fast link, or print the refusal as the reference did here.",
+   "bead": "kuluu-next-zdd.169",
+   "evidence": "artifacts/implement-ae58-w51/tap-s2c-yes.json; artifacts/implement-ae58-w51/r7_ref.png; artifacts/implement-ae58-w51/k8_board.png; docs/charts/fish-ranking-transfer-timeout.md",
+   "identity": "implement-ae58-w51-8f3b555d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Fish Ranking: a second answer to the repeated ranking request ends the transfer (refusal line, menu, event end)",
+   "status": "matched",
+   "reason": "Reference on its own slow link: refusal 5.3 s and 8.0 s after Yes, then the menu. Kuluu with 4.5 s s2c delay: same line at 9.4 s, same menu, 'Nothing.' ends the event and the player walks. The time follows the link delay. With no reply at all Kuluu refuses at 15.4 s; the reference was not observed in that case (static rule).",
    "bead": "kuluu-next-zdd.167",
-   "evidence": "artifacts/implement-ae58-w27/t_wait3_ref.png; artifacts/implement-ae58-w45/s_wait_kuluu.png; artifacts/implement-ae58-w45/kuluu.log",
-   "identity": "implement-ae58-w45-1404ed96f"
+   "evidence": "artifacts/implement-ae58-w51/r7_ref.png; artifacts/implement-ae58-w51/k7_slow.png; artifacts/implement-ae58-w51/k14_moved.png; docs/charts/fish-ranking-transfer-timeout.md",
+   "identity": "implement-ae58-w51-8f3b555d5"
   }
  ]
 }

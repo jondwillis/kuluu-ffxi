@@ -2631,6 +2631,17 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.44",
    "basis": "Static read of game 30261102_0 by implement-ae58-w48: the model build takes the NPC motion set for variant 1 alone; no client ran. Kuluu closes slot 2 for stance 1, 2 and 3"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event server wait with a dropped reply (submap number, registration, recipe, World Pass): hold or cancel",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.168",
+   "basis": "docs/charts/fish-ranking-transfer-timeout.md; docs/reference-citation-events-vm-contracts.json (static: the reference waits without limit)",
+   "reachability": "LSB trial/private",
+   "confidence": "exists",
+   "feature_id": "npc.event-reply-lost"
   }
  ]
 }
