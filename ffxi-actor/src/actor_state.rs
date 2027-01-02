@@ -1,3 +1,6 @@
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
+
 use ffxi_dat::datid::DatId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

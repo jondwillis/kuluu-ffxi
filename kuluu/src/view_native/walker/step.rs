@@ -12,6 +12,9 @@
 //!    hold and sanity-capped at STEP_MAX per tick.
 //!
 //! The retail contact check is an identified binary read: docs/reference-citation-actors-walker-contracts.json.
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-walker-contracts.json` maps the audited ones to evidence or an open question.
 
 use bevy::math::{Vec2, Vec3};
 use kuluu_render::dat_mzb::{point_tri_dist_sq, MzbCollisionGeometry};

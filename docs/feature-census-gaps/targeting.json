@@ -641,6 +641,16 @@
     "targeting: Body size and name height of monsters whose init routine sets a size or a marker point (models 471, 760, 282)"
    ],
    "chart_held": true
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target keys while engaged with no valid main target",
+   "feature_id": "targeting.target-keys-while-engaged-with-no-valid-2b3c90",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.7.23",
+   "basis": "Static read in docs/charts/targeting-keys-while-engaged.md: the reference selects in this state; Kuluu suppresses_retarget refuses.",
+   "reachability": "The state needs an engaged player whose target is invalid; how to stage it is unknown."
   }
  ]
 }

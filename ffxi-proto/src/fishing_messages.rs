@@ -105,7 +105,8 @@ mod tests {
 
     /// Native hook-size classification retains these LSB values.
     /// Historical label source: research/xim FishHppUi.kt.
-    /// This test does not establish reference-client labels or bar sizing.
+    /// This test does not establish reference-client labels or bar sizing;
+    /// `docs/fishing-contract-audit.json` (`fishing.hook-size-label`) maps those.
     #[test]
     fn hook_message_kinds_keep_their_lsb_values() {
         assert_eq!(kind::HOOKED_SMALL_FISH, 0x08);

@@ -1,9 +1,10 @@
 use super::*;
 
 /// Native decode of s2c 0x115 GP_SERV_COMMAND_FISH, using the LSB packet layout.
-/// Historical layout source: research/XiPackets/world/server/0x0115.
+/// The pinned reference handler reads the same offsets and widths (`docs/fishing-contract-audit.json`,
+/// `fishing.packet-layout`). Historical layout source: research/XiPackets/world/server/0x0115.
 /// Server counterpart: vendor/server/src/map/packets/s2c/0x115_fish.h.
-/// Field units and original-client formulas require separate executable evidence.
+/// That read covers the layout, not every field's unit or formula.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FishPacket {
     /// Starting and maximum stamina used by the native machine.
@@ -20,8 +21,9 @@ pub struct FishPacket {
     pub arrow_regen: u16,
     /// Time-limit parameter, interpreted as seconds by the native machine.
     pub time: u16,
-    /// Angler-sense flags. Native golden-arrow policy reads bit0;
-    /// [`Self::shows_intuition`] reads bit1. Original-client effects remain unverified.
+    /// Angler-sense flags. Bit0 selects the fight song and bit1 the bite cue
+    /// (`docs/fishing-packet-state-observations.md`, Fight music and cue). Native golden-arrow
+    /// policy also reads bit0.
     pub angler_sense: u8,
     /// Fishing intuition, reflected in native confirmation requests and golden-arrow policy.
     pub intuition: u32,
@@ -48,8 +50,8 @@ impl FishPacket {
         })
     }
 
-    /// Reads bit1, corresponding to LSB's `fish->sense2`.
-    /// This does not establish the original client's animation selection.
+    /// Reads bit1, corresponding to LSB's `fish->sense2`. The reference plays its bite cue for
+    /// this bit (`docs/fishing-packet-state-observations.md`, Fight music and cue).
     pub fn shows_intuition(&self) -> bool {
         (self.angler_sense >> 1) & 1 == 1
     }

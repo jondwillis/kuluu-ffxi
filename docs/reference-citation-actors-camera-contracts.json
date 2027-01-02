@@ -1554,5 +1554,19 @@
     "finding": "Traced f_10021280 for c33 and c46: 3.0 behind at locator 2 world height, target 0.6 x box span (1.2 with no box) above the feet, first person through f_10020ba0. The endpoint distance 3.0 is no longer inferred.",
     "follow_up": "kuluu-next-dwfc.7.19",
     "census_gap": "camera: Default chase frame substituted at a camera route end or invalid route: eye at locator 2 height, target at pivot height"
+  },
+ "closing_check_20270102": {
+  "actor": "implement-ae58-w74",
+  "covers": "all three actors batches",
+  "rule": "A partial or unresolved citation maps to a closed child of kuluu-next-dwfc.7, a matched scorecard row, docs/movement-camera-audit-static-answers-implement-2d89-w143-20261228.json, another actors or formats contract table, or a limit that no observation reaches. The scorecard rows the three tables name are matched.",
+  "limits_left_unresolved": [
+   "zero-chord floor and unloaded-model height fraction: Kuluu guards with no reference observation",
+   "skeleton locator and sound-order details named in each entry limits field"
+  ],
+  "open": {
+   "kuluu-next-dwfc.7.21": "camera c38, c41",
+   "kuluu-next-dwfc.7.22": "render indexed lines 384, 1886, 12022",
+   "kuluu-next-dwfc.7.23": "camera c52, c53"
   }
+ }
 }

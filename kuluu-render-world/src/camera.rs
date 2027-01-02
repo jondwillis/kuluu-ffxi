@@ -1,3 +1,6 @@
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
+
 use bevy::prelude::*;
 
 pub use kuluu_render_actors::scene::{first_person_eye, first_person_eye_y, third_person_anchor_y};

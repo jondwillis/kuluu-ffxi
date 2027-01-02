@@ -1,3 +1,6 @@
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
+
 use ffxi_dat::skel::Skeleton;
 use ffxi_dat::skel_anim::KeyFrameTransform;
 use glam::{Affine3A, DMat4, DQuat, DVec4, Mat4, Quat, Vec3};

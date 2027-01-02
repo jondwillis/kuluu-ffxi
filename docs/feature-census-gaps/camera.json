@@ -149,6 +149,16 @@
    "chart_unknowns": [
     "The lock-on height for a rider as the target."
    ]
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera route start: current-pose substitution and zero-duration locked route",
+   "feature_id": "camera.camera-route-start-current-pose-substitu-2a153d",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.7.21",
+   "basis": "Actors audit contracts c38 and c41: Kuluu substitutes the operator camera state for START_AT_CURRENT_POS and hard-cuts a zero-duration locked route. Neither has a trial or static read.",
+   "reachability": "Unknown. Scan installed camera chunks first."
   }
  ]
 }

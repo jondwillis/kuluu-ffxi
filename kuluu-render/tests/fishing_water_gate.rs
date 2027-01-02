@@ -3,7 +3,8 @@
 //! Historical terrain-policy source: research/xim.
 //! These tests correlate native water classification with vendored LSB fishing
 //! areas. That correlation does not establish the original client's eligibility
-//! rules or the historical origin of LSB's data.
+//! rules or the historical origin of LSB's data. `docs/fishing-contract-audit.json`
+//! (`fishing.terrain-type`) maps the evidence for the rules.
 //! Real-DAT acceptance requires the printed install and overlay provenance.
 
 use bevy::math::{Vec2, Vec3};

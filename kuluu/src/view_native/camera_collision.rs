@@ -1,3 +1,6 @@
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-walker-contracts.json` maps the audited ones to evidence or an open question.
+
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 
