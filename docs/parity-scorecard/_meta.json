@@ -4669,8 +4669,8 @@
    "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage89",
    "server": "private local slot 0",
    "host": "mini, one pair, no builds",
-    "date": "2027-01-02"
-   },
+   "date": "2027-01-02"
+  },
   "implement-ae58-w22-31471b42": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -4746,6 +4746,17 @@
    "kuluu_profile": "run-client.py baseline, --timing, --sound --master-volume 0.001",
    "server": "private local slot 1, --why fishing, shim image xi-survey-shim:73e01519",
    "host": "laptop, heavily loaded; no timing scored",
+   "date": "2027-01-02"
+  },
+  "implement-ae58-w64-24cf7e073": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference half (not relaunched)",
+   "kuluu_commit": "24cf7e073",
+   "kuluu_profile": "build/implement-ae58/kuluu-stage3, run-client.py baseline, --timing, key-drive",
+   "server": "private local slot 2, --why fishing",
+   "host": "laptop",
    "date": "2027-01-02"
   }
  },
