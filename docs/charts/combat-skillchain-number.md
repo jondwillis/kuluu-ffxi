@@ -65,4 +65,4 @@ No record of that burst names the skillchain. One constant cannot fit the sixtee
 - `wapr` in ROM/0/0.DAT also releases part 1, 20 frames after it starts. No routine in that file links it.
   Kuluu releases a skillchain number on a part 1 stage only after the chain effect has started.
   In the reference, an earlier part 1 stage of the weapon skill itself would release it. No such stage was looked for beyond Circle Blade.
-- The reference posts the chain's chat line at the same stage. Kuluu's line timing was not changed.
+- The reference posts the chain's chat line at the same stage. Kuluu holds its line until that stage too (kuluu-next-ptu4.41).
