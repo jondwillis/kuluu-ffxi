@@ -305,6 +305,7 @@ mod tests {
             fish_hp: 0,
             arrow: None,
             size: None,
+            fight_flags: None,
         });
         assert_eq!(gate_from_snapshot(&s), FishingGate::AlreadyFishing);
         assert_eq!(FishingGate::AlreadyFishing.refusal(), None);
@@ -498,6 +499,7 @@ mod tests {
             fish_hp: 100,
             arrow: None,
             size: None,
+            fight_flags: None,
         });
         let mut app = eligibility_app();
         let mut dry = snapshot.clone();

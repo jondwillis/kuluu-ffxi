@@ -5476,6 +5476,7 @@ mod cs_input_lock_tests {
                 fish_hp: 100,
                 arrow: None,
                 size: None,
+                fight_flags: None,
             });
             app.update();
             app.world_mut()

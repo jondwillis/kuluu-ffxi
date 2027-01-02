@@ -220,6 +220,7 @@ mod plugin_tests {
             fish_hp: 0,
             arrow: None,
             size: None,
+            fight_flags: None,
         });
     }
 

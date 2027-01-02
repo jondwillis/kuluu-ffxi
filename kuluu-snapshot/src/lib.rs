@@ -3728,6 +3728,10 @@ pub struct SelfFishing {
     /// Hooked-fish size, once the server's hook message has landed.
     #[serde(default)]
     pub size: Option<FishSize>,
+    /// The s2c 0x115 flag byte of the fight: bit 0 picks the fight song and bit 1 asks for the
+    /// bite cue. `None` until a fish bites (docs/fishing-packet-state-observations.md).
+    #[serde(default)]
+    pub fight_flags: Option<u8>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

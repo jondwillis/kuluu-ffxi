@@ -7160,6 +7160,7 @@ mod tests {
             fish_hp: 0,
             arrow: None,
             size: None,
+            fight_flags: None,
         };
         let aim = |drive: &MoveDrive| {
             let chase = drive.app.world().resource::<ChaseCamera>();
