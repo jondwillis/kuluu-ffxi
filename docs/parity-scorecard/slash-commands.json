@@ -3080,9 +3080,9 @@
    "family": "slash-commands",
    "scenario": "/fish while K.O.",
    "status": "matched",
-   "reason": "Selbina fishing spot after !hp 0: both clients print 'You cannot use that command while unconscious.' (mode 123), send no c2s 0x01A and stay K.O. Alive control at the same spot sent 0x01A and reached status 56 on both.",
+   "reason": "Selbina fishing spot after !hp 0: both clients log 'You cannot use that command while unconscious.' (mode 123; chat-tails.txt, because the reference log had faded in its frame), send no c2s 0x01A and stay K.O. Alive control at the same spot sent 0x01A and reached status 56 on both. map-c2s-01A.log is transcribed from reads of the server log; the raw log was not kept.",
    "bead": "kuluu-next-dwfc.2.27",
-   "evidence": "artifacts/survey-29e5-w2/ko-ref_ref.png; artifacts/survey-29e5-w2/ko-kuluu_kuluu.png; artifacts/survey-29e5-w2/map-c2s-01A.log",
+   "evidence": "artifacts/survey-29e5-w2/chat-tails.txt; artifacts/survey-29e5-w2/ko-ref_ref.png; artifacts/survey-29e5-w2/ko-kuluu_kuluu.png; artifacts/survey-29e5-w2/map-c2s-01A.log",
    "identity": "survey-29e5-w2-9df2669e4"
   },
   {
