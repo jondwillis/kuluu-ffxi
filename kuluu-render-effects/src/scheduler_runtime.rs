@@ -2560,13 +2560,12 @@ pub fn dispatch_flinch_stages(
                     ),
                     Some(pose) => ReactionMotion::defend(stage.max_loops, pose),
                 };
-                actor.request_reaction(
-                    ReactionHit {
-                        moving,
-                        source_behind,
-                    },
-                    reaction,
-                );
+                let hit = ReactionHit {
+                    moving,
+                    source_behind,
+                };
+                let played = actor.request_reaction(hit, reaction);
+                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} {hit:?} {reaction:?} played={played}", host.index());
                 continue;
             }
             // The clip below replaces the whole pose.

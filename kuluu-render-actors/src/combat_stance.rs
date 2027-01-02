@@ -1479,10 +1479,10 @@ impl PredictSample {
     /// for an actor the server walks. It moves only during the ramp to a new report.
     fn report_moving(&self) -> Option<bool> {
         matches!(self.mover, Mover::Client { .. }).then(|| {
-            let ramping =
-                self.relay_elapsed <= RELAY_RAMP_SECS + RELAY_FRAME_EPSILON / RELAY_BASIS_FPS;
-            ramping
-                && self.relay_from.distance(self.server_pos) / RELAY_RAMP_FRAMES > ACTOR_STEP_YALMS
+            let previous = (self.relay_elapsed - 1.0 / RELAY_BASIS_FPS).max(0.0);
+            self.relay_position()
+                .distance(self.relay_position_at(previous))
+                > ACTOR_STEP_YALMS
         })
     }
 

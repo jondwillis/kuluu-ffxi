@@ -444,6 +444,27 @@ fn installed_baseline_pose(
     (actor.world_pose().to_vec(), body_clips(&actor))
 }
 
+/// Bronze Sword is Hume M main-hand model 268. Its main block holds `pym1` and no standing parry.
+#[test]
+fn a_sword_load_carries_the_standing_parry_of_its_waist_block() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let dll =
+        kuluu_render_core::dat_root::main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+    let sword = crate::look_resolver::equipment_dat_id(&dll, 6, 268, 1).expect("sword resolves");
+    let loaded = load_pc(&root, 1, false, &[sword], None, Some(sword), None).expect("load Hume M");
+    for id in ["pym1", "pyi6"] {
+        assert!(
+            loaded
+                .battle_clips
+                .iter()
+                .any(|clip| clip.id.as_str() == id),
+            "{id}"
+        );
+    }
+}
+
 #[test]
 fn installed_bee_and_hume_idle_and_run_leave_the_bind_pose() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
