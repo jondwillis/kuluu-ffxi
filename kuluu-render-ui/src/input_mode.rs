@@ -2224,7 +2224,9 @@ mod equipment_viewport_tests {
         use super::{CommandRange, CommandReach, CommandSpan, ATTACK_COMMAND_RANGE};
         let cure = CommandRange::of_record_code(12).unwrap();
         assert_eq!(cure.yalms, 20.0);
-        // Cure between two characters of radius 0.4, as measured.
+        // Cure at the measured distances; range code 12 and radius 0.4 each
+        // are assumed, not read
+        // (docs/sub-target-range-colour-research-implement-d433-w345-20261228.md).
         for (distance, want) in [
             (19.8, CommandReach::Within),
             (20.0, CommandReach::Within),
