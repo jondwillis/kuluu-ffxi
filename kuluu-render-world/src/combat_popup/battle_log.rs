@@ -71,6 +71,8 @@ struct HeldAction {
     /// The caster's routine has run a stage since the packet arrived, so its teardown is
     /// this action's teardown.
     armed: bool,
+    /// A damage callback printed a result, so the action's routine has started.
+    called: bool,
 }
 
 /// Tagged battle-log lines waiting for their caster's routine, keyed by the caster's id.
@@ -103,6 +105,7 @@ impl HeldBattleLog {
                     deadline: now + super::callback_wait(tag.action_kind),
                     swings: tag.action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
                     armed: false,
+                    called: false,
                 });
                 self.newest.insert(tag.actor_id, tag.action);
                 queue.len() - 1
@@ -135,6 +138,7 @@ impl HeldBattleLog {
             return;
         };
         if let Some(action) = queue.front_mut() {
+            action.called = true;
             if let Some(result) = action.results.pop_front() {
                 out.extend(result.seqs);
             }
@@ -154,13 +158,15 @@ impl HeldBattleLog {
         }
     }
 
-    /// The caster's routine context tore down: the armed actions print what they still hold.
-    fn teardown(&mut self, actor_id: u32, out: &mut Vec<u64>) {
+    /// No routine of the caster holds an action context: the armed actions print what they still
+    /// hold. While a finished routine `lingers` on the caster, a basic attack waits for its next
+    /// swing, and an action that saw no damage callback waits for its own routine.
+    fn teardown(&mut self, actor_id: u32, lingers: bool, out: &mut Vec<u64>) {
         let Some(queue) = self.actors.get_mut(&actor_id) else {
             return;
         };
         queue.retain_mut(|action| {
-            if !action.armed {
+            if !action.armed || (lingers && (action.swings || !action.called)) {
                 return true;
             }
             out.extend(action.results.drain(..).flat_map(|r| r.seqs));
@@ -249,10 +255,18 @@ impl HeldBattleLog {
     }
 }
 
-/// The scene's actors, with whether each runs a routine and has its model loaded.
+/// The scene's actors, with each one's routines and whether it has its model loaded.
 #[derive(bevy::ecs::system::SystemParam)]
 struct SceneActors<'w, 's> {
-    actors: Query<'w, 's, (Entity, &'static WorldEntity, Has<ActiveSchedulers>)>,
+    actors: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static WorldEntity,
+            Option<&'static ActiveSchedulers>,
+        ),
+    >,
     children: Query<'w, 's, &'static Children>,
     models: Query<'w, 's, (), With<kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>>,
 }
@@ -267,12 +281,12 @@ impl SceneActors<'_, '_> {
             .is_some_and(|kids| kids.iter().any(|child| self.models.contains(child)))
     }
 
-    /// `None` when actor `id` left the scene, else whether a routine still runs for it.
-    fn routine_running(&self, id: u32) -> Option<bool> {
+    /// `None` when actor `id` left the scene, else its routines.
+    fn routines(&self, id: u32) -> Option<Option<&ActiveSchedulers>> {
         self.actors
             .iter()
             .find(|(_, w, _)| w.id == id)
-            .map(|(_, _, running)| running)
+            .map(|(_, _, routines)| routines)
     }
 }
 
@@ -360,10 +374,10 @@ fn release_battle_log(
     let mut torn = Vec::new();
     let mut gone = Vec::new();
     for actor_id in held.held_actors() {
-        match scene.routine_running(actor_id) {
+        match scene.routines(actor_id) {
             None => held.flush_actor(actor_id, &mut gone),
-            Some(false) => held.teardown(actor_id, &mut torn),
-            Some(true) => {}
+            Some(routines) if routines.is_some_and(ActiveSchedulers::holds_action_context) => {}
+            Some(routines) => held.teardown(actor_id, routines.is_some(), &mut torn),
         }
     }
     if !torn.is_empty() {

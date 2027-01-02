@@ -1442,82 +1442,92 @@
   {
    "family": "craft",
    "scenario": "Fishing: server status 0 during the bite wait ends the wait with no packet",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sent no c2s 0x110 after the status change; Kuluu sent mode 2 when the old wait ended, then mode 4. Details: docs/fishing-packet-state-observations.md.",
+   "reason": "Kuluu 1404ed96f sent no c2s 0x110 after !exec player:setAnimation(0) in the wait; reference half in docs/fishing-packet-state-observations.md.",
    "bead": "kuluu-next-dwfc.2.22",
-   "evidence": "artifacts/implement-ae58-w18/map-c2s.log; artifacts/implement-ae58-w18/kuluu.log",
-   "identity": "implement-ae58-w18-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w43/k-s0w.log; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing: server status 0 during the fight ends the fight with no packet",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sent no c2s 0x110 for 38 s after the status change; Kuluu ran the fight on and sent modes 5, 3 (300) and 4. Details: docs/fishing-packet-state-observations.md.",
+   "reason": "Kuluu 1404ed96f sent no c2s 0x110 after the status change and hid the fish gauge; reference half in docs/fishing-packet-state-observations.md.",
    "bead": "kuluu-next-dwfc.2.22",
-   "evidence": "artifacts/implement-ae58-w18/s2-ref-tap.json; artifacts/implement-ae58-w18/s2.log; artifacts/implement-ae58-w18/kuluu.log",
-   "identity": "implement-ae58-w18-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w43/k-s0f.log; artifacts/implement-ae58-w43/frames/s0-cmp.png; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing: K.O. during the bite wait ends the cast with no packet and the K.O. status stays",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sent no c2s 0x110 and stayed at status 3; Kuluu sent modes 2 and 4, and its own status became 0. Details: docs/fishing-packet-state-observations.md.",
+   "reason": "Kuluu 1404ed96f sent no c2s 0x110 after !hp 0 in the wait and stayed at status 3; reference half in docs/fishing-packet-state-observations.md.",
    "bead": "kuluu-next-dwfc.2.22",
-   "evidence": "artifacts/implement-ae58-w18/s5-ref-tap.json; artifacts/implement-ae58-w18/map-c2s.log; artifacts/implement-ae58-w18/kuluu.log",
-   "identity": "implement-ae58-w18-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w43/ko-kw2.log; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing: an s2c 0x115 received during the bite wait supplies the fight (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Injected intuition 100, then a server bite and Enter: reference sent mode 3 (100, 100), Kuluu mode 3 (33, 35) from the later server packet. Details: docs/fishing-packet-state-observations.md.",
+   "reason": "Kuluu 1404ed96f: Enter sent mode 3 with 100 and intuition 100, the gauge stayed hidden in the wait, and a new cast dropped the stored packet.",
    "bead": "kuluu-next-dwfc.2.23",
-   "evidence": "artifacts/implement-ae58-w18/s4-ref-tap.json; artifacts/implement-ae58-w18/s4.log; artifacts/implement-ae58-w18/kuluu.log",
-   "identity": "implement-ae58-w18-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w43/k-early2.log; artifacts/implement-ae58-w43/k-drop.log; artifacts/implement-ae58-w43/kuluu.log; artifacts/implement-ae58-w43/frames/kuluu-early-wait-no-gauge.png",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing fight: the client gives up when the spot in front is no longer water",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Moved to refused ground 3 s into the fight: reference sent mode 3 (200) about 3 s later; Kuluu sent nothing until mode 3 (300) at the time limit. Details: docs/fishing-packet-state-observations.md.",
+   "reason": "Kuluu 1404ed96f sent mode 3 (200) 2.2 s after the move to the dry spot and nothing on two moves that stay on water. The reference test during the bite-data wait is a separate census gap.",
    "bead": "kuluu-next-dwfc.2.24",
-   "evidence": "artifacts/implement-ae58-w18/s3c-ref-tap.json; artifacts/implement-ae58-w18/s3c.log; artifacts/implement-ae58-w18/kuluu.log",
-   "identity": "implement-ae58-w18-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w43/k-dry.log; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing: /fish on dry ground directly after zone-in is refused",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference printed 'You cannot fish here.' from its first accepted /fish; Kuluu cast in two of two zone-ins. Details: docs/fishing-packet-state-observations.md.",
+   "reason": "Kuluu 1404ed96f printed the location refusal for every /fish after two zone-ins on the dry spot, cast nothing, and cast at the water spot after a zone-in.",
    "bead": "kuluu-next-dwfc.2.25",
-   "evidence": "artifacts/implement-ae58-w18/s6-rezone.log; artifacts/implement-ae58-w18/s6b-rezone-ref.log; artifacts/implement-ae58-w18/s6c-rezone-kuluu.log; artifacts/implement-ae58-w18/map-c2s.log",
-   "identity": "implement-ae58-w18-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w43/k-zone.log; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing fight: the fight song (129, or 136 for flag bit 0) plays while the fish is hooked and the zone song returns at the release",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Paired trial 2027-01-02: the reference played 129, 136 and 129 for flag bytes 0, 1 and 2 and went back to Selbina song 112 after the release. Kuluu kept 112. A fix is committed uncompiled on branch implement-ae58-w26.",
+   "reason": "Kuluu 1404ed96f played 129, 136 and 129 for flag bytes 0, 1 and 2 and returned to 112 after each release, as the reference did.",
    "bead": "kuluu-next-dwfc.2.26",
-   "evidence": "docs/fishing-packet-state-observations.md (Fight music and cue); artifacts/implement-ae58-w26/; ref pin 4cb22de1 game 30261102_0, Kuluu 9df2669e4, local server shim fishing-0x115-fight-serve-known flag bytes 0, 1, 2",
-   "identity": "november"
+   "evidence": "artifacts/implement-ae58-w43/kuluu.log; artifacts/implement-ae58-w43/k-flags.log; artifacts/implement-ae58-w43/k-flag2.log; artifacts/implement-ae58-w26/",
+   "identity": "implement-ae58-w43-1404ed96f"
   },
   {
    "family": "craft",
    "scenario": "Fishing fight: bite cue (effect 0x389 on the player, sound 41014) for 0x115 flag bit 1",
+   "status": "matched",
+   "reason_class": "needs-fix",
+   "reason": "Both clients drew one white glow above the head with the same place, size and length of about 1 to 1.5 s; Kuluu requested sound 41014 only for flag byte 2. Tint not compared (different Vana time).",
+   "bead": "kuluu-next-dwfc.2.26",
+   "evidence": "artifacts/implement-ae58-w43/frames/cue-r0.png; artifacts/implement-ae58-w43/frames/cue-k2.png; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: K.O. during the fight ends the fight with no packet and the K.O. status stays",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Paired trial 2027-01-02: with flag byte 2 the reference opened se041014.spw when the 0x115 arrived, and not with bytes 0 or 1. Kuluu requested no such sound. No frame of the effect was captured. A fix is committed uncompiled on branch implement-ae58-w26.",
-   "bead": "kuluu-next-dwfc.2.26",
-   "evidence": "docs/fishing-packet-state-observations.md (Fight music and cue); artifacts/implement-ae58-w26/; ref pin 4cb22de1 game 30261102_0, Kuluu 9df2669e4, local server shim fishing-0x115-fight-serve-known flag bytes 0, 1, 2",
-   "identity": "november"
+   "reason": "Reference sent no c2s 0x110 after !hp 0 in the fight, hid the gauge and stayed K.O. Kuluu 1404ed96f sent modes 5, 3 and 4 and left K.O. (status 62, then 0). Fix written, not compiled.",
+   "bead": "kuluu-next-dwfc.2.22",
+   "evidence": "artifacts/implement-ae58-w43/ko-ref.log; artifacts/implement-ae58-w43/ko-fight-ref-tap.json; artifacts/implement-ae58-w43/frames/ref-ko-fight.jpg; artifacts/implement-ae58-w43/ko-k.log; artifacts/implement-ae58-w43/kuluu.log",
+   "identity": "implement-ae58-w43-1404ed96f"
   }
  ]
 }

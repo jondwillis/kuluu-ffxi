@@ -134,6 +134,17 @@ pub struct SpecialPose {
     pub created: bool,
 }
 
+impl SpecialPose {
+    /// This pose with the stance that the model is built with. The variant that an event gave the
+    /// model replaces the actor's own stance until the event takes it back.
+    pub fn with_event_variant(self, event_variant: Option<u8>) -> Self {
+        Self {
+            stance: event_variant.unwrap_or(self.stance),
+            ..self
+        }
+    }
+}
+
 /// LSB `STATUS_TYPE::INVISIBLE` (vendor/server/data/enums/status.yaml): the server hides
 /// the model entirely while a burrowing mob is underground.
 pub const INVISIBLE_STATUS: u8 = 3;

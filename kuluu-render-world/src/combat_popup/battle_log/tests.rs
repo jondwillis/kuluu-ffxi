@@ -97,14 +97,14 @@ fn teardown_prints_the_rest_of_an_armed_action_only() {
     hold_new_lines(&mut held, &mut state, 0.0, 0, |_| true);
 
     let mut out = Vec::new();
-    held.teardown(PLAYER, &mut out);
+    held.teardown(PLAYER, false, &mut out);
     assert!(out.is_empty(), "no routine has run for the action yet");
 
     held.arm(PLAYER);
     held.hit(PLAYER, &mut out);
     assert_eq!(out, vec![1, 2]);
     out.clear();
-    held.teardown(PLAYER, &mut out);
+    held.teardown(PLAYER, false, &mut out);
     assert_eq!(out, vec![3]);
     assert!(held.is_empty());
 }

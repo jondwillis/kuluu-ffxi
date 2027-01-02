@@ -38,7 +38,8 @@
 //!   spark. A closed skillchain's number waits for the chain effect's own release stage
 //!   (docs/charts/combat-skillchain-number.md).
 //! - A result with several entries (several targets, or several results on one target) shows one
-//!   entry per damage callback. What the routine has not shown when it ends shows together
+//!   entry per damage callback. What the routine has not shown when it ends shows together, on
+//!   the frame its last record has been waited through
 //!   (docs/action-result-loop-implement-d433-w218-20261227.json).
 //! - An additional effect's number follows its hit's number by about 0.35 s
 //!   (docs/combat-popup-remaining-types-paired-implement-084c-w506-20261225.json).
@@ -440,6 +441,8 @@ struct PendingBatch {
     /// An action other than a basic attack with more than one entry: what its damage callbacks
     /// leave shows when the caster's routine ends.
     ends_with_routine: bool,
+    /// A damage callback showed an entry, so the action's routine has started.
+    called: bool,
     /// The caster's routine has run a stage since the packet arrived, so its end is this
     /// batch's end.
     armed: bool,
@@ -507,6 +510,7 @@ impl PendingCombatPopups {
                     results: main.into_iter().collect(),
                     deadline: now + wait,
                     ends_with_routine: !swings && entries > 1,
+                    called: false,
                     armed: false,
                 });
         }
@@ -531,6 +535,7 @@ impl PendingCombatPopups {
         };
         let mut released = Vec::new();
         if let Some(batch) = queue.front_mut() {
+            batch.called = true;
             released.extend(batch.results.pop_front());
             while batch
                 .results
@@ -610,14 +615,22 @@ impl PendingCombatPopups {
             .collect()
     }
 
-    /// The attacker's routine ended: its armed batches show what they still hold.
-    fn routine_ended(&mut self, actor_id: u32, now: f32, out: &mut Vec<CombatPopupResult>) {
+    /// No routine of the attacker holds an action context: its armed batches show what they
+    /// still hold. While a finished routine `lingers` on the attacker, a batch that saw no damage
+    /// callback waits, because that routine can be an earlier one than its action's.
+    fn routine_ended(
+        &mut self,
+        actor_id: u32,
+        lingers: bool,
+        now: f32,
+        out: &mut Vec<CombatPopupResult>,
+    ) {
         let Some(queue) = self.batches.get_mut(&actor_id) else {
             return;
         };
         let mut released = Vec::new();
         queue.retain_mut(|batch| {
-            if !(batch.ends_with_routine && batch.armed) {
+            if !(batch.ends_with_routine && batch.armed && (batch.called || !lingers)) {
                 return true;
             }
             released.extend(batch.results.drain(..));
@@ -848,7 +861,7 @@ fn release_combat_popups(
     chat_filters: Option<Res<ChatFilterPolicy>>,
     mut images: ResMut<Assets<Image>>,
     mut stages: MessageReader<SchedulerStageEvent>,
-    q_id: Query<(&WorldEntity, Has<ActiveSchedulers>)>,
+    q_id: Query<(&WorldEntity, Option<&ActiveSchedulers>)>,
     mut pending: ResMut<PendingCombatPopups>,
     swingless: Option<Res<SwinglessRounds>>,
     mut commands: Commands,
@@ -884,11 +897,16 @@ fn release_combat_popups(
         }
     }
     for actor_id in pending.awaiting_routine_end() {
-        if !q_id
-            .iter()
-            .any(|(actor, running)| running && actor.id == actor_id)
-        {
-            pending.routine_ended(actor_id, now, &mut due);
+        let mut open = false;
+        let mut lingers = false;
+        for (actor, routines) in &q_id {
+            if let Some(routines) = routines.filter(|_| actor.id == actor_id) {
+                lingers = true;
+                open |= routines.holds_action_context();
+            }
+        }
+        if !open {
+            pending.routine_ended(actor_id, lingers, now, &mut due);
         }
     }
     pending.expire(now, &mut due);
