@@ -48,7 +48,11 @@ A seated actor has a motion for eight emote ids. Every other emote moves nothing
 ## The pet of the performer
 
 A standing emote also starts on the pet of a performer without the alter ego flag, when the emote is not a job emote or `/aim`
-and no event runs. The pet is the actor at the pet index of the performer, 0x700 to 0x8FF. What the pet then plays was not read.
+and no event runs. The pet is the actor at the pet index of the performer, 0x700 to 0x8FF.
+
+The pet takes the emote file offset of the performer and loads it by the rule of its own kind (0x100d1c80).
+A pet is no alter ego, so only a [shared NPC file](trust-emote-race-files.md#rule) gives it a motion: NPC model 24 or an automaton.
+Any other pet gets no emote file.
 
 ## Observation
 
@@ -66,4 +70,6 @@ and no event runs. The pet is the actor at the pet index of the performer, 0x700
 ## Unknowns
 
 - Whether the event list bit of `+0x120` covers the own character in each event.
-- How long each change of pose stops an emote. Kuluu does not apply that row, the crafting flag or the event list.
+- How long each change of pose stops an emote. Kuluu stops it for the length of its own draw, sheathe, sit-down and stand-up.
+- Whether the routine `emot`, which the client also starts on the pet model, shows anything on a pet without an emote file.
+- Kuluu does not apply the crafting flag. For the event list it uses the participants of the event file and the deferred-task flag.

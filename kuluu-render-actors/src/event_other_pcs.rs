@@ -109,6 +109,11 @@ impl EventOtherPcHide {
         self.mode | self.server_mode
     }
 
+    /// Whether an event span is open.
+    pub fn in_event(&self) -> bool {
+        self.in_event
+    }
+
     /// Whether the running event lists the server id as a participant. A mount
     /// takes part with its rider.
     pub fn participates(&self, id: u32) -> bool {

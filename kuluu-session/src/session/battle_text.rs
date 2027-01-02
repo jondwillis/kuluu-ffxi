@@ -2313,12 +2313,14 @@ pub(super) fn refused_emote_line(emote_text: &mut EmoteTextResolver) -> Option<C
     })
 }
 
-/// The logged-in character, as an emote line names it.
+/// What the logged-in character brings to a server emote: itself, as the line names it, and
+/// its Blacklist.
 pub(super) struct EmoteSelf<'a> {
     pub(super) char_id: u32,
     pub(super) name: &'a str,
     pub(super) heading: u8,
     pub(super) race: Option<u8>,
+    pub(super) blacklisted: &'a super::blacklisted_names::BlacklistedNames,
 }
 
 /// Compose a third-person chat line for 0x05A MOTIONMES from the emote DialogTable.

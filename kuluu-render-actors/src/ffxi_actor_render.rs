@@ -3373,6 +3373,16 @@ impl FfxiRenderActor {
         )
     }
 
+    /// A draw, a sheathe, sitting down or standing up is under way. A server emote starts no
+    /// motion on its performer then (docs/charts/emote-blocking-states.md).
+    pub fn changes_pose(&self) -> bool {
+        self.engage_transition_in_progress()
+            || matches!(
+                self.rest_phase,
+                RestPlayback::Starting { .. } | RestPlayback::Stopping { .. }
+            )
+    }
+
     /// Starts a knockback on this actor: `shove` moves it, and the knock-down clip holds until the
     /// timer of the shove runs out ([`Self::advance_knockback`]). The status decides whether the
     /// actor moves and whether the clips play. It deliberately consults neither the pose-idle nor
