@@ -1335,14 +1335,20 @@ impl ActiveScheduler {
     }
 
     /// Whether the event script that waits on this routine goes on. A routine wait ends with the
-    /// routine. The wait after an emote (0x99) ends once the emote has started and no busy stage
-    /// of it holds the actor, even while its clip plays
+    /// routine's own records: a routine that it calls without blocking is a task of its own and
+    /// can run on, as the 60 s light of the cast pose `cabk` does. The wait after an emote (0x99)
+    /// ends once the emote has started and no busy stage of it holds the actor, even while its
+    /// clip plays
     /// (docs/event-emote-wait-rule-implement-084c-w256-20261225.json).
     fn event_wait_over(&self) -> bool {
         if self.cutscene_motion_key.is_some() {
             self.current_frame() >= self.busy_end_frame(BusyHold::Actor).unwrap_or(0)
         } else {
             self.finished()
+                || (self.tasks.is_none()
+                    && self.calls.len() > 1
+                    && !self.holds_clock_gate()
+                    && self.current_frame() >= self.waits_end_frame())
         }
     }
 

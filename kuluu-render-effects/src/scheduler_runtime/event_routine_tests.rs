@@ -287,6 +287,68 @@ fn stp0_runs_on_after_the_event_end() {
     assert!(app.world().entity(device).contains::<ActiveSchedulers>());
 }
 
+#[derive(Resource, Default)]
+struct Reported(Vec<[u8; 4]>);
+
+// Zone 238 event 884: the script waits for the cast pose `cabk`, 33 frames long. Its call `ner1`
+// keeps the light around the caster for 1800 frames more.
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn an_event_wait_ends_before_the_light_that_the_routine_started() {
+    const POSE_FRAMES: u32 = 33;
+    const LIGHT_FRAMES: u32 = 1800;
+    let pose = Scheduler {
+        name: *b"cabk",
+        stages: vec![
+            marker(0),
+            stage(POSE_FRAMES, StageKind::SubRoutine, 0x03, *b"ner1"),
+        ],
+    };
+    let light = Scheduler {
+        name: *b"ner1",
+        stages: vec![
+            stage(0, StageKind::Particle, 0x02, *b"gn10"),
+            stage(LIGHT_FRAMES, StageKind::Particle, 0x02, *b"gn13"),
+        ],
+    };
+    let routines = [pose, light];
+    let mut active =
+        ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&routines), b"cabk").unwrap();
+    active.cutscene_motion_actor = Some(DEVICE);
+
+    let mut app = event_end_app();
+    app.add_message::<SchedulerStageEvent>()
+        .add_message::<CutsceneMotionDone>()
+        .init_resource::<Time>()
+        .init_resource::<Reported>()
+        .add_systems(
+            Update,
+            (
+                tick_active_schedulers,
+                |mut done: MessageReader<CutsceneMotionDone>, mut reported: ResMut<Reported>| {
+                    reported.0.extend(done.read().map(|d| d.key));
+                },
+            )
+                .chain(),
+        );
+    let (device, _) = spawn_device(&mut app, vec![active]);
+    let step = std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS);
+    let run = |app: &mut App, frames: u32| {
+        for _ in 0..frames {
+            app.world_mut().resource_mut::<Time>().advance_by(step);
+            app.update();
+        }
+        app.world().resource::<Reported>().0.clone()
+    };
+    assert!(run(&mut app, POSE_FRAMES - 2).is_empty());
+    assert_eq!(run(&mut app, 6), [*b"cabk"]);
+    assert!(
+        app.world().entity(device).contains::<ActiveSchedulers>(),
+        "the light runs on"
+    );
+    assert_eq!(run(&mut app, 60).len(), 1, "one report");
+}
+
 fn motion_app(routines: Vec<ActiveScheduler>) -> (App, Entity, Entity, Vec<u64>) {
     let mut app = App::new();
     app.add_message::<SchedulerStageEvent>()
