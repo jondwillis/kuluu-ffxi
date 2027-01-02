@@ -579,12 +579,11 @@
   {
    "family": "config",
    "scenario": "PC Armor Display Normal/Static on a remote player's gear change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.37",
-   "evidence": "artifacts/survey-8409-k/cases/armor-static-equip3b, armor-normal-equip, karmor-static-before; artifacts/implement-2d89-w283/armor-static-peer-strip.png; docs/charts/config-options-without-effect.md",
-   "identity": "november",
-   "reason": "The reference draws another player in a fixed armour set (body, hands, legs and feet model 8, head 0) at the next look under Static. The stored frames show gloves, trousers and boots on a peer who equipped only a tunic. Kuluu draws the server's armour.",
-   "reason_class": "needs-fix"
+   "evidence": "artifacts/implement-2d89/s88/armorstatic/sheet.png; artifacts/implement-2d89/s88/armorstatic/result.txt; artifacts/implement-2d89/s88/armorstatic/3_body_B_kuluu.png; artifacts/implement-2d89/s88/armorstatic/3_body_B_ref.png",
+   "identity": "implement-2d89-4073231b1",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g343 on stage 88, five steps, read from the pictures: switching Static on changes nothing at once; at the next gear change the peer wears the fixed set (body, gloves, trousers, boots) in both clients; switching it off changes nothing at once; the next gear change shows the server's gear in both. The script's histogram number differs only through the background behind the peer."
   },
   {
    "family": "config",

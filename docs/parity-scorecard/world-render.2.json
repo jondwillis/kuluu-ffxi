@@ -13692,12 +13692,11 @@
   {
    "family": "world-render",
    "scenario": "Walk of Echoes (182): brightness of the stone floor at the entry platform (-420, -49, 14)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Mean floor colour 36.5 28.1 51.7 in the reference and 11.5 8.9 20.7 in Kuluu. Pillars, trees and sky are equal in the same frames.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g612 on stage 88: mean floor colour 37.0 28.4 51.9 in Kuluu and 36.7 28.1 51.5 in the reference, both at 8:28. La'Loff Amphitheater (180) also looks the same in both clients.",
    "bead": "kuluu-next-dwfc.4.82",
-   "evidence": "artifacts/implement-2d89/s82/walkfloor/before_ref.png; artifacts/implement-2d89/s82/walkfloor/before_kuluu.png; artifacts/implement-2d89/s82/walkfloor/brightened.png",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s88/sublfloor/result.txt; artifacts/implement-2d89/s88/sublfloor/sheet.png; artifacts/implement-2d89/s88/sublfloor/floor_kuluu.png; artifacts/implement-2d89/s88/sublfloor/floor_ref.png",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "world-render",
