@@ -645,7 +645,7 @@
    "family": "mog-house",
    "scenario": "Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin",
    "feature_id": "mog-house.layout-the-moogle-refuses-an-eleventh-fl-370ade",
-   "state": "charted 2026-12-30",
+   "state": "scored 2027-01-01 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.3.59",
    "chart_kuluu": "same",
@@ -653,7 +653,10 @@
    "chart": "docs/charts/mog-house-moogle-lines.md",
    "chart_game": "30261102_0",
    "basis": "Static read of the reference. Kuluu follows the read rule (not compiled yet). No client ran.",
-   "evidence": "docs/charts/mog-house-moogle-lines.md"
+   "evidence": "docs/charts/mog-house-moogle-lines.md",
+   "scorecard_rows": [
+    "mog-house: Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin"
+   ]
   },
   {
    "family": "mog-house",
@@ -789,7 +792,7 @@
    "feature_id": "mog-house.mog-menu-row-of-the-cursor-when-the-menu-09ee4b",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-dwfc.3.57",
+   "owner_bead": "kuluu-next-dwfc.6.54",
    "basis": "g381 2027-01-01 on stage 87: after the no-flowerpot line the reference menu stands on Delivery Box, a row used earlier in that visit, and Kuluu's on Gardening. One sample: whether the reference keeps the last row is not known."
   }
  ]
