@@ -5773,7 +5773,7 @@
    "status": "different",
    "reason_class": "undecided",
    "reason": "The premise was wrong: stock LSB answers the ranking request, and its list has no ranked entry. Kuluu opens the empty board and Escape closes it; the earlier run did not press Escape. The reference refuses because its datagrams left about 2 s apart: it repeated the request, and the second answer failed its transfer (docs/charts/fish-ranking-transfer-timeout.md). Kuluu gets answers in milliseconds. To decide: keep the board on a fast link, or print the refusal as the reference did here.",
-   "bead": "kuluu-next-zdd.167",
+   "bead": "kuluu-next-zdd.169",
    "evidence": "artifacts/implement-ae58-w51/tap-s2c-yes.json; artifacts/implement-ae58-w51/r7_ref.png; artifacts/implement-ae58-w51/k8_board.png; docs/charts/fish-ranking-transfer-timeout.md",
    "identity": "implement-ae58-w51-8f3b555d5"
   },
