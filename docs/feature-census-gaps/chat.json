@@ -1318,21 +1318,24 @@
    "family": "chat",
    "scenario": "One-row NPC message that waits for a key, in a log that is already full and in a log that is still filling: own box",
    "feature_id": "chat.one-row-npc-message-that-waits-for-a-key-7bb979",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02 (implement-ae58-w45)",
    "priority": "3",
    "owner_bead": "kuluu-next-zdd.166",
-   "basis": "docs/charts/chat-waited-message-box.md, read from game 30261102_0. The reference half of the filling-log case was seen on 2027-01-02 (artifacts/survey-29e5-w1/l4/m.png). The reference gave a one-row message the box in a full log, and in a short log with older rows above it (2027-01-02, artifacts/implement-ae58-w27/). The case without a box is a message that is the first row of the log. Kuluu has not been checked.",
+   "basis": "docs/charts/chat-waited-message-box.md, read from game 30261102_0. Reference: artifacts/survey-29e5-w1/l4/m.png and artifacts/implement-ae58-w27/. Kuluu 1404ed96f checked on 2027-01-02 (artifacts/implement-ae58-w45/m_o.png, m_f.png): box in a full log, no box for a message that is the first row of the log.",
    "residual_of": "chat: NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave",
    "reachability": "Selbina event 10006, Maximum lines 10, /say lines from the other client. Case 1: the one-row line prints into a log that shows 10 rows. Case 2: into a short log.",
    "chart": "docs/charts/chat-waited-message-box.md#when-the-waited-message-gets-its-own-box",
    "chart_game": "30261102_0",
    "chart_unknowns": [
     "Whether every row of a waiting message has the waiting mark",
-    "The box for a one-row message in an already full log was not run",
     "Two lines added inside one frame",
-    "Where the box goes when the key is pressed, and a Hold row in the same place"
+    "A Hold row in the same place"
    ],
-   "chart_kuluu": "missing"
+   "chart_kuluu": "same",
+   "scorecard_rows": [
+    "chat: NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave"
+   ],
+   "evidence": "artifacts/implement-ae58-w45/m_o.png"
   }
  ]
 }

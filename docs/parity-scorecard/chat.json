@@ -1941,12 +1941,11 @@
   {
    "family": "chat",
    "scenario": "NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Maximum lines 10, Chenon two-row waited line, 13 /say lines 2 s apart. Reference moves the waited line to its own box and the other rows stop leaving (48 s). Kuluu 9df2669e4 drops the line with no box; its rows also stay (over 2 min), which 942eed73e changes later. A one-row line in a log that was still filling got no box in the reference, and its rows left: docs/charts/chat-waited-message-box.md gives the condition.",
+   "status": "matched",
+   "reason": "Kuluu 1404ed96f against the stored reference half, Selbina event 10006, Maximum lines 10, /say lines 2 s apart. Two-row line: box at the 8th later line. One-row line in a full log: box at the 9th. Own frame and gradient, no marker, box plus log rows 10, no row leaves for 30 s, later lines scroll below, confirm removes it at once without a reprint and the countdown resumes. A one-row line that is the first log row gets no box. No clipping at UI Scale 1.5. The one-row line used was the introduction line, not the refusal line (kuluu-next-zdd.167).",
    "bead": "kuluu-next-zdd.166",
-   "evidence": "artifacts/survey-29e5-w1/l4/mr2.png; artifacts/survey-29e5-w1/l4/mk.png; artifacts/survey-29e5-w1/l4/m.png; docs/charts/chat-waited-message-box.md",
-   "identity": "survey-29e5-w1-9df2669e4"
+   "evidence": "artifacts/implement-ae58-w45/m_t.png; m_o.png; m_oc.png; m_f.png; m_twoconfirm.png; g_hold_kuluu.png; artifacts/implement-ae58-w27/",
+   "identity": "implement-ae58-w45-1404ed96f"
   },
   {
    "family": "chat",
