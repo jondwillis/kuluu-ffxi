@@ -146,7 +146,8 @@ fn keep_menu_rows(
         return;
     };
     let memory = &mut *memory;
-    let owner = scene.snapshot.self_char_id;
+    // A snapshot without a character says nothing about its owner.
+    let owner = scene.snapshot.self_char_id.or(memory.owner);
     if memory.owner != owner {
         memory.owner = owner;
         memory.rows.clear();
@@ -297,6 +298,27 @@ mod tests {
         let memory = app.world().resource::<MenuRowMemory>();
         assert_eq!(memory.row(RememberedMenu::SpellOptions), 1);
         assert_eq!(memory.row(RememberedMenu::BlueSpellOptions), 2);
+    }
+
+    /// The Blue Magic box opened on Manual, and then on Set Spells, after a job change and a
+    /// zone change (docs/charts/ui-menus-remembered-row.md).
+    #[test]
+    fn a_job_change_and_a_zone_change_keep_the_row() {
+        let mut app = app();
+        let options = spell_options(MagicCategory::Blue);
+        for row in [1, 2] {
+            leave_on(&mut app, options, row);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.received_clistatus_jobs = None;
+                scene.snapshot.zone_generation += 1;
+                scene.snapshot.self_char_id = None;
+            }
+            app.update();
+            set_character(&mut app, 8);
+            assert_eq!(open(&mut app, options), row);
+            close(&mut app);
+        }
     }
 
     #[test]

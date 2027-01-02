@@ -64,8 +64,10 @@ Basis: M is a matched parity row, O is a stored observation, S is this static re
 | `magselec`, `mgcmenu` | Magic categories | N | N | M: Magic: the category page reopens |
 | `abiselec`, `abimenu` | Abilities categories | N | N | M: Abilities: the category page reopens |
 | `magic`, `ability`, `emote`, `mount` | Catalogue and emote lists | own line | own line | M: List cursor memory on reopen |
-| `mgcsortw` | Spell list Options box | N | kept until the lists are published again | S |
-| `blusortw` | Blue Magic Options box | N, apart from `mgcsortw` | row 1, shared with `mgcsortw` | O: opens on Set Spells |
+| `mgcsortw` | Spell list Options box | N | row 1 after a zone change | S |
+| `blusortw` | Blue Magic Options box | N, apart from `mgcsortw` | row 1 after a zone change, shared with `mgcsortw` | O: see "Trial of the Blue Magic menus" |
+| `bluequip` | Set Spells editor, slot list | N | N | M: Set Spells editor: slot and list row on a new visit |
+| `bluinven` | Set Spells editor, spell list | own line | the same | M: the same row |
 | `abisortw` | Ability Options box | one row | one row | S |
 | `configwi` | Config categories | N | N | M: Config list reopens on the last used page |
 | `conf5m`, `conf11m`, `conftxtc` | Windows, Log, Font Colors | N | N | M: Config > Log cursor memory |
@@ -110,6 +112,14 @@ Where a matched row and this read disagree, the matched row holds and Kuluu did 
 
 - Remodel list: `rmlo1` has no flag, yet both clients open on No changes.
 - Delivery `post1` and the rows of `cmbhlst` have the flag. Their windows keep an own slot or line.
+
+### Trial of the Blue Magic menus
+
+Both clients, private local server, 2027-01-01. A job change and a zone change lay between the visits.
+
+- Options box of the reference: after Manual it opened on Manual, and after Set Spells it opened on Set Spells. Kuluu opened it on Auto each time.
+- Set Spells editor: in both clients the slot list and the spell list opened on the rows they were left on.
+- So neither a job change nor a zone change clears the stored row.
 
 ## Inputs
 
