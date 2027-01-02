@@ -1,0 +1,26 @@
+{
+ "record": "own-first-swing-undrawn-paired-implement-ae58-w17-20270102",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w17",
+ "beads": [
+  "kuluu-next-f6s0.67.86.14"
+ ],
+ "question": "What happens to an own first swing that arrives in the frame of the 0x037 status change to 1?",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline --timing (30 FPS), Surveyfour (charid 15)",
+  "kuluu": "the commit that adds this record, run-client.py baseline --timing, Surveyfivn (charid 18)",
+  "server": "shared xi-trial, West Ronfaure, Forest Hare 17186880 unkillable with no auto attack and no TP moves"
+ },
+ "method": "SIGSTOP the client from 0.3 s after /attack <t> for 6 to 8 s, so the 0x037 and the own 0x028 arrive in one frame. Reference: busy count and packet tap, motion_trace, routine names, chat_log. Kuluu: combat=debug, self_battle_status=debug, motion_trace, chat_log.",
+ "reference": {
+  "dropped_swing": "The result is dropped whole: no at clip, atk0, hwat and vatk do not run, the busy count stays 0, and the log prints no damage line for it. The next swing prints its own line only (values 24 then 25 told them apart).",
+  "ink0_after_0x037_s": "0.095-0.108 (6 stalled engages), 0.086-0.119 in the 5 of implement-ae58-w2",
+  "not_observed": "A swing that arrives while the draw clip plays. A damv routine ran 0.07 s after the 0x037 in one run; its source is not identified."
+ },
+ "kuluu": {
+  "stalled_engages": "11 with the own 0x028 in the frame of the draw status: no swing routine armed, no at clip, ink0 0.034-0.076 s after the 0x037 (probe 0.074). Two more attempts sent no engage in the window.",
+  "log_lines": "17 own 0x028 logged, 4 swings armed, 3 damage lines drawn; no line for a dropped swing."
+ },
+ "result": "matched",
+ "artifacts": "artifacts/implement-ae58-w17/engage/"
+}

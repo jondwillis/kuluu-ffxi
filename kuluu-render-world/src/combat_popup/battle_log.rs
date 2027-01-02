@@ -176,6 +176,17 @@ impl HeldBattleLog {
         self.flush_kind(actor_id, true, out);
     }
 
+    /// The attacker's swing was dropped: its held basic attacks never print ([`SwinglessRounds`]).
+    fn discard_swings(&mut self, actor_id: u32) {
+        let Some(queue) = self.actors.get_mut(&actor_id) else {
+            return;
+        };
+        queue.retain(|action| !action.swings);
+        if queue.is_empty() {
+            self.actors.remove(&actor_id);
+        }
+    }
+
     /// The caster's finish started no routine: its held actions print now ([`SwinglessRounds`]).
     fn flush_finishes(&mut self, actor_id: u32, out: &mut Vec<u64>) {
         self.flush_kind(actor_id, false, out);
@@ -321,6 +332,10 @@ fn release_battle_log(
     hold_new_lines(&mut held, &mut state, now, frame, |id| {
         scene.model_loaded(id)
     });
+
+    for actor_id in swingless.iter().flat_map(|rounds| rounds.discarded(now)) {
+        held.discard_swings(actor_id);
+    }
 
     let mut hits = Vec::new();
     for actor_id in swingless.iter().flat_map(|rounds| rounds.due(now)) {

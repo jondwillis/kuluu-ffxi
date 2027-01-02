@@ -1,0 +1,129 @@
+{
+ "record": "mob-skill-busy-hold-paired-implement-ae58-w17-20270102",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w17",
+ "beads": [
+  "kuluu-next-f6s0.67.86.15"
+ ],
+ "question": "How long does a monster TP move hold the player's busy count, and which stage ends the hold?",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline --timing (30 FPS), Surveyfour (charid 15)",
+  "kuluu_before": "ed8aaa5aa, run-client.py baseline --timing, Surveyfoun (charid 16, a Rabbit monstrosity body; only its busy count is read)",
+  "server": "shared xi-trial, West Ronfaure, Forest Hare 17186880 at 2 yalms; unkillable, no auto attack, no own TP moves; !mobskill 257/258/259",
+  "kuluu_after": "the commit that adds this record, Surveyfivn (charid 18)"
+ },
+ "method": "Reference: a read-only frame listener reads the own actor busy count (+0x11C). Kuluu: self_battle_status=debug logs each change of the busy count. The 0x028 category of each use was 7 (readies) and 11 (finish); the hold starts with the category 11 packet.",
+ "stages": {
+  "file_3901_foot_kick": "main 0x20 frame 0 duration 94; its called sub1 holds nobody",
+  "file_3902_dust_cloud": "main 0x56 frame 0 duration 157; sub1 (called at frame 145) 0x20 duration 81",
+  "file_3903_whirl_claws": "main 0x56 frame 0 duration 65; sub1 (called at frame 53) 0x20 duration 51",
+  "unit": "routine frames, 60 per second"
+ },
+ "rule": "The hold ends when the last busy stage of the routine and of the routines it calls ends: routine frame 94, 226 and 104, or 1.57, 3.77 and 1.73 s. The routine itself runs longer.",
+ "reference": {
+  "rows_columns": [
+   "skill",
+   "player busy rise frame",
+   "fall frame",
+   "hold game frames (30 FPS)",
+   "hold s"
+  ],
+  "foot_kick_257": [
+   [
+    901,
+    948,
+    47,
+    1.603
+   ],
+   [
+    1135,
+    1182,
+    47,
+    1.602
+   ],
+   [
+    1428,
+    1472,
+    44,
+    1.76
+   ]
+  ],
+  "dust_cloud_258": [
+   [
+    1688,
+    1802,
+    114,
+    3.892
+   ],
+   [
+    1909,
+    2020,
+    111,
+    3.799
+   ],
+   [
+    2120,
+    2231,
+    111,
+    3.798
+   ]
+  ],
+  "whirl_claws_259": [
+   [
+    2355,
+    2409,
+    54,
+    1.842
+   ],
+   [
+    2556,
+    2607,
+    51,
+    1.741
+   ],
+   [
+    2770,
+    2821,
+    51,
+    1.746
+   ]
+  ]
+ },
+ "kuluu_before_s": {
+  "foot_kick_257": [
+   2.465,
+   2.388,
+   2.494
+  ],
+  "dust_cloud_258": [
+   4.802,
+   4.826,
+   4.78
+  ],
+  "whirl_claws_259": [
+   2.829,
+   2.819,
+   2.842
+  ]
+ },
+ "comparison_before": "Kuluu held 2.45, 4.80 and 2.83 s, 0.8 to 1.1 s longer than the reference (routine end).",
+ "kuluu_after_s": {
+  "foot_kick_257": [
+   1.63,
+   1.59,
+   1.622
+  ],
+  "dust_cloud_258": [
+   3.836,
+   3.844,
+   3.783
+  ],
+  "whirl_claws_259": [
+   1.798,
+   1.827
+  ]
+ },
+ "comparison_after": "Each Kuluu hold is within 0.2 s of the reference hold of the same skill; the largest difference is 0.14 s. result: matched.",
+ "artifacts": "artifacts/implement-ae58-w17/",
+ "not_observed": "Pet skills (0x028 category 13), weapon skills, abilities and items still hold for the whole routine in Kuluu."
+}

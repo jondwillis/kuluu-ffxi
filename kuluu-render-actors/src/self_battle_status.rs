@@ -11,7 +11,8 @@
 //! zone track. So after a kill both wait for the killing swing's busy stages to end, not for the
 //! defeat line or a timer. A melee swing and a spell finish count by their busy stages
 //! ([`crate::routine_timeline::RoutineBusy::Stages`],
-//! [`crate::routine_timeline::RoutineBusy::FinishStages`]); other action routines still count
+//! [`crate::routine_timeline::RoutineBusy::FinishStages`]), as does a mob skill finish
+//! ([`crate::routine_timeline::RoutineBusy::SkillStages`]); other action routines still count
 //! until they end. An engage, a sit and a rest wait the same way. [`SelfBattleStatus`] is that applied
 //! copy for the local player. The sheathe in [`crate::ffxi_actor_render`], the own rest pose and
 //! the battle music read it, so they change together.
@@ -168,6 +169,7 @@ pub struct SelfBattleStatus {
     /// arrives, such as a monster's swing, delays the draw until its busy stage ends. The accept
     /// comes too early for `gate` to see that action.
     draw: ActorStatusGate,
+    self_id: Option<u32>,
     zone_generation: u64,
 }
 
@@ -185,6 +187,14 @@ impl SelfBattleStatus {
     /// Whether the applied status is engaged for the own weapon draw and battle stance.
     pub fn draw_engaged(&self) -> bool {
         self.engaged() && self.draw.applied() == Some(ffxi_proto::decode::animation::ATTACK)
+    }
+
+    /// Whether a basic attack by `actor_id` is the own player's before its draw status applies.
+    /// The reference drops such a result whole: no swing routine, voice, busy hold, damage number
+    /// or log line. A stalled host delivers the first swing in the frame of the 0x037
+    /// (docs/own-first-swing-undrawn-paired-implement-ae58-w17-20270102.json).
+    pub fn drops_swing(&self, actor_id: u32) -> bool {
+        self.self_id == Some(actor_id) && !self.draw_engaged()
     }
 
     /// Whether an action routine that names the player still runs. The engage machine does not
@@ -293,6 +303,7 @@ pub fn update_self_battle_status(
         });
     let zone_changed = status.zone_generation != snap.zone_generation;
     status.zone_generation = snap.zone_generation;
+    status.self_id = snap.self_char_id;
     let cancel = zone_changed || kuluu_render_core::snapshot::self_knocked_out(snap);
     if busy_count != status.gate.busy.count {
         debug!(target: "self_battle_status", busy_count, "self busy count changed");
@@ -465,6 +476,32 @@ pub(crate) mod tests {
                 random_gate_bit: None,
             },
         }
+    }
+
+    /// A Forest Hare Dust Cloud: its 0x56 holds every target for 157 routine frames and the
+    /// reaction it calls at frame 145 holds the target for 81 more. The routine's particles
+    /// run to frame 284 and hold nobody.
+    #[test]
+    fn a_mob_skill_holds_its_target_until_its_last_busy_stage_ends() {
+        use crate::routine_timeline::ActiveSchedulers;
+        use ffxi_dat::scheduler::StageKind;
+        let player = Entity::from_bits(1 << 32 | 1);
+        let mob = Entity::from_bits(1 << 32 | 2);
+        let held_at = |frame: f32| {
+            let mut skill = routine_of(&[
+                (0, StageKind::EveryTargetBusyFor, 0x56, 157),
+                (145, StageKind::TargetBusyFor, 0x20, 81),
+                (284, StageKind::SubRoutine, 0x03, 0),
+            ])
+            .with_target(Some(player))
+            .holding_busy_by_skill_stages();
+            skill.elapsed = frame / kuluu_render_core::frame_clock::ROUTINE_FPS;
+            let running = ActiveSchedulers::one(skill);
+            busy_count_for(player, [(mob, &running)])
+        };
+        assert!(held_at(150.0) > 0);
+        assert_eq!(held_at(225.0), 1);
+        assert_eq!(held_at(227.0), 0);
     }
 
     /// The Raise III effect locks its target for 320 routine frames from the start of its routine, past the
