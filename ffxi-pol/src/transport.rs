@@ -287,33 +287,22 @@ impl ProfileConnection {
         profile::open_body(&plain)
     }
 
-    /// polcore `0x1001fab0` then a chunk loop: an 8-byte count preamble with no
-    /// checksum, then `count` records read in chunks, the last one carrying the
-    /// 4-byte checksum over all the records.
+    /// polcore `0x10022260`: an 8-byte preamble whose first byte is the record
+    /// count, then the records in chunks. The client reads no trailer after
+    /// them, so none is waited for.
     fn read_counted(&mut self, record_len: usize) -> Result<Vec<u8>> {
         let raw = self.channel.read_exact(COUNT_PREAMBLE_LEN)?;
         let preamble = self.cipher.stream(&raw, StreamReset::Continue);
-        let count = usize::from(preamble[0]);
+        let mut left = usize::from(preamble[0]) * record_len;
 
-        let mut sealed = Vec::with_capacity(count * record_len + profile::BODY_CHECKSUM_LEN);
-        let mut left = count * record_len;
+        let mut records = Vec::with_capacity(left);
         while left > 0 {
             let chunk = left.min(BODY_CHUNK_MAX);
-            let final_chunk = chunk == left;
-            let wire = if final_chunk {
-                chunk + profile::BODY_CHECKSUM_LEN
-            } else {
-                chunk
-            };
-            let raw = self.channel.read_exact(wire)?;
-            let plain = self.cipher.stream(&raw, StreamReset::Continue);
-            sealed.extend_from_slice(&plain);
+            let raw = self.channel.read_exact(chunk)?;
+            records.extend_from_slice(&self.cipher.stream(&raw, StreamReset::Continue));
             left -= chunk;
         }
-        if sealed.is_empty() {
-            return Ok(Vec::new());
-        }
-        profile::open_body(&sealed)
+        Ok(records)
     }
 }
 
@@ -324,7 +313,8 @@ pub enum ReplyShape {
     None,
     /// One body of the length the reply header declares.
     Declared,
-    /// A count preamble followed by that many fixed-size records.
+    /// A count preamble followed by that many fixed-size records, with no
+    /// checksum trailer.
     Counted { record_len: usize },
 }
 
@@ -673,6 +663,7 @@ mod tests {
         content_payload: Vec<u8>,
         content_records: Vec<[u8; content::RECORD_LEN]>,
         content_status: u8,
+        content_tail: Vec<u8>,
         profile_cipher: Option<PolBlowfish>,
     }
 
@@ -707,8 +698,9 @@ mod tests {
                 community_payload: Vec::new(),
                 community_reply: [0x33; authcode::REPLY_LEN - profile::BODY_CHECKSUM_LEN],
                 content_payload: Vec::new(),
-                content_records: vec![[0u8; content::RECORD_LEN]; content::TABLE_RECORDS],
+                content_records: empty_content_table(),
                 content_status: 0,
+                content_tail: Vec::new(),
                 profile_cipher: None,
             }
         }
@@ -904,10 +896,14 @@ mod tests {
                     self.reply(profile::seal_body(&reply));
                 }
                 profile::CONTENT_LIST => {
-                    let (status, records) = {
+                    let (status, records, tail) = {
                         let mut mock = self.mock.borrow_mut();
                         mock.content_payload = payload;
-                        (mock.content_status, mock.content_records.clone())
+                        (
+                            mock.content_status,
+                            mock.content_records.clone(),
+                            mock.content_tail.clone(),
+                        )
                     };
                     if status != 0 {
                         self.reply_status(status, Vec::new());
@@ -915,8 +911,8 @@ mod tests {
                     }
                     let mut body = vec![0u8; COUNT_PREAMBLE_LEN];
                     body[0] = records.len() as u8;
-                    let raw: Vec<u8> = records.into_iter().flatten().collect();
-                    body.extend_from_slice(&profile::seal_body(&raw));
+                    body.extend(records.into_iter().flatten());
+                    body.extend(tail);
                     self.reply(body);
                 }
                 other => panic!("the mock was asked for an unexpected transaction {other:?}"),
@@ -949,8 +945,9 @@ mod tests {
             community_payload: Vec::new(),
             community_reply: [0x33; authcode::REPLY_LEN - profile::BODY_CHECKSUM_LEN],
             content_payload: Vec::new(),
-            content_records: vec![[0u8; content::RECORD_LEN]; content::TABLE_RECORDS],
+            content_records: empty_content_table(),
             content_status: 0,
+            content_tail: Vec::new(),
             profile_cipher: None,
         }));
         let mut connector = MockConnector(Rc::clone(&mock));
@@ -1015,8 +1012,9 @@ mod tests {
             community_payload: Vec::new(),
             community_reply,
             content_payload: Vec::new(),
-            content_records: vec![[0u8; content::RECORD_LEN]; content::TABLE_RECORDS],
+            content_records: empty_content_table(),
             content_status: 0,
+            content_tail: Vec::new(),
             profile_cipher: None,
         }));
         let mut connector = MockConnector(Rc::clone(&mock));
@@ -1207,21 +1205,27 @@ mod tests {
         assert_eq!(retained.status(), fields);
     }
 
-    fn content_record(content_id: u32, handle: Option<u8>) -> [u8; content::RECORD_LEN] {
+    fn empty_content_table() -> Vec<[u8; content::RECORD_LEN]> {
+        (0..content::TABLE_RECORDS as u8)
+            .map(|index| {
+                let mut record = [0u8; content::RECORD_LEN];
+                record[0] = index;
+                record
+            })
+            .collect()
+    }
+
+    /// Content ID 77 at index 5, registered to handle 2 at position 3.
+    fn content_record() -> [u8; content::RECORD_LEN] {
         let mut out = [0u8; content::RECORD_LEN];
-        out[0] = 1;
-        out[2..4].copy_from_slice(&content::CONTENT_TYPE_FFXI.to_le_bytes());
-        out[4..8].copy_from_slice(&0x0007_0007u32.to_le_bytes());
-        out[8..12].copy_from_slice(&content_id.to_le_bytes());
-        let flags = handle.map_or(0, |h| (1u64 << 15) | (u64::from(h) << 16));
-        out[0x10..0x18].copy_from_slice(&flags.to_le_bytes());
+        out[..0x14].copy_from_slice(&[5, 0, 0, 0, 1, 2, 3, 0, 1, 0, 0, 0, 7, 0, 7, 0, 77, 0, 0, 0]);
         out
     }
 
     #[test]
     fn content_list_sends_cmd_1_sub_3_with_no_body_and_parses_64_records() {
         let (mock, mut connector, outcome) = signed_in();
-        mock.borrow_mut().content_records[5] = content_record(77, Some(2));
+        mock.borrow_mut().content_records[5] = content_record();
         let mut retained = outcome.retained;
         let records = retained.content_list(&mut connector).unwrap();
 
@@ -1232,7 +1236,29 @@ mod tests {
         assert_eq!(records.len(), content::TABLE_RECORDS);
         assert_eq!(records[5].content_id, 77);
         assert_eq!(records[5].linked_handle(), Some(2));
+        assert_eq!(records[5].handle_position, 3);
         assert_eq!(records[0].linked_handle(), None);
+    }
+
+    #[test]
+    fn content_list_needs_no_trailer_and_ignores_bytes_after_the_records() {
+        for tail in [Vec::new(), vec![0xFF; 4]] {
+            let (mock, mut connector, outcome) = signed_in();
+            mock.borrow_mut().content_records = vec![content_record()];
+            mock.borrow_mut().content_tail = tail;
+            let mut retained = outcome.retained;
+            let records = retained.content_list(&mut connector).unwrap();
+            assert_eq!(records.len(), 1);
+            assert_eq!(records[0].index, 5);
+        }
+    }
+
+    #[test]
+    fn an_empty_content_list_is_a_good_reply() {
+        let (mock, mut connector, outcome) = signed_in();
+        mock.borrow_mut().content_records.clear();
+        let mut retained = outcome.retained;
+        assert!(retained.content_list(&mut connector).unwrap().is_empty());
     }
 
     #[test]

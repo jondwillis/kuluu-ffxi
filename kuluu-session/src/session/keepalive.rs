@@ -826,7 +826,7 @@ impl<'a> Keepalive<'a> {
             | AgentCommand::DeliveryTake { .. } => self.delivery_command(cmd).await,
             AgentCommand::ReportSubArea { .. }
             | AgentCommand::CutsceneMotionDone { .. }
-            | AgentCommand::AdditionalEffectReached { .. }
+            | AgentCommand::ChainResultReleased { .. }
             | AgentCommand::ZoneArrivalReady
             | AgentCommand::ZoneInPlacementRelease
             | AgentCommand::RequestZoneChange { .. }

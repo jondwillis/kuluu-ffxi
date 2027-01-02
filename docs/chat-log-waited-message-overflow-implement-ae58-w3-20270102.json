@@ -1,0 +1,19 @@
+{
+ "date": "2027-01-02",
+ "worker": "implement-ae58-w3",
+ "bead": "kuluu-next-5ezze",
+ "identities": {
+  "reference": "stored frames of implement-5f9d-w2, pin 4cb22de1, game 30261102_0, baseline profile",
+  "kuluu": "commit 942eed73e, run-client.py baseline, 15 FPS, RUST_LOG=info,chat_log=debug",
+  "server": "private local slot 1, lazy, --why overlay --zones 70,231,235; zone 70 event 427 replies are a synthetic provider, not LSB-produced behaviour"
+ },
+ "method": "Official race from event 427. Enter advanced to the line 'There you have it!'; it waited until 11 or more broadcast lines (mode 161) had arrived and then about 40 s more, then Enter. Compared with artifacts/implement-5f9d-w2/race/blackscreen_{wait,after,signoff}_ref.png. Kuluu only; no live reference.",
+ "observed": {
+  "wait": "10 rows of broadcast lines, no waited line, as the reference wait frame.",
+  "decay": "protected_rows 16 above the 10-row cap; shown_rows fell one row about every 5 s, 9 at 10:15:54 to 3 at 10:16:30 (host clock, UTC).",
+  "after": "The next line 'Now let's see...' stood under the dashed line and 'All spectators...'. shown_rows was 3 at 10:16:39, the three lines of the reference after frame. The captured frames show one row more (af1) and one row fewer (af2).",
+  "signoff": "The sign-off window held two lines or fewer, as the reference."
+ },
+ "limits": "No paired live run. The 3-row state rests on the log hold trace, not on a frame. A waited message that has later rows but is still inside the window holds them, by static read only.",
+ "evidence": "artifacts/implement-ae58-w3/race/"
+}

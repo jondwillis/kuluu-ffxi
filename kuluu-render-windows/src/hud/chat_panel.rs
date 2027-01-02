@@ -293,8 +293,9 @@ pub struct ChatPanelDecay {
     pub seen: ChatArrivals,
     /// Rows the idle hide keeps, newest first.
     pub shown_rows: usize,
-    /// Newest rows the idle hide never removes: the message an event waits on and every row
-    /// after it. 0 while no message is waited on.
+    /// Rows from the newest back to the message an event waits on; 0 while no message is
+    /// waited on. The idle hide stops while that message is the oldest shown row. Rows that
+    /// arrive after it can push it out of the window, and it then holds none of them.
     pub protected_rows: usize,
     /// Leading text lines of the oldest shown row already hidden.
     pub hidden_lines: usize,
@@ -464,9 +465,15 @@ impl ChatPanelDecay {
     /// is the text line count of the row `slot` places from the newest.
     pub fn tick(&mut self, cap: usize, now: f32, dt: f32, lines_of: impl Fn(usize) -> usize) {
         if self.window.reactive {
-            let floor = usize::from(self.window.min_lines)
-                .max(self.protected_rows)
-                .min(cap);
+            // The reference stops its countdown only while the oldest shown row belongs to
+            // the waited message
+            // (docs/autorun-clears-and-compact-log-idle-timer-static-read-implement-2d89-w122-20261228.json).
+            let waited = if self.protected_rows <= self.shown_rows.min(cap) {
+                self.protected_rows
+            } else {
+                0
+            };
+            let floor = usize::from(self.window.min_lines).max(waited).min(cap);
             if self.shown_rows > cap || self.shown_rows < floor {
                 self.hidden_lines = 0;
             }
@@ -483,7 +490,7 @@ impl ChatPanelDecay {
             // With only the waited message left to hide, its idle time does not run: the
             // confirm starts a full interval, as the reference does after a 6 s or a 29 s
             // wait.
-            if self.protected_rows > 0 && self.shown_rows <= floor {
+            if waited > 0 && self.shown_rows <= floor {
                 self.next_drop_secs = now + self.window.secs_per_row();
             }
         } else {
@@ -5049,6 +5056,65 @@ mod tests {
         decay.protected_rows = 0;
         run(&mut decay, 8, 60.0, 65.5);
         assert_eq!(decay.shown_rows, 1);
+    }
+
+    #[test]
+    fn rows_after_the_waited_message_push_it_out_and_then_hide() {
+        let interval = ChatPanelDecay::default().window.secs_per_row();
+        let cap = 4;
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        decay.lines_arrived(1, false, cap, 0.0);
+        decay.protected_rows = 1;
+        run(&mut decay, cap, 0.0, 10.0);
+
+        // Three later rows fill the window; the waited message is still its oldest row.
+        decay.lines_arrived(3, false, cap, 10.0);
+        decay.protected_rows = 4;
+        run(&mut decay, cap, 10.0, 40.0);
+        assert_eq!(decay.shown_rows, 4);
+
+        // A fourth one pushes it out, and it holds no row from then on.
+        decay.lines_arrived(1, false, cap, 40.0);
+        decay.protected_rows = 5;
+        run(&mut decay, cap, 40.0, 40.0 + interval + 0.2);
+        assert_eq!(decay.shown_rows, 3);
+        run(&mut decay, cap, 40.0 + interval + 0.2, 70.0);
+        assert_eq!(decay.shown_rows, 0);
+    }
+
+    #[test]
+    fn older_rows_hide_down_to_a_waited_message_that_later_rows_follow() {
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        decay.lines_arrived(6, false, 8, 0.0);
+        decay.protected_rows = 3;
+        run(&mut decay, 8, 0.0, 60.0);
+        assert_eq!(decay.shown_rows, 3);
+    }
+
+    #[test]
+    fn a_wrapped_waited_message_keeps_every_text_line_until_pushed_out() {
+        let cap = 3;
+        // The third row back is the waited message, drawn on two text lines.
+        let lines_of = |slot: usize| if slot == 2 { 2 } else { 1 };
+        let dt = 1.0 / 60.0;
+        let mut decay = ChatPanelDecay::default();
+        decay.window.reactive = true;
+        decay.lines_arrived(3, false, cap, 0.0);
+        decay.protected_rows = 3;
+        for step in 1..=1800 {
+            decay.tick(cap, step as f32 * dt, dt, lines_of);
+        }
+        assert_eq!((decay.shown_rows, decay.hidden_lines), (3, 0));
+        assert_eq!(decay.drawn_lines, 4.0);
+
+        decay.lines_arrived(1, false, cap, 30.0);
+        decay.protected_rows = 4;
+        for step in 1801..=3600 {
+            decay.tick(cap, step as f32 * dt, dt, |_| 1);
+        }
+        assert_eq!(decay.shown_rows, 0);
     }
 
     #[test]

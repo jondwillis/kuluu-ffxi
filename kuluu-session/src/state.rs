@@ -5300,9 +5300,9 @@ pub enum AgentCommand {
         key: ffxi_event::FourCc,
     },
 
-    /// The viewer ran the additional-effect stage of this actor's action routine: the chain
-    /// lines the session holds for that actor print now. No server traffic.
-    AdditionalEffectReached {
+    /// The chain effect of this actor's action routine released its result: the chain lines the
+    /// session holds for that actor print now. No server traffic.
+    ChainResultReleased {
         actor_id: u32,
     },
 

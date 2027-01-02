@@ -5715,10 +5715,10 @@
    "state": "scored 2026-12-27",
    "priority": 2,
    "owner_bead": "kuluu-next-w7r7",
-   "basis": "Class c of the desk classification (84 families, survey-b64a-w103). All 28 queue lines of the class are paired: lines 1 to 16 by survey-b64a-w104 and 17 to 30 by w107. Lines 2 (port efkl) and 11 (rook ini1) showed nothing in either client and have no row. Twelve families of the class also hold clips that no known trigger names; they are in the class d gap.",
-   "reachability": "docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: run queue lines 17-30. Then find a mob state or other trigger for the mechanisms of lines 2 and 11. Local server --why inject, synmob hold in zone 270; send !exec GetMobByID(<id>):injectActionPacket or :entityAnimationPacket, which needs no GM target. Move the mob off the character's line of sight (setPos z+2.3, rot 128). Twelve class c families also hold unattributed clips that the queue does not cover.",
+   "basis": "Class c of the desk classification (84 families, survey-b64a-w103). All 28 queue lines of the class are paired: lines 1 to 16 by survey-b64a-w104 and 17 to 30 by w107. implement-ae58-w12 reached lines 2 and 11 with a state routine first, and re-saw line 21. Line 26 (eld2 sp00) still shows nothing beyond idle in either client. Twelve families of the class also hold clips that no known trigger names; they are in the class d gap.",
+   "reachability": "Queue complete. Only line 26 is not reached: opcode 0xBA has no known visible product; find the mob state that it changes.",
    "confidence": "exists",
-   "evidence": "docs/monster-unscripted-actions-observations-survey-b64a-w107-20261227.json",
+   "evidence": "docs/monster-unscripted-state-retrial-implement-ae58-w12-20270102.json",
    "scorecard_rows": [
     "world-render: Monster family tonb (model 1177): model routine long (s2c 0x038) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
     "world-render: Monster family h_qu_Celaeno (model 2067): mob skill animation 1916 (s2c 0x028 category 11) on an idle mob: motion, effect and combat line; synthetic provider (not LSB-produced behaviour)",
@@ -5749,7 +5749,9 @@
     "world-render: Monster family kiki (model 2911): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
     "world-render: Monster family shee (model 2914): unscripted action, model routine sp70 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
     "world-render: Monster family h_ho (model 2932): unscripted action, model routine 0bof by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
-    "world-render: Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
+    "world-render: Monster family eld2 (model 2477): idle effect of the held mob (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family port (model 2420): unscripted action, routine efkl after efon by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family rook (model 1314): unscripted action, routine ini1 after off0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
    ]
   },
   {
@@ -5772,14 +5774,15 @@
    "state": "alias 2026-12-27",
    "priority": 2,
    "evidence": "artifacts/survey-b64a-w125/choc_kue_z.jpg",
-   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Not closed as alias: the two queued samples did not match on 2026-12-27. Line 31 (map2 sp00) showed nothing in either client; line 32 (tonb long) differs (kuluu-next-w7r7.178).",
-   "reachability": "Re-trial line 32 after kuluu-next-w7r7.178, or pair another class b family with a visible special action. After a matched row, set alias with that row as alias_sample.",
+   "basis": "Class b of docs/runsheets/monster-unscripted-actions-survey-b64a-w103-20261227.md: 47 families whose special routines or mob skill DATs use only mechanisms that compared families run. Alias of the matched choc kue0 sample. Line 31 (map2 sp00) also matched on 2027-01-02. Line 32 (tonb long) is tracked by kuluu-next-w7r7.178.",
+   "reachability": "None needed.",
    "owner_bead": "kuluu-next-w7r7",
    "confidence": "exists",
    "residual_of": "world-render: Monster families with no scripted mob skill have no signature-action pair",
    "alias_sample": "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
    "scorecard_rows": [
-    "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
+    "world-render: Monster family choc (model 86): unscripted action, routine kue0 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))",
+    "world-render: Monster family map2 (model 1520): unscripted action, model routine sp00 by 0x038 (Cirdas Caverns synmob stand-in, synthetic provider (not LSB-produced behaviour))"
    ]
   },
   {

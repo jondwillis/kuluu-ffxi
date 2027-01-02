@@ -1,10 +1,10 @@
 //! The "Skillchain: ..." battle lines, which wait for their chain effect.
 //!
-//! The reference prints a chain's line about 1.0 to 1.2 s after the weapon skill's own line, about
-//! when the chain effect runs
-//! (docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json). The viewer reports
-//! the closer's routine reaching its additional-effect stage; a line no report claims is printed
-//! after [`STAGE_FALLBACK`]. The held lines drop with the zone connection that owns them.
+//! The reference prints a chain's line about 1.0 to 1.2 s after the weapon skill's own line
+//! (docs/skillchain-menu-paired-observations-survey-b64a-w105-20261227.json), at the stage of the
+//! chain effect that releases the chain's damage (docs/charts/combat-skillchain-number.md). The
+//! viewer reports that stage; a line no report claims is printed after [`STAGE_FALLBACK`]. The
+//! held lines drop with the zone connection that owns them.
 
 use std::time::{Duration, Instant};
 
@@ -46,8 +46,8 @@ impl ChainLines {
         None
     }
 
-    /// The chain effect of `actor_id` runs: its lines print, in the order they arrived.
-    pub(super) fn stage_reached(&mut self, actor_id: u32, tx: &EventSender) {
+    /// The chain effect of `actor_id` released its result: its lines print, in the order they arrived.
+    pub(super) fn result_released(&mut self, actor_id: u32, tx: &EventSender) {
         self.release(tx, |held| held.actor_id == actor_id);
     }
 
@@ -74,6 +74,8 @@ mod tests {
     use super::*;
     use crate::state::{BattleResultMeta, ChatChannel};
     use kuluu_snapshot::{BattlePacketKind, BattleResultSlot};
+
+    const MAGIC_BURST_DAMAGE: u16 = 252;
 
     fn line(actor: u32, message_id: u16, slot: BattleResultSlot) -> ChatLine {
         ChatLine {
@@ -104,7 +106,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_chain_line_waits_for_its_actor_s_stage() {
+    fn only_a_chain_line_waits_for_its_actor_s_release() {
         let (tx, mut rx) = EventSender::channel(8);
         let mut lines = ChainLines::default();
         let now = Instant::now();
@@ -115,11 +117,14 @@ mod tests {
             .hold(line(1, 163, BattleResultSlot::AdditionalEffect), now)
             .is_some());
         assert!(lines
+            .hold(line(1, MAGIC_BURST_DAMAGE, BattleResultSlot::Main), now)
+            .is_some());
+        assert!(lines
             .hold(line(1, 295, BattleResultSlot::AdditionalEffect), now)
             .is_none());
-        lines.stage_reached(2, &tx);
+        lines.result_released(2, &tx);
         assert!(texts(&mut rx).is_empty());
-        lines.stage_reached(1, &tx);
+        lines.result_released(1, &tx);
         assert_eq!(texts(&mut rx), ["1:295"]);
     }
 

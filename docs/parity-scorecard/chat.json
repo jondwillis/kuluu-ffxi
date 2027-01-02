@@ -1748,12 +1748,12 @@
   {
    "family": "chat",
    "scenario": "Chat log window height on the black screen after the chocobo race (event 427)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Re-checked on b6d61345e with RUST_LOG=chat_log=debug. On the black screen after the official race the reference drops to 2-3 rows (blackscreen_after_ref, blackscreen_signoff_ref); Kuluu keeps 9-10 rows (blackscreen_after_kuluu, blackscreen_signoff_kuluu). log hold lines: kind=Social, event_open=false; protected_rows climbs 1 to 14 as 13 ambient broadcast lines arrive during the cutscene wait, then falls to 0/1 at the next line and shown_rows decays about one row per 5 s. Cause: the waited cutscene line protects later rows (protected_rows keeps the waited message and later rows).",
+   "reason": "Kuluu 942eed73e: once 11 or more broadcast lines push the waited line out, the log drops a row about every 5 s; after the next Enter it passes through the three lines of the stored reference after frame. Sign-off window two lines or fewer on both.",
    "bead": "kuluu-next-5ezze",
-   "evidence": "artifacts/implement-5f9d-w2/race/blackscreen_race_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_race_kuluu.png, artifacts/implement-5f9d-w2/race/blackscreen_wait_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_wait_kuluu.png, artifacts/implement-5f9d-w2/race/blackscreen_after_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_after_kuluu.png, artifacts/implement-5f9d-w2/race/blackscreen_signoff_ref.png, artifacts/implement-5f9d-w2/race/blackscreen_signoff_kuluu.png",
-   "identity": "implement-5f9d-w2-b6d61345e"
+   "evidence": "artifacts/implement-ae58-w3/race/; docs/chat-log-waited-message-overflow-implement-ae58-w3-20270102.json",
+   "identity": "implement-ae58-942eed73e"
   },
   {
    "family": "chat",
@@ -1915,6 +1915,36 @@
    "bead": "kuluu-next-dwfc.6.47",
    "evidence": "artifacts/implement-2d89/s87/hudtiming3/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: a treasure-pool item drawn in the pool window completes on Tab once the list has been opened with no word, and stays after /logout and another character's login",
+   "status": "matched",
+   "reason": "Both clients complete Kraken Club and Joyeuse after the window draw and an empty open, and again on another character in the same process.",
+   "bead": "kuluu-next-0x8c.9",
+   "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/y9s.png; artifacts/implement-ae58-w10/y10s.png; artifacts/implement-ae58-w10/r2s.png; artifacts/implement-ae58-w10/r3s.png",
+   "identity": "implement-ae58-w10-9df2669e4"
+  },
+  {
+   "family": "chat",
+   "scenario": "Auto-translate: Tab on the name of an item looked up since the phrase list was last opened with no word",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "The reference rebuilds its item list only when the list is opened with no word, so it gives no match until then. Kuluu completes the item at once. Same cause and decision as the first-open row of kuluu-next-0x8c.9.1.",
+   "bead": "kuluu-next-0x8c.25",
+   "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/y7s.png; artifacts/implement-ae58-w10/y8_ref.png",
+   "identity": "implement-ae58-w10-9df2669e4",
+   "intent": "reference-defect"
+  },
+  {
+   "family": "chat",
+   "scenario": "NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Maximum lines 10, Chenon two-row waited line, 13 /say lines 2 s apart. Reference moves the waited line to its own box and the other rows stop leaving (48 s). Kuluu 9df2669e4 drops the line with no box; its rows also stay (over 2 min), which 942eed73e changes later. A one-row line in a log that was still filling got no box in the reference, and its rows left: docs/charts/chat-waited-message-box.md gives the condition.",
+   "bead": "kuluu-next-zdd.166",
+   "evidence": "artifacts/survey-29e5-w1/l4/mr2.png; artifacts/survey-29e5-w1/l4/mk.png; artifacts/survey-29e5-w1/l4/m.png; docs/charts/chat-waited-message-box.md",
+   "identity": "survey-29e5-w1-9df2669e4"
   }
  ]
 }

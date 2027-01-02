@@ -4326,6 +4326,17 @@
    "host": "mini, one pair, no builds",
    "date": "2026-12-29"
   },
+  "implement-ae58-942eed73e": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, 15 FPS (stored frames of implement-5f9d-w2)",
+   "kuluu_commit": "942eed73e",
+   "kuluu_profile": "run-client.py baseline, 15 FPS",
+   "server": "private local slot 1, lazy, synthetic provider",
+   "host": "laptop, shared with other workers",
+   "date": "2027-01-02"
+  },
   "implement-2d89-8f3f1c2ec": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -4458,6 +4469,25 @@
    "host": "mini, one pair, no builds",
    "date": "2027-01-01"
   },
+  "implement-ae58-w4-9df2669e4-dirty": {
+    "reference_commit": "4cb22de",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "kuluu_commit": "9df2669e4 plus the uncommitted emote change of worktree implement-ae58-w4",
+    "server": "private local slot, injected s2c 0x05A (synthetic provider, not LSB-produced behaviour)",
+    "date": "2027-01-02"
+  },
+  "survey-29e5-w1-9df2669e4": {
+    "reference_commit": "4cb22de",
+    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "reference_profile": "run-reference.py baseline, --timing",
+    "kuluu_commit": "9df2669e4",
+    "kuluu_profile": "run-client.py baseline, --timing",
+    "server": "private local slot 0 (--why db), lazy",
+    "host": "one pair, shared with other sessions' clients and builds",
+    "date": "2027-01-02"
+  },
   "implement-ae58-w5-9df2669e4": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -4478,6 +4508,39 @@
    "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage88",
    "server": "private local slot 0, full",
    "host": "mini, one pair, no builds",
+   "date": "2027-01-02"
+  },
+  "ae58-w12-9df2669e4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing",
+   "kuluu_commit": "9df2669e4",
+   "kuluu_profile": "run-client.py baseline, --timing",
+   "server": "local slot 2, --why inject",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
+  "implement-ae58-w1-a725ec4ec": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference half from survey-b64a-w105 (pin 4cb22de, baseline)",
+   "kuluu_commit": "a725ec4ec",
+   "kuluu_profile": "run-client.py baseline --timing (30 FPS)",
+   "server": "local slot 3 seeded from xi-trial (--why zone-busy)",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
+  "implement-ae58-w10-9df2669e4": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, build/reference-november, 1280x720, 15 FPS",
+   "kuluu_commit": "9df2669e4",
+   "kuluu_profile": "run-client.py baseline, --chat-keep-visible",
+   "server": "shared xi-trial",
+   "host": "laptop",
    "date": "2027-01-02"
   }
  },
