@@ -5772,7 +5772,7 @@
    "scenario": "Event-rebuilt actor plays its slot 2 walk and event motion clips (zone 252 !cs 189, Ryoma)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference plays wlk2 and lau2; Kuluu keeps idl2 while slots 0 and 1 match (wlk0/1, lau0/1, extent 45).",
+   "reason": "The reference plays wlk2 and lau2; Kuluu 1404ed96f keeps idl2 while slots 0 and 1 match (wlk0/1, lau0/1, extent 45). Cause: the waist gate read the spawn stance 1 in place of the event variant 0. A fix is written and not compiled or tried.",
    "bead": "kuluu-next-dwfc.42",
    "evidence": "artifacts/implement-ae58-w44/r-ev189.json, k-ev189.json",
    "identity": "implement-ae58-w44-1404ed96f"
