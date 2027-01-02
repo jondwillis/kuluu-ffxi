@@ -5783,6 +5783,16 @@
    "bead": "kuluu-next-dwfc.42",
    "evidence": "artifacts/implement-ae58-w44/r-ev189.json, k-ev189.json",
    "identity": "implement-ae58-w44-1404ed96f"
+  },
+  {
+   "family": "npc",
+   "scenario": "Fish Ranking: View ranking board on a server with no board data (refusal line and event end)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Selbina event 10006, stock LSB: the reference prints 'I must apologize. I was unable to access the ranking board.' about 5 s after Yes and waits for a key. Kuluu 1404ed96f prints nothing and the event still holds the player after 60 s.",
+   "bead": "kuluu-next-zdd.167",
+   "evidence": "artifacts/implement-ae58-w27/t_wait3_ref.png; artifacts/implement-ae58-w45/s_wait_kuluu.png; artifacts/implement-ae58-w45/kuluu.log",
+   "identity": "implement-ae58-w45-1404ed96f"
   }
  ]
 }

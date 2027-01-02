@@ -4605,6 +4605,17 @@
    "host": "laptop",
    "date": "2027-01-02"
   },
+  "implement-ae58-w45-1404ed96f": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "stored reference half from implement-ae58-w27 and survey-29e5-w1 (baseline, --timing)",
+   "kuluu_commit": "1404ed96f",
+   "kuluu_profile": "run-client.py baseline, --timing; also --ui-scale 1.5",
+   "server": "shared xi-trial, headless Kuluu partner",
+   "host": "laptop, heavily loaded",
+   "date": "2027-01-02"
+  },
   "implement-ae58-w4-100198ac7": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
