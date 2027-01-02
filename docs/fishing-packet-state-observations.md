@@ -52,11 +52,31 @@ The reference sent mode 3 with 100 and intuition 100, so it used the early packe
 
 ## Fight music and cue
 
-Scenario: `Fishing fight music and bite cue from s2c 0x115 flags`. Static read only; no trial.
+Scenario: `Fishing fight music and bite cue from s2c 0x115 flags`. Paired trial 2027-01-02, Bead `kuluu-next-dwfc.2.26`.
 
-- At fight start the client writes music slot 7, the fishing slot: song 129 when bit 0 of the flag byte (body 14) is clear, song 136 when it is set. Write at `0x100898B5`, table at `0x1035C578`.
-- The music selector plays slot 7 while fishing. When the slot is 0, the current song continues. Selector at `0x10093F68`.
-- When bit 1 of the flag byte is set, the 0x115 handler plays resource `0x389`, routine `main`, on the player.
-- Kuluu decodes the flag byte and no code uses it. Its fishing slot is filled only by s2c 0x05F, so the song does not change.
+Identity: reference pin `4cb22de1`, game `30261102_0`, `build/reference-sound-log`, `--timing --silent-audio`, `FFXI_SOUND_LOG=1`.
+Kuluu main `9df2669e4`, `--timing --sound --master-volume 0.001`. Local server, shim image `xi-survey-shim:73e01519`, Selbina spot above.
+Fixture `fishing-0x115-fight-serve-known`; flag bytes 1 and 2 are `render ... --set 0x12:u8=N --name fight-flagN`, named in `fish-fight.cfg`.
+One fight for each client and flag byte. The reference 0x115 bodies carried 0, 1 and 2. Evidence: `artifacts/implement-ae58-w26/`.
 
-Unknowns: how the cue looks or sounds, when the song returns to the zone song, and whether the server also sets slot 7.
+| Flag byte | Reference song in the fight | Reference after the release | Reference cue | Kuluu |
+| --- | --- | --- | --- | --- |
+| 0 | 129 | 112 (Selbina) | none | 112 throughout, no cue |
+| 1 | 136 | 112 | none | 112 throughout, no cue |
+| 2 | 129 | 112 | `se041014` opens at the 0x115 | 112 throughout, no cue |
+
+- The reference opened song 129 or 136 about 2 s after the 0x115. It opened the zone song again about 2 s after Esc, before status 0.
+  The host was loaded, so these are not timing measurements.
+- The cue sound is in ROM/306/50.DAT, spell effect table file 3705 (`0xAF0 + 0x389`), which holds routine `main`.
+- No frame of the cue was captured, so its particles and motion are not compared.
+
+Static read:
+
+- At fight start the client writes music slot 7, the fishing slot: song 129 when bit 0 of the flag byte (body 14) is clear,
+  song 136 when it is set. Write at `0x100898B5`, table at `0x1035C578`.
+- The music selector at `0x10093E50` plays slot 7 when the own status byte is 38 or 57. It skips that branch when the low 12 bits
+  of the actor word at `0x10C` are 12; that word is not identified. When the slot is 0, the current song continues (`0x10093F68`).
+- When bit 1 of the flag byte is set, the 0x115 handler plays resource `0x389`, routine `main`, on the player (`0x1009FE7B`).
+  It does this when the packet arrives. Kuluu starts the cue with the fight, which differs only for an early 0x115.
+
+Unknown: whether the server also sets slot 7.
