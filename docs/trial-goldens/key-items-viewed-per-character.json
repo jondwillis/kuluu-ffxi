@@ -1,0 +1,21 @@
+{
+ "name": "key-items-viewed-per-character",
+ "specs": [
+  "cursor.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Second character's Permanent Key Items list with the cursor on Job gesture: white mage, after the first character examined it. Needs the sv8 pair fixture with 1740 unseen.",
+ "recorded_at": 1798848000,
+ "ref": {
+  "cursor.label": "● Job gesture: white mage"
+ },
+ "ref_missing": [],
+ "source": {
+  "record": "docs/input-items-paired-observations-20270102.json",
+  "reference": {
+   "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0"
+  }
+ }
+}
