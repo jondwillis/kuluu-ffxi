@@ -282,7 +282,7 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "chart_unknowns": [
-    "What the retail service does was not read; the refusal table is a static read with no client run."
+    "No client ran for the refusal table of this chart."
    ]
   }
  ]
