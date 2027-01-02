@@ -3,7 +3,9 @@
 //! (docs/character-creation-movie-format-implement-084c-w722-20261226.json).
 
 use crate::archive::DatRoot;
-use crate::creation_model::{CreationModel, ModelMaterial, ModelMesh, ModelTexture, PosedMesh};
+use crate::creation_model::{
+    CreationModel, HairShine, ModelMaterial, ModelMesh, ModelTexture, PosedMesh,
+};
 use crate::creation_movie::{
     load_file, load_head_motion, race_block, CreationMovie, CreationMovieError, MotionChannels,
     Result,
@@ -26,6 +28,7 @@ pub struct ActorPart<'a> {
     pub mesh: &'a ModelMesh,
     pub material: &'a ModelMaterial,
     pub texture: Option<&'a ModelTexture>,
+    pub shine: Option<HairShine<'a>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -71,6 +74,7 @@ impl CreationActor {
                         mesh,
                         material,
                         texture: model.texture(material),
+                        shine: model.hair_shine(material, variant),
                     }
                 })
             })
@@ -105,12 +109,33 @@ fn body_variant(race: u8, head: u8) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::creation_model::HairGlow;
 
     #[test]
     fn only_two_hume_female_heads_change_the_body() {
         let variants = |race| [0, 1, 2, 3, 4, 5, 6, 7].map(|head| body_variant(race, head));
         assert_eq!(variants(HUME_FEMALE), [1, 1, 1, 1, 1, 3, 2, 1]);
         assert_eq!(variants(1), [1; 8]);
+    }
+
+    #[test]
+    fn every_installed_head_has_hair_with_a_highlight() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let glow = |race| {
+            let actor = CreationActor::load(&root, race, 0).unwrap();
+            for hair in 0..2 {
+                let shines = actor.parts(hair).iter().filter_map(|p| p.shine).count();
+                assert!(shines > 0, "race {race} hair {hair}");
+            }
+            let parts = actor.parts(0);
+            let shine = parts.iter().find_map(|part| part.shine).unwrap();
+            shine.glow == HairGlow::Diffuse
+        };
+        // Hume female, Mithra and Galka, as the reference drew them.
+        let wanted = [false, true, false, false, false, false, true, true];
+        assert_eq!([1, 2, 3, 4, 5, 6, 7, 8].map(glow), wanted);
     }
 
     #[test]
