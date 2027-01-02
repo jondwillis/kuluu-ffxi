@@ -5785,6 +5785,19 @@
    "bead": "kuluu-next-zdd.167",
    "evidence": "artifacts/implement-ae58-w51/r7_ref.png; artifacts/implement-ae58-w51/k7_slow.png; artifacts/implement-ae58-w51/k14_moved.png; docs/charts/fish-ranking-transfer-timeout.md",
    "identity": "implement-ae58-w51-8f3b555d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event wait with no server reply: World Pass request (0x87, 0x88)",
+   "needs": [
+    "kuluu-next-zdd.170"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reply lost because the injected event has no server event, so LSB rejects c2s 0x01B. Reference: 0x87 held more than 150 s and 0x88 more than 140 s, no movement, no menu; Enter, Escape and the menu key did nothing; a late s2c 0x059 resumed the event. Kuluu (0x87 only; 0x88 not run, same handler): movement and menu also held; Escape ends the event at once (needs-fix, kuluu-next-zdd.170); with no key it cancels with an error after 90 s (intentional part, reference-defect: the reference holds without limit); a late 0x059 then does nothing. Control with the reply delivered: both print the same line.",
+   "bead": "kuluu-next-zdd.170",
+   "evidence": "artifacts/implement-ae58-w58/ (h88_ref, late88_ref, wp7_ref, kcancel_kuluu, klate_kuluu, ctl_ref, ctl_kuluu, map-invalid.log, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage2, private local server, Port San d'Oria event 710, implement-ae58-w58 2027-01-02",
+   "identity": "november"
   }
  ]
 }
