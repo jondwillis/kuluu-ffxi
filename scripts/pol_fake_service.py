@@ -18,9 +18,11 @@ serve writes these files to DIR for the launch:
 Launch with: scripts/run-client.py --executable DIR/kuluu-local.sh (no --credentials and no --character).
 
 The service needs the local server's own account (--credentials), because the lobby accepts only a session
-hash that its auth port issued. Kuluu takes that hash from the first 16 bytes of the status reply.
-The server reads the hash from each view packet header, where a PlayOnline client puts a packet MD5, and it
-wants the account ID in the data packet 0xA1, where Kuluu sends 0. The proxies write both values.
+hash that its auth port issued. The status reply carries the MD5 of that hash as the session value, as the
+server's own profile service does, because the server seeds the map key with that MD5.
+The server reads the hash itself from each view packet header, where a PlayOnline client puts a packet MD5,
+and from the data packets 0xFE and 0xA1, where Kuluu sends the session value. It also wants the account ID in
+0xA1, where Kuluu sends 0. The proxies write these values.
 """
 import argparse
 import asyncio
@@ -273,6 +275,7 @@ def parse_link(text):
 
 # The authCode field of the 0x26 lobby login, as build_lobby_login in kuluu-session writes it.
 AUTH_CODE = slice(0x34, 0x74)
+DATA_HELLO = 0xFE
 
 
 # --- the local server's auth port ---------------------------------------------------------------------------
@@ -457,7 +460,8 @@ class Service:
                 except (OSError, RuntimeError, asyncio.TimeoutError) as error:
                     fields['error'] = str(error)
                     return REFUSED, b''
-            return 0, seal_body(session.hash + bytes(STATUS_REPLY - 16))
+            value = hashlib.md5(session.hash).digest()
+            return 0, seal_body(value + bytes(STATUS_REPLY - 16))
         if transaction == CONTENT_LIST and not body:
             records = b''.join(content_record(i, *link) for i, link in enumerate(self.links))
             fields['decoded'] = {}
@@ -490,6 +494,8 @@ class Service:
             # Each client packet on this port is 28 bytes.
             while packet := bytearray(await reader.readexactly(28)):
                 fields = {'cmd': f'{packet[0]:#04x}'}
+                if packet[0] in (DATA_HELLO, lp.DATA_CHAR_LIST_REQ) and self.session and self.session.hash:
+                    packet[lp.DATA_HASH] = self.session.hash
                 if packet[0] == lp.DATA_CHAR_LIST_REQ and self.session and self.session.hash:
                     fields['account_id_sent'] = struct.unpack('<I', packet[lp.DATA_ACCOUNT])[0]
                     packet[lp.DATA_ACCOUNT] = struct.pack('<I', self.session.account_id)

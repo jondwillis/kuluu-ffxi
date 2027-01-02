@@ -611,21 +611,17 @@ pub async fn run(
 
             emit_stage(&event_tx, Stage::LobbyHandshake);
             let lobby = LobbyClient::new(cfg.server.clone(), cfg.data_port, cfg.view_port);
-            let mut key3 = [0u8; 20];
-            for (i, b) in key3.iter_mut().enumerate() {
-                *b = ((i as u8).wrapping_mul(KEY3_SEED_MULTIPLIER)) ^ KEY3_SEED_XOR;
-            }
             let (char_id, handoff) = match &cfg.char_selection {
                 CharSelection::Id(cid) => {
                     let handoff = lobby
-                        .handshake(&auth_session, *cid, 0, key3)
+                        .handshake(&auth_session, *cid, 0)
                         .await
                         .context("lobby handshake")?;
                     (*cid, handoff)
                 }
                 CharSelection::Name(name) => {
                     let (char_id, handoff) = lobby
-                        .handshake_by_name(&auth_session, name, key3)
+                        .handshake_by_name(&auth_session, name)
                         .await
                         .context("lobby handshake by name")?;
                     (char_id, handoff)
@@ -1653,9 +1649,6 @@ const PET_OWNER_FLAGS_OFFSET: usize = 0x27 - framing::SUBPACKET_HEADER_SIZE;
 const PET_OWNED_BY_PC: u8 = 0x08;
 
 const IPV4_OCTET_MASK: u32 = 0xFF;
-
-const KEY3_SEED_MULTIPLIER: u8 = 0x37;
-const KEY3_SEED_XOR: u8 = 0x5a;
 
 const PENDING_EVENT_END_GRACE: std::time::Duration = std::time::Duration::from_secs(10);
 

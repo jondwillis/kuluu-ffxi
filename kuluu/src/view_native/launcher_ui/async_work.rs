@@ -10,7 +10,7 @@ use kuluu_session::lobby_client::{
 use kuluu_session::session::InitialState;
 use tokio::sync::{oneshot, watch};
 
-use crate::launcher::{Selection, KEY3_MUL, KEY3_XOR};
+use crate::launcher::Selection;
 
 use super::flow::{FlowPoll, FlowReply, LauncherFlow};
 use super::lobby_reopen::{self, LobbyReopenWanted, ResumeKeptSignIn};
@@ -522,12 +522,8 @@ async fn select_with_existing_handle(
     slot: &kuluu_session::lobby_client::CharSlot,
     auth_session: kuluu_session::auth_client::AuthSession,
 ) -> std::result::Result<ConnectOk, ConnectErr> {
-    let mut key3 = [0u8; 20];
-    for (i, b) in key3.iter_mut().enumerate() {
-        *b = ((i as u8).wrapping_mul(KEY3_MUL)) ^ KEY3_XOR;
-    }
     let handoff = handle
-        .select(slot.char_id, &slot.name, key3)
+        .select(slot.char_id, &slot.name)
         .await
         .map_err(|e| ConnectErr {
             refusal: RefusalNotice::of_error(RefusalPath::Select, &e),
@@ -587,12 +583,8 @@ async fn reopen_and_select(
     })?;
     session.resolve_playonline();
     handle.keep_login(user);
-    let mut key3 = [0u8; 20];
-    for (i, b) in key3.iter_mut().enumerate() {
-        *b = ((i as u8).wrapping_mul(KEY3_MUL)) ^ KEY3_XOR;
-    }
     let handoff = handle
-        .select(slot.char_id, &slot.name, key3)
+        .select(slot.char_id, &slot.name)
         .await
         .map_err(|e| ConnectErr {
             refusal: RefusalNotice::of_error(RefusalPath::Select, &e),

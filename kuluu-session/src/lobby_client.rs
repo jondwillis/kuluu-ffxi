@@ -683,30 +683,20 @@ impl LobbyHandle {
         Ok(self)
     }
 
-    pub async fn select(
-        mut self,
-        char_id: u32,
-        char_name: &str,
-        key3: [u8; 20],
-    ) -> Result<MapHandoff> {
+    pub async fn select(mut self, char_id: u32, char_name: &str) -> Result<MapHandoff> {
         let req_select = build_view_select(char_id, char_name, &mut self.wire);
-        self.send_view_select(char_id, req_select, key3).await
+        self.send_view_select(char_id, req_select).await
     }
 
     /// Select by id alone. The 0x07's name is resolved from this handle's own
     /// chr_info2 slots, so no caller can put a name on the wire that LSB will
     /// reject (see [`build_view_select_by_id`]).
-    pub async fn select_by_id(mut self, char_id: u32, key3: [u8; 20]) -> Result<MapHandoff> {
+    pub async fn select_by_id(mut self, char_id: u32) -> Result<MapHandoff> {
         let req_select = build_view_select_by_id(&self.chars, char_id, &mut self.wire)?;
-        self.send_view_select(char_id, req_select, key3).await
+        self.send_view_select(char_id, req_select).await
     }
 
-    async fn send_view_select(
-        mut self,
-        char_id: u32,
-        req_select: Vec<u8>,
-        key3: [u8; 20],
-    ) -> Result<MapHandoff> {
+    async fn send_view_select(mut self, char_id: u32, req_select: Vec<u8>) -> Result<MapHandoff> {
         self.view.write_all(&req_select).await?;
         self.view.flush().await?;
         tracing::info!(char_id, "lobby: 0x07 select sent");
@@ -718,7 +708,7 @@ impl LobbyHandle {
         }
         tracing::info!("lobby: 0x02 ack received");
 
-        let key3 = self.wire.map_key_seed(key3);
+        let key3 = self.wire.map_key_seed();
         let req_a2 = build_data_a2(&key3);
         self.data.write_all(&req_a2).await?;
         self.data.flush().await?;
@@ -935,20 +925,18 @@ impl LobbyClient {
         auth: &AuthSession,
         char_id: u32,
         _search_server_ip: u32,
-        key3: [u8; 20],
     ) -> Result<MapHandoff> {
         let handle = self.open(auth).await?;
         if handle.chars.is_empty() {
             bail!("no characters found for account");
         }
-        handle.select_by_id(char_id, key3).await
+        handle.select_by_id(char_id).await
     }
 
     pub async fn handshake_by_name(
         &self,
         auth: &AuthSession,
         char_name: &str,
-        key3: [u8; 20],
     ) -> Result<(u32, MapHandoff)> {
         let handle = self.open(auth).await?;
         if handle.chars.is_empty() {
@@ -969,7 +957,7 @@ impl LobbyClient {
                         .collect::<Vec<_>>()
                 )
             })?;
-        let handoff = handle.select(slot.char_id, &slot.name, key3).await?;
+        let handoff = handle.select(slot.char_id, &slot.name).await?;
         Ok((slot.char_id, handoff))
     }
 
@@ -1959,7 +1947,6 @@ mod tests {
     const UNOWNED_CHAR_ID: u32 = ROSTER_CHAR_ID ^ CHAR_ID_FLIP;
     pub(super) const ROSTER_CHAR_NAME: &str = "Bravo";
     pub(super) const SESSION_HASH: [u8; 16] = [0x5A; 16];
-    pub(super) const KEY3: [u8; 20] = [0x11; 20];
     pub(super) const EXPECTED_MAP_SEED: [u8; 20] = [
         0xda, 0x3e, 0x47, 0xef, 0xef, 0x64, 0x09, 0x70, 0x73, 0x0e, 0x56, 0xd1, 0xaa, 0x4a, 0xa9,
         0xc1, 0x58, 0xe0, 0x5d, 0xad,
@@ -2737,7 +2724,7 @@ mod tests {
         };
         let started = std::time::Instant::now();
         let err = LobbyClient::new("127.0.0.1", data_port, view_port)
-            .handshake(&auth, ROSTER_CHAR_ID, 0, KEY3)
+            .handshake(&auth, ROSTER_CHAR_ID, 0)
             .await
             .expect_err("a refused select must fail");
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
@@ -2773,7 +2760,7 @@ mod tests {
         };
         let started = std::time::Instant::now();
         let err = LobbyClient::new("127.0.0.1", data_port, view_port)
-            .handshake(&auth, ROSTER_CHAR_ID, 0, KEY3)
+            .handshake(&auth, ROSTER_CHAR_ID, 0)
             .await
             .expect_err("a refused select must fail");
         assert!(started.elapsed() < std::time::Duration::from_secs(5));
@@ -2907,7 +2894,7 @@ mod tests {
             playonline: None,
         };
         let handoff = LobbyClient::new("127.0.0.1", data_port, view_port)
-            .handshake(&auth, ROSTER_CHAR_ID, 0, KEY3)
+            .handshake(&auth, ROSTER_CHAR_ID, 0)
             .await
             .expect("handshake");
         assert_eq!(handoff.char_id, ROSTER_CHAR_ID);
@@ -2940,7 +2927,7 @@ mod tests {
             playonline: None,
         };
         let err = LobbyClient::new("127.0.0.1", data_port, view_port)
-            .handshake(&auth, UNOWNED_CHAR_ID, 0, KEY3)
+            .handshake(&auth, UNOWNED_CHAR_ID, 0)
             .await
             .expect_err("an id the account does not own must not reach the 0x07");
         let err = err.to_string();

@@ -115,28 +115,37 @@ impl LobbyWire {
     /// research/XIClient LobbyClient.cpp ntLoginAnalyzePacket advances the
     /// md5key on every 0x03, 0x0B, 0x20 and 0x23 reply.
     pub fn on_key_advancing_reply(&mut self) {
+        self.step_md5_key();
+    }
+
+    fn step_md5_key(&mut self) {
         let (Self::PlayOnline { md5_key, .. } | Self::LandSandBoat { md5_key, .. }) = self;
         *md5_key = next_md5_key(*md5_key);
     }
 
-    /// The `passwd` field of a packet that carries one. Consumes one md5key
-    /// step, as research/XIClient LobbyClient.cpp ntLoginMakePacket does after
-    /// rapMakeMD5. On LandSandBoat the hashed passwd is the MD5 of the session
-    /// hash (docs/lobby-login-bytes.md).
-    pub fn next_passwd(&mut self) -> [u8; SESSION_HASH_LEN] {
-        let (passwd, md5_key) = match self {
+    /// The 16 bytes that a session hashes, and the current md5key. On
+    /// LandSandBoat the passwd is the MD5 of the session hash
+    /// (docs/lobby-login-bytes.md).
+    fn passwd_and_key(&self) -> ([u8; SESSION_HASH_LEN], u32) {
+        match self {
             Self::LandSandBoat {
                 session_hash,
                 md5_key,
                 ..
-            } => (md5(session_hash), md5_key),
+            } => (md5(session_hash), *md5_key),
             Self::PlayOnline {
                 passwd, md5_key, ..
-            } => (*passwd, md5_key),
-        };
-        let field = passwd_field(&passwd, *md5_key);
-        *md5_key = next_md5_key(*md5_key);
-        field
+            } => (*passwd, *md5_key),
+        }
+    }
+
+    /// The `passwd` field of a packet that carries one. Consumes one md5key
+    /// step, as research/XIClient LobbyClient.cpp ntLoginMakePacket does after
+    /// rapMakeMD5.
+    pub fn next_passwd(&mut self) -> [u8; SESSION_HASH_LEN] {
+        let (passwd, md5_key) = self.passwd_and_key();
+        self.step_md5_key();
+        passwd_field(&passwd, md5_key)
     }
 
     /// [`Self::next_passwd`] for a packet whose LandSandBoat passwd the
@@ -147,26 +156,23 @@ impl LobbyWire {
         self.is_playonline().then_some(field)
     }
 
-    // vendor/server/src/login/data_session.cpp data_session::read_func
-    pub fn map_key_seed(&self, fallback: [u8; 20]) -> [u8; 20] {
+    /// The map server's packet key is the MD5 of these 20 bytes. Call it after
+    /// the 0x07: the game steps the md5key once more for the 0x0B reply and
+    /// twice at each zone connect, then hashes the passwd with it
+    /// (docs/map-key-seed-static-read-implement-ae58-w34-20270102.md). The
+    /// local server counts the same steps
+    /// (vendor/server/src/login/data_session.cpp data_session::read_func).
+    pub fn map_key_seed(&self) -> [u8; 20] {
         const ZONE_CONNECT_COUNTER_STEPS: u32 = 3;
-        match self {
-            Self::LandSandBoat {
-                session_hash,
-                md5_key,
-                ..
-            } => {
-                let mut seed = [0; 20];
-                seed[..SESSION_HASH_LEN].copy_from_slice(&md5(session_hash));
-                seed[SESSION_HASH_LEN..].copy_from_slice(
-                    &md5_key
-                        .wrapping_add(ZONE_CONNECT_COUNTER_STEPS)
-                        .to_le_bytes(),
-                );
-                seed
-            }
-            Self::PlayOnline { .. } => fallback,
-        }
+        let (passwd, md5_key) = self.passwd_and_key();
+        let mut seed = [0; 20];
+        seed[..SESSION_HASH_LEN].copy_from_slice(&passwd);
+        seed[SESSION_HASH_LEN..].copy_from_slice(
+            &md5_key
+                .wrapping_add(ZONE_CONNECT_COUNTER_STEPS)
+                .to_le_bytes(),
+        );
+        seed
     }
 
     /// MD5 over the authCode, the passwd field just written, the checksum
@@ -319,7 +325,7 @@ mod tests {
         wire.on_key_advancing_reply();
         let mut created = wire.clone();
         wire.next_passwd();
-        let seed = wire.map_key_seed([0; 20]);
+        let seed = wire.map_key_seed();
         assert_eq!(&seed[..SESSION_HASH_LEN], &HASH);
         assert_eq!(&seed[SESSION_HASH_LEN..], &SELECT_COUNTER.to_le_bytes());
         created.next_passwd();
@@ -329,16 +335,55 @@ mod tests {
         created.on_key_advancing_reply();
         created.next_passwd();
         assert_eq!(
-            &created.map_key_seed([0; 20])[SESSION_HASH_LEN..],
+            &created.map_key_seed()[SESSION_HASH_LEN..],
             &CREATED_SELECT_COUNTER.to_le_bytes(),
         );
         created.on_login_good(u32::MAX);
         created.on_key_advancing_reply();
         created.next_passwd();
         assert_eq!(
-            &created.map_key_seed([0; 20])[SESSION_HASH_LEN..],
+            &created.map_key_seed()[SESSION_HASH_LEN..],
             &WRAPPED_SELECT_COUNTER.to_le_bytes(),
         );
+    }
+
+    #[test]
+    fn a_playonline_map_seed_is_the_passwd_and_the_stepped_md5key() {
+        const LOGIN_KEY: u32 = 100;
+        const SELECT_COUNTER: u32 = 109;
+        let mut wire = LobbyWire::for_session(&pol_session(), Some(FILE_SUM)).unwrap();
+        wire.on_login_good(LOGIN_KEY);
+        // 0x1F, 0x20 reply, 0x24, 0x23 reply, 0x07.
+        wire.next_passwd();
+        wire.on_key_advancing_reply();
+        wire.next_passwd();
+        wire.on_key_advancing_reply();
+        wire.next_passwd();
+        let seed = wire.map_key_seed();
+        assert_eq!(&seed[..SESSION_HASH_LEN], &PASSWD);
+        assert_eq!(&seed[SESSION_HASH_LEN..], &SELECT_COUNTER.to_le_bytes());
+
+        // The zone-connect digest is the passwd field three steps later.
+        wire.on_key_advancing_reply();
+        wire.on_key_advancing_reply();
+        wire.on_key_advancing_reply();
+        assert_eq!(md5(&seed), wire.next_passwd());
+    }
+
+    #[test]
+    fn both_lobby_kinds_seed_the_map_key_alike_for_one_passwd() {
+        let mut lsb = LobbyWire::for_session(&lsb_session(), Some(FILE_SUM)).unwrap();
+        let mut pol = LobbyWire::PlayOnline {
+            passwd: md5(&PASSWD),
+            auth_code: LobbyAuthCode::NONE,
+            md5_key: 0,
+            file_sum: FILE_SUM,
+        };
+        for wire in [&mut lsb, &mut pol] {
+            wire.on_login_good(u32::MAX - 1);
+            wire.next_passwd();
+        }
+        assert_eq!(lsb.map_key_seed(), pol.map_key_seed());
     }
 
     #[test]
