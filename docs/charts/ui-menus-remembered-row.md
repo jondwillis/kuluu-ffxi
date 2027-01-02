@@ -82,7 +82,7 @@ Basis: M is a matched parity row, O is a stored observation, S is this static re
 | `mcrselec`, `mcres20` | Macro books, equipment sets | N | N | O: frames 23 and 37 |
 | `mcrselop`, `mcresmn` (flag) | Their Options boxes | row 1 | row 1 | M: Options box of a reopened editor starts on Copy |
 | `macro` | Edit Macros window | N | N | M: reopens with the cursor on its last field |
-| `mcresed` | Equipment set slot grid | N | row 1 | S; not changed, see Unknowns |
+| `mcresed` | Equipment set slot grid | N | row 1 | S |
 | `statcom2` | Status | N | row 1 | S |
 | `merit1` | Merit Points menu | N | row 1 | S |
 | `commenu` | Communication | N | row 1 | S |
@@ -104,7 +104,7 @@ Basis: M is a matched parity row, O is a stored observation, S is this static re
 | `rmlo1` | Remodel list | row 1 | row 1 | M; the matched row wins over S |
 | `charlnk` | Link menu | N | N | O: docs/trial-goldens/link-menu-*.json |
 
-The windows whose Kuluu column differs now follow the store, except `mcresed` and the zone change of `shopmain`.
+The windows whose Kuluu column differs now follow the store, except the zone change of `shopmain`.
 Kuluu keeps the rows of one login in `text_input/menu_row_memory.rs`. A dialog frame keeps its row in `DialogCursors`.
 Windows that also keep a scroll, a page or a slot have their own memory.
 
@@ -143,6 +143,6 @@ Both clients, private local server, 2027-01-01. A job change and a zone change l
 - Rows marked S have no trial.
 - Whether a zone change closes an open menu through the close routine or through the teardown. The Commands menu stored nothing in a trial.
 - The scroll word was searched by its offset. A write through another base register would be missed.
-- `mcresed`, `inspect`, `bazaar`, `faqmain`, `faqsub`, `automato`, `ut_menu`, `fe_main` and the `mp_*` menus have no flag and no own row.
+- `inspect`, `bazaar`, `faqmain`, `faqsub`, `automato`, `ut_menu`, `fe_main` and the `mp_*` menus have no flag and no own row.
   Their Kuluu windows were not read line by line, or other work has them open. They were not changed.
 - Which `prty*` name belongs to the Alliance rows and which to the treasure method. All of them follow the store.

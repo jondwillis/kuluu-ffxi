@@ -171,8 +171,8 @@ pub use kuluu_render_actors::routine_timeline::{
     tick_started_routines, ActionResultFields, ActionTarget, ActionTargetEntry, ActionTargets,
     ActiveScheduler, ActiveSchedulers, BaselineRoutineClockPlugin, CutsceneMotionDone,
     ExpansionEntitlement, MotionStages, PacedRoutineClock, RoutineClock, RoutineLookup,
-    RoutineSource, RoutineStageIdentity, SchedulerStageEvent, CASTER_BLOCKING_LINK_OPCODE,
-    DADA_IMPACT_MARKER, DEFAULT_FLINCH_LEVEL,
+    RoutineSource, RoutineStageIdentity, SchedulerStageEvent, StartingAction,
+    CASTER_BLOCKING_LINK_OPCODE, DADA_IMPACT_MARKER, DEFAULT_FLINCH_LEVEL,
 };
 use kuluu_render_actors::routine_timeline::{next_random_pick, sync_expansion_entitlement};
 #[cfg(test)]
@@ -5796,6 +5796,7 @@ fn fire_hit_reaction(
                 ActionResultFields::default(),
                 hit_distortion,
                 Some(attacker),
+                None,
                 q_children,
                 q_render,
                 q_active,
@@ -6005,10 +6006,19 @@ pub fn dispatch_target_routine_stages(
                 .or_else(|| q_target.get(ev.actor).ok().and_then(|t| t.0)),
         };
         let (host, flipped_target) = target_link_context(ev.actor, linked);
-        match run_child_routine_on(
+        match start_routine_on(
+            FirstTick::SameUpdate,
             host,
             &ev.stage.stage.id,
+            MotionStages::Play,
+            ActionResultFields::default(),
+            DEFAULT_FLINCH_LEVEL,
             flipped_target,
+            Some(StartingAction {
+                caster: ev.actor,
+                target: linked,
+                scheduler: ev.scheduler,
+            }),
             &q_children,
             &q_render,
             &mut q_active,
@@ -6090,6 +6100,7 @@ fn run_child_routine_on(
         ActionResultFields::default(),
         DEFAULT_FLINCH_LEVEL,
         flipped_target,
+        None,
         q_children,
         q_render,
         q_active,
@@ -6133,6 +6144,7 @@ fn run_routine_with_motion_on(
         action_result,
         flinch_level,
         flipped_target,
+        None,
         q_children,
         q_render,
         q_active,
@@ -6151,6 +6163,7 @@ fn start_routine_on(
     action_result: ActionResultFields,
     flinch_level: u8,
     flipped_target: Option<Entity>,
+    started_by: Option<StartingAction>,
     q_children: &Query<&Children>,
     q_render: &Query<&kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     q_active: &mut Query<&mut ActiveSchedulers>,
@@ -6165,7 +6178,9 @@ fn start_routine_on(
     }
     let active =
         ActiveScheduler::from_action_routine_with_motion(&lookup, routine, motion, action_result)?;
-    let mut active = active.with_flinch_level(flinch_level);
+    let mut active = active
+        .with_flinch_level(flinch_level)
+        .with_starting_action(started_by);
     if first_tick == FirstTick::SameUpdate {
         active = active.ticking_this_update();
     }
@@ -12378,6 +12393,65 @@ mod tests {
                 .any(|ev| ev.actor == attacker && ev.stage.stage.kind == StageKind::Particle),
             "the linked routine's generator stage is written in the first update"
         );
+    }
+
+    /// Final Heaven's `tgt1` (ROM/185/73.DAT) starts the global `mdam` on its target. The
+    /// callback is the action's own, so its results show and the target reacts
+    /// (docs/charts/effects-target-damage-callback.md).
+    #[test]
+    fn a_damage_callback_started_on_the_target_reports_for_the_action() {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .init_resource::<TargetLinkCursor>()
+            .add_systems(
+                Update,
+                (
+                    tick_started_routines,
+                    dispatch_target_routine_stages,
+                    tick_started_routines,
+                    capture_stages,
+                )
+                    .chain(),
+            );
+        let caster = app.world_mut().spawn_empty().id();
+        let struck = app.world_mut().spawn_empty().id();
+        let mdam = make_scheduler(
+            *b"mdam",
+            vec![stage(0, StageKind::DamageCallback, 0x2B, *b"    ")],
+        );
+        app.world_mut().spawn((
+            ChildOf(struck),
+            kuluu_render_actors::ffxi_actor_render::test_support::render_actor_with_routines_for_test(
+                9,
+                [(ffxi_dat::datid::DatId::from_name(&mdam.name), mdam)].into(),
+            ),
+        ));
+        let main = vec![make_scheduler(
+            *b"main",
+            vec![stage(0, StageKind::SubRoutineOnTarget, 0x09, *b"mdam")],
+        )];
+        let skill = ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(&main), b"main")
+            .expect("main flattens")
+            .ticking_this_update()
+            .with_target(Some(struck));
+        app.world_mut()
+            .entity_mut(caster)
+            .insert(ActiveSchedulers::many(vec![skill]));
+
+        app.update();
+
+        let callbacks: Vec<_> = app
+            .world()
+            .resource::<CapturedStages>()
+            .0
+            .iter()
+            .filter(|ev| ev.stage.stage.kind == StageKind::DamageCallback)
+            .map(|ev| (ev.actor, ev.target, ev.scheduler))
+            .collect();
+        assert_eq!(callbacks, [(caster, Some(struck), *b"main")]);
     }
 
     /// The update, counted from the routine's first, that writes its first stage of `kind`.

@@ -280,6 +280,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
    "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition pupequip has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: slot that is lit when the grid opens again",
+   "feature_id": "equipment.equipment-set-editor-slot-that-is-lit-wh-90e3db",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read of 30261102_0 (docs/charts/ui-menus-remembered-row.md): mcresed has no 0x10000 flag and its open handler sets no row, so it opens on the slot where it was closed, for every set."
   }
  ]
 }

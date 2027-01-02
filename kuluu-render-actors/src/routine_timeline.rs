@@ -531,6 +531,9 @@ pub struct ActiveScheduler {
     /// The targets of an area action. Empty for a routine with one target.
     targets: ActionTargets,
 
+    /// The action whose routine started this one on another actor, or `None`.
+    started_by: Option<StartingAction>,
+
     /// True when the routine was compiled with [`MotionStages::Suppress`]: the pose selector owns
     /// the actor's motion while it runs, so a routine it names plays its effects only.
     motion_suppressed: bool,
@@ -623,6 +626,7 @@ impl ActiveScheduler {
             no_action_request: false,
             action_result: ActionResultFields::default(),
             targets: ActionTargets::default(),
+            started_by: None,
             motion_suppressed: false,
             event_motions_superseded: false,
             opening_motions_only: false,
@@ -806,6 +810,7 @@ impl ActiveScheduler {
             no_action_request: false,
             action_result: ActionResultFields::default(),
             targets: ActionTargets::default(),
+            started_by: None,
             motion_suppressed: true,
             event_motions_superseded: false,
             opening_motions_only: false,
@@ -898,6 +903,7 @@ impl ActiveScheduler {
             no_action_request: false,
             action_result,
             targets,
+            started_by: None,
             motion_suppressed: motion == MotionStages::Suppress,
             event_motions_superseded: false,
             opening_motions_only: false,
@@ -1039,6 +1045,37 @@ impl ActiveScheduler {
                 (self.stages.len() - 1, stage)
             })
             .collect()
+    }
+
+    /// Names the action that started this routine on another actor.
+    pub fn with_starting_action(mut self, action: Option<StartingAction>) -> Self {
+        self.started_by = action;
+        self
+    }
+
+    /// The event of one due stage. A damage callback reports as the starting action's own.
+    fn stage_event(
+        &self,
+        entity: Entity,
+        stage_slot: usize,
+        stage: TimedStage,
+    ) -> SchedulerStageEvent {
+        let (actor, target, scheduler) = match self.started_by {
+            Some(action) if stage.stage.kind == StageKind::DamageCallback => {
+                (action.caster, action.target, action.scheduler)
+            }
+            _ => (entity, self.stage_target(stage_slot), self.name),
+        };
+        SchedulerStageEvent {
+            identity: RoutineStageIdentity {
+                routine_instance: self.instance,
+                stage_slot,
+            },
+            actor,
+            target,
+            stage: self.sent_stage(stage),
+            scheduler,
+        }
     }
 
     pub fn with_target(mut self, target: Option<Entity>) -> Self {
@@ -1994,6 +2031,17 @@ pub struct RoutineStageIdentity {
     pub stage_slot: usize,
 }
 
+/// The action routine behind a routine that a 0x09 stage started. The results of an action belong
+/// to its routines, not to an actor, so a damage callback of the started routine releases the
+/// results of this one. 101 spell and monster skill files start the global `mdam` this way
+/// (docs/charts/effects-target-damage-callback.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StartingAction {
+    pub caster: Entity,
+    pub target: Option<Entity>,
+    pub scheduler: [u8; 4],
+}
+
 #[derive(Message, Debug, Clone, Copy)]
 pub struct SchedulerStageEvent {
     pub identity: RoutineStageIdentity,
@@ -2148,16 +2196,7 @@ fn tick_routine(
 
     let scheduler_name = sched.name;
     for (stage_slot, stage) in sched.tick_tasks(dt) {
-        writer.write(SchedulerStageEvent {
-            identity: RoutineStageIdentity {
-                routine_instance: sched.instance,
-                stage_slot,
-            },
-            actor: entity,
-            target: sched.stage_target(stage_slot),
-            stage: sched.sent_stage(stage),
-            scheduler: scheduler_name,
-        });
+        writer.write(sched.stage_event(entity, stage_slot, stage));
     }
     dispatch_due_stages(sched, entity, writer);
     if sched.restart_if_ended() {
@@ -2232,16 +2271,7 @@ fn dispatch_due_stages(
         if sched.branches.stage_admitted(sched.cursor).is_none() || next.frame > frame_now {
             break;
         }
-        writer.write(SchedulerStageEvent {
-            identity: RoutineStageIdentity {
-                routine_instance: sched.instance,
-                stage_slot: sched.cursor,
-            },
-            actor: entity,
-            target: sched.stage_target(sched.cursor),
-            stage: sched.sent_stage(next),
-            scheduler: sched.name,
-        });
+        writer.write(sched.stage_event(entity, sched.cursor, next));
         sched.cursor += 1;
     }
 }

@@ -274,6 +274,7 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
         stack.equipment_container = submit.scene_state.snapshot.equipped_refs[slot as usize]
             .map(|reference| reference.container)
             .unwrap_or(0);
+        stack.top_equipment_items();
         stack.push(MenuKind::EquipSlot(slot));
         return true;
     }
@@ -338,6 +339,34 @@ pub(super) fn confirm_equipment(stack: &mut MenuStack, submit: &mut EquipmentSub
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The reference goes from the twelfth row, two rows down the list, to the tenth row of the
+    /// first page (docs/charts/ui-menus-equipment-window.md, The two orders).
+    #[test]
+    fn a_slot_list_opens_at_the_top_with_the_cursor_on_its_line() {
+        let mut scene_state = SceneState::default();
+        let dynamic = DynamicMenu::default();
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel(4);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.equipment_cursor = 11;
+        stack.equipment_viewport.start = 2;
+        let mut submit = EquipmentSubmit {
+            dynamic: &dynamic,
+            scene_state: &mut scene_state,
+            cmd_tx: &cmd_tx,
+            target_id: None,
+            item_boundary: None,
+            item_needs: &|_| None,
+            refusal: None,
+            slot_refused: false,
+        };
+
+        assert!(confirm_equipment(&mut stack, &mut submit));
+        let level = stack.current().unwrap();
+        assert_eq!((level.kind, level.cursor), (MenuKind::EquipSlot(0), 9));
+        assert_eq!(stack.equipment_viewport.start, 0);
+    }
 
     /// Confirm on a greyed row keeps the list open and sends nothing
     /// (reference observation, kuluu-next-da43).

@@ -11,7 +11,7 @@ use bevy::prelude::*;
 
 use super::item_dat_root::{ItemDatRoot, ItemIconCache};
 use super::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
-use super::item_ui::set_icon;
+use super::item_ui::{set_icon, REMOVE_ALL};
 use super::layout::{HudPlace, HudRegion};
 use super::list_view::{self, ScrollGripDrag, ScrollGripKey};
 use super::menu::{MainMenuRow, ProviderMenuRow, SET_ROW_TINT};
@@ -24,8 +24,6 @@ use kuluu_render_ui::row_budget::{BudgetFixed, BudgetFrame, RowBudget};
 
 /// Rows the reference shows of each list before it scrolls.
 pub const MONSTER_LIST_ROWS: u8 = 11;
-/// The "(Remove All)" row (docs/stage41-check-implement-d433-w250-20261227.json).
-const REMOVE_ALL_TINT: Color = Color::srgb_u8(255, 255, 177);
 const DETAIL_CELL: CellSize = CellSize {
     frame: 32.0,
     icon: 30.0,
@@ -282,7 +280,7 @@ fn list_of(
             .map(|row| {
                 let header = row.kind == MonsterRowKind::Header;
                 let remove_all = row.kind == MonsterRowKind::RemoveAll;
-                let tint = remove_all.then_some(REMOVE_ALL_TINT);
+                let tint = remove_all.then_some(REMOVE_ALL);
                 MenuListRow {
                     note: row.note.clone(),
                     // The reference draws the level as bright as the name.
@@ -679,7 +677,7 @@ mod tests {
         model.rows[0].kind = MonsterRowKind::RemoveAll;
         let remove = list_of(&model, |_| None);
         assert!(!remove.rows[0].header);
-        assert_eq!(remove.rows[0].label_tint, Some(REMOVE_ALL_TINT));
+        assert_eq!(remove.rows[0].label_tint, Some(REMOVE_ALL));
         assert!(remove.rows[0].enabled, "it is not dimmed");
     }
 

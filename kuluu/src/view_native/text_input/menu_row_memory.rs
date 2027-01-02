@@ -9,6 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::catalogue_menu::{magic_sort_page, MagicSortPage};
 use super::progression::MERIT_MENU;
+use super::provider_menu::NativeProviderMenuSet;
 use super::*;
 use kuluu_render::hud::catalogue_menu::MagicCategory;
 use kuluu_render::hud::config_submenu::ConfigSubmenuId;
@@ -38,6 +39,8 @@ pub(super) enum RememberedMenu {
     FriendList,
     Macros,
     EquipmentChoice,
+    /// The slot grid of the equipment set editor.
+    EquipSetSlots,
     PartyAlliance,
     PartyDistribution,
     Missions,
@@ -65,6 +68,7 @@ impl RememberedMenu {
             MenuKind::FriendList => Self::FriendList,
             MenuKind::Macros => Self::Macros,
             MenuKind::EquipmentChoice => Self::EquipmentChoice,
+            MenuKind::EquipSetEdit { .. } => Self::EquipSetSlots,
             MenuKind::PartyAlliance => Self::PartyAlliance,
             MenuKind::PartyDistribution => Self::PartyDistribution,
             MenuKind::Provided { route, page } => return Self::of_page(route, page),
@@ -119,12 +123,19 @@ impl MenuRowMemoryPlugin {
 impl Plugin for MenuRowMemoryPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::handle_input_system, AppPhase};
+        // The second run sees a page that a provider opened in this frame. Without it, a key in
+        // the next frame would move the cursor before the stored row is set.
         app.init_resource::<MenuRowMemory>()
             .add_systems(
                 Update,
-                keep_menu_rows
-                    .after(handle_input_system)
-                    .after(super::text_input_system)
+                (
+                    keep_menu_rows
+                        .after(handle_input_system)
+                        .after(super::text_input_system),
+                    keep_menu_rows
+                        .after(super::text_input_system)
+                        .after(NativeProviderMenuSet::Settle),
+                )
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), forget_menu_rows);
@@ -272,6 +283,7 @@ mod tests {
             MenuKind::FriendList,
             MenuKind::Macros,
             MenuKind::EquipmentChoice,
+            MenuKind::EquipSetEdit { set: 0 },
             MenuKind::PartyAlliance,
             MenuKind::PartyDistribution,
         ];
@@ -353,6 +365,66 @@ mod tests {
         assert_eq!(stack_mut(&mut app).current().unwrap().cursor, 1);
         close(&mut app);
         assert_eq!(open(&mut app, MenuKind::Macros), 1);
+    }
+
+    /// A provider opens its page late in the frame, and the next frame starts with a key.
+    #[test]
+    fn a_key_right_after_a_provider_opens_a_page_moves_from_the_stored_row() {
+        use crate::view_native::AppPhase;
+        #[derive(Resource)]
+        struct OpenNow(MenuKind);
+        let options = spell_options(MagicCategory::White);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::state::app::StatesPlugin))
+            .init_state::<AppPhase>()
+            .insert_resource(InputMode::World)
+            .insert_resource(SceneState::default())
+            .add_plugins(MenuRowMemoryPlugin)
+            .configure_sets(
+                Update,
+                (
+                    NativeProviderMenuSet::Effects,
+                    NativeProviderMenuSet::Settle,
+                )
+                    .chain()
+                    .after(super::super::text_input_system),
+            )
+            .add_systems(
+                Update,
+                (|mut commands: Commands, now: Res<OpenNow>, mut mode: ResMut<InputMode>| {
+                    let mut stack = MenuStack::root();
+                    stack.push(now.0);
+                    *mode = InputMode::Menu(stack);
+                    commands.remove_resource::<OpenNow>();
+                })
+                .run_if(resource_exists::<OpenNow>)
+                .in_set(NativeProviderMenuSet::Effects),
+            );
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        set_character(&mut app, 8);
+        leave_on(&mut app, options, 1);
+
+        app.insert_resource(OpenNow(options));
+        app.update();
+        assert_eq!(stack_mut(&mut app).current().unwrap().cursor, 1);
+        stack_mut(&mut app).levels.last_mut().unwrap().cursor = 0;
+        app.update();
+        assert_eq!(stack_mut(&mut app).current().unwrap().cursor, 0);
+    }
+
+    /// Edit puts the grid on the level of the Options box. Every set shares one row.
+    #[test]
+    fn the_set_editor_opens_on_its_last_slot_from_the_options_box() {
+        let mut app = app();
+        leave_on(&mut app, MenuKind::EquipSetEdit { set: 0 }, 5);
+        assert_eq!(open(&mut app, MenuKind::EquipSetOptions { set: 3 }), 0);
+        let level = stack_mut(&mut app).levels.last_mut().unwrap();
+        level.kind = MenuKind::EquipSetEdit { set: 3 };
+        level.cursor = 0;
+        app.update();
+        assert_eq!(stack_mut(&mut app).current().unwrap().cursor, 5);
     }
 
     #[test]

@@ -265,8 +265,8 @@ fn macro_list_nav_step(key: &Key, bindings: &Bindings) -> (i32, i32) {
 }
 
 /// Typing into a book row, after its old name as the reference showed it
-/// (frames r83, r84). Enter keeps the text, or "BookNN" when it is empty;
-/// Escape keeps the old name (unobserved).
+/// (frames r83, r84). Enter and Escape both store the text, or "BookNN" when it is empty
+/// (docs/charts/ui-menus-equipment-set-editor.md).
 fn macro_book_name_key(
     key: &Key,
     bindings: &Bindings,
@@ -276,11 +276,10 @@ fn macro_book_name_key(
     let Some((book, mut text)) = library.naming.take() else {
         return;
     };
-    if bindings.matches_logical_outside_text(Action::NavConfirm, key) {
+    if bindings.matches_logical_outside_text(Action::NavConfirm, key)
+        || bindings.matches_logical_outside_text(Action::NavCancel, key)
+    {
         library.rename_book(book, text);
-        return;
-    }
-    if bindings.matches_logical_outside_text(Action::NavCancel, key) {
         return;
     }
     if chord_text_suppressed && matches!(key, Key::Space | Key::Character(_)) {
@@ -1858,22 +1857,24 @@ mod tests {
     }
 
     /// Change Name opens a text field on the book row and appends typed text;
-    /// Enter commits it (r83-r85).
+    /// Enter (r83-r85) and Escape both store it.
     #[test]
     fn change_name_appends_to_the_book_name() {
-        let mut app = list_app(MenuKind::MacroBookOptions { book: 2 });
-        set_cursor(&mut app, 1);
-        tap(&mut app, Key::Enter);
-        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
-        assert_eq!(library(&app).row_label(2), "Book03_");
-        for c in "Test".chars() {
-            tap(&mut app, Key::Character(c.to_string().into()));
+        for end in [Key::Enter, Key::Escape] {
+            let mut app = list_app(MenuKind::MacroBookOptions { book: 2 });
+            set_cursor(&mut app, 1);
+            tap(&mut app, Key::Enter);
+            assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
+            assert_eq!(library(&app).row_label(2), "Book03_");
+            for c in "Test".chars() {
+                tap(&mut app, Key::Character(c.to_string().into()));
+            }
+            assert_eq!(library(&app).row_label(2), "Book03Test_");
+            tap(&mut app, end);
+            assert_eq!(library(&app).row_label(2), "Book03Test");
+            assert!(library(&app).book_names_dirty);
+            assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
         }
-        assert_eq!(library(&app).row_label(2), "Book03Test_");
-        tap(&mut app, Key::Enter);
-        assert_eq!(library(&app).row_label(2), "Book03Test");
-        assert!(library(&app).book_names_dirty);
-        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
     }
 
     /// Delete asks Yes/No with the cursor on No; Yes clears the ten sets and
