@@ -63,6 +63,10 @@
   "combat/recovery-echo-dark": [
    {"path": "artifacts/implement-d433-w272/cure/f000245.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Cure echo over a dark background"}
   ],
+  "command-menu/ballista-self": [
+   {"path": "artifacts/implement-ae58-w4/quarry_row_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2027-01-02", "record": "docs/parity-scorecard/instances.json", "note": "Quarry row help line, allegiance 3, PetraCount 3"},
+   {"path": "artifacts/implement-ae58-w4/scout_row_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2027-01-02", "record": "docs/parity-scorecard/instances.json", "note": "Scout row help line, allegiance 3, PetraCount 3"}
+  ],
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
    {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
@@ -419,6 +423,30 @@
   ],
   "lobby/creation-race": [
    {"path": "artifacts/implement-b978-w39/ref/race1_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation race stage: left-aligned pills, selected orange with pointer"}
+  ],
+  "lobby/creation-race-elvaan-f": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000444.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Elvaan female profile close-up"}
+  ],
+  "lobby/creation-race-elvaan-m": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000352.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Elvaan male front"}
+  ],
+  "lobby/creation-race-galka": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f001064.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Galka crouch"}
+  ],
+  "lobby/creation-race-hume-f": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000167.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Hume female close-up"}
+  ],
+  "lobby/creation-race-hume-m": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f001161.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Hume male, movie 3 s, back view; 4:3 stretch"}
+  ],
+  "lobby/creation-race-mithra": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000922.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Mithra high angle"}
+  ],
+  "lobby/creation-race-taru-f": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000742.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Tarutaru female close-up"}
+  ],
+  "lobby/creation-race-taru-m": [
+   {"path": "artifacts/implement-ae58-w9/walk2/refcap/ref/f000600.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720 window capture with 32 px title bar", "date": "2027-01-02", "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json", "note": "Race stage Tarutaru male lying"}
   ],
   "lobby/creation-size": [
    {"path": "artifacts/implement-b978-w39/ref/s-size_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, lobby provider two-worlds", "date": "2026-12-22", "record": "docs/character-creation-paired-observations-implement-b978-w39-20261222.json", "note": "Creation size stage pills"}

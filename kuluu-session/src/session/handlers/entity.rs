@@ -402,6 +402,7 @@ fn publish_motion_message(
         param: m.param,
         mode: m.mode,
         event_actor: None,
+        alter_egos: m.faith.map(|(id, _)| id),
     });
     // Bell already arrives as Motion ("No emote text for /bell",
     // 0x05a_motionmes.cpp GP_SERV_COMMAND_MOTIONMES::GP_SERV_COMMAND_MOTIONMES), so mode alone gates the text.
@@ -562,4 +563,43 @@ fn forward_synthesis_effect(sub: &framing::SubPacket<'_>, event_tx: &EventSender
         kind: p.kind,
         timer: p.timer,
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_emote_event_names_the_alter_egos_of_its_packet() {
+        let mut faith = [(0u32, 0u16); 5];
+        faith[0] = (0x0100_0F50, 0x0450);
+        let m = ffxi_proto::decode::MotionMes {
+            cas_unique_no: 1,
+            tar_unique_no: 0,
+            cas_act_index: 1,
+            tar_act_index: 0,
+            mes_num: 8,
+            param: 0,
+            mode: ffxi_proto::map::emote::mode::MOTION,
+            faith,
+        };
+        let (tx, mut rx) = EventSender::channel(4);
+        publish_motion_message(
+            &m,
+            &EmoteSelf {
+                char_id: 1,
+                name: "Player",
+                heading: 0,
+                race: None,
+            },
+            &tx,
+            &Default::default(),
+            &Default::default(),
+            &mut EmoteTextResolver::new(None),
+        );
+        let Ok(AgentEvent::EntityEmoted { alter_egos, .. }) = rx.try_recv() else {
+            panic!("no emote event");
+        };
+        assert_eq!(alter_egos, [0x0100_0F50, 0, 0, 0, 0]);
+    }
 }

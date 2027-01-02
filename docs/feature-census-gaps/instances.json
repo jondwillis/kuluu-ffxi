@@ -447,7 +447,10 @@
     "Whether Enter on the Quarry row uses this path",
     "What the server answers"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "scorecard_rows": [
+    "instances: /quarry in a Conflict match sends c2s 0x01A action 0x15 on the player and prints nothing (synthetic provider, not LSB-produced behaviour)"
+   ]
   }
  ]
 }

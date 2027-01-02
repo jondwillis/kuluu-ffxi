@@ -43,16 +43,25 @@ Evidence: `artifacts/implement-2d89/s81/eventcamera/`.
 
 Of 5889 events that take the camera in the event DATs, 110 have no case 0 or 3 of their own.
 
+An event that ends by its own script gives the same map. Ru'Lude Gardens (zone 243), event 10008, ends on the zone 150 map with no opcode `35`.
+Both clients keep that map in two frames about 12 s apart after the end. The camera follows in both, because the script runs opcode `46` case 0 itself.
+The zone lines are those of the drawn map: the player walked into box `z460` of zone 150, and the reference printed
+`You could not enter the next area.` and stopped at the edge of the box. Kuluu printed nothing and walked through.
+Evidence: `artifacts/survey-29e5-w1/l1/`.
+
+Of the events that load a scene map, 30 reach no opcode `35`. Many of them load their own zone map again with a second opcode `34`.
+
 ## Where it was read
 
 - Event end: `0x100AE960`, which sends c2s `0x05B` and runs the cleanup `0x100AE3F0`.
 - Map start: `0x1018C970`. Its callers are opcode `34` (`0x100B5A90`), opcode `35` (`0x100B5B70`), zone entry (`0x10094190`),
   an effect stage (`0x10057FB0`) and three functions in the `0x1023A000` to `0x1024F000` range.
 - Map teardown: `0x1018CBF0`. The event cleanup is not among its callers.
+- Actor scale at the event end: the actor loop of `0x100AE3F0` resets the scale `+0x204` to -1, except for an actor that the event keeps.
 
 ## Unknowns
 
 - Whether the camera stays after an Escape that the script allows. Escape did not end event 75 in either client.
 - Whether the zone's own NPCs that the script hid come back in the scene map. The event's NPC and one other player were drawn.
-- Whether a normal end differs in a picture. Only the cancel was compared; the normal end is read from the code.
+- How the client asks for the zone change from a scene map. The refusal line was seen; the c2s packet was not captured.
 - Calls through a pointer would not show in the caller lists.

@@ -1122,6 +1122,35 @@
    "bead": "kuluu-next-f6s0.149",
    "evidence": "artifacts/implement-2d89/s70/wide-scan/stop-question-keys.png; artifacts/implement-2d89/s70/wide-scan/stop-question-keys.txt",
    "identity": "implement-2d89-46c81e015"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: the pad left stick pans the map, Markers, Wide Scan and Change Map, and the character stays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the left stick pans all four views at about 420 px/s at full deflection (1280x720), character still. Kuluu 9df2669e4 does not pan, and with Markers, Wide Scan or Change Map open the stick walks the character.",
+   "bead": "kuluu-next-rvly.72",
+   "evidence": "artifacts/implement-ae58-w15/pan/",
+   "identity": "implement-ae58-w15-9df2669e4-vpad"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: the pad right stick up and down zooms the map",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference: right stick up zooms in and down zooms out in all four views (zoom out observed in Map, Markers and Wide Scan; zoom in in Change Map). Kuluu 9df2669e4 does not zoom.",
+   "bead": "kuluu-next-rvly.72",
+   "evidence": "artifacts/implement-ae58-w15/pan/",
+   "identity": "implement-ae58-w15-9df2669e4-vpad"
+  },
+  {
+   "family": "map",
+   "scenario": "Map: the pad d-pad moves the command or list cursor in all four map views and does not pan; the right stick left and right does nothing",
+   "status": "matched",
+   "reason": "Paired 0.3 s holds: d-pad down moved the cursor two rows in both clients (Map command box, Markers, Wide Scan, Change Map) with the map still. Right stick X changed nothing in either.",
+   "bead": "kuluu-next-rvly.63",
+   "evidence": "artifacts/implement-ae58-w15/pan/",
+   "identity": "implement-ae58-w15-9df2669e4-vpad"
   }
  ]
 }
