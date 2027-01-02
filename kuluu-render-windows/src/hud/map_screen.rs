@@ -539,8 +539,8 @@ pub const MAP_PAN_WINDOW_PER_FRAME: f32 = 15.0 / 1280.0;
 /// Reference frames per second that the pan and zoom rates count in.
 const MAP_PAN_FRAMES_PER_SEC: f32 = 30.0;
 
-/// The world offset the map focus moves in `secs` while a pan key is held.
-/// `dir` is the held direction, x right and y up, each axis -1, 0 or 1.
+/// The world offset the map focus moves in `secs` while a pan key or stick is held.
+/// `dir` is the held direction, x right and y up, each axis within -1 to 1.
 /// `window_width` is the world width the map window shows. Screen up is
 /// toward smaller world z, as the map image's rows run.
 pub fn map_pan_offset(dir: Vec2, secs: f32, window_width: f32) -> Vec2 {

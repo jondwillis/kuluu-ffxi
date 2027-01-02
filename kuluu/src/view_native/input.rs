@@ -178,7 +178,7 @@ const LIGHT_STICK_MAX: f32 = 0.9;
 
 /// The reference's camera axis merge: a held camera key wins over the stick,
 /// and they never add (docs/virtual-gamepad-paired-observations-20261202.json).
-fn key_or_stick(key: f32, stick: f32) -> f32 {
+pub(super) fn key_or_stick(key: f32, stick: f32) -> f32 {
     if key == 0.0 {
         stick
     } else {
@@ -7608,6 +7608,37 @@ mod tests {
             (light / full - kuluu_snapshot::speed::WALK_SPEED_SCALE).abs() < 0.05,
             "light {light} full {full}"
         );
+    }
+
+    #[test]
+    fn the_open_map_takes_both_pad_sticks_until_it_closes() {
+        use super::super::gamepad_input::PadStickIntent;
+        let mut drive = MoveDrive::new();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Map);
+        drive
+            .app
+            .world_mut()
+            .insert_resource(InputMode::Menu(stack));
+        *drive.app.world_mut().resource_mut::<PadStickIntent>() = PadStickIntent {
+            movement: Vec2::Y,
+            camera: Vec2::ONE,
+        };
+        let look = |drive: &MoveDrive| {
+            let chase = drive.app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch)
+        };
+        let start = drive.tick().1;
+        let look_before = look(&drive);
+        let open = drive.tick().1;
+        assert_eq!(open, start);
+        assert_eq!(look(&drive), look_before);
+
+        drive.app.world_mut().insert_resource(InputMode::World);
+        drive.tick();
+        let closed = drive.tick().1;
+        assert_ne!(closed, open);
+        assert_ne!(look(&drive), look_before);
     }
 
     /// Drives the real movement system one retail tick at a time, mirroring each
