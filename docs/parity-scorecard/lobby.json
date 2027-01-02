@@ -1344,6 +1344,16 @@
    "bead": "kuluu-next-x7h2o",
    "evidence": "artifacts/implement-ae58-w16/field.py; artifacts/implement-ae58-w16/pairs/warp_hume_f.jpg; artifacts/implement-ae58-w16/pairs/elvaan_f_15.jpg",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: creation movie grass colour",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 66eaf63ff stored walk against the stored reference walk, 264 clean grass pairs at equal movie times: grass median Kuluu/reference R 0.96, G 0.99, B 0.90 (diff -5, 0, -9 levels). Sky is within 6 percent.",
+   "bead": "kuluu-next-7m8.27.33",
+   "evidence": "artifacts/implement-ae58-w32/patches.json; artifacts/implement-ae58-w32/sheet_grass_15_80.jpg",
+   "identity": "november"
   }
  ]
 }
