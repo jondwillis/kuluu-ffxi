@@ -4249,6 +4249,7 @@ fn handle_link_menu_key(
 mod chat_window_tests {
     use super::*;
     use kuluu_render::hud::chat_panel::ChatKind;
+    use kuluu_render::hud::link_menu::LINK_ROWS;
     use kuluu_render::hud_settings::ChatLayout;
     use kuluu_render::input_mode::PassiveCursorState;
 

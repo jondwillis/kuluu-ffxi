@@ -845,6 +845,15 @@
    "scorecard_rows": [
     "status: Merit Points menu (Categories, Mode Switch): lit row when it opens again"
    ]
+  },
+  {
+   "family": "status",
+   "scenario": "Merit Points menu: Down on the last row and Up on the first row",
+   "feature_id": "status.merit-points-menu-down-on-the-last-row-a-23e232",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.55",
+   "basis": "g627 2027-01-02 on stage 88: in Kuluu, Down on Mode Switch keeps the cursor there. The reference was not tested at the last row. By docs/charts/ui-menus-cursor-ends.md it wraps."
   }
  ]
 }

@@ -928,14 +928,14 @@ mod tests {
     }
 
     #[test]
-    fn wrapping_to_the_end_carries_the_page_with_it() {
+    fn a_page_step_to_the_end_carries_the_page_with_it() {
         const LEN: usize = 30;
         let mut s = BazaarScreenState::default();
-        s.move_cursor(-1, LEN);
+        s.move_cursor(LEN as i32, LEN);
         assert_eq!(
             (s.cursor, s.viewport.start),
             (LEN - 1, LEN - LIST_ROWS),
-            "the wrapped-to row has to be drawn"
+            "the last row has to be drawn"
         );
     }
 

@@ -450,6 +450,12 @@ pub fn piece_row_index(cursor: usize) -> Option<usize> {
     cursor.checked_sub(1)
 }
 
+/// Whether the list cursor stands on [`REMOVE_ROW`] or [`KEEP_ROW`], the rows
+/// without an item.
+pub fn is_piece_action_row(cursor: usize) -> bool {
+    piece_row_index(cursor).is_some_and(|row| row < 2)
+}
+
 /// The first two rows of a slot's piece list.
 pub const REMOVE_ROW: &str = "Remove piece.";
 pub const KEEP_ROW: &str = "Keep same piece.";
