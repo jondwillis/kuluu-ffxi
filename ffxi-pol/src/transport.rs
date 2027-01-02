@@ -20,6 +20,7 @@ use crate::chat::{self, Greeting, Routing, POL_ADDRESS_LEN, ROUTING_LEN};
 use crate::content::{self, ContentRecord};
 use crate::crypto::{PolBlowfish, StreamReset};
 use crate::error::{Error, Result};
+use crate::message::{self, MessageHeader};
 use crate::profile;
 use crate::rng::RandomBytes;
 use crate::rsa::{KeyPair, SESSION_KEY_BYTES};
@@ -275,6 +276,13 @@ impl ProfileConnection {
             ReplyShape::None => Ok(Vec::new()),
             ReplyShape::Declared => self.read_body(head.body_len as usize),
             ReplyShape::Counted { record_len } => self.read_counted(record_len),
+            ReplyShape::Capped { max } => {
+                let payload = (head.body_len as usize)
+                    .checked_sub(profile::BODY_CHECKSUM_LEN)
+                    .ok_or_else(|| Error::protocol("a body carries a 4-byte checksum"))?;
+                self.read_body(payload.min(max) + profile::BODY_CHECKSUM_LEN)
+            }
+            ReplyShape::SummedList { record_len, cap } => self.read_summed_list(record_len, cap),
         }
     }
 
@@ -293,16 +301,34 @@ impl ProfileConnection {
     fn read_counted(&mut self, record_len: usize) -> Result<Vec<u8>> {
         let raw = self.channel.read_exact(COUNT_PREAMBLE_LEN)?;
         let preamble = self.cipher.stream(&raw, StreamReset::Continue);
-        let mut left = usize::from(preamble[0]) * record_len;
+        let len = usize::from(preamble[0]) * record_len;
 
-        let mut records = Vec::with_capacity(left);
+        let mut records = Vec::with_capacity(len);
+        self.read_chunks(&mut records, len)?;
+        Ok(records)
+    }
+
+    /// An 8-byte preamble with a u32 record count, at most `cap` records, then
+    /// one checksum over the preamble and the records.
+    fn read_summed_list(&mut self, record_len: usize, cap: u16) -> Result<Vec<u8>> {
+        let mut body = Vec::new();
+        self.read_chunks(&mut body, COUNT_PREAMBLE_LEN)?;
+        let count = u32::from_le_bytes(body[..4].try_into().unwrap());
+        let records = count.min(u32::from(cap)) as usize * record_len;
+        self.read_chunks(&mut body, records + profile::BODY_CHECKSUM_LEN)?;
+        let mut records = profile::open_body(&body)?;
+        records.drain(..COUNT_PREAMBLE_LEN);
+        Ok(records)
+    }
+
+    fn read_chunks(&mut self, out: &mut Vec<u8>, mut left: usize) -> Result<()> {
         while left > 0 {
             let chunk = left.min(BODY_CHUNK_MAX);
             let raw = self.channel.read_exact(chunk)?;
-            records.extend_from_slice(&self.cipher.stream(&raw, StreamReset::Continue));
+            out.extend_from_slice(&self.cipher.stream(&raw, StreamReset::Continue));
             left -= chunk;
         }
-        Ok(records)
+        Ok(())
     }
 }
 
@@ -316,6 +342,19 @@ pub enum ReplyShape {
     /// A count preamble followed by that many fixed-size records, with no
     /// checksum trailer.
     Counted { record_len: usize },
+    /// A body of the declared length, of which at most `max` payload bytes and
+    /// the checksum after them are read.
+    Capped { max: usize },
+    /// A u32 count preamble, at most `cap` fixed-size records, and one
+    /// checksum over both.
+    SummedList { record_len: usize, cap: u16 },
+}
+
+/// What a delete request found on the service.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Deletion {
+    Deleted,
+    AlreadyGone,
 }
 
 /// What the player supplies. An account carries two identities and the
@@ -461,6 +500,89 @@ impl RetainedSession {
             },
         )?;
         content::parse_list(&body)
+    }
+
+    /// One profile transaction on its own connection to the routed host.
+    fn transact_once(
+        &mut self,
+        connector: &mut dyn Connector,
+        tx: profile::Transaction,
+        payload: &[u8],
+        reply: ReplyShape,
+    ) -> Result<Vec<u8>> {
+        ProfileConnection::open(
+            connector,
+            &self.profile_host,
+            self.cipher.clone(),
+            &self.addr20,
+        )?
+        .transact(tx, &self.member_id, &self.secret, payload, reply)
+    }
+
+    /// List at most `cap` of the member's messages (cmd 3 sub 3). There is no
+    /// second page: the next list returns later messages once these are
+    /// deleted. A cap of 0 sends nothing.
+    pub fn list_messages(
+        &mut self,
+        connector: &mut dyn Connector,
+        cap: u16,
+    ) -> Result<Vec<MessageHeader>> {
+        if cap == 0 {
+            return Ok(Vec::new());
+        }
+        let own_id = profile::id_decode(&self.member_id)?;
+        let records = self.transact_once(
+            connector,
+            profile::MESSAGE_LIST,
+            &message::list_request(own_id, cap),
+            ReplyShape::SummedList {
+                record_len: message::RECORD_LEN,
+                cap,
+            },
+        )?;
+        message::parse_list(&records)
+    }
+
+    /// Read one message body (cmd 3 sub 0). A received message's receiver is
+    /// the member, so its host is the routed one.
+    pub fn read_message(
+        &mut self,
+        connector: &mut dyn Connector,
+        header: &MessageHeader,
+    ) -> Result<Vec<u8>> {
+        let own_id = profile::id_decode(&self.member_id)?;
+        self.transact_once(
+            connector,
+            profile::MESSAGE_READ,
+            &message::read_request(header, own_id),
+            ReplyShape::Capped {
+                max: header.body_len() as usize,
+            },
+        )
+    }
+
+    /// Delete one message from the service (cmd 3 sub 2). The caller keeps the
+    /// body first: this is the only copy the service has.
+    pub fn delete_message(
+        &mut self,
+        connector: &mut dyn Connector,
+        header: &MessageHeader,
+    ) -> Result<Deletion> {
+        let own_id = profile::id_decode(&self.member_id)?;
+        let outcome = self.transact_once(
+            connector,
+            profile::MESSAGE_DELETE,
+            &message::delete_request(header, own_id),
+            ReplyShape::None,
+        );
+        match outcome {
+            Ok(_) => Ok(Deletion::Deleted),
+            Err(Error::Status {
+                status: profile::STATUS_NO_MESSAGE,
+                ..
+            }) => Ok(Deletion::AlreadyGone),
+            Err(e) => Err(e),
+        }
     }
 }
 
@@ -664,6 +786,9 @@ mod tests {
         content_records: Vec<[u8; content::RECORD_LEN]>,
         content_status: u8,
         content_tail: Vec<u8>,
+        message_request: Vec<u8>,
+        message_reply: Vec<u8>,
+        message_status: u8,
         profile_cipher: Option<PolBlowfish>,
     }
 
@@ -701,6 +826,9 @@ mod tests {
                 content_records: empty_content_table(),
                 content_status: 0,
                 content_tail: Vec::new(),
+                message_request: Vec::new(),
+                message_reply: Vec::new(),
+                message_status: 0,
                 profile_cipher: None,
             }
         }
@@ -914,6 +1042,19 @@ mod tests {
                     body.extend(records.into_iter().flatten());
                     body.extend(tail);
                     self.reply(body);
+                }
+                // `message_reply` is the whole reply body, checksum included.
+                profile::MESSAGE_LIST | profile::MESSAGE_READ | profile::MESSAGE_DELETE => {
+                    let (status, reply) = {
+                        let mut mock = self.mock.borrow_mut();
+                        mock.message_request = payload;
+                        (mock.message_status, mock.message_reply.clone())
+                    };
+                    if status != 0 {
+                        self.reply_status(status, Vec::new());
+                    } else {
+                        self.reply(reply);
+                    }
                 }
                 other => panic!("the mock was asked for an unexpected transaction {other:?}"),
             }
@@ -1278,5 +1419,168 @@ mod tests {
             }
             other => panic!("expected a status refusal, got {other:?}"),
         }
+    }
+
+    fn message_header() -> MessageHeader {
+        let mut wire = [0u8; message::HEADER_LEN];
+        wire[0x38] = 29;
+        wire[0x3C] = 2;
+        wire[0x3D] = 5;
+        wire[0x3E..0x40].copy_from_slice(&0x8080u16.to_le_bytes());
+        MessageHeader::from_wire(wire)
+    }
+
+    fn own_id() -> u64 {
+        profile::id_decode(&mock_account().playonline_id).unwrap()
+    }
+
+    /// A list reply body: preamble, `records` copies of the header, checksum.
+    fn list_reply(count: u32, records: usize) -> Vec<u8> {
+        let mut body = vec![0u8; COUNT_PREAMBLE_LEN];
+        body[..4].copy_from_slice(&count.to_le_bytes());
+        for _ in 0..records {
+            let mut record = [0u8; message::RECORD_LEN];
+            record[0x08..0x08 + message::NAME_LEN]
+                .copy_from_slice(message_header().file_name().as_bytes());
+            body.extend_from_slice(&record);
+        }
+        profile::seal_body(&body)
+    }
+
+    #[test]
+    fn a_message_list_reads_0_to_16_records_under_one_checksum() {
+        for n in [0usize, 1, 8, 16] {
+            let (mock, mut connector, outcome) = signed_in();
+            mock.borrow_mut().message_reply = list_reply(n as u32, n);
+            let mut retained = outcome.retained;
+            let headers = retained
+                .list_messages(&mut connector, message::LIST_CAP)
+                .unwrap();
+            assert_eq!(headers, vec![message_header(); n]);
+            let m = mock.borrow();
+            assert_eq!(m.seen.last(), Some(&(3, 3)));
+            assert_eq!(
+                m.message_request,
+                message::list_request(own_id(), message::LIST_CAP)
+            );
+        }
+    }
+
+    #[test]
+    fn a_message_list_reads_no_more_records_than_the_cap() {
+        let (mock, mut connector, outcome) = signed_in();
+        let mut retained = outcome.retained;
+        // A larger count with only `cap` records sent: the sum covers the
+        // count the service wrote.
+        mock.borrow_mut().message_reply = list_reply(40, 2);
+        assert_eq!(retained.list_messages(&mut connector, 2).unwrap().len(), 2);
+        // More records than the cap put record bytes where the sum belongs.
+        mock.borrow_mut().message_reply = list_reply(3, 3);
+        assert!(retained.list_messages(&mut connector, 2).is_err());
+    }
+
+    #[test]
+    fn a_message_list_with_a_wrong_checksum_is_refused() {
+        let (mock, mut connector, outcome) = signed_in();
+        let mut retained = outcome.retained;
+        let mut wrong = list_reply(1, 1);
+        *wrong.last_mut().unwrap() ^= 1;
+        let mut records_only = list_reply(1, 1);
+        records_only.truncate(records_only.len() - 4);
+        let sum = crate::crypto::checksum(&records_only[COUNT_PREAMBLE_LEN..], 0);
+        records_only.extend_from_slice(&sum.to_le_bytes());
+        for reply in [wrong, records_only] {
+            mock.borrow_mut().message_reply = reply;
+            assert!(retained
+                .list_messages(&mut connector, message::LIST_CAP)
+                .is_err());
+        }
+    }
+
+    #[test]
+    fn a_refused_message_list_returns_the_status_and_names_the_step() {
+        let (mock, mut connector, outcome) = signed_in();
+        mock.borrow_mut().message_status = 121;
+        let mut retained = outcome.retained;
+        match retained.list_messages(&mut connector, message::LIST_CAP) {
+            Err(Error::Status {
+                transaction,
+                status,
+                ..
+            }) => {
+                assert_eq!(transaction, "the message list");
+                assert_eq!(status, 121);
+            }
+            other => panic!("expected a status refusal, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_list_cap_of_zero_sends_nothing() {
+        let (mock, mut connector, outcome) = signed_in();
+        let dialled = mock.borrow().dialled.len();
+        let mut retained = outcome.retained;
+        assert!(retained
+            .list_messages(&mut connector, 0)
+            .unwrap()
+            .is_empty());
+        assert_eq!(mock.borrow().dialled.len(), dialled);
+    }
+
+    #[test]
+    fn a_message_read_asks_for_the_header_size_and_returns_the_body() {
+        let (mock, mut connector, outcome) = signed_in();
+        let body = *b"Hello\x07Synthetic message text\0";
+        mock.borrow_mut().message_reply = profile::seal_body(&body);
+        let mut retained = outcome.retained;
+        let read = retained
+            .read_message(&mut connector, &message_header())
+            .unwrap();
+        assert_eq!(read, body);
+        let m = mock.borrow();
+        assert_eq!(m.seen.last(), Some(&(3, 0)));
+        assert_eq!(
+            m.message_request,
+            message::read_request(&message_header(), own_id())
+        );
+        assert_eq!(&m.message_request[..2], &[5, 2]);
+        assert_eq!(&m.message_request[0x194..0x198], &29u32.to_le_bytes());
+    }
+
+    #[test]
+    fn a_message_reply_shorter_than_its_checksum_is_refused() {
+        let (mock, mut connector, outcome) = signed_in();
+        mock.borrow_mut().message_reply = vec![0; 3];
+        let mut retained = outcome.retained;
+        assert!(retained
+            .read_message(&mut connector, &message_header())
+            .is_err());
+    }
+
+    #[test]
+    fn a_message_delete_takes_no_reply_body_and_accepts_a_gone_message() {
+        let (mock, mut connector, outcome) = signed_in();
+        let mut retained = outcome.retained;
+        let header = message_header();
+        assert_eq!(
+            retained.delete_message(&mut connector, &header).unwrap(),
+            Deletion::Deleted
+        );
+        {
+            let m = mock.borrow();
+            assert_eq!(m.seen.last(), Some(&(3, 2)));
+            assert_eq!(
+                m.message_request,
+                message::delete_request(&header, own_id())
+            );
+            assert_eq!(&m.message_request[..2], &[2, 5]);
+        }
+        mock.borrow_mut().message_status = profile::STATUS_NO_MESSAGE;
+        assert_eq!(
+            retained.delete_message(&mut connector, &header).unwrap(),
+            Deletion::AlreadyGone
+        );
+        mock.borrow_mut().message_status = 0x70;
+        assert!(retained.delete_message(&mut connector, &header).is_err());
     }
 }

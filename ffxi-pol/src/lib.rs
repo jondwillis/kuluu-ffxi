@@ -16,6 +16,7 @@ pub mod content;
 pub mod crypto;
 pub mod error;
 pub mod hosts;
+pub mod message;
 pub mod profile;
 pub mod rng;
 pub mod rsa;
