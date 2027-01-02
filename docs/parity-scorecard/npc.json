@@ -5701,12 +5701,11 @@
   {
    "family": "npc",
    "scenario": "Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference stands from the idle request on. Kuluu starts the dance clip dc00 again 5 s later and after the next one-shot motion, and so makes 59 step sounds where the reference makes 8.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g603 on stage 88: in both clients the puppet dances until the idle request, plays its one-shot motion three times, and never starts the dance clip dc00 between the first and the last text. dc00 runs again after the event in both.",
    "bead": "kuluu-next-dwfc.3.63",
-   "evidence": "artifacts/implement-2d89/s82/puppet/sheet.png; artifacts/implement-2d89/s82/puppet/result.txt",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s88/puppet/result.txt; artifacts/implement-2d89/s88/puppet/sheet.png",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
