@@ -110,6 +110,7 @@ Work in this order. Code comments in Kuluu repeat earlier conclusions, so readin
    Without one, leave the gap open and note the conflict on the gap and the Bead.
 4. Set the state:
    `python3 scripts/census_gaps_store.py set "<family>: <scenario>" state="charted <date>" chart=docs/charts/<file>.md#<section> chart_game=<version> 'chart_unknowns=json:["..."]' chart_kuluu=same`
+   The store refuses a charted gap without `chart_unknowns` and `chart_kuluu`.
    `<version>` is the pin's form, such as `30261102_0`, not the date that `reference_function.py` prints.
    `<section>` is the heading in lower case with hyphens: `## Enter before s2c 0x08E` is `#enter-before-s2c-0x08e`.
 5. For `differs` or `missing`, make the owning Bead a bug that meets the [handoff contract](../SKILL.md#handoff-contract), with the chart as its observation. Retitle the Bead to the fix.
@@ -138,7 +139,7 @@ A charted gap never justifies its own launch. `next_batch.py --mode survey` list
 Do not trial a `differs` or `missing` gap before its fix. That trial repeats the chart's verdict, and the fix needs a trial again.
 On 2026-12-27, trials found a difference in 12 of 16 gaps charted `differs`, and one of the other four had been fixed in between.
 Trial it early only when the fix is large and the chart leaves the decisive point unknown.
-Give them to a paired worker that already has that fixture. Score the gap from that trial and set `chart_held`.
+Give them to a paired worker that already has that fixture. Score the gap from that trial and set `chart_held` in the same `set` command; the store refuses a scored chart without it.
 
 ## Totals
 

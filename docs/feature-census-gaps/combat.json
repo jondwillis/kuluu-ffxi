@@ -1542,7 +1542,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "combat: Hip cloth of a harness and of a robe body in the engaged idle and in dual-wield swings of class 0 weapons (motion trace)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "combat",
@@ -1565,7 +1566,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "combat: Ranged weapon on the body: hidden at the hip while idle and engaged, no gun case, chakram in the hand through a throw"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "combat",
@@ -1656,7 +1658,8 @@
     "Whether an event or cutscene during combat closes the panel, and what opens it again",
     "When the client TP value changes on a TP gain, weapon skill or disengage"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true
   },
   {
    "family": "combat",
@@ -1700,7 +1703,10 @@
    "reachability": "Cast an enfeebling spell that a resist trait stops: LSB sets RESIST in globals/spells/enfeebling_spell.lua and enfeebling_song.lua; Immunobreak in the same file. Basic messages 2, 82, 83, 85 carry the code",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The reference can keep the words of an earlier result; no trial showed it."
+   ]
   },
   {
    "family": "combat",
@@ -1713,7 +1719,10 @@
    "reachability": "Attack Archaic Gears (mob pool 219, name_prefix 64), or spawn any monster with byte 0x27 bit 6 set",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "combat",
@@ -1726,7 +1735,10 @@
    "reachability": "!exec player:messageBasic(759, 1) and messageBasic(706, 1)",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "combat",
@@ -1740,7 +1752,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Motion files 62786 and 69517 to 69526."
+   "reachability": "Motion files 62786 and 69517 to 69526.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "combat",
@@ -1764,12 +1779,16 @@
    "family": "combat",
    "scenario": "Player status hold while a monster TP move targets the player",
    "feature_id": "combat.player-status-hold-while-a-monster-tp-mo-e60ad9",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-ae58-w17)",
    "priority": 3,
    "owner_bead": "kuluu-next-f6s0.67.86.15",
    "basis": "One Kuluu engage with a 4.8 s hold; no reference observation.",
    "reachability": "Any monster TP move on the player.",
-   "evidence": "docs/own-engage-busy-hold-paired-implement-ae58-w2-20270102.json"
+   "evidence": "docs/mob-skill-busy-hold-paired-implement-ae58-w17-20270102.json",
+   "scored": "2027-01-02 implement-ae58-w17: paired, matched",
+   "scorecard_rows": [
+    "combat: Own busy hold of a monster TP move: how long the player's status waits"
+   ]
   },
   {
    "family": "combat",

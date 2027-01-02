@@ -602,7 +602,10 @@
    "reachability": "In the Mog House: open Storage (message 46), Delivery Box (47 to 49), Layout (54)",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "mog-house",
@@ -622,7 +625,8 @@
    "evidence": "docs/charts/mog-house-moogle-lines.md",
    "scorecard_rows": [
     "mog-house: The Moogle speaks the /bank and /layout lines and the server lines 47, 53 and 57"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "mog-house",
@@ -639,7 +643,8 @@
    "evidence": "docs/charts/mog-house-moogle-lines.md",
    "scorecard_rows": [
     "mog-house: Gardening: a safe without a placed flowerpot prints the Moogle line and returns to the Mog Menu"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "mog-house",
@@ -656,7 +661,8 @@
    "evidence": "docs/charts/mog-house-moogle-lines.md",
    "scorecard_rows": [
     "mog-house: Layout: the Moogle refuses an eleventh flowerpot and a ninth mannequin"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "mog-house",
@@ -668,7 +674,11 @@
    "chart": "docs/charts/packet-request-bytes.md#job-change-request",
    "chart_game": "30261102_0",
    "basis": "Static read of the job grid (0x10146E90, 0x10146C50). Built, uncompiled: the grid refuses both present jobs in both lists, and a choice equal to the last one (kuluu-session/src/local_menu/job_grid.rs, session/job_choice.rs).",
-   "reachability": "Own Mog House or a Nomad Moogle; outbound tap and the error sound."
+   "reachability": "Own Mog House or a Nomad Moogle; outbound tap and the error sound.",
+   "chart_unknowns": [
+    "No client ran for the chart section of this rule."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "mog-house",
@@ -681,7 +691,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "same",
    "basis": "Static read of 0x101D5FF0, 0x101D6940 and 0x10057010, and the packet trace of docs/mog-house-job-change-effect-observations-20261214.json. Kuluu sends both at the confirm, in two datagrams.",
-   "reachability": "Own Mog House or a Nomad Moogle; outbound tap with times."
+   "reachability": "Own Mog House or a Nomad Moogle; outbound tap with times.",
+   "chart_unknowns": [
+    "No client ran for the chart section of this rule."
+   ]
   },
   {
    "family": "mog-house",
@@ -693,7 +706,11 @@
    "chart": "docs/charts/packet-request-bytes.md#job-change-request",
    "chart_game": "30261102_0",
    "basis": "Static read of 0x101D4890, 0x101D68A0 and 0x100A0080: routine main of file 5038 for every choice that is sent. Kuluu played it for a main job in an own Mog House only. Built, uncompiled.",
-   "reachability": "Nomad Moogle in Mhaura (zone 249) and an own Mog House; frames during 5 s after the choice."
+   "reachability": "Nomad Moogle in Mhaura (zone 249) and an own Mog House; frames during 5 s after the choice.",
+   "chart_unknowns": [
+    "No client ran for the chart section of this rule."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "mog-house",
@@ -705,7 +722,11 @@
    "chart": "docs/charts/packet-request-bytes.md#hold-after-a-job-choice",
    "chart_game": "30261102_0",
    "basis": "Static read of 0x10146E90, 0x10146860, 0x10146B60, 0x1007E490 to 0x1007E8D0, 0x101DC3E0 and 0x101DC540. The hold lasts more than 3 s and at most 4 s. Built, uncompiled (kuluu-session/src/session/moogle_hold.rs).",
-   "reachability": "Own Mog House or a Nomad Moogle; Escape to the menu and Enter within 3 s of a job choice, error sound."
+   "reachability": "Own Mog House or a Nomad Moogle; Escape to the menu and Enter within 3 s of a job choice, error sound.",
+   "chart_unknowns": [
+    "That 0x10150210 is the list of the main menu is inferred from its rows; no client showed it."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "mog-house",
@@ -717,7 +738,11 @@
    "chart": "docs/charts/mog-house-mannequin-equip.md#dim-rows-and-refused-confirms",
    "chart_game": "30261102_0",
    "basis": "Static read, and recorded reference frames of the dim Unequip All. Built, uncompiled: dim rows play 4 and open nothing, other rows play 2, the cursor 1 and cancel 3.",
-   "reachability": "Own Mog House with a placed mannequin and gear in Storage. Frames and sound log."
+   "reachability": "Own Mog House with a placed mannequin and gear in Storage. Frames and sound log.",
+   "chart_unknowns": [
+    "What the reference opens for a slot that no stored item fits."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "mog-house",
@@ -730,7 +755,12 @@
    "chart_game": "30261102_0",
    "basis": "Static read of the grid and list handlers. Built in Kuluu, uncompiled. No trial.",
    "reachability": "Own Mog House with a placed mannequin and gear in Storage.",
-   "chart_kuluu": "missing"
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "Whether the grid draws its cursor while the item-first list has the keys.",
+    "How the reference draws the row of the waiting item.",
+    "Whether the list keeps its page while the slot-first grid has the keys."
+   ]
   },
   {
    "family": "mog-house",
@@ -743,7 +773,10 @@
    "chart_game": "30261102_0",
    "basis": "Static read of 0x101D80F0: No changes plays 3 alone. The style list turns the generic confirm sound off (0x101F7EC0). Built in Kuluu, uncompiled. No trial.",
    "reachability": "Own Mog House with the second floor; sound log.",
-   "chart_kuluu": "missing"
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "mog-house",
@@ -756,7 +789,10 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#storage-panes",
    "chart_kuluu": "same",
    "basis": "Static read of the storage list keys (0x101DCC60). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Shared server; a Mog Safe storage window with a sound log."
+   "reachability": "Shared server; a Mog Safe storage window with a sound log.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "mog-house",
@@ -767,7 +803,12 @@
    "owner_bead": "kuluu-next-dwfc.6.51",
    "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it on branches implement-2d89-w338 and implement-2d89-w348, uncompiled and without a trial. Bare Left or Right carries the drawn row. The held step changes the container of the focused pane in the order 0, 1, 9, 2, 4 to 8, 10 to 16, without the container of the other pane. Check: build/implement-2d89/checks/g604_storage_panes.py.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Trust Ascension own list: not checked for the page modifier.",
+    "No paired trial covers this row."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "mog-house",

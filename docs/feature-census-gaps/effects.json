@@ -74,7 +74,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "effects: Server action (0x038) in the datagram of its actor's spawn: dropped, not played late"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "effects",
@@ -203,7 +204,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "effects: Routine colour stage clor on a monster caster outdoors by day: the caster keeps its colour"
-   ]
+   ],
+   "chart_held": false
   },
   {
    "family": "effects",
@@ -390,7 +392,8 @@
    ],
    "scorecard_rows": [
     "effects: Zone 72 door _20t: the colour of a child particle is the colour of its parent plus its own random draw"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "effects",
@@ -409,7 +412,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "effects: Event SCHEDULOR (0x2C) on a standard-look NPC searches the global Scheduler tree: Bhaflau Thickets event 148 fades the Moogle out with kesu"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "effects",

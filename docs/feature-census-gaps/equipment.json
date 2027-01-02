@@ -126,7 +126,9 @@
    "reachability": "Shared server, outbound tap in both clients.",
    "chart": "docs/charts/packet-requests-not-sent.md#the-list",
    "chart_game": "30261102_0",
-   "chart_unknowns": [],
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
    "chart_kuluu": "differs"
   },
   {
@@ -141,7 +143,11 @@
    "reachability": "Shared server; the switch key is Select Active Window (F, Numpad +). Checks g483 and g484.",
    "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
    "chart_game": "30261102_0",
-   "chart_kuluu": "missing"
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "Whether the player's key settings always change rows 0x11 and 0x78 together.",
+    "Whether a successful Enter on the grid, and a Cancel that gives up a piece, have a window-system sound."
+   ]
   },
   {
    "family": "equipment",
@@ -155,7 +161,10 @@
    "reachability": "Shared server, outbound tap; check g452.",
    "chart": "docs/charts/packet-request-bytes.md#status-query",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The other senders with reason 0 (Mog House job window and three dialogs) were not compared."
+   ]
   },
   {
    "family": "equipment",
@@ -167,7 +176,11 @@
    "basis": "Static read of the set menu path (0x101A93C0, 0x101A92D0). Built, uncompiled: the typed commands and the set menu ask one wait (kuluu/src/view_native/style_lock.rs).",
    "reachability": "Shared server, one saved set and /lockstyle off before it.",
    "chart": "docs/charts/packet-request-bytes.md#style-lock-wait",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Why the measured wait is longer than 9000 ms is unknown."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "equipment",
@@ -179,7 +192,11 @@
    "basis": "Static read of the job change senders (0x101D4890, 0x101D68A0) and the second try from the open Moogle menu (0x10146640, 0x10146A80). Built, uncompiled (kuluu-session/src/session/job_lock_off.rs, local_menu/job_lock.rs).",
    "reachability": "Mog House, style lock on, then a job change; outbound tap.",
    "chart": "docs/charts/packet-request-bytes.md#style-lock-off-at-a-job-change",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "That the Nomad Moogle menu stays open under the chooser is inferred."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "equipment",
@@ -191,7 +208,11 @@
    "reachability": "Shared server; the window key in Edit Equip. Set.",
    "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
    "owner_bead": "kuluu-next-dwfc.6.32",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the list keeps its cursor line in play when it opens a second time."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "equipment",
@@ -207,7 +228,8 @@
    "chart_game": "30261102_0",
    "scorecard_rows": [
     "equipment: Equipment set editor: row of the cursor when a slot list opens a second time"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "equipment",
@@ -220,7 +242,10 @@
    "chart": "docs/charts/ui-menus-equipment-set-editor.md#the-two-orders",
    "chart_kuluu": "same",
    "basis": "Static read of Enter on a slot (0x10136EB0, 0x10136AC0). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Shared server; a set with a piece from a Mog Wardrobe, then Enter on its slot."
+   "reachability": "Shared server; a set with a piece from a Mog Wardrobe, then Enter on its slot.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "equipment",
@@ -233,7 +258,10 @@
    "chart": "docs/charts/ui-menus-equipment-window.md#the-two-orders",
    "chart_kuluu": "same",
    "basis": "Static read of the grid and list keys (0x101336B0, 0x10131AF0). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Shared server; Equipment, the window key, Enter on a ring or a weapon, then the arrow keys."
+   "reachability": "Shared server; Equipment, the window key, Enter on a ring or a weapon, then the arrow keys.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "equipment",
@@ -246,7 +274,10 @@
    "chart": "docs/charts/ui-menus-equipment-window.md#rows-that-are-open",
    "chart_kuluu": "same",
    "basis": "Static read of the row test (0x10133450). Built under kuluu-next-dwfc.6.36, not yet compiled. No trial.",
-   "reachability": "Shared server; a level 99 character with superior level 0 and a Su1 or higher item in the bag."
+   "reachability": "Shared server; a level 99 character with superior level 0 and a Su1 or higher item in the bag.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "equipment",
@@ -262,7 +293,8 @@
    "reachability": "Shared server; more than ten Main items, scroll the list, Escape, then Enter on the same slot.",
    "scorecard_rows": [
     "equipment: Equipment window: a slot list that opens a second time starts at the top of its page and keeps the cursor line"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "equipment",
@@ -273,7 +305,13 @@
    "owner_bead": "kuluu-next-dwfc.6.49",
    "basis": "docs/charts/ui-menus-equipment-comparison.md (static read, game 30261102_0). No client ran. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Left: the two cards keep their own heights, and the worn card has no augments and no second page.",
    "chart": "docs/charts/ui-menus-equipment-comparison.md",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "Whether the blank card stays on screen after a cursor move.",
+    "Whether a close by the button keeps the turn of the two slots.",
+    "The sound of the open and the close."
+   ],
+   "chart_kuluu": "differs"
   },
   {
    "family": "equipment",

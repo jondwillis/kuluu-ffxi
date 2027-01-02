@@ -157,7 +157,11 @@
    "owner_bead": "kuluu-next-dwfc.6.49",
    "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Bare Left and Right turn the topic. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No paired trial covers this row."
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

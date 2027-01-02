@@ -117,6 +117,7 @@ Two states are neither resolved nor survey work:
     It is a prediction from code. A scorecard `status` is an observation, so the two stay apart.
     A `differs` or `missing` gap goes to implementation first. Its one trial comes after the fix.
   When a trial later scores the gap, keep `chart` and set `chart_held`: `true` when the trial confirmed the chart, else `false`.
+  `census_gaps_store.py set` and `add` refuse a gap that lacks `chart_unknowns`, `chart_kuluu` or `chart_held`.
   The `SUMMARY` reports that hit rate. Stop charting and tell the user when it falls below 8 in 10 over 10 or more trials.
 
 Use exact scenario links when a gap spans multiple rows. The legacy `existing_row` field can point to a nearby scenario.

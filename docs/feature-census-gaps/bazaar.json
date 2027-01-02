@@ -113,7 +113,10 @@
    "basis": "Static read of game 30261102_0, docs/charts/chat-client-side-lines.md#bazaar-tax-note and #invitation-window. Both are built and not compared; checks g472_bazaar_tax and g473_invitation_window.",
    "chart": "docs/charts/chat-client-side-lines.md#bazaar-tax-note",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "The help-bar title of the invitation window was not read."
+   ]
   }
  ]
 }
