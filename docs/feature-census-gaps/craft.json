@@ -1289,7 +1289,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "craft: Fishing: /fish without a rod or bait sends the fish action and the server's refusal is the only line"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "craft",
@@ -1323,7 +1324,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "craft: Harvesting, mining and excavation with a full inventory: result line and tool"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "craft",
@@ -1343,7 +1345,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "craft: Fishing: /fish in zone 211 is refused with the location line and sends nothing, facing water"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "craft",

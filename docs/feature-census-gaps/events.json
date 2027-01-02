@@ -49,7 +49,10 @@
    "reachability": "Zone 71 !cs 112 (entries 11627 to 11630, code 7F B5 00); zone 233 !cs 66 (entry 8136, code 18 00)",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   }
  ]
 }

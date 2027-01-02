@@ -655,7 +655,8 @@
     "Look of the shown rows and the time the list takes to fill"
    ],
    "chart_kuluu": "same",
-   "existing_row": "map: Wide Scan entry the reference cannot name (no zone-table row, or CHAR with empty sName)"
+   "existing_row": "map: Wide Scan entry the reference cannot name (no zone-table row, or CHAR with empty sName)",
+   "chart_held": true
   },
   {
    "family": "map",
@@ -673,7 +674,8 @@
     "The window when every entry is skipped"
    ],
    "chart_kuluu": "differs",
-   "existing_row": "map: Wide Scan index rules: name by the low ten bits of ActIndex, 0x900 limit, repeated ActIndex, ascending order"
+   "existing_row": "map: Wide Scan index rules: name by the low ten bits of ActIndex, 0x900 limit, repeated ActIndex, ascending order",
+   "chart_held": true
   },
   {
    "family": "map",
@@ -686,7 +688,10 @@
    "reachability": "Needs an injected s2c 0x0F6 state 1 on a local server; check g482.",
    "chart": "docs/charts/packet-request-bytes.md#wide-scan",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "map",
@@ -698,7 +703,11 @@
    "reachability": "Hard: a Track that leaves closes the map, so a second one inside 1 s needs very fast keys. The unit test covers the rule.",
    "chart": "docs/charts/packet-request-bytes.md#send-interval",
    "owner_bead": "kuluu-next-dwfc.6.32",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

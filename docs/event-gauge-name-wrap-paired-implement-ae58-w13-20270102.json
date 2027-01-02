@@ -1,0 +1,29 @@
+{
+ "record": "event-gauge-name-wrap-paired-implement-ae58-w13-20270102",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w13",
+ "bead": "kuluu-next-4sugy",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "build": "build/reference-november", "profile": "baseline, 1280x720, 15 FPS"},
+ "server": "private local slot 0 (--why inject), zones 232 and 245",
+ "scenario": "artifacts/implement-ae58-w13/4sugy/patch_event.py: a private game view for both clients, Ambleon event 710 in zone 232, one 0xB4 case 2 name at each message.",
+ "static_rule": {
+  "source": "Reading of the pinned reference: the target window draw routine calls one name routine for the event gauge and for the selected target.",
+  "width": "The first line is the window width less 13 (112 - 13 = 99), in pixels of the name face `font    fontshp `. Each glyph takes its width less one.",
+  "fits": "A name that fits and has no colon is drawn on one line, centered vertically.",
+  "break": "Else the name breaks after a colon that fits. Without one, it breaks at the last space, hyphen, at sign, apostrophe or colon, from one past the fit count down to a quarter of it.",
+  "second_line": "The second line starts 4 right and 12 down. If the rest does not fit 95, or no break character exists, the break is at the fit count."
+ },
+ "observation_reference": {
+  "one_line": ["Mandy (39)", "Goblin Smithy (85)", "Sealed-Coffer (93)", "Supercalifragil (98)", "Mandragora Sap (99)"],
+  "two_lines": ["Goblin / Smithyyy (101)", "PENDING- / BEFORE (108)", "Illusion: / Wall (80, colon)"],
+  "selected_target": "Maze Mongers Shopfront (156, Lower Jeuno) draws as Maze Mongers / Shopfront. Bead kuluu-next-dp5ll.",
+  "units": "Numbers in parentheses are the name width in the name face."
+ },
+ "kuluu": {"build": "b1c6acfc7", "profile": "baseline, minimal-ui, 1280x720 logical, 15 FPS"},
+ "observation_kuluu": {
+  "event_gauge": "All 8 names: the same line count and break points as the reference. A line that the reference keeps whole and that is too wide for the Kuluu face shrinks.",
+  "selected_target": "A.M.A.N. Liaison stays on one line. Maze Mongers Shopfront stays on one line, which differs from the reference.",
+  "result": "event gauge matched; selected name wider than the window different"
+ },
+ "evidence": "artifacts/implement-ae58-w13/4sugy/ (n1 to n8, maze, aman; _ref.png and _kuluu.png; pairs.png)"
+}

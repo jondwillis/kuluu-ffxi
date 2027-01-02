@@ -94,7 +94,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Lock on to a monster of model 1072 (file 2372) or 2162 (file 52457)."
+   "reachability": "Lock on to a monster of model 1072 (file 2372) or 2162 (file 52457).",
+   "chart_unknowns": [
+    "The lock-on height for a rider as the target."
+   ]
   },
   {
    "family": "camera",
@@ -108,7 +111,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "The own character in a costume of model 2917 (file 53212) or 2957 (file 53252)."
+   "reachability": "The own character in a costume of model 2917 (file 53212) or 2957 (file 53252).",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "camera",
@@ -122,7 +128,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Lock on to a monster whose Info byte 0 is 1 or 2, first person and chase camera."
+   "reachability": "Lock on to a monster whose Info byte 0 is 1 or 2, first person and chase camera.",
+   "chart_unknowns": [
+    "The lock-on height for a rider as the target."
+   ]
   },
   {
    "family": "camera",
@@ -136,7 +145,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "The same lock with a Tarutaru and with a Hume, first person and chase camera."
+   "reachability": "The same lock with a Tarutaru and with a Hume, first person and chase camera.",
+   "chart_unknowns": [
+    "The lock-on height for a rider as the target."
+   ]
   }
  ]
 }

@@ -446,7 +446,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "quests-roe: Vana'Bout hold question: how long Yes must be held"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "quests-roe",
@@ -545,7 +546,7 @@
    "chart_unknowns": [
     "whether the Quests window counts as opened again when one of its lists closes"
    ],
-   "chart_kuluu": "matches"
+   "chart_kuluu": "differs"
   },
   {
    "family": "quests-roe",
@@ -556,7 +557,11 @@
    "owner_bead": "kuluu-next-dwfc.6.49",
    "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. Kuluu follows it since implement-2d89-w338, uncompiled and without a trial. The lines of a mission page are paged with its headings; that part is inferred.",
    "chart": "docs/charts/input-window-gamepad.md#page-modifier",
-   "chart_game": "30261102_0"
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No paired trial covers this row."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "quests-roe",

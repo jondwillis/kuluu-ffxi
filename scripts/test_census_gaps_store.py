@@ -231,5 +231,41 @@ class CensusGapsStoreTest(unittest.TestCase):
         self.assertEqual(cgs.problems(self.docs, against={}, ignore_extra=True), [])
 
 
+class ChartFieldsTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.docs = Path(self._tmp.name)
+        cgs.save({'bead': 'b-0', 'gaps': [gap('a', '1')]}, self.docs)
+
+    def test_a_charted_gap_needs_unknowns_and_verdict(self):
+        before = snapshot(self.docs)
+        with self.assertRaisesRegex(ValueError, 'chart_unknowns, chart_kuluu'):
+            cgs.set_fields('a: 1', {'state': 'charted 2027-01-01'}, docs=self.docs)
+        with self.assertRaisesRegex(ValueError, 'needs chart_unknowns$'):
+            cgs.set_fields('a: 1', {'state': 'charted', 'chart_unknowns': [' '], 'chart_kuluu': 'same'},
+                           docs=self.docs)
+        self.assertEqual(snapshot(self.docs), before)
+        cgs.set_fields('a: 1', {'state': 'charted', 'chart_unknowns': ['x'], 'chart_kuluu': 'unknown'},
+                       docs=self.docs)
+        with self.assertRaisesRegex(ValueError, 'needs chart_kuluu$'):
+            cgs.set_fields('a: 1', {'chart_kuluu': None}, docs=self.docs)
+
+    def test_a_scored_gap_with_a_chart_needs_chart_held(self):
+        with self.assertRaisesRegex(ValueError, 'needs chart_held$'):
+            cgs.set_fields('a: 1', {'state': 'scored', 'chart': 'docs/charts/x.md'}, docs=self.docs)
+        cgs.set_fields('a: 1', {'state': 'scored', 'chart': 'docs/charts/x.md', 'chart_held': False},
+                       docs=self.docs)
+
+    def test_a_scored_gap_without_a_chart_needs_nothing(self):
+        cgs.set_fields('a: 1', {'state': 'scored'}, docs=self.docs)
+
+    def test_add_refuses_an_incomplete_charted_gap(self):
+        before = snapshot(self.docs)
+        with self.assertRaisesRegex(ValueError, 'chart_unknowns, chart_kuluu'):
+            cgs.add_gap('a: 2', {'owner_bead': 'b-1', 'state': 'charted'}, docs=self.docs)
+        self.assertEqual(snapshot(self.docs), before)
+
+
 if __name__ == '__main__':
     unittest.main()

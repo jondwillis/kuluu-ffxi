@@ -270,7 +270,25 @@ pub struct MeleeTravel {
     answered: std::collections::VecDeque<(u64, actor_state::Direction)>,
     swings: std::collections::VecDeque<(u64, [u8; 4])>,
     swingless: std::collections::VecDeque<(u64, bool)>,
+    dropped: std::collections::VecDeque<(u64, bool)>,
     last_swing: std::collections::HashMap<u32, [u8; 4]>,
+}
+
+/// The answer for `event_index`: computed on first sight and kept for the other consumer.
+fn replayed(
+    answers: &mut std::collections::VecDeque<(u64, bool)>,
+    event_index: u64,
+    answer: impl FnOnce() -> bool,
+) -> bool {
+    if let Some((_, known)) = answers.iter().find(|(index, _)| *index == event_index) {
+        return *known;
+    }
+    let known = answer();
+    answers.push_back((event_index, known));
+    while answers.len() > EVENT_LOG_CAP {
+        answers.pop_front();
+    }
+    known
 }
 
 /// Actors whose last swing is remembered; a full map resets, so departed actors do not accumulate.
@@ -312,19 +330,14 @@ impl MeleeTravel {
         event_index: u64,
         blocked: impl FnOnce() -> bool,
     ) -> bool {
-        if let Some((_, swingless)) = self
-            .swingless
-            .iter()
-            .find(|(index, _)| *index == event_index)
-        {
-            return *swingless;
-        }
-        let swingless = blocked();
-        self.swingless.push_back((event_index, swingless));
-        while self.swingless.len() > EVENT_LOG_CAP {
-            self.swingless.pop_front();
-        }
-        swingless
+        replayed(&mut self.swingless, event_index, blocked)
+    }
+
+    /// Whether the melee start is dropped whole
+    /// ([`crate::self_battle_status::SelfBattleStatus::drops_swing`]), answered once as
+    /// [`Self::swingless_for_event`] is.
+    pub fn dropped_for_event(&mut self, event_index: u64, dropped: impl FnOnce() -> bool) -> bool {
+        replayed(&mut self.dropped, event_index, dropped)
     }
 
     /// Forgets the last swing of every actor `present` rejects. The reference keeps it on the actor object,

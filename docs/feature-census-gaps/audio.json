@@ -987,7 +987,10 @@
    "chart": "docs/charts/effects-sound-rail-and-height.md#rail-position-height-rule-and-audible-floor-of-a-sound",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-sound-rail-and-height.md; artifacts/implement-2d89-w287/scan.json"
+   "evidence": "docs/charts/effects-sound-rail-and-height.md; artifacts/implement-2d89-w287/scan.json",
+   "chart_unknowns": [
+    "The last 16 bytes of a rail point, and the flags in the high byte of a segment index."
+   ]
   },
   {
    "family": "audio",
@@ -1001,7 +1004,10 @@
    "chart": "docs/charts/effects-routine-camera-end-and-scene-sounds.md#stage-0xb0-end-a-camera-route-by-its-name",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json"
+   "evidence": "docs/charts/effects-routine-camera-end-and-scene-sounds.md; artifacts/implement-2d89-w287/scan.json",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "audio",
@@ -1081,7 +1087,11 @@
    "basis": "Static read. The two commands add 4 and the command error while the player's house is open to visitors. The storage row plays 4 and then 2 in another character's house. Built, uncompiled and untried. The storage row with a late house record is not built.",
    "chart": "docs/charts/audio-system-sound-triggers.md#refusals",
    "chart_game": "30261102_0",
-   "reachability": "Own Mog House with Open Mog, and a second account as visitor. Sound log and chat."
+   "reachability": "Own Mog House with Open Mog, and a second account as visitor. Sound log and chat.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ],
+   "chart_kuluu": "same"
   },
   {
    "family": "audio",
@@ -1093,7 +1103,10 @@
    "basis": "Static read of game 30261102_0 (docs/charts/audio-system-sound-triggers.md, Windows without the shared rows). Kuluu now follows it for the Equipment grid and lists, dim Items rows, storage, blue magic, monster instincts and macro windows, uncompiled and untried. The own bazaar price control follows the generic rule. The mannequin and synthesis grids are in the same chart; the event filter box has its own gap (kuluu-next-dwfc.6.37). Only a locked slot or an unfit held item plays 2 then 4. Check build/implement-2d89/checks/g456 to g459, g485, g511 and g523.",
    "chart": "docs/charts/audio-system-sound-triggers.md#windows-without-the-shared-rows",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "The handler of the own bazaar price control was not found."
+   ]
   },
   {
    "family": "audio",
@@ -1106,7 +1119,10 @@
    "chart_game": "30261102_0",
    "basis": "Static read of 0x101E2B00, 0x101E1EB0 and 0x101E4090. Built in Kuluu, uncompiled. No trial.",
    "reachability": "Synthesis with a crystal and no material, then OK. Sound log.",
-   "chart_kuluu": "missing"
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "Where the keys go after Escape in the count control was not read."
+   ]
   },
   {
    "family": "audio",
@@ -1119,7 +1135,10 @@
    "reachability": "The linkshell concierge list. Sound log.",
    "chart": "docs/charts/ui-menus-window-key-panes.md#filter-box-of-an-event-list",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled"
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "audio",
@@ -1132,7 +1151,10 @@
    "chart": "docs/charts/audio-system-sound-triggers.md#synthesis-window",
    "chart_kuluu": "missing",
    "basis": "Static read (0x101E1D40, 0x100E4120). Built under kuluu-next-dwfc.6.38, uncompiled. No trial.",
-   "reachability": "A second OK before the server answers the first request. The delay after the last request was not timed."
+   "reachability": "A second OK before the server answers the first request. The delay after the last request was not timed.",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "audio",

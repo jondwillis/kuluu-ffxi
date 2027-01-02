@@ -841,13 +841,16 @@ pub enum CompletionExecutor {
     /// [`Self::Flatten`] with each Motion stage fitting one loop of its clip into the stage
     /// duration.
     FittedFlatten,
+    /// [`Self::Flatten`] whose authored busy stages, not the whole routine, hold its actors.
+    StageHeldFlatten,
 }
 
 impl CompletionExecutor {
     /// Spell and item completions run as task graphs. A spell `main` blocks on the caster's
     /// finish routine (0x3C `shbk`), which blocks on the global `wash`, so the spell's own
     /// sounds wait for the finish motion. Weapon skills, abilities and mob skills keep the
-    /// flatten. A category 14 finish and a high-table weapon skill also fit their Motion stages
+    /// flatten. A mob skill holds by its busy stages
+    /// (docs/mob-skill-busy-hold-paired-implement-ae58-w17-20270102.json). A category 14 finish and a high-table weapon skill also fit their Motion stages
     /// (docs/motion-trace-paired-observations-20261204-w33.json `stage_loop_gt1`).
     pub fn for_action(action_kind: u8, animation: Option<u16>) -> Self {
         match action_kind {
@@ -859,6 +862,7 @@ impl CompletionExecutor {
             }
             ffxi_proto::melee::CATEGORY_ITEM_FINISH => Self::ItemTasks,
             ffxi_proto::melee::CATEGORY_MAGIC_FINISH => Self::Tasks,
+            ffxi_proto::melee::CATEGORY_MOB_SKILL_FINISH => Self::StageHeldFlatten,
             _ => Self::Flatten,
         }
     }
@@ -884,10 +888,13 @@ const SWINGLESS_RELEASE_SECS: f32 = 0.5;
 /// Attackers whose latest melee result drew no swing. The reference applies such a result's main
 /// hits as the action ends, with no damage callback to wait for: each number and log line shows,
 /// and no reaction, spark, add-effect number or spikes number follows (FFXiMain.dll 30261102_0
-/// applies only the first pass).
+/// applies only the first pass). A dropped result
+/// ([`kuluu_render_actors::self_battle_status::SelfBattleStatus::drops_swing`]) shows nothing.
 #[derive(Resource, Debug, Default)]
 pub struct SwinglessRounds {
     swings: HashMap<u32, f32>,
+    /// Attackers whose latest melee result was dropped.
+    dropped: HashMap<u32, f32>,
     /// Casters whose latest finish started no `main` ([`FinishTargets`]).
     finishes: HashMap<u32, f32>,
 }
@@ -896,6 +903,16 @@ impl SwinglessRounds {
     pub fn mark(&mut self, actor_id: u32, now: f32) {
         self.swings.retain(|_, until| *until > now);
         self.swings.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+    }
+
+    pub fn mark_dropped(&mut self, actor_id: u32, now: f32) {
+        self.dropped.retain(|_, until| *until > now);
+        self.dropped.insert(actor_id, now + SWINGLESS_RELEASE_SECS);
+    }
+
+    /// The attackers whose held melee results are discarded at `now`.
+    pub fn discarded(&self, now: f32) -> impl Iterator<Item = u32> + '_ {
+        Self::open(&self.dropped, now)
     }
 
     pub fn mark_finish(&mut self, actor_id: u32, now: f32) {
@@ -939,7 +956,9 @@ fn release_start_pose(
                 match executor {
                     CompletionExecutor::ItemTasks => actor.release_item_preparation(),
                     CompletionExecutor::Tasks => actor.release_finished_cast(),
-                    CompletionExecutor::Flatten | CompletionExecutor::FittedFlatten => {}
+                    CompletionExecutor::Flatten
+                    | CompletionExecutor::FittedFlatten
+                    | CompletionExecutor::StageHeldFlatten => {}
                 }
             }
         }
@@ -1018,7 +1037,7 @@ fn apply_action_dispatch(
     let active = match executor {
         CompletionExecutor::ItemTasks => ActiveScheduler::area_item_completion(&lookup, targets),
         CompletionExecutor::Tasks => ActiveScheduler::area_task_graph(&lookup, targets),
-        CompletionExecutor::Flatten => {
+        CompletionExecutor::Flatten | CompletionExecutor::StageHeldFlatten => {
             ActiveScheduler::from_area_action_routine(&lookup, b"main", action_result, targets)
         }
         CompletionExecutor::FittedFlatten => {
@@ -1051,6 +1070,8 @@ fn apply_action_dispatch(
         active.holding_busy_and_swings()
     } else if executor == CompletionExecutor::Tasks {
         active.holding_busy_by_finish_stages()
+    } else if executor == CompletionExecutor::StageHeldFlatten {
+        active.holding_busy_by_skill_stages()
     } else {
         active.holding_busy()
     };
@@ -5548,10 +5569,11 @@ pub fn dispatch_melee_action_started(
     mut last_seen: Local<u64>,
     time: Res<Time>,
     // One tuple parameter: a system takes at most 16.
-    (mut follow_ups, mut reactions, mut swingless): (
+    (mut follow_ups, mut reactions, mut swingless, self_status): (
         ResMut<follow_up_swing::FollowUpSwings>,
         Local<MeleeReactions>,
         ResMut<SwinglessRounds>,
+        Option<Res<kuluu_render_actors::self_battle_status::SelfBattleStatus>>,
     ),
 ) {
     let new_count =
@@ -5617,6 +5639,14 @@ pub fn dispatch_melee_action_started(
                 actor_id, raw_result);
         }
         let resolution = result.map(|(r, _)| r);
+        if melee_travel.dropped_for_event(event_index, || {
+            self_status
+                .as_ref()
+                .is_some_and(|status| status.drops_swing(actor_id))
+        }) {
+            swingless.mark_dropped(actor_id, time.elapsed_secs());
+            continue;
+        }
         if draws_no_swing(
             &mut melee_travel,
             event_index,
@@ -7417,16 +7447,16 @@ mod tests {
             CompletionExecutor::for_action(CATEGORY_ITEM_FINISH, None),
             CompletionExecutor::ItemTasks
         );
-        for category in [
-            CATEGORY_SKILL_FINISH,
-            CATEGORY_ABILITY_FINISH,
-            CATEGORY_MOB_SKILL_FINISH,
-        ] {
+        for category in [CATEGORY_SKILL_FINISH, CATEGORY_ABILITY_FINISH] {
             assert_eq!(
                 CompletionExecutor::for_action(category, Some(0)),
                 CompletionExecutor::Flatten
             );
         }
+        assert_eq!(
+            CompletionExecutor::for_action(CATEGORY_MOB_SKILL_FINISH, Some(0)),
+            CompletionExecutor::StageHeldFlatten
+        );
         for (category, animation) in [
             (ffxi_proto::melee::CATEGORY_DANCE_FINISH, 20),
             (CATEGORY_SKILL_FINISH, HIGH_TABLE_FIRST_ANIMATION + 15),

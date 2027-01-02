@@ -3808,6 +3808,17 @@
    "host": "laptop",
    "date": "2027-01-02"
   },
+  "implement-ae58-w17-e8ad35a52": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, --timing (live launch)",
+   "kuluu_commit": "e8ad35a52",
+   "kuluu_profile": "run-client.py baseline --timing",
+   "server": "shared xi-trial",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
   "implement-5f9d-w10-b6d61345e": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -4529,6 +4540,17 @@
    "host": "laptop",
    "date": "2027-01-02"
   },
+  "implement-ae58-w13-b1c6acfc7": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "baseline, build/reference-november, 1280x720, 15 FPS",
+   "kuluu_commit": "b1c6acfc7",
+   "kuluu_profile": "run-client.py baseline",
+   "server": "private local slot (--why inject), zones 232 and 245",
+   "host": "laptop",
+   "date": "2027-01-02"
+  },
   "implement-2d89-4073231b1": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
@@ -4615,6 +4637,17 @@
    "kuluu_profile": "run-client.py baseline, --timing; build kuluu-stage89",
    "server": "private local slot 0",
    "host": "mini, one pair, no builds",
+    "date": "2027-01-02"
+   },
+  "implement-ae58-w22-31471b42": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "no new run; stored observations of implement-5f9d-w22 and implement-ae58-w19 (build/reference-pol-stub, --pol-status stdio)",
+   "kuluu_commit": "c80e662fb",
+   "kuluu_profile": "run-client.py --timing, baseline menu, minimal-ui, executable kuluu-batch3 (sha256 31471b42...), launched through scripts/pol_fake_service.py kuluu-local.sh (loopback-only sandbox)",
+   "server": "local slot 1 (synthetic_provider.py local any lock acquire --why other), account xsjwnat1102 Shadenative; PlayOnline requests answered by scripts/pol_fake_service.py",
+   "host": "laptop",
    "date": "2027-01-02"
   }
  },

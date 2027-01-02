@@ -239,6 +239,8 @@ python3 scripts/vana_step.py --status --ref-port P                              
 
 ## Launch state and persistence
 
+- PlayOnline sign-in trials: `python3 scripts/pol_fake_service.py serve --help`. It answers Kuluu's PlayOnline requests on loopback, logs them, and writes a launch script that blocks each other network peer.
+  Never use a real PlayOnline account in a trial.
 - `scripts/run-client.py` with the default `minimal-ui` graphics profile creates a fresh temporary `HOME` and XDG dirs per launch (`prepare_graphics_profile`).
   `client-options.json` and other config stores do not persist between launches.
   A check that reloads options after a process restart needs `--graphics-profile saved` with `HOME` set to your own directory under `build/<actor>/`.

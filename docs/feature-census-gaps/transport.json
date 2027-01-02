@@ -888,7 +888,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "transport: Manaclipper Dhalmel Rock arrival: black load time from the ride exit to the first ship shot frame"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "transport",
@@ -921,7 +922,10 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md",
-   "reachability": "Ride a mount of model file 39275 with !mount, then dismount."
+   "reachability": "Ride a mount of model file 39275 with !mount, then dismount.",
+   "chart_unknowns": [
+    "Whether the name of a rider stays raised while it dismounts from a mount other than a chocobo."
+   ]
   }
  ]
 }

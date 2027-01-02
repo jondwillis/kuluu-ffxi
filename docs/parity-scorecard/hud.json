@@ -944,12 +944,11 @@
   {
    "family": "hud",
    "scenario": "Event target gauge window (opcode 0xB4 case 2): a wide name wraps to two lines",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference wraps 'Goblin Smithyyy' and 'PENDING-BEFORE' to two lines in the Target window gauge; Kuluu 9df2669e4 keeps each on one line.",
+   "status": "matched",
+   "reason": "Paired 2027-01-02 with 8 names: same line count and break points (one line for 5 names; 'Goblin'/'Smithyyy', 'PENDING-'/'BEFORE', 'Illusion:'/'Wall'). Kuluu wraps by the widths of the reference name face.",
    "bead": "kuluu-next-4sugy",
-   "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/w_sheet.png",
-   "identity": "implement-ae58-w5-9df2669e4"
+   "evidence": "docs/event-gauge-name-wrap-paired-implement-ae58-w13-20270102.json; artifacts/implement-ae58-w13/4sugy/pairs.png",
+   "identity": "implement-ae58-w13-b1c6acfc7"
   },
   {
    "family": "hud",
