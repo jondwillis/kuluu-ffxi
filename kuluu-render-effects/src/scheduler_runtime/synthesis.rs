@@ -239,6 +239,7 @@ fn dispatch_synthesis_effects(
                     motion_key: None,
                     no_action_request: false,
                     event_hidden_at_start: None,
+                    waist_file: None,
                 },
             );
         };

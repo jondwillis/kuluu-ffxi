@@ -58,6 +58,11 @@ pub fn render_actor_with_routines_for_test(
     actor
 }
 
+/// Gives a test actor the CIB waist byte of a body model.
+pub fn set_body_armour_waist_for_test(actor: &mut FfxiRenderActor, waist: u8) {
+    actor.body_armour_waist = waist;
+}
+
 /// A stub actor carrying the skeleton's clip set, the way load_pc fills
 /// `animations` from the race skeleton DAT, for the cutscene cast tests.
 pub fn render_actor_with_skeleton_clips(

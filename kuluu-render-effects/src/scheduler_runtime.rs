@@ -495,6 +495,9 @@ enum PendingActionDispatch {
         /// Whether a linked actor was event-hidden when the event cue arrived; see
         /// [`ActiveScheduler::event_hidden_at_start`].
         event_hidden_at_start: Option<bool>,
+        /// The waist file of an emote ([`emote_waist_file`]). Its clips join those of the
+        /// pending file.
+        waist_file: Option<u32>,
     },
     LateFileRoutine(LateFileRoutine),
     /// A routine whose schedulers live in container A (the pending vec's file id) and whose
@@ -526,6 +529,15 @@ impl PendingActionDispatch {
         match self {
             Self::AfterEvent(inner) => inner,
             other => other,
+        }
+    }
+
+    /// The second file whose clips the routine also needs.
+    fn companion_file(&self) -> Option<u32> {
+        match self.started() {
+            Self::TpcRoutine { b, .. } => *b,
+            Self::Routine { waist_file, .. } => *waist_file,
+            _ => None,
         }
     }
 
@@ -639,6 +651,7 @@ impl ActionDatCache {
                 motion_key: None,
                 no_action_request: false,
                 event_hidden_at_start: None,
+                waist_file: None,
             },
         );
     }
@@ -664,8 +677,8 @@ impl ActionDatCache {
 
     fn defer(&mut self, file_id: u32, dispatch: PendingActionDispatch) {
         self.request(file_id);
-        if let PendingActionDispatch::TpcRoutine { b: Some(b), .. } = dispatch.started() {
-            self.request(*b);
+        if let Some(companion) = dispatch.companion_file() {
+            self.request(companion);
         }
         self.pending.push((file_id, dispatch));
     }
@@ -1108,6 +1121,7 @@ impl AreaRequest {
 #[cfg(not(target_arch = "wasm32"))]
 fn apply_routine_dispatch(
     parsed: &ParsedActionDat,
+    waist: Option<&ParsedActionDat>,
     routine: &[u8; 4],
     actor_entity: Entity,
     target_entity: Option<Entity>,
@@ -1124,8 +1138,12 @@ fn apply_routine_dispatch(
     };
     active.cutscene_motion_actor = cutscene_actor;
     active.cutscene_motion_key = Some(motion_key);
-    queue_routine_on_actor(
-        parsed,
+    let assets = match waist {
+        Some(waist) => assets_with_animations_of(&parsed.assets, &waist.assets),
+        None => Arc::clone(&parsed.assets),
+    };
+    queue_routine_on_actor_assets(
+        &assets,
         active,
         actor_entity,
         target_entity,
@@ -1804,10 +1822,7 @@ pub fn poll_action_dat_tasks(
     }
     let pending = std::mem::take(&mut cache.pending);
     for (file_id, dispatch) in pending {
-        let b_file = match dispatch.started() {
-            PendingActionDispatch::TpcRoutine { b: Some(b), .. } => Some(*b),
-            _ => None,
-        };
+        let b_file = dispatch.companion_file();
         let Some(parsed) = cache.lru.get_and_promote(file_id) else {
             // Still in flight — or evicted before this entry drained, in which case re-request.
             cache.defer(file_id, dispatch);
@@ -1864,6 +1879,7 @@ pub fn poll_action_dat_tasks(
                 motion_key,
                 no_action_request,
                 event_hidden_at_start,
+                ..
             } => {
                 let key = motion_key.unwrap_or(routine);
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
@@ -1928,7 +1944,11 @@ pub fn poll_action_dat_tasks(
                 active.event_hidden_at_start = event_hidden_at_start;
                 active = job_change::mark_job_change_routine(file_id, active);
                 // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
-                active.assets = Some(Arc::clone(&parsed.assets));
+                let assets = match &parsed_b {
+                    Some(b) => assets_with_animations_of(&parsed.assets, &b.assets),
+                    None => Arc::clone(&parsed.assets),
+                };
+                active.assets = Some(Arc::clone(&assets));
                 if !active.stages.is_empty() {
                     if tracing {
                         info!(
@@ -1943,8 +1963,8 @@ pub fn poll_action_dat_tasks(
                                 .count(),
                         );
                     }
-                    queue_routine_on_actor(
-                        &parsed,
+                    queue_routine_on_actor_assets(
+                        &assets,
                         active,
                         actor_entity,
                         target_entity,
@@ -3505,14 +3525,6 @@ fn offhand_rule_gap(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn look_race(look: &kuluu_snapshot::EntityLook) -> Option<u8> {
-    match look {
-        kuluu_snapshot::EntityLook::Equipped { race, .. } => Some(*race),
-        _ => None,
-    }
-}
-
-#[cfg(not(target_arch = "wasm32"))]
 pub fn dispatch_action_started(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
@@ -3935,6 +3947,7 @@ pub fn dispatch_cutscene_motion(
                         motion_key: None,
                         no_action_request: false,
                         event_hidden_at_start: Some(event_hidden_at_start),
+                        waist_file: None,
                     },
                 );
             }
@@ -4022,6 +4035,7 @@ pub fn dispatch_cutscene_motion(
                                 motion_key: None,
                                 no_action_request: false,
                                 event_hidden_at_start: Some(event_hidden_at_start),
+                                waist_file: None,
                             },
                         );
                     }
@@ -4092,6 +4106,7 @@ pub fn dispatch_cutscene_motion(
                         motion_key: None,
                         no_action_request: false,
                         event_hidden_at_start: Some(event_hidden_at_start),
+                        waist_file: None,
                     },
                 );
             }
@@ -6306,9 +6321,23 @@ pub fn dispatch_spell_effect_stages(
                 motion_key: None,
                 no_action_request: false,
                 event_hidden_at_start: None,
+                waist_file: None,
             },
         );
     }
+}
+
+/// The second file of an emote, which holds its waist-slot clips: after the emote file by one
+/// step for a waist byte of 1 and by two for a larger one, and none unless the signed byte is
+/// positive (docs/charts/trust-emote-race-files.md).
+#[cfg(not(target_arch = "wasm32"))]
+fn emote_waist_file(file_id: u32, waist: u8) -> Option<u32> {
+    const WAIST_FILE_STEP: u32 = 0x40;
+    ffxi_event::tpc_b_for_waist(
+        file_id + WAIST_FILE_STEP,
+        file_id + 2 * WAIST_FILE_STEP,
+        waist,
+    )
 }
 
 /// The routines of one emote. `routine` is the one that plays, with the performer's main-hand
@@ -6373,6 +6402,7 @@ pub fn dispatch_entity_emoted(
     events: Res<kuluu_render_core::snapshot::EventLog>,
     tracked: Res<kuluu_render_actors::scene::TrackedEntities>,
     q_look: Query<&kuluu_render_core::components::LookComp>,
+    q_race: Query<&body_stage::BodyRace>,
     q_children: Query<&Children>,
     mut q_actors: Query<&mut kuluu_render_actors::ffxi_actor_render::FfxiRenderActor>,
     dll: Option<Res<ActionMainDll>>,
@@ -6446,7 +6476,26 @@ pub fn dispatch_entity_emoted(
                 report_now(&mut motion_done);
                 continue;
             };
-            let race = q_look.get(actor_entity).ok().and_then(|l| look_race(&l.0));
+            let look = q_look.get(actor_entity).ok().map(|look| &look.0);
+            let trust = state.as_deref().is_some_and(|state| {
+                state
+                    .snapshot
+                    .entities
+                    .iter()
+                    .any(|e| e.id == actor_id && e.char_flags.trust)
+            });
+            let race = look.and_then(|look| {
+                body_stage::emote_race(look, q_race.get(actor_entity).ok(), trust)
+            });
+            // An alter ego with a model look and no race plays nothing, whatever clips its
+            // model holds (docs/charts/trust-emote-race-files.md).
+            if race.is_none()
+                && trust
+                && matches!(look, Some(kuluu_snapshot::EntityLook::Standard { .. }))
+            {
+                report_now(&mut motion_done);
+                continue;
+            }
 
             if let Some(race) = race {
                 let base = dll
@@ -6455,14 +6504,21 @@ pub fn dispatch_entity_emoted(
                     .and_then(|d| d.base_emote_index(race));
                 if let Some(base) = base {
                     let file_id = base as u32 + file_offset;
-                    let file_id = match ffxi_vocab::emote_anim::job_of_emote(emote_id) {
+                    let waist =
+                        actor_waist_byte(actor_entity, &q_children, &q_actors.as_readonly());
+                    let keyed = |file_id| match ffxi_vocab::emote_anim::job_of_emote(emote_id) {
                         Some(job) => job_emote_key(file_id, job),
                         None => file_id,
                     };
-                    match cache.lru.get_and_promote(file_id) {
-                        Some(parsed) => {
+                    let waist_file = emote_waist_file(file_id, waist).map(keyed);
+                    let file_id = keyed(file_id);
+                    let parsed = cache.lru.get_and_promote(file_id);
+                    let parsed_waist = waist_file.and_then(|id| cache.lru.get_and_promote(id));
+                    match parsed {
+                        Some(parsed) if parsed_waist.is_some() == waist_file.is_some() => {
                             if apply_routine_dispatch(
                                 &parsed,
+                                parsed_waist.as_deref(),
                                 &routine,
                                 actor_entity,
                                 tracked.by_id.get(&target_id).copied(),
@@ -6476,7 +6532,7 @@ pub fn dispatch_entity_emoted(
                             }
                         }
                         // The DAT-vs-local-clip decision needs the parse, so it is deferred with it.
-                        None => {
+                        _ => {
                             cache.defer(
                                 file_id,
                                 PendingActionDispatch::Routine {
@@ -6489,6 +6545,7 @@ pub fn dispatch_entity_emoted(
                                     motion_key: Some(motion_key),
                                     no_action_request: false,
                                     event_hidden_at_start: None,
+                                    waist_file,
                                 },
                             );
                             continue;
@@ -6543,6 +6600,7 @@ pub fn dispatch_level_up(
                 motion_key: None,
                 no_action_request: false,
                 event_hidden_at_start: None,
+                waist_file: None,
             },
         );
     }
@@ -7720,6 +7778,7 @@ mod tests {
                 motion_key: None,
                 no_action_request: false,
                 event_hidden_at_start: None,
+                waist_file: None,
             },
         ));
         app.update();
@@ -8725,6 +8784,117 @@ mod tests {
                 event_actor,
                 alter_egos: [0; 5],
             });
+    }
+
+    /// A trust with a model look takes its emote file from the race of its routine, plays
+    /// nothing without one, and a body with waist motion asks for the waist file too
+    /// (docs/charts/trust-emote-race-files.md). Skips without an install.
+    #[test]
+    fn a_model_look_alter_ego_defers_the_emote_files_of_its_race() {
+        const PLAYER: u32 = 1;
+        const TRUST: u32 = 2;
+        const CHEER: u16 = 12;
+        const GALKA_CHEER_FILE: u32 = 29_337;
+        const HUME_MALE_CHEER_FILE: u32 = 10_057;
+        const LONG_WAIST: u8 = 2;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Ok(dll) = ffxi_dat::main_dll::MainDll::load(root.root()) else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = emote_dispatch_app();
+        app.insert_resource(ActionMainDll(Some(Arc::new(dll))));
+        let mut state = kuluu_render_core::snapshot::SceneState::default();
+        state.snapshot.entities.push(alter_ego(TRUST, 0));
+        app.insert_resource(state);
+
+        let player = app
+            .world_mut()
+            .spawn(kuluu_render_core::components::LookComp(
+                kuluu_snapshot::EntityLook::Equipped {
+                    face: 0,
+                    race: HUME_MALE_LOOK_RACE,
+                    head: 0,
+                    body: 0,
+                    hands: 0,
+                    legs: 0,
+                    feet: 0,
+                    main: 0,
+                    sub: 0,
+                    ranged: 0,
+                },
+            ))
+            .id();
+        let trust = app
+            .world_mut()
+            .spawn(kuluu_render_core::components::LookComp(
+                kuluu_snapshot::EntityLook::Standard { modelid: 3028 },
+            ))
+            .id();
+        let mut tracked = app
+            .world_mut()
+            .resource_mut::<kuluu_render_actors::scene::TrackedEntities>();
+        tracked.by_id.insert(PLAYER, player);
+        tracked.by_id.insert(TRUST, trust);
+
+        let cheer = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<kuluu_render_core::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::EntityEmoted {
+                    actor_id: PLAYER,
+                    target_id: 0,
+                    emote_id: CHEER,
+                    param: 0,
+                    mode: ffxi_proto::map::emote::mode::MOTION,
+                    event_actor: None,
+                    alter_egos: [TRUST, 0, 0, 0, 0],
+                });
+            app.update();
+            std::mem::take(&mut app.world_mut().resource_mut::<ActionDatCache>().pending)
+                .into_iter()
+                .map(|(file_id, dispatch)| (file_id, dispatch.companion_file()))
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(cheer(&mut app), [(HUME_MALE_CHEER_FILE, None)]);
+
+        app.world_mut()
+            .entity_mut(trust)
+            .insert(body_stage::BodyRace(8));
+        assert_eq!(
+            cheer(&mut app),
+            [(HUME_MALE_CHEER_FILE, None), (GALKA_CHEER_FILE, None)]
+        );
+
+        let mut body = kuluu_render_actors::ffxi_actor_render::render_actor_with_routines_for_test(
+            TRUST,
+            HashMap::new(),
+        );
+        kuluu_render_actors::ffxi_actor_render::test_support::set_body_armour_waist_for_test(
+            &mut body, LONG_WAIST,
+        );
+        app.world_mut().spawn((ChildOf(trust), body));
+        assert_eq!(
+            cheer(&mut app),
+            [
+                (HUME_MALE_CHEER_FILE, None),
+                (
+                    GALKA_CHEER_FILE,
+                    emote_waist_file(GALKA_CHEER_FILE, LONG_WAIST)
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_waist_byte_picks_the_second_emote_file() {
+        const FILE: u32 = 29_337;
+        assert_eq!(emote_waist_file(FILE, 0), None);
+        assert_eq!(emote_waist_file(FILE, 1), Some(FILE + 64));
+        assert_eq!(emote_waist_file(FILE, 2), Some(FILE + 128));
+        assert_eq!(emote_waist_file(FILE, 0x80), None);
     }
 
     /// An event emote that cannot start a scheduler routine reports its end at
@@ -15140,6 +15310,7 @@ mod tests {
             motion_key: None,
             no_action_request: false,
             event_hidden_at_start: None,
+            waist_file: None,
         };
         let mut cache = ActionDatCache {
             pending: vec![

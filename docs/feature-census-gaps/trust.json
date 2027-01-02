@@ -239,6 +239,30 @@
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "trust",
+   "scenario": "An emote sent while a called alter ego waits for its special spawn routine is dropped",
+   "feature_id": "trust.an-emote-sent-while-a-called-alter-ego-w-909aef",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc",
+   "basis": "Static read of game 30261102_0 by implement-ae58-w20; no client ran. Kuluu has no such check (implement-ae58-w24)",
+   "chart": "docs/charts/trust-emote-race-files.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "trust",
+   "scenario": "An emote packet that names an entity with a model look and no alter ego race plays no clip of its own model, except the shared NPC emote files",
+   "feature_id": "trust.an-emote-packet-that-names-an-entity-wit-1599c2",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc",
+   "basis": "Static read of game 30261102_0 by implement-ae58-w20; no client ran. Kuluu plays a local em0N clip for a non-trust NPC and never loads files 57305 or 57241",
+   "chart": "docs/charts/trust-emote-race-files.md",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "differs"
   }
  ]
 }

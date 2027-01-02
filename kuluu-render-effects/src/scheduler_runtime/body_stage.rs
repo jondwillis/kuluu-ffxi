@@ -9,6 +9,7 @@ use kuluu_render_actors::body_scene_shift::BodySceneShift;
 use kuluu_render_actors::ffxi_actor_render::FfxiRenderRoot;
 use kuluu_render_actors::lock_target_anchor::{CameraPoint, LockPoint};
 pub use kuluu_render_actors::look_resolver::AutoRunStartsOff;
+use kuluu_render_actors::look_resolver::PC_LOOK_RACES;
 use kuluu_render_actors::model_slot_visibility::RestingWeapons;
 use kuluu_render_core::frame_clock::ROUTINE_FPS;
 use kuluu_render_core::nameplate_locator::{AnchorLift, MarkerPoint};
@@ -53,6 +54,27 @@ pub(super) fn action_race(look: &EntityLook, race: Option<&BodyRace>) -> Option<
     match (look, race) {
         (EntityLook::Standard { .. }, Some(race)) => Some(race.0),
         _ => skeleton_race_byte(look),
+    }
+}
+
+/// The race whose emote files an actor plays, or `None` for no race file. An equipped look keeps
+/// its race, and a byte past the last playable race counts as the first. A model look needs the
+/// alter ego flag and a playable race from its routine
+/// (docs/charts/trust-emote-race-files.md).
+pub(super) fn emote_race(
+    look: &EntityLook,
+    body_race: Option<&BodyRace>,
+    trust: bool,
+) -> Option<u8> {
+    match look {
+        EntityLook::Equipped { race, .. } if *race > *PC_LOOK_RACES.end() => {
+            Some(*PC_LOOK_RACES.start())
+        }
+        EntityLook::Equipped { race, .. } => Some(*race),
+        EntityLook::Standard { .. } => {
+            action_race(look, body_race).filter(|race| trust && PC_LOOK_RACES.contains(race))
+        }
+        _ => None,
     }
 }
 
@@ -282,6 +304,32 @@ mod tests {
         assert!(app.world().get::<ForcedSteps>(actor).is_none());
         fire(&mut app, actor, DEATH_ROUTINE, 0, 0);
         assert!(app.world().get::<SecondDeathRoutine>(actor).is_none());
+    }
+
+    #[test]
+    fn the_emote_race_of_a_model_look_needs_the_alter_ego_flag_and_a_race() {
+        let model = EntityLook::Standard { modelid: 3028 };
+        let galka = BodyRace(8);
+        assert_eq!(emote_race(&model, Some(&galka), true), Some(8));
+        assert_eq!(emote_race(&model, Some(&galka), false), None);
+        assert_eq!(emote_race(&model, None, true), None);
+        assert_eq!(emote_race(&model, Some(&BodyRace(9)), true), None);
+        let equipped = |race| EntityLook::Equipped {
+            face: 0,
+            race,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        assert_eq!(emote_race(&equipped(6), None, false), Some(6));
+        assert_eq!(emote_race(&equipped(9), None, false), Some(1));
+        let variant = EntityLook::Appearance { modelid: 1 };
+        assert_eq!(emote_race(&variant, Some(&galka), true), None);
     }
 
     #[test]
