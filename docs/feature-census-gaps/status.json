@@ -838,10 +838,13 @@
    "family": "status",
    "scenario": "Merit Points menu (Categories, Mode Switch): lit row when it opens again after a close on row 2",
    "feature_id": "status.merit-points-menu-categories-mode-switch-5404ba",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
-   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition merit1 has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial."
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition merit1 has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
+   "scorecard_rows": [
+    "status: Merit Points menu (Categories, Mode Switch): lit row when it opens again"
+   ]
   }
  ]
 }

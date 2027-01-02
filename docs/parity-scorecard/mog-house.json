@@ -1854,6 +1854,15 @@
    "bead": "kuluu-next-dwfc.6.54",
    "evidence": "artifacts/implement-2d89/s88/mooglelines/result.txt; artifacts/implement-2d89/s88/mooglelines/B_no_pot_kuluu.png; artifacts/implement-2d89/s88/mooglelines/B_no_pot_ref.png",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Menu: row of the cursor when the Layout view of a typed /layout is left",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g627 on stage 88: two Escapes after /layout open the Mog Menu on Delivery Box, the row used before; left on Change Jobs, it opens on Change Jobs after the next /layout, in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/meritlayout/sheet.png; artifacts/implement-2d89/s88/meritlayout/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

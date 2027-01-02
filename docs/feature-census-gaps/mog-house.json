@@ -802,10 +802,13 @@
    "family": "mog-house",
    "scenario": "Mog Menu: row of the cursor when the Layout view of a typed /layout is left",
    "feature_id": "mog-house.mog-menu-row-of-the-cursor-when-the-layo-6c72ea",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
-   "basis": "Static read (docs/charts/ui-menus-remembered-row.md): the Mog Menu opens on its stored row. Kuluu named Layout after /layout before implement-2d89-w352. No trial."
+   "basis": "Static read (docs/charts/ui-menus-remembered-row.md): the Mog Menu opens on its stored row. Kuluu named Layout after /layout before implement-2d89-w352. No trial.",
+   "scorecard_rows": [
+    "mog-house: Mog Menu: row of the cursor when the Layout view of a typed /layout is left"
+   ]
   }
  ]
 }
