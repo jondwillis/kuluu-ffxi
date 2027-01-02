@@ -42,6 +42,9 @@ transaction framing already read from `polcore.dll` `73b1864b`.
 
 ## Reply wire form
 
+Superseded: a later reading of `73b1864b` refutes the trailer, the record layout and the position rule in this section.
+Use `playonline-content-list-build-check-implement-ae58-w8-20270102.md`.
+
 - 0x18-byte reply header (polcore `0x1001f690`): status byte at 0x01 (0 is
   success), body length at 0x04, redirect address at 0x08, token at 0x14.
 - A non-zero status is a refusal; Kuluu maps it to `Error::Status` with

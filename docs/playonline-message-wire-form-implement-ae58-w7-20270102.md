@@ -7,7 +7,7 @@ This record is a static reading. It does not match any scorecard row.
 
 - PlayOnline core: `polcore.dll`, file version `1.18.00`, SHA-256 `f5af5837ffefaf205ae92eea9ed3187f030b76c7240ff90a7bd367b5e6067f15`, retail install on the laptop.
   Its `.text` was decompressed without execution (reference `tools/unpack.py`). Addresses below are in this build.
-- Kuluu's `ffxi-pol` cites the newer build `73b1864b` (Viewer 1.18.15e). That build was not read here. Its cmd 3 form can differ.
+- Kuluu's `ffxi-pol` cites the newer build `73b1864b` (Viewer 1.18.15e). `playonline-content-list-build-check-implement-ae58-w8-20270102.md` confirms the same cmd 3 wire form there.
 - Game: the installed `FFXiMain.dll`, SHA-256 `f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4`.
 - Reference port: `reference/xi-on-anything` pin `4cb22de1`, `runtime/portable/gamecore_presence.c` (slots 275 to 291).
 - Live: `artifacts/implement-5f9d-w22/pol-reference.jsonl` shows one `msglist` request with cap 16, 0.2 s after the lobby status.
@@ -197,7 +197,7 @@ The plugin stays idle without a PlayOnline session.
 
 The same build's content list reply (`0x100217a0`) disagrees with the record in `docs/playonline-content-id-list-implement-5f9d-w39-20261228.md`:
 
-- Its checksum also covers the 8-byte preamble.
+- Correction: the client sums the preamble and the records, but it never reads or compares a trailer. See `playonline-content-list-build-check-implement-ae58-w8-20270102.md`.
 - Its 0x68-byte wire record is not the slot 177 table record. Wire +0x00 is the table index, +0x04 bit 0 the registered flag, +0x05 the handle index, +0x08 the u16 type, +0x0c the packed character ID, +0x10 the content ID, +0x14 the word that slot 177 has at +0x0c, and +0x18 a 15-character name.
 
 `kuluu-next-7m8.27.23` carries this finding.
