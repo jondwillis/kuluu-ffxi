@@ -2233,6 +2233,24 @@
    "bead": "kuluu-next-dwfc.6.32",
    "evidence": "artifacts/implement-2d89/s87/emotelist/sheet.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List rows: lit row when they open again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g624: closed on Online Stat., the menu opens on Online Stat. again in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "communication",
+   "scenario": "Communication menu: lit row when it opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g625: first open on Friend List; closed on Emote List, the menu opens on Emote List again, in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows2/communication_again_kuluu.png; artifacts/implement-2d89/s88/menurows2/communication_again_ref.png; artifacts/implement-2d89/s88/menurows2/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

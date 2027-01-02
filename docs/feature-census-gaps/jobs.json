@@ -357,10 +357,13 @@
    "family": "jobs",
    "scenario": "Spell lists except Blue Magic: the Options box opens on the row where it last stood, in any of these lists",
    "feature_id": "jobs.spell-lists-except-blue-magic-the-option-26437a",
-   "state": "open",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
-   "basis": "Static read (docs/charts/ui-menus-remembered-row.md): all these lists use the definition mgcsortw, which has one stored row. Kuluu dropped the row when the lists were published again. No trial."
+   "basis": "Static read (docs/charts/ui-menus-remembered-row.md): all these lists use the definition mgcsortw, which has one stored row. Kuluu dropped the row when the lists were published again. No trial.",
+   "scorecard_rows": [
+    "jobs: Spell lists except Blue Magic: the Options box opens on the row where it last stood, in any of these lists"
+   ]
   }
  ]
 }

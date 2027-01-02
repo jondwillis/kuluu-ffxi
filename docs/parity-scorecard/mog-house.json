@@ -1845,6 +1845,15 @@
    "bead": "kuluu-next-dwfc.3.59",
    "evidence": "artifacts/implement-2d89/s87/layoutlimit2/A_chosen_kuluu.png; artifacts/implement-2d89/s87/layoutlimit2/A_chosen_ref.png; artifacts/implement-2d89/s87/layoutlimit2/B_chosen_kuluu.png; artifacts/implement-2d89/s87/layoutlimit2/B_chosen_ref.png; artifacts/implement-2d89/s87/layoutlimit2/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Menu: row of the cursor when the menu opens after a refused /garden",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g381 on stage 88: the Mog Menu opens on Delivery Box, the row used before in that visit, in both clients (menu readout). Kuluu stood on Gardening on stage 87.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/mooglelines/result.txt; artifacts/implement-2d89/s88/mooglelines/B_no_pot_kuluu.png; artifacts/implement-2d89/s88/mooglelines/B_no_pot_ref.png",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

@@ -608,12 +608,11 @@
   {
    "family": "delivery",
    "scenario": "Delivery box Return question: the empty help bar fades out and the Return button loses its tint",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g289: the empty help bar fades out in the reference and stays in Kuluu; Return is plain in the reference and stays red in Kuluu. A fix is written, not built.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g289 on stage 88: with the question open, the help bar is empty in the first picture and gone in the next, and the Return button has no tint, in both clients. The cursor row in the question is not part of this row: Kuluu reports none to the check.",
    "bead": "kuluu-next-dwfc.6.52",
-   "evidence": "artifacts/implement-2d89/s87/returnkeys/question_ref.png; artifacts/implement-2d89/s87/returnkeys/question_kuluu.png; artifacts/implement-2d89/s87/returnkeys/k5_right_ref.png; artifacts/implement-2d89/s87/returnkeys/k5_right_kuluu.png",
-   "identity": "implement-2d89-a3af4d0f1"
+   "evidence": "artifacts/implement-2d89/s88/returnkeys/sheet.png; artifacts/implement-2d89/s88/returnkeys/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

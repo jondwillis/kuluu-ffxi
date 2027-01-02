@@ -265,22 +265,48 @@
   {
    "family": "equipment",
    "scenario": "Equipment set name line: Escape stores the typed name, and the title box shows the stored name",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g316: the reference stores the typed name on Escape and heads the list with the set name; Kuluu drops the text and heads it with the numbered label. A fix is written, not built.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g316 on stage 88: while ABC is typed the title box keeps Set020, and after Escape both the row and the title box show Set020ABC, also when the list opens again, in both clients. A 15-letter name is stored by both. Kuluu widens the list to show it whole and the reference cuts it after nine letters: a layout difference within tolerance.",
    "bead": "kuluu-next-f6s0.103",
-   "evidence": "artifacts/implement-2d89/s87/equipset/sheet.png; artifacts/implement-2d89/s87/equipset/result.txt",
-   "identity": "implement-2d89-a3af4d0f1"
+   "evidence": "artifacts/implement-2d89/s88/equipset/sheet.png; artifacts/implement-2d89/s88/equipset/result.txt",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "equipment",
    "scenario": "Equipment window: a slot list that opens a second time starts at the top of its page and keeps the cursor line",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g517 on stage 88: both go from row 11 (Ash Club) to row 9 (Bronze Axe) at the second open. The set editor's list stays on row 2 in both.",
+   "bead": "kuluu-next-dwfc.6.36",
+   "evidence": "artifacts/implement-2d89/s88/slotlist/sheet.png; artifacts/implement-2d89/s88/slotlist/result.txt",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor: lit slot when the grid opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g624: closed on the Range slot, the grid opens on the Range slot again in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Puppetmaster Master / Automaton choice: lit row when it opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g625 on stage 88: closed on Automaton, the choice opens on Automaton again in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows2/sheet.png; artifacts/implement-2d89/s88/menurows2/result.txt",
+   "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment set editor piece list: help line on Remove piece. and Keep same piece.",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g517 case B: the reference goes from row 11 to row 9 with the page at the top; Kuluu stays on row 11. A fix is written, not built.",
-   "bead": "kuluu-next-dwfc.6.36",
-   "evidence": "artifacts/implement-2d89/s87/slotlist/sheet.png; artifacts/implement-2d89/s87/slotlist/result.txt",
-   "identity": "implement-2d89-a3af4d0f1"
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g626 on stage 88: the reference shows Select an item. on Storage Options and on an item, and an empty line on Remove piece. and Keep same piece. Kuluu shows Select an item. on all four rows.",
+   "bead": "kuluu-next-f6s0.103",
+   "evidence": "artifacts/implement-2d89/s88/piecehelp/sheet.png; artifacts/implement-2d89/s88/piecehelp/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }

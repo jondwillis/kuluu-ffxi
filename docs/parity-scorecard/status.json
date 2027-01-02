@@ -1544,6 +1544,15 @@
    "bead": "kuluu-next-f6s0.27.70.8",
    "evidence": "artifacts/implement-2d89/s81/aepmon/sheet.png; artifacts/implement-2d89/s81/aepmon/result.txt",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "status",
+   "scenario": "Status menu: lit row when it opens again",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g624: closed on Master Levels, the menu opens on Master Levels again, at once and after two zone changes, in both clients.",
+   "bead": "kuluu-next-dwfc.6.54",
+   "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
+   "identity": "implement-2d89-4073231b1"
   }
  ]
 }
