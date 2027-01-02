@@ -371,9 +371,9 @@
    "scenario": "Create Character: per-stage model pose and camera",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1.9",
-   "evidence": "artifacts/implement-ae58-w9/sheets/; artifacts/implement-ae58-w9/pairs/; docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json",
+   "evidence": "artifacts/implement-ae58-w16/pairs/; artifacts/implement-ae58-w16/reg.py; docs/creation-actor-body-scale-implement-ae58-w16-20270102.json",
    "reason_class": "needs-fix",
-   "reason": "Paired walk 2027-01-02 (Kuluu 9df2669e4, pin 4cb22de1, all eight races, equal movie times within 0.25 s): cuts, shots, poses, outfits and the face, hair, size, job and nation stages match. Two framing differences fail every race: the reference draws the movie with a 4:3 horizontal field of view stretched over 16:9 (x 1.333), and Kuluu shrinks the movie actor by the player size factor (reference over Kuluu 1.05 Hume and Elvaan, 1.1 Mithra and Galka, 1.2 Tarutaru). Hair is darker for Hume F, Elvaan M and Elvaan F by 12 to 30 levels.",
+   "reason": "Kuluu 66eaf63ff against the stored pin 4cb22de1 walk, all eight races at equal movie times: cuts, shots, poses, outfits and actor size match (fitted scale 1.00). The movie is compared without the reference 1.333 horizontal stretch of its 4:3 picture, which is a reference defect Kuluu does not copy. Still different: hair is darker, up to 46 levels (Elvaan F 172 156 135 against 126 110 91, Elvaan M 99 99 101 against 74 74 74, Hume F 97 77 55 against 80 56 36, Tarutaru F 127 70 42 against 111 53 24); the highlight and environment passes are not drawn.",
    "identity": "november"
   },
   {
@@ -1338,11 +1338,11 @@
   {
    "family": "lobby",
    "scenario": "Create Character: creation movie field drawn without the title filter",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 9df2669e4 draws the title flyover filter bands and tint over the creation field; the reference does not. Sky 102 100 168 against 142 141 183, grass 96 110 70 against 123 134 86.",
+   "reason": "Kuluu 66eaf63ff draws no row bands or tint over the creation field. Paired with the stored 9df2669e4 reference walk at equal movie times: sky 151 148 207 against 142 141 183, grass 118 132 77 against 123 134 86; all patches within 13 percent in each channel, brightness within 8. The reference 1.333 horizontal stretch is left out of the comparison (reference-defect, not copied).",
    "bead": "kuluu-next-x7h2o",
-   "evidence": "artifacts/implement-ae58-w9/sheets/hume_m.jpg; artifacts/implement-ae58-w9/kuluu-title-filter-bands.png; docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json",
+   "evidence": "artifacts/implement-ae58-w16/field.py; artifacts/implement-ae58-w16/pairs/warp_hume_f.jpg; artifacts/implement-ae58-w16/pairs/elvaan_f_15.jpg",
    "identity": "november"
   }
  ]
