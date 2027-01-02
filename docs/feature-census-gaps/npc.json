@@ -1947,7 +1947,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "npc: Talk from behind an NPC: the first event line waits until the actor's turn ends"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2003,8 +2004,11 @@
    "basis": "Static read of game 30261102_0: status bit 2 sets bit 18 of the actor word, the visibility step (0x1008e4d0) makes hide bit 23 of it, and the actor pass (0x10095900) then frees the model of a body. A door, lift or ship stays drawn. 0x10098210 gives status 4, 5 and 7 no Compass dot. Live reading 2026-12-28: injected 0x00E at status 4 or 5 is not targetable; the pictures of that run show the test NPC in neither client. Kuluu follows the rule, uncompiled. Check build/implement-2d89/checks/status7.py compares body, target and Compass.",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md#the-server-status-of-an-actor",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled",
-   "reachability": "LSB sends NPCs only at status Normal and Update, so this needs an injected s2c 0x00E."
+   "chart_kuluu": "same",
+   "reachability": "LSB sends NPCs only at status Normal and Update, so this needs an injected s2c 0x00E.",
+   "chart_unknowns": [
+    "Static read; the live reading of 2026-12-28 covers targeting only, and its pictures show the test NPC in neither client."
+   ]
   },
   {
    "family": "npc",
@@ -2028,7 +2032,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "events: Closing credits (zone 291 event 9): size of the story pictures and the names beside them"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2052,7 +2057,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event waits on a loading mount model: script pause length"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2092,7 +2098,8 @@
     "Which player setting is configuration value 0xA4, which removes the 25 tick unwind"
    ],
    "chart_kuluu": "differs",
-   "existing_row": "Event map close: length of the fade and the wait before the script goes on"
+   "existing_row": "Event map close: length of the fade and the wait before the script goes on",
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2132,7 +2139,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Windurst Waters cs 884: actors with 0xA4 stay drawn while the script holds their fade at 0"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2145,7 +2153,10 @@
    "reachability": "Zone 10 block 0x100a06f (0x61); zone 2 block 0x1002156 (0xAB 7); request entries",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "No trial has checked this reading."
+   ]
   },
   {
    "family": "npc",
@@ -2161,7 +2172,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Nashmau cs 300: Halshaob's head opens at the script's head rate (0x59 case 3 at 200 percent)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2174,7 +2186,10 @@
    "reachability": "Zone 48 block 0x10301f9 (case 0x0A) and zone 50 block 0x103208d (cases 8 and 9), request entries; !zone 88 then !cs 13 (case 0x0E)",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2190,7 +2205,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event that turns the camera only when it is not in the player's hands: camera turned 90 degrees to the side, then zone 182 !cs 1600 with Teleport chosen"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2206,7 +2222,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event opcode 0xCC case 0x20 opens the key item page during an event"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2222,7 +2239,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event that starts a zone routine by its key: the blue seal on the stone in zone 51 (!cs 518 with and without parameter 8)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2238,7 +2256,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event quiz with a typed answer: a wrong word and the right word (zone 249 !cs 398)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2254,7 +2273,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event in which a helper actor walks the player: path, resting places and walk times (zone 51 !cs 16)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2270,7 +2290,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Southern San d'Oria cs 3530 and Northern event 440: an event menu row with item data opens the item card with its augments"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "npc",
@@ -2286,7 +2307,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "npc: Event that moves the scene into a building: the interior in the first visible frame of the fade-in (zone 230 !cs 75)"
-   ]
+   ],
+   "chart_held": false
   },
   {
    "family": "npc",
@@ -2317,7 +2339,10 @@
    "reachability": "Party of two: !exec player:messageSpecial(22) and (23), each on both characters. Event: zone 233 !cs 66",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2330,7 +2355,10 @@
    "reachability": "Zone 230 !cs 3617 or 3619",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The font page of the mentor marker codes was not read."
+   ]
   },
   {
    "family": "npc",
@@ -2343,7 +2371,10 @@
    "reachability": "!zone 242 then !cs 257 (Kiwawa, offsets 0xE91 to 0xFBC); !zone 238 then !cs 849 (Carbuncle). Check: build/implement-2d89/checks/g377_hidetarget.py",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2356,7 +2387,10 @@
    "reachability": "!zone 96 then !cs 111 or !cs 101; !zone 82 then !cs 200 is the control with 0x94. Check: build/implement-2d89/checks/g378_farpart.py",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2369,7 +2403,11 @@
    "reachability": "!zone 230 then !cs 983, a short scene without messages. Watch the NPCs in the half second after the end. Check: build/implement-2d89/checks/g379_release.py",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "Whether actors are missing for some frames after the event end.",
+    "In 121 events no fade in was found after the request."
+   ]
   },
   {
    "family": "npc",
@@ -2382,7 +2420,10 @@
    "reachability": "Zone 280 with a Mog Garden provider: events 1066 to 1071 set the state from their parameters. LSB lists the Flotsam 17924150 hidden",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2395,7 +2436,10 @@
    "reachability": "!zone 112 then !cs 68: actor 0x10701B8 gets model 1710. Zone 235 event 441 takes its model from a server parameter. Check: build/implement-2d89/checks/g379_release.py",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2408,7 +2452,10 @@
    "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "owner_bead": "kuluu-next-dwfc.3.27"
+   "owner_bead": "kuluu-next-dwfc.3.27",
+   "chart_unknowns": [
+    "Whether the window stays while 0x67 hides the HUD was not read."
+   ]
   },
   {
    "family": "npc",
@@ -2421,7 +2468,10 @@
    "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "owner_bead": "kuluu-next-dwfc.3.27"
+   "owner_bead": "kuluu-next-dwfc.3.27",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2434,7 +2484,10 @@
    "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "owner_bead": "kuluu-next-dwfc.3.27"
+   "owner_bead": "kuluu-next-dwfc.3.27",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2447,7 +2500,10 @@
    "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "owner_bead": "kuluu-next-dwfc.3.27"
+   "owner_bead": "kuluu-next-dwfc.3.27",
+   "chart_unknowns": [
+    "What the player sees in zone 48 event 5 was not observed."
+   ]
   },
   {
    "family": "npc",
@@ -2460,7 +2516,10 @@
    "basis": "Static read by implement-2d89-w300 of game 30261102_0 and a static event scan; no client ran",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "owner_bead": "kuluu-next-dwfc.3.27"
+   "owner_bead": "kuluu-next-dwfc.3.27",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "npc",
@@ -2469,11 +2528,15 @@
    "state": "charted 2026-12-31",
    "priority": 3,
    "reachability": "!zone 32 then !cs 0 (ship 16908447); also zone 246 events 10010 to 10013",
-   "chart_kuluu": "differs, fixed uncompiled",
+   "chart_kuluu": "same",
    "basis": "Static read by implement-2d89-w344 and w349 of game 30261102_0, a static event scan and the recorded berth poses of 2026-12-07; no client ran. Rule: a running path stage keeps the ship, and a path stage without a turn keeps its last angles. After the path the ship stands at the event place, or outside an event at the server place and heading. It eases its turn by 1/8 per frame. Kuluu follows it, uncompiled. Checks: g620_shipevent.py compares the drawn ship place in both clients during an event, and g605_shiprest.py the rest pose at the Port Jeuno berths.",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "owner_bead": "kuluu-next-dwfc.3.62"
+   "owner_bead": "kuluu-next-dwfc.3.62",
+   "chart_unknowns": [
+    "A paired picture of the light that a ship takes is still open.",
+    "The rule is a static read; no client ran."
+   ]
   },
   {
    "family": "npc",

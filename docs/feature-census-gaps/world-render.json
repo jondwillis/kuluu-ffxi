@@ -5491,7 +5491,8 @@
    "scorecard_rows": [
     "world-render: Projected shadow of one actor on another actor's model, Shadows High, receiver seen from its lit side"
    ],
-   "evidence": "artifacts/implement-2d89/s60/fk50.39/shadow.png"
+   "evidence": "artifacts/implement-2d89/s60/fk50.39/shadow.png",
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5595,7 +5596,8 @@
    },
    "scorecard_rows": [
     "world-render: Al'Taieu disks after routine command 0x9D while the player turns, walks and changes height"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5818,7 +5820,8 @@
    "evidence": "docs/compass-reentry-monsterskill-paired-observations-survey-b64a-w96-20261227.json",
    "scorecard_rows": [
     "world-render: A partial s2c 0x00D for a player the client does not hold: no player appears until a packet with all update bits (synthetic provider, not LSB-produced behaviour)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5970,7 +5973,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Quicksand Caves zone light sizu: dark time between two elements, and the first light after zone load"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -5992,7 +5996,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Promyvion-Dem zone light se25: path over one period and the scenery it lights"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6031,7 +6036,8 @@
    "evidence": "docs/indoor-sky-colour-scan-survey-1bba-w4-20261228.json",
    "scorecard_rows": [
     "world-render: Sky dome start and end while weather record byte 94 blends across 2 (zone 155 mist, Vana 06:30, 09:00, 15:30 and 17:05)"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6130,7 +6136,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Bee (model 272): idle wing flap rate from per-frame clip traces"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6151,7 +6158,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Bee (model 272): time from the death clip to the corpse clip"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6173,7 +6181,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Bee (model 272): motion after its target dies during the fight"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6193,7 +6202,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "world-render: Two bees (model 272) on one spot both attack the same target"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6222,7 +6232,8 @@
     "How much the change moves the matched dusk sky bands",
     "Where the client rounds the colours to bytes"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6260,7 +6271,8 @@
    "chart_kuluu": "same",
    "scorecard_rows": [
     "activities: Mog House Gardening pot view with the own character in the room: body and name not drawn"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6359,7 +6371,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "world-render: Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
@@ -6466,7 +6479,10 @@
    "chart": "docs/charts/effects-stages-and-commands-ignored.md",
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
-   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json"
+   "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w281/effect-command-counts.json",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "world-render",
@@ -6479,7 +6495,12 @@
    "reachability": "!pos 250 4 -158 103 and stand still while monsters roam. Check: build/implement-2d89/checks/g379_npcmarks.py",
    "chart": "docs/charts/effects-footmark-lifetime.md#footmarks-of-npcs-and-monsters",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "Actor byte +0x8AC bit 0 ends the handler at its start; its cause is not known.",
+    "What the own fmrk of the four files looks like.",
+    "No paired frame shows a monster's footmark in Kuluu."
+   ]
   },
   {
    "family": "world-render",
@@ -6496,7 +6517,8 @@
    "evidence": "artifacts/implement-2d89-w328/zone-alpha/placed.txt",
    "scorecard_rows": [
     "world-render: Zone pieces whose texture stores alpha above 0x80: overlay strength and cutout edge"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "world-render",
