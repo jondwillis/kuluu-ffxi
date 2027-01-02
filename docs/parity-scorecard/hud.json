@@ -940,6 +940,16 @@
    "bead": "kuluu-next-dwfc.6.47",
    "evidence": "artifacts/implement-2d89/s87/compass/result.txt; artifacts/implement-2d89/s87/compass/sheet.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "hud",
+   "scenario": "Event target gauge window (opcode 0xB4 case 2): a wide name wraps to two lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference wraps 'Goblin Smithyyy' and 'PENDING-BEFORE' to two lines in the Target window gauge; Kuluu 9df2669e4 keeps each on one line.",
+   "bead": "kuluu-next-4sugy",
+   "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/w_sheet.png",
+   "identity": "implement-ae58-w5-9df2669e4"
   }
  ]
 }

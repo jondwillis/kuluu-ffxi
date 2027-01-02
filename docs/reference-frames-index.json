@@ -850,6 +850,15 @@
   "world/lower-jeuno-tower-window": [
    {"path": "artifacts/implement-d433-w108/lj_2255_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-26", "record": "docs/lower-jeuno-tower-window-paired-implement-d433-w108-20261226.json", "note": "245 setPos(-112,-1.2,-171.1,128), Vana 22:55"}
   ],
+  "world/nameplate-behind-tree-half": [
+   {"path": "artifacts/implement-ae58-w5/ptu422/ref_y208.75_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, focal 350", "date": "2027-01-02", "record": "docs/nameplate-trunk-occlusion-paired-implement-ae58-w5-20270102.json", "note": "West Ronfaure: player and plate half behind a tree trunk"}
+  ],
+  "world/nameplate-behind-tree-hidden": [
+   {"path": "artifacts/implement-ae58-w5/ptu422/ref_y206.5_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, focal 350", "date": "2027-01-02", "record": "docs/nameplate-trunk-occlusion-paired-implement-ae58-w5-20270102.json", "note": "West Ronfaure: player and plate fully behind a tree trunk"}
+  ],
+  "world/nameplate-behind-tree-open": [
+   {"path": "artifacts/implement-ae58-w5/ptu422/ref_y210.5_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, focal 350", "date": "2027-01-02", "record": "docs/nameplate-trunk-occlusion-paired-implement-ae58-w5-20270102.json", "note": "West Ronfaure: same pose, player in the open beside the trunk"}
+  ],
   "world/objective-fence": [
    {"path": "artifacts/implement-084c-w421/r3b-y063.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -89.2, pillars 240..345 (8), r3 ring on character"},
    {"path": "artifacts/implement-084c-w421/r3b-y064.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, 1280x720", "date": "2026-12-25", "record": "docs/fence-arc-yaw-sweep-reference-implement-084c-w421-20261225.json", "note": "view angle -90.4, pillars 210..315; the set moved two pillars"},

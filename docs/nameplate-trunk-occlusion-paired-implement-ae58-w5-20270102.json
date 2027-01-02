@@ -1,0 +1,20 @@
+{
+ "record": "nameplate-trunk-occlusion-paired-implement-ae58-w5-20270102",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w5",
+ "bead": "kuluu-next-ptu4.22",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "build": "build/reference-november", "profile": "baseline", "window": "1280x720", "fps": 15},
+ "kuluu": {"build": "kuluu-9df2669e4", "profile": "baseline, minimal-ui", "window": "1280x720 logical, 2560x1440 capture", "fps": 15},
+ "server": "shared xi-trial, West Ronfaure (100)",
+ "setup": "Observer at !pos -298 -20 -212, player:setPos rotation 0 (facing +x), camera focal 350, Clipping Plane 25. Subject is the other client's player at (-292, -20, z). The two accounts swap roles between the two halves. Kuluu camera chase_distance 4.0, chase_pitch 0.364, chase_yaw -1.5708, no adjustment needed.",
+ "samples": [
+  {"z": -205.5, "reference": "body and name hidden; the leading ? icon shows left of the trunk", "kuluu": "same"},
+  {"z": -206.5, "reference": "body and plate hidden", "kuluu": "same"},
+  {"z": -207.25, "reference": "body and plate hidden", "kuluu": "same"},
+  {"z": -208.0, "reference": "body hidden; the last letters of the name show right of the trunk", "kuluu": "same"},
+  {"z": -208.75, "reference": "body half hidden; the name is cut at the trunk edge", "kuluu": "same"},
+  {"z": -210.5, "reference": "open: whole body and plate", "kuluu": "same"}
+ ],
+ "result": "matched",
+ "evidence": "artifacts/implement-ae58-w5/ptu422/ (sweep_ref.png, sweep_kul.png and the ref_y*_ref.png, kul_y*_kuluu.png frames)"
+}
