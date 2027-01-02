@@ -5727,26 +5727,6 @@
   },
   {
    "family": "npc",
-   "scenario": "Event script opens a door of the scene map (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. The double door of the room stands open in the reference behind the player's body. It is shut in Kuluu.",
-   "bead": "kuluu-next-dwfc.3.64",
-   "evidence": "artifacts/implement-2d89/s88/cancelwalk/page_kuluu.png; artifacts/implement-2d89/s88/cancelwalk/page_ref.png",
-   "identity": "implement-2d89-4073231b1"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event cancelled by the server: body that the script gave an NPC (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g408: 3, 8 and 20 s after s2c 0x052 case 2 the reference draws Chalvava with the event's Tarutaru body at the NPC's own place. Kuluu draws Logan's own body there.",
-   "bead": "kuluu-next-dwfc.3.65",
-   "evidence": "artifacts/implement-2d89/s88/cancelplace/sheet.png; artifacts/implement-2d89/s88/cancelplace/result.txt",
-   "identity": "implement-2d89-4073231b1"
-  },
-  {
-   "family": "npc",
    "scenario": "Event that holds the scene clock (opcode 0x77) ended by the server before its release (0x78): light afterwards",
    "status": "different",
    "reason_class": "intentional",
