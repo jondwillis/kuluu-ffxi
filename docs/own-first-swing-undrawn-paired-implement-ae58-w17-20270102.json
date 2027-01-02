@@ -8,7 +8,7 @@
  "question": "What happens to an own first swing that arrives in the frame of the 0x037 status change to 1?",
  "identity": {
   "reference": "pin 4cb22de1, game 30261102_0, baseline --timing (30 FPS), Surveyfour (charid 15)",
-  "kuluu": "the commit that adds this record, run-client.py baseline --timing, Surveyfivn (charid 18)",
+  "kuluu": "e8ad35a52, run-client.py baseline --timing, Surveyfivn (charid 18)",
   "server": "shared xi-trial, West Ronfaure, Forest Hare 17186880 unkillable with no auto attack and no TP moves"
  },
  "method": "SIGSTOP the client from 0.3 s after /attack <t> for 6 to 8 s, so the 0x037 and the own 0x028 arrive in one frame. Reference: busy count and packet tap, motion_trace, routine names, chat_log. Kuluu: combat=debug, self_battle_status=debug, motion_trace, chat_log.",

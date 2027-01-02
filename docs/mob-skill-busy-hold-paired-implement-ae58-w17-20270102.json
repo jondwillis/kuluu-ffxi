@@ -10,7 +10,7 @@
   "reference": "pin 4cb22de1, game 30261102_0, baseline --timing (30 FPS), Surveyfour (charid 15)",
   "kuluu_before": "ed8aaa5aa, run-client.py baseline --timing, Surveyfoun (charid 16, a Rabbit monstrosity body; only its busy count is read)",
   "server": "shared xi-trial, West Ronfaure, Forest Hare 17186880 at 2 yalms; unkillable, no auto attack, no own TP moves; !mobskill 257/258/259",
-  "kuluu_after": "the commit that adds this record, Surveyfivn (charid 18)"
+  "kuluu_after": "e8ad35a52, Surveyfivn (charid 18)"
  },
  "method": "Reference: a read-only frame listener reads the own actor busy count (+0x11C). Kuluu: self_battle_status=debug logs each change of the busy count. The 0x028 category of each use was 7 (readies) and 11 (finish); the hold starts with the category 11 packet.",
  "stages": {
