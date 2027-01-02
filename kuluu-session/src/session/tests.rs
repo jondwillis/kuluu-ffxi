@@ -15476,3 +15476,56 @@ fn a_zone_in_applies_the_charted_music_overrides() {
         assert_eq!(login(state, own, 0, 1), (SERVER_SONGS, false), "{state}");
     }
 }
+
+/// A weapon skill 0x028 whose targets carry the results named by their damage, each with a
+/// knockback level and message 185.
+fn battle2_skill_results(targets: &[(u32, &[u64])]) -> Vec<u8> {
+    let mut w = BattleBitWriter::new(8);
+    w.write(0xCAFEu64, 32);
+    w.write(targets.len() as u64, 6);
+    for (field, bits) in [(0, 4), (3, 4), (0, 32), (0, 32)] {
+        w.write(field, bits);
+    }
+    for (target, values) in targets {
+        w.write(u64::from(*target), 32);
+        w.write(values.len() as u64, 4);
+        for value in *values {
+            for (field, bits) in [
+                (0, 3),
+                (0, 2),
+                (0, 12),
+                (0, 5),
+                (0, 2),
+                (1, 3),
+                (*value, 17),
+                (185, 10),
+                (0, 31),
+                (0, 1),
+                (0, 1),
+            ] {
+                w.write(field, bits);
+            }
+        }
+    }
+    w.into_bytes()
+}
+
+#[test]
+fn battle2_lines_and_knockbacks_take_the_first_result_of_each_of_several_targets() {
+    let seen = |body: &[u8]| {
+        let lines = decode_battle2_action(body, &Default::default(), &Default::default());
+        let mut lines: Vec<_> = lines
+            .iter()
+            .filter_map(|line| line.result.map(|tag| (tag.target_id, tag.index)))
+            .collect();
+        // One result can compose more than one line.
+        lines.dedup();
+        let (_, hits) = super::decode_battle2_knockbacks(body).expect("knockbacks");
+        let knocked: Vec<_> = hits.iter().map(|hit| hit.target_id).collect();
+        (lines, knocked)
+    };
+    let several = battle2_skill_results(&[(1, &[141]), (2, &[142, 143])]);
+    assert_eq!(seen(&several), (vec![(1, 0), (2, 1)], vec![1, 2]));
+    let one = battle2_skill_results(&[(2, &[142, 143])]);
+    assert_eq!(seen(&one), (vec![(2, 0), (2, 1)], vec![2, 2]));
+}

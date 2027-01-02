@@ -13,7 +13,7 @@ use kuluu_snapshot::{
     BattlePacketKind, BattleResultMeta, BattleResultSlot, CombatPopupResult, CombatPopupText,
 };
 
-use super::battle_text::{BATTLE2_MAX_RESULTS, BATTLE2_MAX_TARGETS};
+use super::battle_text::{battle2_results_shown, BATTLE2_MAX_RESULTS, BATTLE2_MAX_TARGETS};
 use super::BattleBitReader;
 
 /// Whether an additional-effect message reads "Skillchain: ...": the damage of a chain, or the HP
@@ -56,7 +56,8 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
     for _ in 0..trg_sum.min(BATTLE2_MAX_TARGETS) {
         let target_id = br.read(32)? as u32;
         let result_sum = br.read(4)? as usize;
-        for _ in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
+        for r in 0..result_sum.min(BATTLE2_MAX_RESULTS) {
+            let earlier = results.len();
             // resolution(3), kind(2), animation(12), info(5), hitDistortion(2), knockback(3).
             for bits in [3, 2, 12, 5, 2, 3] {
                 br.read(bits)?;
@@ -122,6 +123,9 @@ pub(super) fn decode_battle2_popups(data: &[u8]) -> Option<(u32, u8, Vec<CombatP
                         },
                     });
                 }
+            }
+            if r >= battle2_results_shown(trg_sum) {
+                results.truncate(earlier);
             }
         }
     }
@@ -603,6 +607,27 @@ mod tests {
         assert_eq!(results[0].text, CombatPopupText::Damage(24));
         assert_eq!(results[0].battle.target_id, PC as u32);
         assert_eq!(results[0].battle.slot, BattleResultSlot::Reaction);
+    }
+
+    #[test]
+    fn several_targets_show_the_first_result_of_each() {
+        let mut w = Bits::header(PC, 2, 3);
+        w.put(HARE, 32);
+        w.put(1, 4);
+        w.result(141, 185, None);
+        w.put(HARE + 1, 32);
+        w.put(2, 4);
+        w.result(142, 185, None);
+        w.result(143, 185, Some((9, 163)));
+        let (_, _, results) = decode_battle2_popups(&w.bytes).expect("popups");
+        let shown: Vec<_> = results.iter().map(|r| (r.target_id, r.text)).collect();
+        assert_eq!(
+            shown,
+            [
+                (HARE as u32, CombatPopupText::Damage(141)),
+                (HARE as u32 + 1, CombatPopupText::Damage(142)),
+            ]
+        );
     }
 
     #[test]
