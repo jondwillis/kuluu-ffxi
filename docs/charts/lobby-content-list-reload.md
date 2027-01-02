@@ -40,3 +40,26 @@ Race change is not a lobby operation. The roster only draws its mark.
 - No trial recorded the reload after a delete, a rename or a transfer.
   Registration is observed (`docs/playonline-message-rows-implement-ae58-w19-20270102.md`).
 - The condition that skips stage 20 in operation 3 was not followed.
+
+## List request after an accepted rename
+
+Question: what the game sends between the accepted 0x28 and the login.
+
+- Operation 5 runs stage 19 and then stage 2, a character list request (command 0x1F).
+- A failure in either stage restores the old name in the slot, shows the error and `FFXI-3115`, and leaves character select.
+  `docs/charts/lobby-rename-required.md#lobby-server-failure-during-the-rename-step` gives the boxes.
+
+Unknowns: no trial recorded the request, and whether the new list replaces the slot rows was not followed.
+
+## Refused delete
+
+Question: what the player sees when the server answers command 0x14 with a lobby error.
+
+- A lobby error reply (result 0x04, code at +0x20) fails stage 5 (`100ef020`).
+- The runner shows one box, `FFXI-` plus 3000 + code (`1023bae6`). `FFXI-3115` does not follow.
+- The delete flow (`1023b210`, branch `1023b48e`) skips the removal. OK returns to the character list with the character in it.
+- No content ID list reload and no list request go out.
+- Code 331 leaves character select instead. No other code is special.
+- LandSandBoat refuses with code 332 when `login.CHARACTER_DELETION` is false, so the box is `FFXI-3332`.
+
+Unknowns: no trial showed a refused delete. The frame behind the box was not read.

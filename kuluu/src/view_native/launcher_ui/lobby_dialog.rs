@@ -76,9 +76,23 @@ impl PendingLobbyNotice {
         }
     }
 
-    /// The refusal of a creation name: the code line and its sentence, then
-    /// OK back to the form (the reference returns to the name stage).
+    /// The refusal of a creation name, then OK back to the form (the reference
+    /// returns to the name stage).
     pub(crate) fn name_refused(dat: Option<&DatRootRes>, code: u16) -> LobbyNotice {
+        LobbyNotice {
+            retry_name: true,
+            ..Self::refused(dat, code)
+        }
+    }
+
+    /// The refusal of a deletion, then OK back to the character list
+    /// (docs/charts/lobby-content-list-reload.md#refused-delete).
+    pub(crate) fn delete_refused(dat: Option<&DatRootRes>, code: u16) -> LobbyNotice {
+        Self::refused(dat, code)
+    }
+
+    /// The code line and its sentence of a lobby refusal.
+    fn refused(dat: Option<&DatRootRes>, code: u16) -> LobbyNotice {
         let table = dat.and_then(DatRootRes::get).map(|root| {
             ffxi_dat::MenuTextTable::open_from_root(
                 root,
@@ -96,7 +110,7 @@ impl PendingLobbyNotice {
                 None => line,
             },
             enter: None,
-            retry_name: true,
+            retry_name: false,
             help: None,
         }
     }
@@ -698,6 +712,9 @@ mod tests {
         let (state, slot) = after_notice(Some(&refused), &chars);
         assert_eq!(state, LauncherState::CharCreate);
         assert!(slot.is_none());
+        let kept = PendingLobbyNotice::delete_refused(None, 332);
+        assert_eq!(kept.text, "Error code: FFXI-3332");
+        assert_eq!(after_notice(Some(&kept), &chars).0, LauncherState::CharList);
         let missing = PendingLobbyNotice::registered(None, "Gone".into());
         let (state, slot) = after_notice(Some(&missing), &chars);
         assert_eq!(state, LauncherState::CharList);

@@ -574,6 +574,38 @@
     "The condition that skips stage 20 in operation 3 was not followed."
    ],
    "chart_kuluu": "differs"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Lobby rename: character list request (0x1F) after the accepted name",
+   "feature_id": "lobby.lobby-rename-character-list-request-0x1f-a0ce50",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-7m8.27.35",
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md. Kuluu sent no list request; kuluu-next-7m8.27.35 adds it (uncompiled). Difference left, read from code: a failed list request ends in Kuluu's own error box, not the code box and FFXI-3115.",
+   "chart": "docs/charts/lobby-content-list-reload.md#list-request-after-an-accepted-rename",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial recorded the request.",
+    "Whether the new list replaces the slot rows was not followed."
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Delete Character: a lobby error reply to the delete",
+   "feature_id": "lobby.delete-character-a-lobby-error-reply-to-111725",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-7m8.27.36",
+   "basis": "Static read, docs/charts/lobby-content-list-reload.md: one box FFXI-(3000+code), then the character list with the character kept; 331 leaves character select. kuluu-next-7m8.27.36 implements it (uncompiled, no client run).",
+   "chart": "docs/charts/lobby-content-list-reload.md#refused-delete",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "No trial showed a refused delete.",
+    "The frame behind the box was not read."
+   ],
+   "chart_kuluu": "same"
   }
  ]
 }

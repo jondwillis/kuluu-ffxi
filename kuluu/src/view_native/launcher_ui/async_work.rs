@@ -5,7 +5,8 @@ use bevy::ecs::hierarchy::ChildSpawnerCommands;
 use bevy::prelude::*;
 use kuluu_session::auth_client::{AuthClient, AuthFlavor};
 use kuluu_session::lobby_client::{
-    CharCreateOutcome, CreateStep, LobbyClient, LobbyHandle, LobbyRefusal, MapHandoff, SignInStep,
+    CharCreateOutcome, CreateStep, DeleteOutcome, LobbyClient, LobbyHandle, LobbyRefusal,
+    MapHandoff, SignInStep,
 };
 use kuluu_session::session::InitialState;
 use tokio::sync::{oneshot, watch};
@@ -14,7 +15,7 @@ use crate::launcher::Selection;
 
 use super::flow::{FlowPoll, FlowReply, LauncherFlow};
 use super::lobby_reopen::{self, LobbyReopenWanted, ResumeKeptSignIn};
-use super::refusal::{RefusalNotice, RefusalPath};
+use super::refusal::{RefusalNotice, RefusalPath, DATA_UPDATED_CODE};
 use super::{
     ChangePasswordForm, CharCreateError, CharCreateForm, CharListData, CreateAccountErrorMsg,
     CreateAccountForm, Credentials, FollowingRefusal, LauncherClients, LauncherState,
@@ -1391,7 +1392,8 @@ pub(super) fn despawn_change_password_ui(
 }
 
 struct CharDeleteOk {
-    handle: LobbyHandle,
+    outcome: DeleteOutcome,
+    auth: AuthSession,
 }
 
 #[derive(Resource)]
@@ -1434,7 +1436,7 @@ pub(super) fn spawn_char_delete_task(
         let res = handle
             .delete_character(&auth, slot.char_id)
             .await
-            .map(|h| CharDeleteOk { handle: h })
+            .map(|outcome| CharDeleteOk { outcome, auth })
             .map_err(|e| anyhow!("delete_character: {e}"));
         let _ = tx.send(res);
     });
@@ -1445,7 +1447,6 @@ pub(super) fn poll_char_delete_system(
     mut commands: Commands,
     mut chan: ResMut<CharDeleteChan>,
     mut next_state: ResMut<NextState<LauncherState>>,
-    mut err: ResMut<LoginErrorMsg>,
     mut chars: ResMut<CharListData>,
     opened: Res<OpenedLobby>,
     creds: Res<Credentials>,
@@ -1453,14 +1454,43 @@ pub(super) fn poll_char_delete_system(
     mut notice: ResMut<super::lobby_dialog::PendingLobbyNotice>,
     dat: Option<Res<crate::view_native::DatRootRes>>,
     flow: Res<LauncherFlow>,
+    mut error_box: ErrorBox,
 ) {
     match chan.reply.poll(*flow) {
-        FlowPoll::Ready(Ok(ok)) => {
+        FlowPoll::Ready(Ok(CharDeleteOk {
+            outcome: DeleteOutcome::Refused { handle, refusal },
+            auth,
+        })) => {
+            commands.remove_resource::<CharDeleteChan>();
+            if refusal.code == DATA_UPDATED_CODE {
+                error_box.refuse(RefusalNotice {
+                    path: RefusalPath::Select,
+                    code: Some(refusal.code),
+                });
+                next_state.set(LauncherState::LoginError);
+                return;
+            }
+            // The roster stays drawn behind the box, and OK returns to it.
+            commands.insert_resource(super::char_list::DeleteReturn::of(&chars.0));
+            notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::delete_refused(
+                dat.as_deref(),
+                refusal.code,
+            ));
+            if let Ok(mut slot) = opened.0.lock() {
+                slot.handle = Some(handle);
+                slot.auth = Some(auth);
+            }
+            next_state.set(LauncherState::LobbyNotice);
+        }
+        FlowPoll::Ready(Ok(CharDeleteOk {
+            outcome: DeleteOutcome::Deleted(handle),
+            ..
+        })) => {
             let delete_return = super::char_list::DeleteReturn::of(&chars.0);
-            chars.0 = ok.handle.chars().to_vec();
+            chars.0 = handle.chars().to_vec();
             delete_return.restore_slots(&mut chars.0);
             commands.insert_resource(delete_return);
-            if ok.handle.unused_content_ids() > 0 {
+            if handle.unused_content_ids() > 0 {
                 notice.0 = Some(super::lobby_dialog::PendingLobbyNotice::unused_content_ids(
                     dat.as_deref(),
                 ));
@@ -1476,7 +1506,7 @@ pub(super) fn poll_char_delete_system(
             next_state.set(LauncherState::AuthInFlight);
         }
         FlowPoll::Ready(Err(e)) => {
-            err.0 = format!("{e:#}");
+            error_box.fail(format!("{e:#}"));
             commands.remove_resource::<CharDeleteChan>();
             next_state.set(LauncherState::LoginError);
         }
@@ -1486,7 +1516,7 @@ pub(super) fn poll_char_delete_system(
         }
         FlowPoll::Waiting => {}
         FlowPoll::Lost => {
-            err.0 = "char-delete task dropped its sender unexpectedly".into();
+            error_box.fail("char-delete task dropped its sender unexpectedly".to_owned());
             commands.remove_resource::<CharDeleteChan>();
             next_state.set(LauncherState::LoginError);
         }
