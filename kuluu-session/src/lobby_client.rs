@@ -539,7 +539,8 @@ impl LobbyHandle {
     }
 
     /// Registers the character whose name [`Self::check_name`] passed and
-    /// refreshes the roster.
+    /// refreshes the roster. A PlayOnline sign-in reloads its content ID list
+    /// between the two.
     pub async fn register_character(
         mut self,
         auth: &AuthSession,
@@ -568,6 +569,9 @@ impl LobbyHandle {
             .await
             .context("0x21 register character response")?;
         self.wire.on_key_advancing_reply();
+        if let Some(pol) = &auth.playonline {
+            pol.reload_content_links().await;
+        }
         self.create_step.send_replace(CreateStep::AcquiringList);
 
         let req_a1 = build_data_a1(auth.account_id, 0, &self.wire.data_identifier());
@@ -999,6 +1003,9 @@ impl LobbyClient {
         read_create_reply(&mut view, "register character")
             .await
             .context("0x21 register character response")?;
+        if let Some(pol) = &auth.playonline {
+            pol.reload_content_links().await;
+        }
         self.create_step.send_replace(CreateStep::AcquiringList);
 
         Ok(())
@@ -2624,7 +2631,7 @@ mod tests {
         );
     }
 
-    fn view_ok_packet() -> Vec<u8> {
+    pub(super) fn view_ok_packet() -> Vec<u8> {
         let mut ok = vec![0u8; VIEW_REPLY_RESULT_SIZE];
         ok[0] = VIEW_REPLY_RESULT_SIZE as u8;
         ok[4..8].copy_from_slice(&IXFF_TERMINATOR.to_le_bytes());

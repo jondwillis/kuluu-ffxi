@@ -338,6 +338,8 @@ enum Job {
     /// The character-select status request, for a content ID linked to a
     /// handle.
     CharacterSelected { content_id: u32 },
+    /// Load the content ID list again, after a new character is registered.
+    ReloadContentList(mpsc::Sender<()>),
     /// List the member's messages and take each one into the store.
     ReceiveMessages {
         store: MessageStore,
@@ -466,6 +468,25 @@ impl PolSession {
         session
     }
 
+    /// The reload the game makes after it registers a new character, before it
+    /// asks for the character list
+    /// (`docs/playonline-message-rows-implement-ae58-w19-20270102.md`). The reply
+    /// replaces the links; a refused or failed reload keeps them. Returns once
+    /// the request has ended, so the caller's next request follows it.
+    pub async fn reload_content_links(&self) {
+        let (done, wait) = mpsc::channel();
+        if self.jobs.send(Job::ReloadContentList(done)).is_err() {
+            tracing::warn!("PlayOnline content ID list not reloaded: the worker has stopped");
+            return;
+        }
+        if !matches!(
+            tokio::task::spawn_blocking(move || wait.recv()).await,
+            Ok(Ok(()))
+        ) {
+            tracing::warn!("PlayOnline content ID list reload did not finish");
+        }
+    }
+
     pub fn set_content_links(&self, links: Vec<ContentLink>) {
         if let Ok(mut held) = self.links.lock() {
             *held = links;
@@ -501,6 +522,23 @@ impl PolSession {
     }
 }
 
+/// A refusal or malformed reply leaves the links as they were, and the caller
+/// carries on.
+fn load_content_links(
+    retained: &mut RetainedSession,
+    connector: &mut dyn Connector,
+    links: &Mutex<Vec<ContentLink>>,
+) {
+    match retained.content_list(connector) {
+        Ok(records) => {
+            if let Ok(mut held) = links.lock() {
+                *held = content_links(&records);
+            }
+        }
+        Err(e) => tracing::warn!("PlayOnline content ID list failed: {e}"),
+    }
+}
+
 fn worker(
     mut retained: RetainedSession,
     mut connector: Box<dyn Connector + Send>,
@@ -523,20 +561,13 @@ fn worker(
                                         *held = Some(*session);
                                     }
                                 });
+                        // The character-select status takes its handle and
+                        // position from this list. The game does not ask for it
+                        // here: it finds the table already filled when it
+                        // starts, and Kuluu has no Viewer to fill it
+                        // (docs/playonline-content-id-list-implement-5f9d-w39-20261228.md).
                         if outcome.is_ok() {
-                            // The game reloads the content ID list after the
-                            // lobby status. A refusal or malformed reply leaves
-                            // the links as they were, and the lobby carries on.
-                            match retained.content_list(connector.as_mut()) {
-                                Ok(records) => {
-                                    if let Ok(mut held) = links.lock() {
-                                        *held = content_links(&records);
-                                    }
-                                }
-                                Err(e) => {
-                                    tracing::warn!("PlayOnline content ID list failed: {e}");
-                                }
-                            }
+                            load_content_links(&mut retained, connector.as_mut(), &links);
                         }
                         outcome
                     }
@@ -556,6 +587,10 @@ fn worker(
                         tracing::warn!("PlayOnline character-select status failed: {e}");
                     }
                 }
+            }
+            Job::ReloadContentList(done) => {
+                load_content_links(&mut retained, connector.as_mut(), &links);
+                let _ = done.send(());
             }
             Job::ReceiveMessages { store, reply } => {
                 let _ = reply.send(receive_messages(&mut retained, connector.as_mut(), &store));
@@ -1128,6 +1163,39 @@ mod tests {
         assert_eq!((r.bodies[1].0, r.bodies[1].1), (1, 3));
         assert_eq!((r.bodies[2].0, r.bodies[2].1), (4, 5));
         assert_eq!(&r.bodies[2].2[0x10..0x14], &[1, 1, 3, 1]);
+    }
+
+    #[tokio::test]
+    async fn a_reload_sends_one_content_list_and_uses_its_links() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        session.lobby_status().await.unwrap();
+        recorder.lock().unwrap().content_table = Some(content_table());
+        session.reload_content_links().await;
+        session.character_selected(77);
+        session.flush();
+        let r = recorder.lock().unwrap();
+        assert_eq!(r.bodies.len(), 4);
+        assert_eq!((r.bodies[2].0, r.bodies[2].1), (1, 3));
+        assert!(r.bodies[2].2.is_empty());
+        assert_eq!(&r.bodies[3].2[0x10..0x14], &[2, 1, 3, 1]);
+    }
+
+    #[tokio::test]
+    async fn a_refused_reload_keeps_the_old_links() {
+        let recorder = Arc::new(Mutex::new(Recorder::default()));
+        recorder.lock().unwrap().content_table = Some(content_table());
+        let session =
+            PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
+        session.lobby_status().await.unwrap();
+        recorder.lock().unwrap().content_status = Some(0x70);
+        session.reload_content_links().await;
+        session.character_selected(77);
+        session.flush();
+        let r = recorder.lock().unwrap();
+        assert_eq!(r.bodies.len(), 4);
+        assert_eq!(&r.bodies[3].2[0x10..0x14], &[2, 1, 3, 1]);
     }
 
     #[tokio::test]
