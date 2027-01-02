@@ -13,10 +13,10 @@ use bevy::tasks::futures_lite::future;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 use ffxi_dat::creation_actor::{ActorPart, CreationActor};
 use ffxi_dat::creation_model::ModelTexture;
-use ffxi_dat::creation_movie::CreationMovieError;
+use ffxi_dat::creation_movie::{CreationMovie, CreationMovieError};
 use kuluu_render::scheduler_runtime::main_dll_for_root;
 
-use super::studio::CreationActorMaterial;
+use super::studio::{CreationActorMaterial, Shine};
 use super::{CharCreatePreviewParent, CharCreatePreviewRoot, PreviewStyle};
 use crate::view_native::launcher_backdrop::creation_movie::{CreationView, MovieFlight};
 use crate::view_native::launcher_backdrop::PREVIEW_RENDER_LAYER;
@@ -26,6 +26,9 @@ use crate::view_native::DatRootRes;
 /// The reference blends hair ends and eyelashes over sorted triangles. A cut
 /// needs no sorting.
 const HAIR_CUT: f32 = 0.4;
+
+/// The movie time of the first frame the reference draws, in seconds.
+const FIRST_DRAWN: f32 = 1.0 / 30.0;
 
 /// A race and its wire `face`, which packs the head and the hair.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +56,15 @@ pub(super) struct MovieActor {
     /// the movie's actor.
     scale: f32,
     meshes: Vec<Handle<Mesh>>,
+    strands: Strands,
+}
+
+/// The reference takes the directions of the hair from the first frame it
+/// draws of a head and keeps them while the head turns.
+enum Strands {
+    /// To take at this movie time, or at the moment on show without one.
+    Wanted(Option<f32>),
+    Kept,
 }
 
 #[derive(Resource, Default)]
@@ -122,9 +134,11 @@ pub(super) fn load(
         }
     };
     *load = ActorLoad::Idle;
+    let mut first_drawn = Some(FIRST_DRAWN);
     for (entity, old) in &shown {
         if old.look.race == look.race {
             commands.entity(entity).despawn();
+            first_drawn = None;
         }
     }
     let parts = actor.parts(look.hair());
@@ -153,6 +167,7 @@ pub(super) fn load(
             actor,
             scale,
             meshes: handles,
+            strands: Strands::Wanted(first_drawn),
         });
 }
 
@@ -176,13 +191,13 @@ pub(super) fn hide_player_model(
 pub(super) fn pose(
     view: Res<CreationView>,
     flight: Option<Res<MovieFlight>>,
-    mut actors: Query<(&MovieActor, &mut Transform)>,
+    mut actors: Query<(&mut MovieActor, &mut Transform)>,
     mut meshes: ResMut<Assets<Mesh>>,
 ) {
     let (CreationView::Playing(shot), Some(flight)) = (*view, flight) else {
         return;
     };
-    for (shown, mut transform) in &mut actors {
+    for (mut shown, mut transform) in &mut actors {
         let Some(movie) = flight.movie(shown.look.race) else {
             continue;
         };
@@ -193,6 +208,19 @@ pub(super) fn pose(
                 continue;
             }
         };
+        if let Strands::Wanted(first) = shown.strands {
+            match strands(&shown.actor, movie, first.unwrap_or(shot.seconds)) {
+                Ok(strands) => {
+                    for (handle, strands) in shown.meshes.iter().zip(strands) {
+                        if let (Some(strands), Some(mut mesh)) = (strands, meshes.get_mut(handle)) {
+                            mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, strands);
+                        }
+                    }
+                }
+                Err(error) => warn_once!("Cannot place the creation actor's hair: {error}"),
+            }
+            shown.strands = Strands::Kept;
+        }
         for (handle, posed) in shown.meshes.iter().zip(posed) {
             if let Some(mut mesh) = meshes.get_mut(handle) {
                 mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, posed.positions);
@@ -201,6 +229,33 @@ pub(super) fn pose(
         }
         *transform = scaled_about(shot.mark, shown.scale);
     }
+}
+
+/// The hair directions of each part at a movie time. Parts without a highlight
+/// have none.
+fn strands(
+    actor: &CreationActor,
+    movie: &CreationMovie,
+    seconds: f32,
+) -> Result<Vec<Option<Vec<[f32; 4]>>>, CreationMovieError> {
+    let posed = actor.pose(movie, seconds)?;
+    Ok(actor
+        .parts(0)
+        .iter()
+        .zip(&posed)
+        .map(|(part, posed)| {
+            let strands = part.mesh.strands(posed, part.shine?.axis);
+            Some(strands.into_iter().map(tangent).collect())
+        })
+        .collect())
+}
+
+/// The mesh shader normalises a tangent, so a vertex without one takes any.
+fn tangent(strand: [f32; 3]) -> [f32; 4] {
+    Vec3::from(strand)
+        .normalize_or(Vec3::Y)
+        .extend(1.0)
+        .to_array()
 }
 
 fn scaled_about(mark: Vec3, scale: f32) -> Transform {
@@ -216,6 +271,10 @@ fn mesh(part: &ActorPart) -> Mesh {
     )
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, vec![[0.0_f32; 3]; count])
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0_f32, 1.0, 0.0]; count])
+    .with_inserted_attribute(
+        Mesh::ATTRIBUTE_TANGENT,
+        vec![[0.0_f32, 1.0, 0.0, 1.0]; count],
+    )
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, part.mesh.coordinates.clone())
     .with_inserted_indices(Indices::U32(part.mesh.triangles.concat()))
 }
@@ -223,12 +282,18 @@ fn mesh(part: &ActorPart) -> Mesh {
 fn surface(part: &ActorPart, images: &mut Assets<Image>) -> CreationActorMaterial {
     CreationActorMaterial::new(
         part.material,
-        part.texture.map(|texture| images.add(image(texture))),
+        part.texture
+            .map(|texture| images.add(image(texture, ImageAddressMode::Repeat))),
+        part.shine.map(|shine| Shine {
+            highlight: images.add(image(shine.highlight, ImageAddressMode::ClampToEdge)),
+            axis: shine.axis,
+            glow: shine.glow,
+        }),
         part.mesh.blended.then_some(HAIR_CUT),
     )
 }
 
-fn image(texture: &ModelTexture) -> Image {
+fn image(texture: &ModelTexture, edge: ImageAddressMode) -> Image {
     let mut image = Image::new(
         Extent3d {
             width: texture.width,
@@ -241,8 +306,8 @@ fn image(texture: &ModelTexture) -> Image {
         RenderAssetUsages::default(),
     );
     image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
-        address_mode_u: ImageAddressMode::Repeat,
-        address_mode_v: ImageAddressMode::Repeat,
+        address_mode_u: edge,
+        address_mode_v: edge,
         ..ImageSamplerDescriptor::linear()
     });
     image
@@ -257,6 +322,12 @@ mod tests {
         let look = |face| Look { race: 1, face };
         assert_eq!((look(0).head(), look(0).hair()), (0, 0));
         assert_eq!((look(15).head(), look(15).hair()), (7, 1));
+    }
+
+    #[test]
+    fn a_vertex_without_a_strand_keeps_a_usable_tangent() {
+        assert_eq!(tangent([0.0; 3]), [0.0, 1.0, 0.0, 1.0]);
+        assert_eq!(tangent([0.0, 0.0, -2.0]), [0.0, 0.0, -1.0, 1.0]);
     }
 
     #[test]

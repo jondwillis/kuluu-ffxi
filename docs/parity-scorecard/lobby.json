@@ -369,11 +369,10 @@
   {
    "family": "lobby",
    "scenario": "Create Character: per-stage model pose and camera",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7m8.27.1.9",
-   "evidence": "artifacts/implement-ae58-w16/pairs/; artifacts/implement-ae58-w16/reg.py; docs/creation-actor-body-scale-implement-ae58-w16-20270102.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 66eaf63ff against the stored pin 4cb22de1 walk, all eight races at equal movie times: cuts, shots, poses, outfits and actor size match (fitted scale 1.00). The movie is compared without the reference 1.333 horizontal stretch of its 4:3 picture, which is a reference defect Kuluu does not copy. Still different: hair is darker, up to 46 levels (Elvaan F 172 156 135 against 126 110 91, Elvaan M 99 99 101 against 74 74 74, Hume F 97 77 55 against 80 56 36, Tarutaru F 127 70 42 against 111 53 24); the highlight and environment passes are not drawn.",
+   "evidence": "artifacts/implement-ae58-w16/pairs/; artifacts/implement-ae58-w37/kcap/; docs/creation-actor-body-scale-implement-ae58-w16-20270102.json",
+   "reason": "Pin 4cb22de1, all eight races at equal movie times: cuts, shots, poses, outfits and actor size match (fitted scale 1.00), again with the hair fix of implement-ae58-w37. Compared without the reference 1.333 horizontal stretch of its 4:3 picture, a reference defect that Kuluu does not copy. Hair and the environment passes have rows of their own.",
    "identity": "november"
   },
   {
@@ -1364,6 +1363,25 @@
    "bead": "kuluu-next-7m8.27.32",
    "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/kuluu-signin-form.png",
    "identity": "implement-ae58-w22-31471b42"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: movie actor hair colour",
+   "status": "matched",
+   "reason": "In-client frames on both sides, eight races, Face 1, Hair A, equal movie times: the hair median of Kuluu over the reference is 0.91 to 1.04 per channel (0.68 to 0.92 before). Other faces and Hair B were not paired.",
+   "bead": "kuluu-next-7m8.27.1.9",
+   "evidence": "docs/creation-hair-highlight-implement-ae58-w37-20270102.json; artifacts/implement-ae58-w37/paired.log; artifacts/implement-ae58-w37/kcap/",
+   "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: movie actor environment and gloss passes",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "The reference draws an additive environment pass on skin and clothes and a gloss pass on the eyes of the movie actor. Kuluu draws neither. Skin medians are 0.94 to 1.11 of the reference, cloth 0.87 to 1.06.",
+   "bead": "kuluu-next-7m8.27.1.10",
+   "evidence": "docs/creation-hair-highlight-implement-ae58-w37-20270102.json; artifacts/implement-ae58-w37/ref/",
+   "identity": "november"
   }
  ]
 }

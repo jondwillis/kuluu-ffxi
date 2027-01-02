@@ -1,0 +1,182 @@
+{
+ "title": "Create Character: how the reference colours the hair of the movie actor",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w37",
+ "beads": [
+  "kuluu-next-7m8.27.1.9"
+ ],
+ "identities": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, --timing, 1280x720, local clone with logging patches only (fog-light-drawlog, drawlog-material, drawlog-stages and artifacts/implement-ae58-w37/drawlog-streams.patch, which writes the vertex streams of each draw), shared trial server, account svref1111, no character created",
+  "evidence": "artifacts/implement-ae58-w37/ (ref/<race>/draws.txt.gz, cmpref3.py, t6.py, sim_*.png). Race stage, all eight races, Face 1, Hair A"
+ },
+ "capture_note": "The hair numbers of the w9 and w16 records compare reference window frames in Display P3 with Kuluu's in-client frames in sRGB. In sRGB the reference patches are Hume F 101 76 52, Elvaan M 99 99 101, Elvaan F 175 155 132, Tarutaru F 136 66 35, Tarutaru M 174 158 116, Mithra 89 47 37. Kuluu stayed 18 to 31 percent darker in four races, so a real difference was left. All colours below come from in-client screenshots of the reference.",
+ "observed": {
+  "draw": "Hair is one pass with two texture stages, blended by the texture alpha over what is behind it. Stage 0 is the base texture times the lit colour. Stage 1 adds the highlight texture times the alpha of the vertex colour. It is not the additive environment pass of the clothes and skin.",
+  "vertex": "Hair vertices carry a colour: diffuse share times tint. Its alpha is the key light's cosine, max(0, N.L), within 0.005 at every vertex.",
+  "ambient": "The global ambient 616570 (97 101 112) takes the vertex colour, so hair gets it. Meshes without a vertex colour get none.",
+  "emissive": "Three of eight races (Hume F, Mithra, Galka) take the emissive term from the vertex colour, the others from the material.",
+  "highlight_coordinate": "One coordinate is the base texture's own coordinate across the strands. The other is (V - L).T: V from the eye to the vertex, L toward the key light, T the strand direction. It clamps at 0 and 1.",
+  "strand_direction": "T is the direction of the base texture's v (u on the Mithra) over the surface, at right angles to the normal. It is taken from the first drawn frame of the movie (1/30 s) and does not turn with the head. Recomputed from the install's model and movie: median error 0.003 to 0.012 in all eight races, against 0.14 to 0.63 for directions that turn with the head."
+ },
+ "read": {
+  "material": "Hair kind 0xf0005: 0x58 strand axis (1 = u, else v), 0x60 base texture, 0x64 highlight texture, 0x3c specular (1 in every head read), 0x40 exponent. The last two only build a highlight when the file has none.",
+  "emissive_choice": "The choice is a render state that earlier passes leave behind. The skin and the environment passes set the vertex colour, the eye gloss pass sets the material. The last opaque head mesh with one of these passes decides. This predicts all eight observed races."
+ },
+ "rule": "hair = min(texture * min(tint * (diffuse * (lights + ambient) + own), 1) + max(0, N.L) * highlight, 1), in stored bytes. own is the emissive share, or the diffuse share after a skin or environment mesh.",
+ "computed_over_reference": {
+  "method": "cmpref3.py renders the logged vertices with the rule and compares the median colour by key-light band on texels of alpha 250 or more.",
+  "close_shots": "Elvaan F 0.99 to 1.01, Tarutaru M 0.98 to 1.0, Tarutaru F 0.92 to 1.02, Hume M 0.94 to 0.98.",
+  "far_shots": "Hume F 0.88 to 0.98, Galka 0.95 to 1.0, Mithra 0.98 to 1.05 (one band of a few hundred pixels is off), Elvaan M 0.85 to 1.01."
+ },
+ "limits": [
+  "Hair B and heads other than Face 1 were not logged. The emissive choice for them is inferred from the mesh order.",
+  "After a face change the reference takes the directions at the change. That was not observed.",
+  "Kuluu cuts hair at alpha 0.4 and does not blend it.",
+  "The environment passes of skin and clothes and the gloss of the eyes are still not drawn."
+ ],
+ "kuluu": {
+  "owner": "ffxi-dat creation_model (hair_shine, strands) and launcher_ui/char_create_preview (studio.rs, creation_actor.wesl, movie_actor.rs)",
+  "method": "paired.py: in-client frames on both sides at equal movie times, baseline, --timing. Median over every visible hair texel, the same mask on both. Before is 66eaf63ff (the stored w16 walk).",
+  "hair_reference_before_after": {
+   "hume_f": [
+    [
+     104,
+     79,
+     52
+    ],
+    [
+     85,
+     60,
+     38
+    ],
+    [
+     98,
+     75,
+     49
+    ]
+   ],
+   "elvaan_m": [
+    [
+     120,
+     119,
+     121
+    ],
+    [
+     83,
+     83,
+     83
+    ],
+    [
+     109,
+     109,
+     111
+    ]
+   ],
+   "elvaan_f": [
+    [
+     182,
+     162,
+     138
+    ],
+    [
+     134,
+     117,
+     97
+    ],
+    [
+     181,
+     161,
+     136
+    ]
+   ],
+   "taru_f": [
+    [
+     134,
+     60,
+     31
+    ],
+    [
+     115,
+     53,
+     24
+    ],
+    [
+     129,
+     58,
+     29
+    ]
+   ],
+   "taru_m": [
+    [
+     172,
+     155,
+     113
+    ],
+    [
+     158,
+     131,
+     93
+    ],
+    [
+     168,
+     153,
+     112
+    ]
+   ],
+   "mithra": [
+    [
+     83,
+     46,
+     37
+    ],
+    [
+     64,
+     38,
+     31
+    ],
+    [
+     86,
+     46,
+     36
+    ]
+   ],
+   "hume_m": [
+    [
+     127,
+     100,
+     67
+    ],
+    [
+     117,
+     90,
+     60
+    ],
+    [
+     124,
+     97,
+     64
+    ]
+   ],
+   "galka": [
+    [
+     44,
+     44,
+     41
+    ],
+    [
+     33,
+     33,
+     28
+    ],
+    [
+     44,
+     45,
+     41
+    ]
+   ]
+  },
+  "hair_ratio_range": "0.91 to 1.04 per channel after, 0.68 to 0.92 before",
+  "skin_and_cloth": "Their material code is unchanged and a test pins that they take no highlight. Skin medians 0.94 to 1.11 after, 0.66 to 1.10 before. Cloth 0.87 to 1.06 after, 0.90 to 1.14 before. The two walks differ by up to 3 s in a frame's time, which moves these medians. Elvaan F cloth reads lower after (blue 0.87 against 0.90).",
+  "also_seen": "A face change and Hair B draw in Kuluu. They were not paired with the reference."
+ }
+}

@@ -2,7 +2,7 @@
 //! meshes, materials and textures
 //! (docs/character-creation-movie-format-implement-084c-w722-20261226.json).
 
-use glam::{Mat4, Quat, Vec3};
+use glam::{Mat4, Quat, Vec2, Vec3};
 
 use crate::creation_movie::{
     read_f32, read_u32, CreationMovieError, MotionChannels, Result, MAGIC, UNIT,
@@ -79,6 +79,40 @@ pub struct ModelMaterial {
     /// strength.
     pub unlit: bool,
     texture: Option<usize>,
+    strands: Option<Strands>,
+    leaves_glow: Option<HairGlow>,
+}
+
+/// The way hair runs over its texture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StrandAxis {
+    U,
+    V,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Strands {
+    axis: StrandAxis,
+    highlight: Option<usize>,
+}
+
+/// What hair shows with no light. The reference keeps the choice of the last
+/// opaque mesh it drew before the hair, so it follows the order of the meshes
+/// (docs/creation-hair-highlight-implement-ae58-w37-20270102.json).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HairGlow {
+    /// The emissive share of the hair's own material.
+    Emissive,
+    /// The share the lights reach, once more.
+    Diffuse,
+}
+
+/// The highlight that hair takes along its strands.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HairShine<'a> {
+    pub highlight: &'a ModelTexture,
+    pub axis: StrandAxis,
+    pub glow: HairGlow,
 }
 
 /// An image of RGBA bytes, the top row first.
@@ -245,6 +279,57 @@ impl CreationModel {
 
     pub fn texture(&self, material: &ModelMaterial) -> Option<&ModelTexture> {
         self.textures.get(material.texture?)?.as_ref()
+    }
+
+    /// The highlight of a hair material; the other kinds have none.
+    pub fn hair_shine(&self, material: &ModelMaterial, variant: u8) -> Option<HairShine<'_>> {
+        let strands = material.strands?;
+        let glow = self
+            .meshes
+            .iter()
+            .filter(|mesh| !mesh.blended)
+            .filter_map(|mesh| self.material(mesh, variant).leaves_glow)
+            .next_back()
+            .unwrap_or(HairGlow::Emissive);
+        Some(HairShine {
+            highlight: self.textures.get(strands.highlight?)?.as_ref()?,
+            axis: strands.axis,
+            glow,
+        })
+    }
+}
+
+impl ModelMesh {
+    /// The direction in which the texture runs along `axis` at each vertex of
+    /// a pose, at right angles to the normal. Zero where it has none.
+    pub fn strands(&self, posed: &PosedMesh, axis: StrandAxis) -> Vec<[f32; 3]> {
+        let mut sums = vec![Vec3::ZERO; posed.positions.len()];
+        for corners in &self.triangles {
+            let [a, b, c] = corners.map(|corner| corner as usize);
+            let place = |corner: usize| Vec3::from(posed.positions[corner]);
+            let texel = |corner: usize| Vec2::from(self.coordinates[corner]);
+            let (right, down) = (place(b) - place(a), place(c) - place(a));
+            let (across, along) = (texel(b) - texel(a), texel(c) - texel(a));
+            let run = match axis {
+                StrandAxis::U => right * along.y - down * across.y,
+                StrandAxis::V => down * across.x - right * along.x,
+            } / across.perp_dot(along);
+            if run.is_finite() {
+                for corner in [a, b, c] {
+                    sums[corner] += run;
+                }
+            }
+        }
+        sums.iter()
+            .zip(&posed.normals)
+            .map(|(sum, normal)| {
+                let normal = Vec3::from(*normal);
+                let along = sum.normalize_or_zero();
+                (along - normal * along.dot(normal))
+                    .normalize_or_zero()
+                    .to_array()
+            })
+            .collect()
     }
 }
 
@@ -469,24 +554,53 @@ fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
     const TINT: usize = 0x28;
     const EMISSIVE: usize = 0x34;
     const DIFFUSE: usize = 0x38;
+    const CLOTH_KIND: u32 = 0x000f_0001;
     const SKIN_KIND: u32 = 0x000f_0002;
+    const HAIR_KIND: u32 = 0x000f_0005;
+    const GLOSS: usize = 0x50;
+    const ENVIRONMENT: usize = 0x58;
+    const STRAND_AXIS: usize = 0x58;
+    const HIGHLIGHT: usize = 0x64;
     // Each kind of material keeps its base texture in its own place.
     let kind = read_u32(file.bytes, file.at, PART)?;
     let (size, texture) = match kind {
-        0x000f_0001 => (0x180, 0x4c),
+        CLOTH_KIND => (0x180, 0x4c),
         SKIN_KIND => (0x16c, 0x50),
-        0x000f_0005 => (0x6c, 0x60),
+        HAIR_KIND => (0x6c, 0x60),
         _ => return Err(CreationMovieError::Model("material kind")),
     };
     let block = file.take(size, PART)?;
-    let texture = read_u32(block, texture, PART)?;
+    let slot = |at: usize| -> Result<Option<usize>> {
+        let index = read_u32(block, at, PART)?;
+        Ok((index != FILLER).then_some(index as usize))
+    };
+    let leaves_glow = match kind {
+        SKIN_KIND => Some(HairGlow::Diffuse),
+        CLOTH_KIND if slot(ENVIRONMENT)?.is_some() => Some(HairGlow::Diffuse),
+        CLOTH_KIND if slot(GLOSS)?.is_some() => Some(HairGlow::Emissive),
+        _ => None,
+    };
+    let strands = (kind == HAIR_KIND)
+        .then(|| -> Result<Strands> {
+            Ok(Strands {
+                axis: if read_u32(block, STRAND_AXIS, PART)? == 1 {
+                    StrandAxis::U
+                } else {
+                    StrandAxis::V
+                },
+                highlight: slot(HIGHLIGHT)?,
+            })
+        })
+        .transpose()?;
     Ok(ModelMaterial {
         name: String::new(),
         tint: Reader::at(block, TINT).vec3(PART)?.to_array(),
         diffuse: f32::from_bits(read_u32(block, DIFFUSE, PART)?),
         emissive: f32::from_bits(read_u32(block, EMISSIVE, PART)?),
         unlit: kind == SKIN_KIND,
-        texture: (texture != FILLER).then_some(texture as usize),
+        texture: slot(texture)?,
+        strands,
+        leaves_glow,
     })
 }
 
@@ -761,7 +875,9 @@ mod tests {
             material[0x30 / 4] = f32::to_bits(0.125);
             material[0x34 / 4] = f32::to_bits(0.2);
             material[0x38 / 4] = f32::to_bits(0.75);
+            material[0x58 / 4] = 2 - texture;
             material[0x60 / 4] = texture;
+            material[0x64 / 4] = 1 - texture;
             words(&mut bytes, &material);
         }
         align(&mut bytes);
@@ -874,6 +990,93 @@ mod tests {
         let image = model.texture(second).unwrap();
         assert_eq!(image.pixels, [4, 5, 6, 7, 0, 1, 2, 3]);
         assert_eq!(model.material(mesh, 3), first);
+    }
+
+    #[test]
+    fn hair_names_its_highlight_and_the_way_its_strands_run() {
+        let model = decoded();
+        let shine = |variant| {
+            let material = model.material(&model.meshes[0], variant);
+            model.hair_shine(material, variant).unwrap()
+        };
+        assert_eq!(
+            (shine(1).axis, shine(1).highlight.width),
+            (StrandAxis::V, 1)
+        );
+        assert_eq!(
+            (shine(2).axis, shine(2).highlight.width),
+            (StrandAxis::U, 2)
+        );
+    }
+
+    #[test]
+    fn the_last_opaque_mesh_picks_what_hair_shows_without_light() {
+        let glow = |left: &[Option<HairGlow>], blended_last| {
+            let mut model = decoded();
+            let (hair, look) = (model.meshes[0].clone(), model.materials[0].clone());
+            model.meshes.clear();
+            for (index, &leaves_glow) in left.iter().enumerate() {
+                model.materials.push(ModelMaterial {
+                    name: String::new(),
+                    strands: None,
+                    leaves_glow,
+                    ..look.clone()
+                });
+                model.meshes.push(ModelMesh {
+                    material: 2 + index,
+                    blended: blended_last && index + 1 == left.len(),
+                    ..hair.clone()
+                });
+            }
+            model.hair_shine(&look, 1).unwrap().glow
+        };
+        use HairGlow::{Diffuse, Emissive};
+        assert_eq!(
+            glow(&[Some(Diffuse), Some(Emissive), None], false),
+            Emissive
+        );
+        assert_eq!(glow(&[Some(Emissive), Some(Diffuse)], false), Diffuse);
+        assert_eq!(glow(&[Some(Emissive), Some(Diffuse)], true), Emissive);
+    }
+
+    #[test]
+    fn a_material_leaves_the_glow_of_its_last_pass() {
+        let left = |kind: u32, slot: Option<usize>| {
+            let mut words = vec![FILLER; 0x180 / 4];
+            words[0] = kind;
+            if let Some(at) = slot {
+                words[at / 4] = 2;
+            }
+            let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+            parse_material(&mut Reader::new(&bytes))
+                .unwrap()
+                .leaves_glow
+        };
+        assert_eq!(left(0x000f_0002, None), Some(HairGlow::Diffuse));
+        assert_eq!(left(0x000f_0001, Some(0x58)), Some(HairGlow::Diffuse));
+        assert_eq!(left(0x000f_0001, Some(0x50)), Some(HairGlow::Emissive));
+        assert_eq!(left(0x000f_0001, None), None);
+        assert_eq!(left(0x000f_0005, Some(0x58)), None);
+    }
+
+    #[test]
+    fn strands_follow_the_texture_over_the_surface() {
+        let model = decoded();
+        let mesh = &model.meshes[0];
+        let posed = model.skin(mesh, &model.pose(None, 0.0, None).unwrap());
+        for strand in mesh.strands(&posed, StrandAxis::U) {
+            assert_near(strand, [1.0, 0.0, 0.0]);
+        }
+        for strand in mesh.strands(&posed, StrandAxis::V) {
+            assert_near(strand, [0.0, -1.0, 0.0]);
+        }
+        let flat = ModelMesh {
+            coordinates: vec![[0.5; 2]; 4],
+            ..mesh.clone()
+        };
+        for strand in flat.strands(&posed, StrandAxis::V) {
+            assert_near(strand, [0.0; 3]);
+        }
     }
 
     #[test]
