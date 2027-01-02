@@ -3,7 +3,8 @@
 //! Historical policy source: research/xim Actor.kt `updateFishingState`.
 //! The native selector uses `fsh0`..`fsh6` routine names; these tests locate their
 //! Motion stages and referenced clips in the selected install.
-//! Asset presence does not establish original-client dispatch, looping, or timing.
+//! Asset presence does not establish original-client dispatch, looping, or timing;
+//! `docs/fishing-contract-audit.json` (`fishing.pose-phases`) maps the paired evidence.
 //! Real-DAT acceptance requires the printed install and overlay provenance.
 
 use ffxi_dat::main_dll::{MainDll, ACTION_ANIM_FISHING_OFFSET, ACTION_ANIM_MOUNT_OFFSET};

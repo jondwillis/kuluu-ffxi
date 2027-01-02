@@ -21,6 +21,9 @@
 //! Actors: a position and a size; the walker's contact test measures the 3D distance to it, so
 //! an actor on a deck above or below does not block. [`ActorBlockPolicy`] chooses the kinds that block. Dead
 //! entities (wire 0x0E hp 0), undrawn actors and self are never in the set.
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-walker-contracts.json` maps the audited ones to evidence or an open question.
 
 use super::door_contact::DoorSection;
 use bevy::prelude::*;

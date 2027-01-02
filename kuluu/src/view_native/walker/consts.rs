@@ -1,5 +1,8 @@
 //! Walker constants, one place. Everything else in the walker
 //! derives from these; tuning knobs are marked.
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-walker-contracts.json` maps the audited ones to evidence or an open question.
 
 /// Tallest rise accepted between two column samples and by the step band.
 /// Single definition in `dat_mzb::MAX_GROUND_STEP_UP`, re-exported here.

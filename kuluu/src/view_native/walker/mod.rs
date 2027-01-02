@@ -10,6 +10,9 @@
 //! field + support probe), `sweep` (horizontal slide against walls),
 //! `obstacles` (doors + mobs, rebuilt every fixed tick), `step` (the tick
 //! itself), `debug` (FieldDebug resource + panel/gizmo plumbing).
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-walker-contracts.json` maps the audited ones to evidence or an open question.
 
 pub mod consts;
 pub mod debug;

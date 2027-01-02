@@ -4,6 +4,9 @@
 //! `wall_collision_tests`; the assertions are re-pinned for the single-
 //! authority walker: final height, zero dy sign reversals on a flight, and a
 //! bounded second difference of y (the same two numbers FieldDebug shows).
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-walker-contracts.json` maps the audited ones to evidence or an open question.
 
 use bevy::math::{Vec2, Vec3};
 use ffxi_dat::mzb::NO_SUB_AREA_LINK;

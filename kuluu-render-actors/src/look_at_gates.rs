@@ -2,6 +2,9 @@
 //! stages spawn. Both gates read the entity's wire animation byte (`enum ANIMATIONTYPE`,
 //! vendor/server/data/enums/animation.yaml) — XIClient keeps that same byte as the actor's game status
 //! (research/XIClient/src/XIClient/include/World/Actor/GameStatus.h).
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
 
 use bevy::math::Vec2;
 use ffxi_proto::decode::animation;

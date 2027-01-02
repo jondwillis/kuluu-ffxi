@@ -10,7 +10,8 @@
 //! Recovery arithmetic follows `docs/fishing-recovery-arithmetic.md`.
 //! Status and early bite packet rules follow `docs/fishing-packet-state-observations.md`.
 //! Prompt selection and scoring follow `docs/fishing-direction-observations.md`.
-//! Other timing, packet interleavings, and input branches remain unverified.
+//! `docs/fishing-contract-audit.json` maps each contract to its evidence. Timing, packet
+//! interleavings, and input branches it does not record remain unverified.
 //! Historical citations do not establish reference fidelity.
 //!
 //! References:
@@ -305,7 +306,9 @@ enum State {
     },
 }
 
-/// A mode 3 with no intuition value: an early reel or a force-exit. XiPackets 0x0110.
+/// A mode 3 with no intuition value: an early reel or a force-exit
+/// (`docs/fishing-packet-state-observations.md`, Release after a give-up). Historical source:
+/// XiPackets 0x0110.
 fn end_request(para: i32) -> FishingOut {
     FishingOut::Request {
         mode: FishingMode::EndMiniGame,

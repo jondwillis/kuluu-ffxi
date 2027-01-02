@@ -333,7 +333,7 @@ pub use keybinds::{
     Action, AssignList, AssignRow, Bindings, KeyAssignments, KeyBind, Modifiers, PadAction,
     PadBindings, Preset,
 };
-pub use lock_on::{suppresses_retarget, LockOn, ToggleResult as LockOnToggle};
+pub use lock_on::{has_main_target, suppresses_retarget, LockOn, ToggleResult as LockOnToggle};
 pub use mouse::{CursorLockRequest, MousePlugin, MousePointer};
 pub use picking::{
     click_to_target_system, resolve_click_target, ClickResolution, HoveredEntity, PickingPlugin,

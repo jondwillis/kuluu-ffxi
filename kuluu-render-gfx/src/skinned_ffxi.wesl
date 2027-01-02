@@ -1,3 +1,5 @@
+// The `research/` and XIM citations in this file record history, not authority.
+// `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
 import kuluu_render_gfx::actor_reveal::{reveal_threshold, reveal_edge};
 import bevy_pbr::render::{
     mesh_functions,

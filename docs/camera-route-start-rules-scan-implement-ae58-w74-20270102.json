@@ -1,0 +1,21 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.7.21",
+ "actor": "implement-ae58-w74",
+ "date": "2027-01-02",
+ "game": "30261102_0",
+ "scan": {
+  "camera_chunks": 82655,
+  "camera_stages": 81270,
+  "flag_0x08_chunks": 888,
+  "zero_duration_locked_stages": 2461,
+  "zero_duration_unlocked_stages": 12,
+  "full_output": "artifacts/implement-ae58-w74/camera-route-scan.json"
+ },
+ "static_read": "docs/charts/camera-route-start-rules.md",
+ "kuluu": "CutsceneCameraTask::start and advance agree with both rules; nothing to implement",
+ "not_observed": [
+  "a paired trial",
+  "progress of a zero-duration straight or spline route"
+ ]
+}

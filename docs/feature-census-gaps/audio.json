@@ -1164,6 +1164,17 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.27",
    "basis": "Static read of game 30261102_0 (sound chart on branch implement-2d89-s86): 2 for a confirm, 4 for a dim or refused row. Kuluu is silent there. No client ran."
+  },
+  {
+   "family": "audio",
+   "scenario": "Routine sound id held by two resource directories of one actor",
+   "feature_id": "audio.routine-sound-id-held-by-two-resource-di-79d2f9",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.7.22",
+   "basis": "Actors audit: a routine sound id resolves against model, weapon and face directories; the order is unestablished.",
+   "reachability": "Installed data reaches it: Hume M dual wield with rusty dagger 16447 main and fermion sword 20694 sub (skaz 6034 and 6193). Reference order unread.",
+   "evidence": "docs/routine-sound-id-directory-scan-implement-ae58-w74-20270102.json"
   }
  ]
 }

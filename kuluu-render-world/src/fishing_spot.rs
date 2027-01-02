@@ -2,7 +2,8 @@
 //!
 //! The policy follows historical secondary implementation work in research/xim
 //! UiState.kt `getCurrentActions`, Scene.kt `canFish`, and AssetViewer.kt `canFish`.
-//! Its general eligibility rules remain unverified against the pinned executable.
+//! That source is not an authority. `docs/fishing-contract-audit.json` maps each rule to its
+//! reference evidence; eligibility at places it does not record remains unverified.
 //! The server separately checks its `fishing_area` bounds
 //! (vendor/server/src/map/utils/fishingutils.cpp `GetFishingArea`).
 

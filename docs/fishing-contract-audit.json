@@ -1556,7 +1556,7 @@
   },
   "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "Implement and re-trial kuluu-next-dwfc.2.22 to .26; run the trial in kuluu-next-dwfc.2.27.",
+  "next_observation": "None required. All recorded contracts map to evidence.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
@@ -1596,5 +1596,14 @@
       "native-only": 1
     },
     "rule": "review_20270102 on a contract supersedes its older unresolved text. same: matched rows or a November static read cover it. differs: an open Bead holds the fix."
-  }
+  },
+ "closing_check_20270102": {
+  "actor": "implement-ae58-w74",
+  "rule": "The six review_20270102 differs entries are fixed by closed children .22 to .26; their scorecard rows are matched. fishing.packet-sense maps to the two kuluu-next-dwfc.2.26 rows (fight song, bite cue). Contracts without a review entry are matched-scoped or native-only.",
+  "not_observed": [
+   "Esc or Enter between mode 2 and s2c 0x115",
+   "a fight give-up with no server answer",
+   "externally forced target while busy"
+  ]
+ }
 }

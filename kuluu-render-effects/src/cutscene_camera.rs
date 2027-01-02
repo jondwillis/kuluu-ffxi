@@ -6,6 +6,9 @@
 //! to the player free camera through [`CutsceneCameraOverride`]: it is the drawn view while it is
 //! pending and the seed of the free step that is drawn after it
 //! (docs/event-route-free-camera-cs15-observations-20261220.json).
+//!
+//! The `research/` and XIM citations in this file record history, not authority.
+//! `docs/reference-citation-actors-camera-contracts.json` maps the audited ones to evidence or an open question.
 
 use bevy::prelude::*;
 
