@@ -1,0 +1,232 @@
+{
+ "record": "own-engage-busy-hold-paired-implement-ae58-w2-20270102",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w2",
+ "beads": [
+  "kuluu-next-f6s0.67.86.7",
+  "kuluu-next-f6s0.67.86.14",
+  "kuluu-next-f6s0.67.86.15"
+ ],
+ "question": "What decides whether the own draw clip ink0 starts about 0.1 s or about 0.68 s after the s2c 0x037 status change to 1?",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline --timing (30 FPS), Surveyref (charid 9)",
+  "kuluu": "a38d70d99, run-client.py baseline --timing, Surveynat (charid 10). The before_commit_build and own_swing_with_status runs used an uncommitted build whose draw gate also ignored the player's own swings.",
+  "server": "shared xi-trial, West Ronfaure (100), Forest Hare 17186880 held at 2 yalms, unkillable, HASTE_MAGIC +4000 to +8000 so that it swings about every 2.5 s",
+  "load": "host load 26 to 94"
+ },
+ "method": "/attack <t>, 5.5 s, /attackoff, 6 s. Reference: a read-only frame listener reads the own actor record (busy count +0x11C, wire status +0x16C, applied status +0x170), plus motion_trace. Kuluu: map_packet=trace for the 0x037, self_battle_status=debug, motion_trace.",
+ "rule": "The own applied status takes the 0x037 status only on a frame when the own busy count is 0, and the draw clip starts about 0.1 s (3 frames) after that. A monster swing that names the player holds the count for 0.51 to 0.62 s from its 0x028. So ink0 starts 0.1 s after the 0x037 when no action holds the player, and 0.1 s after the end of the hold when one does. The delay takes any value from 0.1 to about 0.7 s. The 0x058 does not change the wire status.",
+ "stored_w10_engages": {
+  "swing_0x028_of_the_mob_in_the_frame_of_the_0x037": [
+   0.672,
+   0.708,
+   0.685,
+   0.62,
+   0.681,
+   0.682
+  ],
+  "no_mob_swing_in_that_frame": [
+   0.11,
+   0.095,
+   0.11,
+   0.092,
+   0.113,
+   0.098,
+   0.105
+  ],
+  "note": "The split is exact: 6 of 6 and 7 of 7."
+ },
+ "reference": {
+  "columns": [
+   "busy count at the 0x037",
+   "0x037 to applied status s",
+   "0x037 to ink0 s"
+  ],
+  "mob_not_attacking": [
+   [
+    0,
+    0.0,
+    0.099
+   ],
+   [
+    0,
+    0.0,
+    0.112
+   ],
+   [
+    0,
+    0.0,
+    0.111
+   ],
+   [
+    0,
+    0.0,
+    0.11
+   ],
+   [
+    0,
+    0.0,
+    0.102
+   ],
+   [
+    0,
+    0.0,
+    0.118
+   ],
+   [
+    0,
+    0.0,
+    0.092
+   ],
+   [
+    0,
+    0.0,
+    0.111
+   ],
+   [
+    0,
+    0.0,
+    0.106
+   ],
+   [
+    0,
+    0.0,
+    0.102
+   ],
+   [
+    0,
+    0.0,
+    0.116
+   ]
+  ],
+  "mob_swinging": [
+   [
+    1,
+    0.583,
+    0.694
+   ],
+   [
+    1,
+    0.579,
+    0.689
+   ],
+   [
+    0,
+    0.0,
+    0.091
+   ],
+   [
+    0,
+    0.0,
+    0.107
+   ],
+   [
+    1,
+    0.204,
+    0.312
+   ],
+   [
+    1,
+    0.17,
+    0.285
+   ],
+   [
+    0,
+    0.0,
+    0.093
+   ],
+   [
+    0,
+    0.0,
+    0.099
+   ],
+   [
+    0,
+    0.0,
+    0.113
+   ]
+  ],
+  "own_swing_with_status": [
+   [
+    0,
+    0.0,
+    0.119
+   ],
+   [
+    0,
+    0.0,
+    0.099
+   ],
+   [
+    0,
+    0.0,
+    0.112
+   ],
+   [
+    0,
+    0.0,
+    0.104
+   ],
+   [
+    0,
+    0.0,
+    0.086
+   ]
+  ]
+ },
+ "kuluu": {
+  "0x037_to_ink0_s": {
+   "busy 0 at the 0x037": [
+    0.064,
+    0.035,
+    0.031,
+    0.039,
+    0.025,
+    0.08,
+    0.032
+   ],
+   "busy 1 at the 0x037, and the seconds from the 0x037 to the end of the hold": [
+    [
+     0.31,
+     0.31
+    ],
+    [
+     0.056,
+     0.05
+    ]
+   ],
+   "outlier": 4.362
+  },
+  "before_commit_build": {
+   "busy 0 at the 0x037": [
+    0.048,
+    0.033,
+    0.017,
+    0.038,
+    0.061
+   ],
+   "hold running or starting within 0.06 s of the 0x037": [
+    0.599,
+    0.113,
+    0.606,
+    0.327,
+    0.75,
+    0.531,
+    0.595
+   ]
+  },
+  "note": "finalb3, the outlier: the player's busy count rose 0.42 s before the 0x037 and stayed up for 4.8 s. Two 0x028 arrived 0.34 s apart there. Inference, not confirmed: a monster TP move, whose routine holds its target for the whole routine in Kuluu (RoutineBusy::WholeRoutine)."
+ },
+ "comparison": "From the end of the hold (or the 0x037 with no hold) to ink0: reference 0.086 to 0.119 s, Kuluu 0.00 to 0.08 s. The difference is below 0.12 s, inside the 0.2 s acceptance.",
+ "own_swing_with_status": {
+  "method": "The client process was paused with SIGSTOP for 3.6 to 4 s, so that the 0x037 and the own first swing 0x028 reach it in one frame; the mob did not attack.",
+  "reference": "5 of 5: busy count 0, ink0 0.086 to 0.119 s after the 0x037, no own at clip before the draw.",
+  "kuluu": "1 run with both in one frame (kownb1): the swing clip at00 at 0.07 s, then ink0 at 1.31 s. A swing 0.63 s into the draw played at once (kownb4); the reference was not observed there.",
+  "result": "different, needs-fix, kuluu-next-f6s0.67.86.14"
+ },
+ "limits": [
+  "One mob family and one unarmed job.",
+  "The first mob_swinging engage (busy 0, ink0 0.094 s) is not in the list; a later run replaced its trace."
+ ],
+ "artifacts": "artifacts/implement-ae58-w2/engage/"
+}

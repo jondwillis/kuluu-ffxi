@@ -1,0 +1,30 @@
+{
+ "name": "super-kupower-notice-103",
+ "specs": [
+  {
+   "name": "transit",
+   "path": "chat",
+   "contains": "Thrifty Transit"
+  },
+  {
+   "name": "master",
+   "path": "chat",
+   "contains": "Martial Master"
+  },
+  {
+   "name": "vampyr",
+   "path": "chat",
+   "contains": "Blood of the Vampyr"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Synthetic !inject of 0x02A message 37, zone 103, selectors (1,2,3), (1,0,0), (0,0,0). See artifacts/implement-ae58-w14/kupower.",
+ "recorded_at": 1798887473,
+ "ref": {
+  "transit": true,
+  "master": true,
+  "vampyr": true
+ },
+ "ref_missing": []
+}

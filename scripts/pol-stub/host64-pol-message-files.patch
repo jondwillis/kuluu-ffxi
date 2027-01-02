@@ -1,0 +1,64 @@
+--- a/runtime/portable/gamecore_presence.c
++++ b/runtime/portable/gamecore_presence.c
+@@ -288,9 +288,20 @@
+ 
+ static void s271_split(Guest* g)
+ {
+-    if (ARG(2))
+-        wr8(ARG(2), 0);
+-    RETC(0);
++    uint32_t header = ARG(0), body = ARG(1), out = ARG(2);
++    if (!header || !out)
++        RETC(0);
++    int32_t size = (int32_t)rd32(header + 0x38), n = 0;
++    while (n < 0x7f && n < size && rd8(body + (uint32_t)n) != 7)
++    {
++        wr8(out + (uint32_t)n, rd8(body + (uint32_t)n));
++        n++;
++    }
++    wr8(out + (uint32_t)n, 0);
++    if (n + 1 >= size)
++        RETC(0);
++    wr32(out + 0x80, body + (uint32_t)n + 1);
++    RETC(1);
+ }
+ 
+ static void s272_concat(Guest* g)
+@@ -516,16 +527,16 @@
+     RETC(ARG(0));
+ }
+ 
+-/* 291 (0x1001b640): a file's name (96 characters at least) -> its header, in the game's form */
++/* 291 (0x1001b640): a1 = a file's name (96 characters at least), a0 = its header, in the game's form */
+ static void s291_decode_index(Guest* g)
+ {
+-    const char* name = (const char*)ARGP(0);
++    const char* name = (const char*)ARGP(1);
+     if (strnlen(name, 0x60) < 0x60)
+         RETC(0xFFFFEC00u);
+     uint8_t h[0x48];
+     unb64_header(name, h);
+     rekey_header(h);
+-    memcpy(ARGP(1), h, 0x48);
++    memcpy(ARGP(0), h, 0x48);
+     RETC(0);
+ }
+ 
+@@ -683,7 +694,7 @@
+     RETC(1);
+ }
+ 
+-/* 931 (0x1002f0d0): list a0\* into a1 (0x208-byte entries from a1 + 8: +0 1 | 2 if writable | 4 if
++/* 931 (0x1002f0d0): list a0\* into a1 (0x208-byte entries from a1: +0 1 | 2 if writable | 4 if
+  * a directory, +4 size, +8 the name), skipping a2 entries, at most a3 - as _findfirst lists them,
+  * "." and ".." first */
+ static void s931_list(Guest* g)
+@@ -701,7 +712,7 @@
+         plat_dir_close(d);
+         RETC(0xFFFFD800u);
+     }
+-    uint32_t out = ARG(1) + 8, skip = ARG(2), max = ARG(3), index = 0;
++    uint32_t out = ARG(1), skip = ARG(2), max = ARG(3), index = 0;
+     int32_t count = 0;
+     for (int dots = 0;; ++dots)
+     {

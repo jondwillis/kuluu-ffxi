@@ -1423,6 +1423,16 @@
    "bead": "kuluu-next-dwfc.4.68",
    "evidence": "artifacts/implement-2d89/s87/modelsize/m471.png; artifacts/implement-2d89/s87/modelsize/m760.png; artifacts/implement-2d89/s87/modelsize/m282.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Target window: a selected name wider than the window wraps to two lines",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "'Maze Mongers Shopfront' (Lower Jeuno): the reference draws 'Maze Mongers' / 'Shopfront' (2027-01-02 frame of implement-ae58-w13). Kuluu keeps it on one line at a smaller size: recorded by implement-b978-w39 on 2026-12-22 in the row 'Target window: a long NPC name stays on one line', and header_line_break on main still gives NoWrap to a name with no colon. The two frames are from different runs. A name within the window width stays on one line in both.",
+   "bead": "kuluu-next-dp5ll",
+   "evidence": "artifacts/implement-ae58-w13/4sugy/maze_ref.png; artifacts/implement-b978-w39/n2df27/maze_mongers_shopfront_kuluu.png",
+   "identity": "november"
   }
  ]
 }

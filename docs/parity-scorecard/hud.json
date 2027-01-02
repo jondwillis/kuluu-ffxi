@@ -958,6 +958,14 @@
    "bead": "kuluu-next-dwfc.6.54",
    "evidence": "artifacts/implement-2d89/s88/menurows/sheet.png; artifacts/implement-2d89/s88/menurows/result.txt",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass and clock while the fishing ranking board is open",
+   "status": "matched",
+   "reason": "Selbina Chenon event 10006, contest status 4: compass and clock are drawn before the talk and in neither client while the ranking board is open (10 s and 30 s) or after Escape while the event line waits.",
+   "evidence": "artifacts/survey-29e5-w1/l2/before_ref.png artifacts/survey-29e5-w1/l2/before_kuluu.png artifacts/survey-29e5-w1/l2/board7_ref.png artifacts/survey-29e5-w1/l2/board7_kuluu.png artifacts/survey-29e5-w1/l2/after2_ref.png artifacts/survey-29e5-w1/l2/after2_kuluu.png",
+   "identity": "survey-29e5-w1-9df2669e4"
   }
  ]
 }

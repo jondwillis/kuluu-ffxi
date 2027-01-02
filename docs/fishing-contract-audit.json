@@ -282,7 +282,7 @@
         "FishPacket::decode"
       ],
       "native_contract": "Decode a 20-byte body: seven LE u16 fields at0..12,sense at14,intuition LEu32 at16; reject shorter input.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Identified original initializer reads the same well-formed20-byte body field order and little-endian widths. Native decode remains independently defensive against short bodies.",
       "unresolved": "Original dispatcher/parser length validation and malformed/truncated packet behavior remain unverified.",
       "linked_beads": [
@@ -291,7 +291,15 @@
       "evidence_ids": [
         "warning_binary_contract",
         "warning_specification"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The November handler reads the same offsets and widths and checks no length. Short packets are outside what a server sends.",
+        "scorecard_rows": [
+          "Fishing fight: the fight gauge starts full from the 0x115 stamina (synthetic provider shim)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.packet-stamina-regeneration",
@@ -300,7 +308,7 @@
         "FishPacket"
       ],
       "native_contract": "Field comments assign initial/max stamina and biased regeneration semantics.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Identified original initializer zero-extends incoming stamina to maximum/current and subtracts128 from unsigned incoming regeneration into signed state. Genuine128/130 trials match maximum and intuition and show corresponding released-key recovery.",
       "unresolved": "Negative-parameter live coverage, exact timer phase, and complete packet field acceptance remain open. Scoped native recovery is verified in f5dh.",
       "linked_beads": [
@@ -310,7 +318,15 @@
         "recovery_live",
         "recovery_binary_contract",
         "recovery_specification"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight: the fight gauge starts full from the 0x115 stamina (synthetic provider shim)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.packet-arrow-parameters",
@@ -319,7 +335,7 @@
         "FishPacket"
       ],
       "native_contract": "Decoded delay/frequency feed normalized prompt policy;raw damage and wrong-input parameters feed verified bounded scoring.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Identified initializer and scoring routine establish raw damage,wrong-input parameter,normalized delay and frequency. Their end-to-end runtime timing remains unverified.",
       "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
@@ -334,7 +350,16 @@
         "direction_specification",
         "direction_live",
         "direction_verified"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight: a correct arrow press lowers fish stamina by the arrow damage and a wrong press raises it by the arrow heal (synthetic provider shim)",
+          "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.packet-time",
@@ -343,7 +368,7 @@
         "FishPacket"
       ],
       "native_contract": "Decode time;native treats it as seconds. Historical comments claimed original60Hz frame scaling without canonical evidence.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Identified initializer multiplies incoming u16 time by60 without a minimum. The fight update consumes countdown ticks;retained30second packet has warning6 at coarse+23seconds.",
       "unresolved": "Zero-budget native correction is verified in07tq. Full original countdown smoothing/cadence and genuine zero-time live parameters remain unverified.",
       "linked_beads": [
@@ -353,7 +378,16 @@
         "warning_binary_contract",
         "warning_specification",
         "warning_verified"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json. A zero time expires at the first fight update in both, by static read and unit test.",
+        "scorecard_rows": [
+          "Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+          "Fishing fight: the 'You don't know how much longer' warning moment"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.packet-sense",
@@ -362,16 +396,26 @@
         "shows_intuition"
       ],
       "native_contract": "Sense bit1 selects intuition animation; bit0 comments associate music and arrow timing.",
-      "verdict": "partial",
+      "verdict": "mismatch",
       "canonical_coverage": "Original initializer separately retains incoming sense bits0and1. No complete live presentation meaning is established by those bit extractions.",
       "unresolved": "Original runtime music,animation,golden selection and other bit consumers remain unverified.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.2.26"
       ],
       "evidence_ids": [
         "warning_binary_contract",
-        "warning_specification"
-      ]
+        "warning_specification",
+        "packet_state_specification"
+      ],
+      "review_20270102": {
+        "verdict": "differs",
+        "basis": "Kuluu decodes the two flag bits and uses neither. Charted from a static read.",
+        "scorecard_rows": [],
+        "beads": [
+          "kuluu-next-dwfc.2.26"
+        ]
+      }
     },
     {
       "id": "fishing.packet-intuition",
@@ -380,7 +424,7 @@
         "FishPacket"
       ],
       "native_contract": "Intuition is documented as reflected to server and associated with golden arrows.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Identified initializer retains all32 incoming bits separately;confirmation sender reflects them. Prior exact reference/native confirmation captures provide variable intuition examples.",
       "unresolved": "Golden-arrow relationship and full presentation/formula effects remain unverified.",
       "linked_beads": [
@@ -389,7 +433,15 @@
       "evidence_ids": [
         "warning_binary_contract",
         "warning_specification"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight: golden arrows double the damage of a correct press and quarter the heal of a wrong press at intuition 100 (synthetic provider shim)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.message-classification",
@@ -400,13 +452,23 @@
         "zone_offset"
       ],
       "native_contract": "Native classifies per-zone message offsets and opcode families from vendored LSB tables.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "No-rod,no-bait,location,busy and hook/give-up text observed in recorded scenarios.",
       "unresolved": "Observed strings do not validate all numeric offsets,opcode routing,eras or zones.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Lines, colours and modes of the observed results match.",
+        "scorecard_rows": [
+          "Fishing fight: give-up, line-break and lost-catch lines",
+          "Fishing: ordinary fish catch line and inventory delta (Selbina, Sabiki Rig)",
+          "Fishing: colour and log mode of the server's fishing lines"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hook-size-label",
@@ -415,7 +477,7 @@
         "hook_message_kinds_keep_their_lsb_values"
       ],
       "native_contract": "Native identifies small/large hook message kinds from LSB values for HUD sizing labels.",
-      "verdict": "mismatch",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Reference small-fish capture shows Fish; native observed Small Fish.",
       "unresolved": "Large/item/monster labels,missing-message behavior and all-era numeric classification unknown.",
       "linked_beads": [
@@ -425,7 +487,16 @@
       "evidence_ids": [
         "right_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The label row matches.",
+        "scorecard_rows": [
+          "Fishing bite: stamina gauge and direction cue presentation",
+          "Fishing bite gauge label when no hook-size message arrives (item hook)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.equipment-eligibility",
@@ -434,7 +505,7 @@
         "gate_from_snapshot"
       ],
       "native_contract": "Range and Ammo must both resolve to SKILL_FISHING equipment.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Willow rod17391/littleworms17396 validshore acceptance and independent absentrod/bait refusals observed.",
       "unresolved": "Other rods,baits,nonfishing items,equipment races and invalid containers not reference-verified.",
       "linked_beads": [
@@ -445,7 +516,15 @@
         "target_reference",
         "target_native",
         "boundary_reference"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The reference reads no equipment, and Kuluu now sends the action in the same way.",
+        "scorecard_rows": [
+          "Fishing: /fish without a rod or bait sends the fish action and the server's refusal is the only line"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.busy-eligibility",
@@ -455,12 +534,13 @@
       ],
       "native_contract": "Dead,engaged,self_fishing or dialog snapshots produce Busy before equipment or geometry.",
       "verdict": "partial",
-      "canonical_coverage": "Second /fish while status 56 cast is refused and original cast continues. Static November read: a repeat /fish while the reference busy flag is set is silent with no packet; the Kuluu Busy gate prints its refusal line during Casting.",
-      "unresolved": "Dead/engaged/dialog branches and externally forced target while busy not observed; the cast-pending busy branch differs and is owned by kuluu-next-dwfc.2.21.",
+      "canonical_coverage": "Second /fish while status 56 cast is refused and original cast continues. Static November read: a repeat /fish while the reference busy flag is set is silent with no packet; the Kuluu Busy gate prints its refusal line during Casting. Paired 2027-01-02 (artifacts/survey-29e5-w2): K.O. /fish prints the unconscious refusal (mode 123) and dialog /fish from the chat line prints the at-this-time refusal (mode 123) on both clients, with no c2s 0x01A.",
+      "unresolved": "Externally forced target while busy not observed; the cast-pending busy branch differs and is owned by kuluu-next-dwfc.2.21.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-7m8.9.17",
-        "kuluu-next-dwfc.2.21"
+        "kuluu-next-dwfc.2.21",
+        "kuluu-next-dwfc.2.27"
       ],
       "evidence_ids": [
         "target_reference",
@@ -468,7 +548,21 @@
         "boundary_reference",
         "cast_busy_contract",
         "cast_busy_specification"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Busy, resting and engaged match. K.O. and NPC dialog observed and matched on 2027-01-02.",
+        "scorecard_rows": [
+          "Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s",
+          "/fish while resting",
+          "/fish while engaged",
+          "/fish while K.O.",
+          "/fish during an NPC dialog"
+        ],
+        "beads": [
+          "kuluu-next-dwfc.2.27"
+        ]
+      }
     },
     {
       "id": "fishing.geometry-precedence",
@@ -497,14 +591,27 @@
         "update_fishing_spot"
       ],
       "native_contract": "Empty collision fails open to the equipment/busy result.",
-      "verdict": "unverified",
+      "verdict": "mismatch",
       "canonical_coverage": "Native code and tests only.",
       "unresolved": "Reference loading-window eligibility and intended native fallback need explicit distinction.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-7m8.9.17"
+        "kuluu-next-7m8.9.17",
+        "kuluu-next-dwfc.2.25"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "packet_state_specification"
+      ],
+      "review_20270102": {
+        "verdict": "differs",
+        "basis": "docs/fishing-packet-state-observations.md",
+        "scorecard_rows": [
+          "Fishing: /fish on dry ground directly after zone-in is refused"
+        ],
+        "beads": [
+          "kuluu-next-dwfc.2.25"
+        ]
+      }
     },
     {
       "id": "fishing.refusal-target-effects",
@@ -534,7 +641,7 @@
         "compute_model"
       ],
       "native_contract": "Any SelfFishing shows native waiting/fight panel;None hides it.",
-      "verdict": "mismatch",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Native waiting panel and green bottom bar differ from reference red Fish bar above actor at bite.",
       "unresolved": "Reference cast/wait/resolution visibility and placement across distance/viewport remain incompletely measured.",
       "linked_beads": [
@@ -543,7 +650,16 @@
       "evidence_ids": [
         "right_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Scored after the presentation plugin landed.",
+        "scorecard_rows": [
+          "Fishing wait state shows no panel",
+          "Fishing bite: stamina gauge and direction cue presentation"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hud-label-fallback",
@@ -552,7 +668,7 @@
         "compute_model"
       ],
       "native_contract": "FishSize labels status;missing size defaults to Small Fish.",
-      "verdict": "mismatch",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Small Fish differs from observed reference Fish.",
       "unresolved": "Missing/late message,Large/item/monster labels unobserved;no reference fallback policy established.",
       "linked_beads": [
@@ -562,7 +678,15 @@
       "evidence_ids": [
         "right_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Scored after the presentation plugin landed.",
+        "scorecard_rows": [
+          "Fishing bite gauge label when no hook-size message arrives (item hook)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hud-fill",
@@ -571,7 +695,7 @@
         "compute_model"
       ],
       "native_contract": "Bar fraction is clamped fish_hp/fish_max;zero max selects waiting.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Native and reference bars shorten after matching reel action.",
       "unresolved": "Exact denominator,rounding,pixel length,zero/max cases and measured tolerance absent.",
       "linked_beads": [
@@ -582,7 +706,16 @@
         "controls_reference",
         "right_reference",
         "controls_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Scored after the presentation plugin landed.",
+        "scorecard_rows": [
+          "Fishing bite: stamina gauge and direction cue presentation",
+          "Fishing fight: the fight gauge starts full from the 0x115 stamina (synthetic provider shim)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hud-arrows",
@@ -592,7 +725,7 @@
         "arrow_color"
       ],
       "native_contract": "Native uses Unicode triangles with white/gold theme colors.",
-      "verdict": "mismatch",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Reference directional prompt appearance differs from native text arrows.",
       "unresolved": "DAT asset identity,animation,tint,golden and placement specification incomplete.",
       "linked_beads": [
@@ -602,7 +735,16 @@
         "controls_reference",
         "right_reference",
         "controls_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Scored after the presentation plugin landed.",
+        "scorecard_rows": [
+          "Fishing bite: stamina gauge and direction cue presentation",
+          "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hud-hints",
@@ -612,7 +754,7 @@
         "spawn_fishing_hud"
       ],
       "native_contract": "The native bottom panel shows reaction, confirmation, and cancellation hints from configured bindings. Its width is fixed at 240 pixels.",
-      "verdict": "mismatch",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Native Num4/Num6 and Enter confirmation labels reflect the corrected controls. Reference presentation appears above the actor. Expanded chat overlaps the native hint in the recorded depleted frame.",
       "unresolved": "Hints have no established reference counterpart;explicit enhancement selection and omission remain open.",
       "linked_beads": [
@@ -621,7 +763,15 @@
       "evidence_ids": [
         "right_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The hint panel is gone from main.",
+        "scorecard_rows": [
+          "Fishing bite: stamina gauge and direction cue presentation"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hud-refresh-lifecycle",
@@ -630,19 +780,33 @@
         "update_fishing_hud"
       ],
       "native_contract": "Dirty snapshots update visibility,text,fill,arrow and hints;InGame entity teardown owns despawn.",
-      "verdict": "partial",
+      "verdict": "mismatch",
       "canonical_coverage": "Native cancel and actualphase1zone clear HUD;reference cancel andzone remove fishing presentation.",
       "unresolved": "All phases,identity changes,disconnect and profile omission need full paired acceptance.",
       "linked_beads": [
         "kuluu-next-7m8.9.13",
         "kuluu-next-dqg",
-        "kuluu-next-7m8.33"
+        "kuluu-next-7m8.33",
+        "kuluu-next-dwfc.2.22"
       ],
       "evidence_ids": [
         "boundary_reference",
         "zone_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "differs",
+        "basis": "Zone and relogin clear the HUD. A status change out of fishing does not.",
+        "scorecard_rows": [
+          "Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
+          "Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
+          "Fishing cleanup: client killed during the wait or the fight arrives idle after relogin and casts again",
+          "Fishing: server status 0 during the fight ends the fight with no packet"
+        ],
+        "beads": [
+          "kuluu-next-dwfc.2.22"
+        ]
+      }
     },
     {
       "id": "fishing.pose-resource-chain",
@@ -651,7 +815,7 @@
         "every_race_resolves_every_fishing_phase_to_a_real_clip"
       ],
       "native_contract": "Tests resolve race actionbase+1 DAT,fsh0..6 routines,first Motion stage and wildcard clip prefix.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Tests inspect installed resources;live native cast lacks matched full pose/rod acceptance. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "DAT existence does not prove original runtime routine choice,timing,looping or skeletal execution.",
       "linked_beads": [
@@ -659,7 +823,18 @@
         "kuluu-next-dwfc.7"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The played clips match.",
+        "scorecard_rows": [
+          "Fishing rod model and motions on the local caster",
+          "Fishing: idle and nudge motions fsh7-9 while the line waits",
+          "Fishing: release tail plays fh40 for one pass",
+          "Fishing: wait and fight clips start once without an early restart"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.pose-phases",
@@ -668,7 +843,7 @@
         "PHASES"
       ],
       "native_contract": "Seven native macro phases use fsh0..6;first two loop,resolutions hold final frame in actor dependency.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Cast/bite/cancel high-level state observed. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "Per-phase executable pose/rod routines,loop/hold and all races are unverified.",
       "linked_beads": [
@@ -676,7 +851,18 @@
         "kuluu-next-dwfc.7"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The played clips match.",
+        "scorecard_rows": [
+          "Fishing rod model and motions on the local caster",
+          "Fishing: idle and nudge motions fsh7-9 while the line waits",
+          "Fishing: release tail plays fh40 for one pass",
+          "Fishing: wait and fight clips start once without an early restart"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.sweat-routines",
@@ -685,7 +871,7 @@
         "the_fishing_dat_also_carries_the_sweat_routines"
       ],
       "native_contract": "Test requires hits/hitl scheduler names in race1 fishing DAT.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Asset-name guard only. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "Original routine dispatch,prompt timing,appearance and other races not observed.",
       "linked_beads": [
@@ -693,7 +879,15 @@
         "kuluu-next-dwfc.7"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Both clients play nothing for these keys.",
+        "scorecard_rows": [
+          "world-render: Server-triggered scheduler routine (s2c 0x038 keys hits, hitl, main, init, kan1, efon, efof and an unknown key) plays nothing on a PC or NPC (synthetic provider)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.asset-neighbor-guards",
@@ -703,14 +897,22 @@
         "the_mount_offset_carries_both_seat_families_and_is_the_only_one_with_1un"
       ],
       "native_contract": "Tests distinguish angler DAT from neighboring rod copy;also test mount seat assets.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Static installed-resource assertions;no fresh DAT execution this audit. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "Install/overlay provenance must be explicit;mount behavior belongs to actor cohort and is not fishing fidelity proof.",
       "linked_beads": [
         "kuluu-next-dwfc.7"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Test of installed files, not a client rule. The rod and motions match.",
+        "scorecard_rows": [
+          "Fishing rod model and motions on the local caster"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.terrain-type",
@@ -719,7 +921,7 @@
         "terrain_is_carried_through_to_the_collision_geometry"
       ],
       "native_contract": "Test expects pertriangle terrain nibble and water-tagged geometry in zone2.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Native geometry guard;acceptedshore fixture is inzone232,notzone2. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "Water tags and client decision boundary need canonical evidence;server area overlap cannot establish original client terrain semantics.",
       "linked_beads": [
@@ -727,7 +929,17 @@
         "kuluu-next-dwfc.8"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-gap-research-20261202.md item 2: the water test needs surface type 9.",
+        "scorecard_rows": [
+          "Fishing location acceptance by distance to water",
+          "Fishing: /fish accepted at every heading (8 x 45 degrees) on a bank spot within water distance",
+          "Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.server-area-overlap",
@@ -736,7 +948,7 @@
         "every_lsb_fishing_area_contains_water_the_client_can_find"
       ],
       "native_contract": "Coarse lattice searches four LSB zone2 area cylinders for geometry classified water.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Source-level correlation with local server data only. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "Claim that table was dumped from retail server data is unsupported here;do not call LSB independent behavioral authority.",
       "linked_beads": [
@@ -744,7 +956,15 @@
         "kuluu-next-dwfc.8"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Test of server data, not a client rule. The client location rule matches.",
+        "scorecard_rows": [
+          "Fishing location acceptance by distance to water"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.water-facing-threshold",
@@ -753,7 +973,7 @@
         "facing_water_depends_on_which_way_the_player_looks"
       ],
       "native_contract": "Native searches dry shoreline where cardinal heading flips the facing_water result. Dependency probes2/3/4yalms,12drop,.5headroom.",
-      "verdict": "unverified",
+      "verdict": "matched-scoped",
       "canonical_coverage": "One native acceptedheading192 at Port;dry Ailbeche refused. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
       "unresolved": "No matched facing sweep,boundary distances,vertical/drop/headroom or universal location policy.",
       "linked_beads": [
@@ -762,7 +982,17 @@
         "kuluu-next-7m8.9.17"
       ],
       "evidence_ids": [],
-      "native_static_guard": "retail_data_guards"
+      "native_static_guard": "retail_data_guards",
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-gap-research-20261202.md item 2: one probe four yalms ahead. Kuluu uses the same probe.",
+        "scorecard_rows": [
+          "Fishing location acceptance by distance to water",
+          "Fishing: /fish accepted at every heading (8 x 45 degrees) on a bank spot within water distance",
+          "Fishing: location refusal ('You cannot fish here.') takes precedence over a missing rod or missing bait"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.machine-start",
@@ -771,7 +1001,7 @@
         "start"
       ],
       "native_contract": "Idle start emits StartCast once;active start is a no-op.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "One cast survives busy typed repeat and reaches real bite; installed test exact command count. Static November read: /fish checks the busy flag before the action send and returns silently when set; the action sender also returns silently for actor statuses 6,38-43,50-53,56-62; busy is set only after a successful action send and clears by 0x052 type 4, an active fishing status or zone-in init.",
       "unresolved": "Live wire timing for the cast action and all active-state paths remain incomplete; the missing-confirmation recovery is tracked as fishing.cast-watchdog and kuluu-next-dwfc.2.21.",
       "linked_beads": [
@@ -784,7 +1014,15 @@
         "boundary_reference",
         "cast_busy_contract",
         "cast_busy_specification"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Silent repeat and single action observed in both.",
+        "scorecard_rows": [
+          "Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.cast-watchdog",
@@ -794,7 +1032,7 @@
         "tick"
       ],
       "native_contract": "Native abandons unconfirmed Casting after6seconds.",
-      "verdict": "mismatch",
+      "verdict": "matched-scoped",
       "canonical_coverage": "November pin 4cb22de static read: the reference has no cast-confirmation timeout. Busy flag 0x10488ff9 persists with actor status 0 and no 0x052 type 4; seven .text references include no timer. It clears only by 0x052 type 4, active fishing-machine statuses (combined 1-62 except 6 and 51-53) or zone-in init. No teardown sends a packet.",
       "unresolved": "No live missing-confirmation paired observation yet; Kuluu abandons Casting at 6.0 s and then recasts, and prints Busy for a repeat /fish while the reference is silent. Follow-up correction kuluu-next-dwfc.2.21 owns the decision and paired trial.",
       "linked_beads": [
@@ -805,7 +1043,15 @@
       "evidence_ids": [
         "cast_busy_contract",
         "cast_busy_specification"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The six second timeout is removed.",
+        "scorecard_rows": [
+          "Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hook-delay",
@@ -815,13 +1061,22 @@
         "tick"
       ],
       "native_contract": "Server hook_delay becomes seconds countdown;expiry emits mode2 CheckHook with zero parameters.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Real cast and bite occur in both clients.",
       "unresolved": "No raw mode/parameter/cadence or controlled hook_delay measurement.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Timer width and gate match.",
+        "scorecard_rows": [
+          "Fishing: bite wait timer from the s2c 0x037 status-56 timer (9 s on xi-trial) to the fight response",
+          "Fishing: injected s2c 0x037 status 56 with timer 300 rearms the hook wait to about 300 s (u16 read)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.hook-packet-order",
@@ -830,15 +1085,27 @@
         "on_hooked"
       ],
       "native_contract": "Only CheckingHook accepts fish parameters. Stamina initializes HP. Center starts without a confirmation gate.",
-      "verdict": "unverified",
+      "verdict": "mismatch",
       "canonical_coverage": "Normal bites and exact reference maximum stamina and intuition matched incoming 0x115. Duplicate, early, and late interleavings remain unobserved.",
       "unresolved": "Duplicate/early/late fish packets and exact parameter-to-state behavior unobserved.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.2.23"
       ],
       "evidence_ids": [
-        "confirm_reference"
-      ]
+        "confirm_reference",
+        "packet_state_specification"
+      ],
+      "review_20270102": {
+        "verdict": "differs",
+        "basis": "docs/fishing-packet-state-observations.md. A duplicate is ignored by both; a late packet has no effect in either.",
+        "scorecard_rows": [
+          "Fishing: an s2c 0x115 received during the bite wait supplies the fight (synthetic provider)"
+        ],
+        "beads": [
+          "kuluu-next-dwfc.2.23"
+        ]
+      }
     },
     {
       "id": "fishing.manual-hook-input",
@@ -877,7 +1144,7 @@
         "tick_fight"
       ],
       "native_contract": "Four-update mean yields baseline2..20prompt units. Center accumulates units*20*max(frequency,1) to6000;direction is drawn independently per prompt.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Original center accumulates truncated frame delta times20*max(frequency,1) to6000;prompt direction is random modulo2. Native fixedcenter/alternation differs. Genuine samples include repeated directions. Native repeated directions and18released-prefix duration/gap intervals pass predeclared4unit tolerance;maximumerror3.000788units.",
       "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
@@ -893,7 +1160,16 @@
         "direction_live",
         "direction_frame_provider",
         "direction_verified"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
+          "Fishing fight: a correct arrow press lowers fish stamina by the arrow damage and a wrong press raises it by the arrow heal (synthetic provider shim)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.arrow-window",
@@ -903,7 +1179,7 @@
         "tick_fight"
       ],
       "native_contract": "Duration=10*(draw15bit modulo(2*max(delay,1))+2);golden multiplies storedbinary32 coefficient in wider precision before truncation. Active expiry precedes queued directional score.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Original ordinary duration is10*(random modulo(2*max(delay,1))+2) countdown units;golden scales by stored0.7approximation before truncation. Native fixed seconds formula differs. Seven bounded golden start-window inferences support wider multiplication before truncation;not direct FPU control-word readback.",
       "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
@@ -917,7 +1193,16 @@
         "direction_live",
         "direction_frame_provider",
         "direction_verified"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second",
+          "Fishing fight (synthetic provider shim): a shown arrow accepts a press until it expires; correct press -200 and wrong press +100 stamina, a press after the arrow ended is ignored"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.passive-regeneration",
@@ -1002,7 +1287,7 @@
         "tick_fight"
       ],
       "native_contract": "Cycle setup compares unsigned intuition with two modulo51 residues,each at least1. Native local seeded draws are explicitly independent of the original shared stream.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Original setup compares unsigned intuition with the sum of two random modulo51 residues,each at least1. Native fixed sensebit/intuition condition differs. Genuine sense0/intuition20 fight changes golden state between cycles. Native sense0/intuition40 fight has both golden and ordinary prompts and exact doubled/quartered scoring.",
       "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
@@ -1016,7 +1301,15 @@
         "direction_specification",
         "direction_live",
         "direction_verified"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight: golden arrows double the damage of a correct press and quarter the heal of a wrong press at intuition 100 (synthetic provider shim)"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.fight-clock",
@@ -1026,7 +1319,7 @@
         "tick_fight"
       ],
       "native_contract": "Incoming time is the seconds budget without a one-second minimum. Existing elapsed monotonic Duration advances the timer. Accepted terminal input precedes expiry.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Original initializer has no minimum. Native zero-budget and accepted-input tests match this arithmetic. Genuine30second expiry occurs near29.99seconds.",
       "unresolved": "Full original countdown smoothing,exact phase,all platform timing and genuine zero-time live parameters remain unverified.",
       "linked_beads": [
@@ -1038,7 +1331,16 @@
         "warning_specification",
         "warning_native_before",
         "warning_verified"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "docs/fishing-november-arithmetic-20261223.json",
+        "scorecard_rows": [
+          "Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+          "Fishing fight: the 'You don't know how much longer' warning moment"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.timeout-warning",
@@ -1071,13 +1373,14 @@
         "tick_fight"
       ],
       "native_contract": "Confirm emits mode 3 with trunc(100 * remaining / maximum) and intuition bits. Zero maximum falls back to zero. Manual depletion waits. Cancel sends (200, 0); timeout sends (300, 0). Agent confirms automatically at zero.",
-      "verdict": "partial",
+      "verdict": "mismatch",
       "canonical_coverage": "Identified original binary paths cover confirmation, cancellation, and timeout. Reference packet caches and exact stamina readings verify partial and depleted confirmation. Native payload records cover full, partial, depleted, and cancelled attempts. The actual server returned native catch and failure outcomes.",
       "unresolved": "Timeout warnings, release sequencing, network loss, other phases, and a successful reference catch remain unverified. Identical fish draws and random outcomes were not compared.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dqg",
-        "kuluu-next-tcf0"
+        "kuluu-next-tcf0",
+        "kuluu-next-dwfc.2.24"
       ],
       "evidence_ids": [
         "boundary_reference",
@@ -1088,8 +1391,21 @@
         "confirm_reference",
         "confirm_native",
         "cancel_native",
-        "confirm_comparison"
-      ]
+        "confirm_comparison",
+        "packet_state_specification"
+      ],
+      "review_20270102": {
+        "verdict": "differs",
+        "basis": "Confirm, cancel and timeout match. The give-up on lost water is missing.",
+        "scorecard_rows": [
+          "Fishing: Enter or Esc during the bite wait ends the cast",
+          "Fishing fight: time limit expiry sends the timeout result at about 30.7 s after the 0x115",
+          "Fishing fight: the client gives up when the spot in front is no longer water"
+        ],
+        "beads": [
+          "kuluu-next-dwfc.2.24"
+        ]
+      }
     },
     {
       "id": "fishing.resolution-release",
@@ -1100,7 +1416,7 @@
         "tick"
       ],
       "native_contract": "Resolution phases2..6 lead to3.25second wait then mode4 Release(0,0);phaseNone can clear releasing/ending/checking.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Native cancel reaches phaseNone;reference presentation clears after cancellation.",
       "unresolved": "Exact3.25s,all outcomes,wire handshake and terminal-state ordering unverified.",
       "linked_beads": [
@@ -1111,7 +1427,19 @@
         "boundary_reference",
         "zone_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "The fixed 3.25 s wait is replaced by the routine lengths.",
+        "scorecard_rows": [
+          "Fishing: release delay after a no-bite, give-up or timeout result (status 62)",
+          "Fishing: release delay after a line break (status 60)",
+          "Fishing: release delay after a natural caught fish (status 58), Hume M",
+          "Fishing: release delay after a natural rod break (status 59), Hume M",
+          "Fishing: release delay after a natural monster result (status 61), Hume M"
+        ],
+        "beads": []
+      }
     },
     {
       "id": "fishing.unrelated-phase-none",
@@ -1121,14 +1449,29 @@
         "abort"
       ],
       "native_contract": "Ignore phaseNone inCasting/Waiting/Fighting;EVENTUCOFF abort resets any state.",
-      "verdict": "unverified",
+      "verdict": "mismatch",
       "canonical_coverage": "Native tests plus normal scenarios.",
       "unresolved": "No original-client event interleaving or lateoldsession packet evidence.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-dqg"
+        "kuluu-next-dqg",
+        "kuluu-next-dwfc.2.22"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "packet_state_specification"
+      ],
+      "review_20270102": {
+        "verdict": "differs",
+        "basis": "docs/fishing-packet-state-observations.md",
+        "scorecard_rows": [
+          "Fishing: server status 0 during the bite wait ends the wait with no packet",
+          "Fishing: server status 0 during the fight ends the fight with no packet",
+          "Fishing: K.O. during the bite wait ends the cast with no packet and the K.O. status stays"
+        ],
+        "beads": [
+          "kuluu-next-dwfc.2.22"
+        ]
+      }
     },
     {
       "id": "fishing.automation-profile",
@@ -1152,7 +1495,7 @@
         "abort"
       ],
       "native_contract": "Reactor/session integration resets fishing and pending work across zone/disconnect.",
-      "verdict": "partial",
+      "verdict": "matched-scoped",
       "canonical_coverage": "Matched phase1zone/cancel functional evidence;reference self-only!logoff returns lobby.",
       "unresolved": "Native forced-logoff rendering unverified;all phases,stalewire,forcedmove and freshcast acceptance remain dqg.",
       "linked_beads": [
@@ -1163,7 +1506,17 @@
         "boundary_reference",
         "zone_reference",
         "target_native"
-      ]
+      ],
+      "review_20270102": {
+        "verdict": "same",
+        "basis": "Zone change and relogin match.",
+        "scorecard_rows": [
+          "Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast",
+          "Fishing cleanup: GM zone change during the fight leaves no message, idle arrival and a working recast",
+          "Fishing cleanup: client killed during the wait or the fight arrives idle after relogin and casts again"
+        ],
+        "beads": []
+      }
     }
   ],
   "evidence": {
@@ -1198,11 +1551,12 @@
     "direction_verified": "docs/fishing-direction-verification.json",
     "cast_busy_contract": "artifacts/implement-5f9d-w54/fishing-cast-busy-contract.json",
     "cast_busy_specification": "docs/fishing-cast-busy-observations.md",
-    "cast_busy_asm": "artifacts/implement-5f9d-w54/asm/"
+    "cast_busy_asm": "artifacts/implement-5f9d-w54/asm/",
+    "packet_state_specification": "docs/fishing-packet-state-observations.md"
   },
   "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "590f has scoped implementation verification; 2026-12-28 static read settled fishing.machine-start and fishing.cast-watchdog (mismatch, follow-up kuluu-next-dwfc.2.21). Next concrete unresolved contracts: fishing.hook-packet-order and fishing.unrelated-phase-none, then remaining lifecycle/rendered-identity work in 7m8.33.",
+  "next_observation": "Implement and re-trial kuluu-next-dwfc.2.22 to .26; run the trial in kuluu-next-dwfc.2.27.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
@@ -1229,5 +1583,18 @@
       "kuluu-next-7m8.9.17",
       "kuluu-next-7m8.9.13"
     ]
+  },
+  "review_20270102": {
+    "actor": "implement-ae58-w18",
+    "kuluu_commit": "9df2669e4",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game": "30261102_0",
+    "verdict_counts": {
+      "matched-scoped": 36,
+      "mismatch": 6,
+      "partial": 1,
+      "native-only": 1
+    },
+    "rule": "review_20270102 on a contract supersedes its older unresolved text. same: matched rows or a November static read cover it. differs: an open Bead holds the fix."
   }
 }
