@@ -1299,6 +1299,16 @@
    "scorecard_rows": [
     "chat: Chat log frame fades out after the last row leaves and fades in with the next line"
    ]
+  },
+  {
+   "family": "chat",
+   "scenario": "NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave",
+   "feature_id": "chat.npc-message-that-waits-for-a-key-while-n-a2208b",
+   "state": "open",
+   "priority": "3",
+   "owner_bead": "kuluu-next-zdd.166",
+   "basis": "Static read of pin 4cb22de1 (docs/autorun-clears-and-compact-log-idle-timer-static-read-implement-2d89-w122-20261228.json, rule 4): the message moves to its own box and the idle countdown stops. Zone 70 event 427 frames (artifacts/implement-5f9d-w2/race/) show no box after 13 later lines, so the reading and the frames conflict. Kuluu has no such box.",
+   "reachability": "Talk to an NPC or start an event whose line waits for a key; the other client sends more /say lines than Maximum lines; hold 30 s and watch the rows."
   }
  ]
 }
