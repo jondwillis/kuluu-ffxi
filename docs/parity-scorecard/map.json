@@ -1126,22 +1126,20 @@
   {
    "family": "map",
    "scenario": "Map: the pad left stick pans the map, Markers, Wide Scan and Change Map, and the character stays",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: the left stick pans all four views at about 420 px/s at full deflection (1280x720), character still. Kuluu 9df2669e4 does not pan, and with Markers, Wide Scan or Change Map open the stick walks the character.",
+   "status": "matched",
+   "reason": "Kuluu 1404ed96f: the left stick pans all four views in the reference directions, position unchanged in every view, walk returns after close. Full deflection 430 to 452 px/s (1 s holds, marker slope on client frame times, 1280x720) against the reference 420 and the Kuluu keyboard 422 to 443; half deflection 222.",
    "bead": "kuluu-next-rvly.72",
-   "evidence": "artifacts/implement-ae58-w15/pan/",
-   "identity": "implement-ae58-w15-9df2669e4-vpad"
+   "evidence": "artifacts/implement-ae58-w21/pan/; artifacts/implement-ae58-w15/pan/",
+   "identity": "implement-ae58-w21-1404ed96f-vpad"
   },
   {
    "family": "map",
    "scenario": "Map: the pad right stick up and down zooms the map",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference: right stick up zooms in and down zooms out in all four views (zoom out observed in Map, Markers and Wide Scan; zoom in in Change Map). Kuluu 9df2669e4 does not zoom.",
+   "status": "matched",
+   "reason": "Kuluu 1404ed96f: right stick up zooms in and down zooms out in Map, Markers, Wide Scan and Change Map; right stick left and right does nothing; camera and position unchanged, and the stick turns the camera again after close.",
    "bead": "kuluu-next-rvly.72",
-   "evidence": "artifacts/implement-ae58-w15/pan/",
-   "identity": "implement-ae58-w15-9df2669e4-vpad"
+   "evidence": "artifacts/implement-ae58-w21/pan/; artifacts/implement-ae58-w15/pan/",
+   "identity": "implement-ae58-w21-1404ed96f-vpad"
   },
   {
    "family": "map",
