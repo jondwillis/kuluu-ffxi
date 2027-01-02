@@ -1349,18 +1349,16 @@
    "family": "craft",
    "scenario": "Fishing fight music and bite cue from s2c 0x115 flags",
    "feature_id": "craft.fishing-fight-music-and-bite-cue-from-s2-41e704",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.2.26",
    "basis": "Static read, docs/fishing-packet-state-observations.md",
    "reachability": "Local server, fixture fishing-0x115-fight-serve-known with flag byte 0, 1 and 2",
    "chart": "docs/fishing-packet-state-observations.md#fight-music-and-cue",
    "chart_game": "30261102_0",
-   "chart_kuluu": "missing",
-   "chart_unknowns": [
-    "How the cue looks or sounds",
-    "When the song returns to the zone song",
-    "Whether the server also sets slot 7"
+   "scorecard_rows": [
+    "craft: Fishing fight: the fight song (129, or 136 for flag bit 0) plays while the fish is hooked and the zone song returns at the release",
+    "craft: Fishing fight: bite cue (effect 0x389 on the player, sound 41014) for 0x115 flag bit 1"
    ]
   },
   {
@@ -1377,6 +1375,22 @@
     "slash-commands: /fish during an NPC dialog"
    ],
    "evidence": "artifacts/survey-29e5-w2/; both clients refuse with mode 123 and send no 0x01A."
+  },
+  {
+   "family": "craft",
+   "scenario": "The fishing water test also runs while the client waits for the bite data",
+   "feature_id": "craft.the-fishing-water-test-also-runs-while-t-39c475",
+   "state": "charted 2027-01-02",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.2.28",
+   "basis": "Static read, docs/fishing-packet-state-observations.md",
+   "reachability": "Needs a server that withholds s2c 0x115 after mode 2",
+   "chart": "docs/fishing-packet-state-observations.md#ground-checks",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "missing",
+   "chart_unknowns": [
+    "No trial ran it"
+   ]
   }
  ]
 }

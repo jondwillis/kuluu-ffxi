@@ -226,6 +226,12 @@
   "event/venture-roll-turn": [
    {"path": "artifacts/implement-084c-w696/vr_countdown_reference.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline", "date": "2026-12-26", "record": "docs/event-checks-paired-implement-084c-w696-20261226.json", "note": "Venture Roll Double up query with countdown 0:53 and primary roll lines"}
   ],
+  "fishing/bite-cue": [
+   {"path": "artifacts/implement-ae58-w43/frames/ref-bite-cue.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, Selbina 44.5 -44.5 rot 64", "date": "2027-01-02", "record": "docs/fishing-packet-state-observations.md", "note": "White glow above the angler for 0x115 flag bit 1"}
+  ],
+  "fishing/ko-in-fight": [
+   {"path": "artifacts/implement-ae58-w43/frames/ref-ko-fight.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, --timing, Selbina 44.5 -44.5 rot 64", "date": "2027-01-02", "record": "docs/fishing-packet-state-observations.md", "note": "K.O. in the fishing fight: gauge gone, K.O. window"}
+  ],
   "friend-list/message-friend-request-menu": [
    {"path": "artifacts/implement-ae58-w19/open-fwt_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, pol-stub build with patch_reference_app.py", "date": "2027-01-02", "record": "docs/playonline-message-rows-implement-ae58-w19-20270102.md", "note": "Type 1 opened: Accept, Decline, Ignore Sender, Leave Unread"}
   ],

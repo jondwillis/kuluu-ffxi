@@ -417,9 +417,8 @@ impl FishingMachine {
         }
     }
 
-    /// `docs/fishing-packet-state-observations.md`, Status rule. A K.O. in the bite wait sent
-    /// no packet. Statuses 1 to 4 are otherwise unrecorded in the wait and the fight, and
-    /// leave them running. After mode 2 every status outside fishing ends the session.
+    /// `docs/fishing-packet-state-observations.md`, Status rule. A K.O. in the bite wait or the
+    /// fight sent no packet. Statuses 1, 2 and 4 are unrecorded there, and leave them running. After mode 2 every status outside fishing ends the session.
     fn status_ends_fishing(&self, status: u8) -> bool {
         if fishing_phase(status).is_some() || keeps_fishing_phase(status) {
             return false;
@@ -432,8 +431,9 @@ impl FishingMachine {
             // (`docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json`), so a
             // clear keeps that timer running.
             State::Finishing { result: 5, .. } => false,
-            State::Waiting { .. } => status == DEATH || !RELEASE_FLAG_STATUSES.contains(&status),
-            State::Fighting(_) => !RELEASE_FLAG_STATUSES.contains(&status),
+            State::Waiting { .. } | State::Fighting(_) => {
+                status == DEATH || !RELEASE_FLAG_STATUSES.contains(&status)
+            }
             State::CheckingHook
             | State::Ending
             | State::Finishing { .. }
@@ -1855,6 +1855,15 @@ mod tests {
         m.on_server_status(DEATH);
         assert!(!m.is_active());
         assert!(m.tick(20.0).is_empty());
+    }
+
+    #[test]
+    fn a_ko_in_the_fight_ends_it_without_a_packet() {
+        let mut m = manual_fight(fish(100, 5));
+        m.on_server_status(DEATH);
+        assert_eq!(m.phase(), None);
+        assert!(m.tick(40.0).is_empty());
+        assert!(m.input(FishingInput::Confirm).is_empty());
     }
 
     #[test]
