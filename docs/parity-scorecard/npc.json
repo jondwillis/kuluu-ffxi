@@ -5566,12 +5566,11 @@
   {
    "family": "npc",
    "scenario": "Event that loaded a scene map is cancelled by the server: the map drawn afterwards (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps drawing the event's room 3, 8 and 20 s after s2c 0x052 case 2. Kuluu draws the street at once. The player position is the same in both and does not move.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g407, g408 and g409 on stage 88: both clients keep the event's room after the cancel and show the street again after a zone-in.",
    "bead": "kuluu-next-dwfc.6.21",
-   "evidence": "docs/charts/npc-event-scene-map-at-end.md; artifacts/implement-2d89/s81/cancelplace/sheet.png; artifacts/implement-2d89/s81/cancelplace/result.txt",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/cancelplace/sheet.png; artifacts/implement-2d89/s88/renamecut/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
@@ -5585,12 +5584,11 @@
   {
    "family": "npc",
    "scenario": "Event cancelled by the server while the script holds the camera: the camera when the player walks afterwards",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Adoulin event 185 cancelled by s2c 0x052 case 2, and events 230/75, 230/523 and 246/10010 released by the server, then a walk. Reference: the camera does not follow (0.0 yalms while the player walks 17.5 to 20.3). Kuluu: the camera follows. Rule: docs/charts/npc-event-scene-map-at-end.md.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g440 release on stage 88: after events 230/75, 230/523 and 246/10010 are released by the server, the camera stays in place while the player walks away, in both clients. The same after the cancel of event 256/185 (g409).",
    "bead": "kuluu-next-dwfc.6.21",
-   "evidence": "artifacts/implement-2d89/s81/eventcamera/release/result.txt; artifacts/implement-2d89/s81/eventcamera/release/sheet.png; artifacts/implement-2d89/s81/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
-   "identity": "implement-2d89-52824bdae"
+   "evidence": "artifacts/implement-2d89/s88/eventcamera/release/result.txt; artifacts/implement-2d89/s88/eventcamera/release/sheet.png; artifacts/implement-2d89/s88/cancelwalk/sheet.png; docs/charts/npc-event-scene-map-at-end.md",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
@@ -5685,12 +5683,11 @@
   {
    "family": "npc",
    "scenario": "Event furnishing props (opcode 0xB6 case 0x11): zone 245 event 20089 furnishes the room of the scene",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Local server, zone 245, !cs 20089 in both clients. The reference draws a harp, a piano, a wardrobe, a crate, plants, baskets and other furnishings in the room. Kuluu draws only the actors and the zone model. The server sends none of the 32 props; both clients know them from the NPC list of the game.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g611 on stage 88: the harp, the piano, the wardrobe, the crate with bottles, the plants, the pots, the baskets and the other furnishings stand in the same places in both clients. How long the black between two lines of this scene lasts is a separate gap.",
    "bead": "kuluu-next-dwfc.3.40",
-   "evidence": "artifacts/implement-2d89/s82/furnishshow",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s88/furnishshow/sheet.png; artifacts/implement-2d89/s88/furnishshow/result.txt; artifacts/implement-2d89/s88/furnishshow/t047_kuluu.png; artifacts/implement-2d89/s88/furnishshow/t047_ref.png",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
@@ -5704,12 +5701,11 @@
   {
    "family": "npc",
    "scenario": "Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference stands from the idle request on. Kuluu starts the dance clip dc00 again 5 s later and after the next one-shot motion, and so makes 59 step sounds where the reference makes 8.",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02. g603 on stage 88: in both clients the puppet dances until the idle request, plays its one-shot motion three times, and never starts the dance clip dc00 between the first and the last text. dc00 runs again after the event in both.",
    "bead": "kuluu-next-dwfc.3.63",
-   "evidence": "artifacts/implement-2d89/s82/puppet/sheet.png; artifacts/implement-2d89/s82/puppet/result.txt",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s88/puppet/result.txt; artifacts/implement-2d89/s88/puppet/sheet.png",
+   "identity": "implement-2d89-4073231b1"
   },
   {
    "family": "npc",
@@ -5728,6 +5724,17 @@
    "bead": "kuluu-next-dwfc.6.6",
    "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/e1_ref.png; artifacts/implement-ae58-w5/dwfc66/e1_kuluu.png",
    "identity": "implement-ae58-w5-9df2669e4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that holds the scene clock (opcode 0x77) ended by the server before its release (0x78): light afterwards",
+   "status": "different",
+   "reason_class": "intentional",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-02, stage 88. Event 230/75 holds the scene clock at 8:00 (0x77) and the server ends it before 0x78. The reference keeps its light at 8:00 through the following zone changes, until another event sets the clock; its HUD clock runs on. Kuluu lights the world by the server's time again. A light that stays wrong in every later zone is a defect, so Kuluu does not copy it.",
+   "bead": "kuluu-next-dwfc.6.21",
+   "evidence": "artifacts/implement-2d89/s88/compass/base_kuluu.png; artifacts/implement-2d89/s88/compass/base_ref.png; artifacts/implement-2d89/s88/compass/result.txt; artifacts/implement-2d89/s88/eventcamera/release/result.txt",
+   "identity": "implement-2d89-4073231b1",
+   "intent": "reference-defect"
   },
   {
    "family": "npc",
