@@ -16607,7 +16607,7 @@ mod pose_resolution_tests {
             HeldWeapon {
                 model_id: 1,
                 anchor: 3,
-                writers: 123,
+                writers: 125,
             },
             // The dagger-family anchor has no authored writer in either the race-wide block or its own stance
             // block on this install, so only the engaged handle re-parent gives it a transform.
@@ -16629,27 +16629,27 @@ mod pose_resolution_tests {
             HeldWeapon {
                 model_id: 9,
                 anchor: 6,
-                writers: 115,
+                writers: 117,
             },
             HeldWeapon {
                 model_id: 10,
                 anchor: 15,
-                writers: 93,
+                writers: 94,
             },
             HeldWeapon {
                 model_id: 11,
                 anchor: 13,
-                writers: 96,
+                writers: 97,
             },
             HeldWeapon {
                 model_id: 12,
                 anchor: 13,
-                writers: 96,
+                writers: 97,
             },
             HeldWeapon {
                 model_id: 13,
                 anchor: 8,
-                writers: 27,
+                writers: 29,
             },
         ];
 
