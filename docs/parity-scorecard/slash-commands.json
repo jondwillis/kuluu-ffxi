@@ -3075,6 +3075,24 @@
    "bead": "kuluu-next-dwfc.6.28",
    "evidence": "artifacts/implement-2d89/s87/chairs/after_kuluu.png; artifacts/implement-2d89/s87/chairs/after_ref.png; artifacts/implement-2d89/s87/chairs/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fish while K.O.",
+   "status": "matched",
+   "reason": "Selbina fishing spot after !hp 0: both clients print 'You cannot use that command while unconscious.' (mode 123), send no c2s 0x01A and stay K.O. Alive control at the same spot sent 0x01A and reached status 56 on both.",
+   "bead": "kuluu-next-dwfc.2.27",
+   "evidence": "artifacts/survey-29e5-w2/ko-ref_ref.png; artifacts/survey-29e5-w2/ko-kuluu_kuluu.png; artifacts/survey-29e5-w2/map-c2s-01A.log",
+   "identity": "survey-29e5-w2-9df2669e4"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "/fish during an NPC dialog",
+   "status": "matched",
+   "reason": "NPC dialog (Lucia moved beside the fishing spot, same position): on both clients Space opens the Say chat line over the waiting page, /fish Enter prints 'You cannot use that command at this time.' (mode 123), no c2s 0x01A, no cast, and the dialog stays.",
+   "bead": "kuluu-next-dwfc.2.27",
+   "evidence": "artifacts/survey-29e5-w2/dlg-typed-real_ref.png; artifacts/survey-29e5-w2/dlg-sent-real_ref.png; artifacts/survey-29e5-w2/dlg_ref.png; artifacts/survey-29e5-w2/dlg_kuluu.png; artifacts/survey-29e5-w2/dlg-sent_kuluu.png; artifacts/survey-29e5-w2/map-c2s-01A.log",
+   "identity": "survey-29e5-w2-9df2669e4"
   }
  ]
 }
