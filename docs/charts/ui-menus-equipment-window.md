@@ -1,6 +1,6 @@
 # Equipment window
 
-Read from game 30261102_0 with `scripts/reference_function.py`. No trial covers these rules.
+Read from game 30261102_0 with `scripts/reference_function.py`. One trial covers the page rule of the slot list. No trial covers the other rules.
 
 ## The two orders
 
@@ -29,10 +29,9 @@ Kuluu: `switch_equipment_pane` in `kuluu/src/view_native/text_input/equipment_me
 `step_among` in `kuluu-render-windows/src/hud/equipment_screen.rs`. The slot-first list is `MenuKind::EquipSlot`,
 and the item-first list is `MenuKind::EquipInventory`.
 
-Unknowns:
-
-- Whether a list that opens for a slot goes to the top of its page in play. Kuluu keeps the page while it fits.
-  `docs/equipment-list.md` records that as an observed baseline, and its evidence directory is no longer present.
+A trial of 2027-01-01 observed the page rule in the reference (`artifacts/implement-2d89/s87/slotlist/`). The list stood
+on its twelfth row, two rows down. After Escape and Enter on the same slot it showed its first ten rows, with the cursor
+on the tenth.
 
 ## Rows that are open
 

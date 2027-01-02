@@ -6,6 +6,7 @@ A viewport below row zero displays ten item rows.
 
 `MenuStack` owns the item selection, source, pending instance, and `equipment_viewport`.
 The viewport survives full inventory, grid preview, filtered lists, and pending item handoffs while it still fits.
+A list that Enter on a slot opens starts with the viewport at the top, and the cursor keeps its line in the window.
 Closing Equipment resets its item selection and viewport.
 Grid-slot reopening memory is a separate behavior.
 

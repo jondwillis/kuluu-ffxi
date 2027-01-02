@@ -254,8 +254,8 @@
    "owner_bead": "kuluu-next-dwfc.6.36",
    "chart_game": "30261102_0",
    "chart": "docs/charts/ui-menus-equipment-window.md#the-two-orders",
-   "chart_kuluu": "differs",
-   "basis": "Static read of Enter on a slot (0x101336B0). Kuluu keeps the page while it fits, which docs/equipment-list.md records as observed with evidence that is no longer present. Not built: only a trial settles the two.",
+   "chart_kuluu": "same",
+   "basis": "Observed in the reference on 2027-01-01 (artifacts/implement-2d89/s87/slotlist/): row 11 becomes row 9 of the first page. Kuluu of stage 87 stays on row 11. Built for the next stage, not yet compiled.",
    "reachability": "Shared server; more than ten Main items, scroll the list, Escape, then Enter on the same slot."
   },
   {
