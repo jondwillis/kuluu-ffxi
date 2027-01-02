@@ -196,6 +196,8 @@ Task {
             cfg.width = Int(w.frame.width); cfg.height = Int(w.frame.height)
             cfg.minimumFrameInterval = CMTime(value: 1, timescale: CMTimeScale(fps))
             cfg.queueDepth = 6; cfg.showsCursor = false
+            // Without this the buffer holds the display's values (Display P3), so greens read 10% low in blue.
+            cfg.colorSpaceName = CGColorSpace.sRGB
             let s = SCStream(filter: SCContentFilter(desktopIndependentWindow: w), configuration: cfg, delegate: nil)
             try s.addStreamOutput(out, type: .screen, sampleHandlerQueue: DispatchQueue(label: "frames-\(wid)", attributes: .concurrent))
             streams.append(s)

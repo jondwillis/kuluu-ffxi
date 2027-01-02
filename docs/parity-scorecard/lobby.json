@@ -1348,11 +1348,10 @@
   {
    "family": "lobby",
    "scenario": "Create Character: creation movie grass colour",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 66eaf63ff stored walk against the stored reference walk, 264 clean grass pairs at equal movie times: grass median Kuluu/reference R 0.96, G 0.99, B 0.90 (diff -5, 0, -9 levels). Sky is within 6 percent.",
+   "status": "matched",
+   "reason": "Fresh paired in-client screenshots at matched movie shots (Kuluu build of implement-ae58-w16, committed as 66eaf63ff; reference control-port screenshot), 16 grass patches: median Kuluu/reference R 1.005, G 0.996, B 1.007. The earlier B 0.90 compared a Display P3 window capture with an in-client screenshot.",
    "bead": "kuluu-next-7m8.27.33",
-   "evidence": "artifacts/implement-ae58-w32/patches.json; artifacts/implement-ae58-w32/sheet_grass_15_80.jpg",
+   "evidence": "artifacts/implement-ae58-w33/grass.json; artifacts/implement-ae58-w33/capture-colour.txt; artifacts/implement-ae58-w33/cap/sheet_a.jpg",
    "identity": "november"
   },
   {
