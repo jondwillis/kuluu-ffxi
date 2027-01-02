@@ -1438,6 +1438,66 @@
    "bead": "kuluu-next-f6s0.141",
    "evidence": "artifacts/implement-2d89/s81/gather/result.txt; artifacts/implement-2d89/s81/gather/sheet.png",
    "identity": "implement-2d89-52824bdae"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: server status 0 during the bite wait ends the wait with no packet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sent no c2s 0x110 after the status change; Kuluu sent mode 2 when the old wait ended, then mode 4. Details: docs/fishing-packet-state-observations.md.",
+   "bead": "kuluu-next-dwfc.2.22",
+   "evidence": "artifacts/implement-ae58-w18/map-c2s.log; artifacts/implement-ae58-w18/kuluu.log",
+   "identity": "implement-ae58-w18-9df2669e4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: server status 0 during the fight ends the fight with no packet",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sent no c2s 0x110 for 38 s after the status change; Kuluu ran the fight on and sent modes 5, 3 (300) and 4. Details: docs/fishing-packet-state-observations.md.",
+   "bead": "kuluu-next-dwfc.2.22",
+   "evidence": "artifacts/implement-ae58-w18/s2-ref-tap.json; artifacts/implement-ae58-w18/s2.log; artifacts/implement-ae58-w18/kuluu.log",
+   "identity": "implement-ae58-w18-9df2669e4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: K.O. during the bite wait ends the cast with no packet and the K.O. status stays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference sent no c2s 0x110 and stayed at status 3; Kuluu sent modes 2 and 4, and its own status became 0. Details: docs/fishing-packet-state-observations.md.",
+   "bead": "kuluu-next-dwfc.2.22",
+   "evidence": "artifacts/implement-ae58-w18/s5-ref-tap.json; artifacts/implement-ae58-w18/map-c2s.log; artifacts/implement-ae58-w18/kuluu.log",
+   "identity": "implement-ae58-w18-9df2669e4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: an s2c 0x115 received during the bite wait supplies the fight (synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Injected intuition 100, then a server bite and Enter: reference sent mode 3 (100, 100), Kuluu mode 3 (33, 35) from the later server packet. Details: docs/fishing-packet-state-observations.md.",
+   "bead": "kuluu-next-dwfc.2.23",
+   "evidence": "artifacts/implement-ae58-w18/s4-ref-tap.json; artifacts/implement-ae58-w18/s4.log; artifacts/implement-ae58-w18/kuluu.log",
+   "identity": "implement-ae58-w18-9df2669e4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing fight: the client gives up when the spot in front is no longer water",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Moved to refused ground 3 s into the fight: reference sent mode 3 (200) about 3 s later; Kuluu sent nothing until mode 3 (300) at the time limit. Details: docs/fishing-packet-state-observations.md.",
+   "bead": "kuluu-next-dwfc.2.24",
+   "evidence": "artifacts/implement-ae58-w18/s3c-ref-tap.json; artifacts/implement-ae58-w18/s3c.log; artifacts/implement-ae58-w18/kuluu.log",
+   "identity": "implement-ae58-w18-9df2669e4"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: /fish on dry ground directly after zone-in is refused",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reference printed 'You cannot fish here.' from its first accepted /fish; Kuluu cast in two of two zone-ins. Details: docs/fishing-packet-state-observations.md.",
+   "bead": "kuluu-next-dwfc.2.25",
+   "evidence": "artifacts/implement-ae58-w18/s6-rezone.log; artifacts/implement-ae58-w18/s6b-rezone-ref.log; artifacts/implement-ae58-w18/s6c-rezone-kuluu.log; artifacts/implement-ae58-w18/map-c2s.log",
+   "identity": "implement-ae58-w18-9df2669e4"
   }
  ]
 }
