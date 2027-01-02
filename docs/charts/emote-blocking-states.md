@@ -20,7 +20,7 @@ The client tests the performer once. When the test fails, neither the performer 
 | Any other status: engaged 1, defeated 2 and 3, chocobo 5, fishing, resting 7 and 33, crafting 44, ranged 48, mount 85 | none |
 | In a change of pose: drawing or sheathing, or while an emote file loads | none |
 | In a change of pose: sitting down or standing up | held, and played after the change (observed) |
-| Crafting flag set, whatever the status is | none |
+| Entity `+0x128` mask 0x4 set, whatever the status is (see below) | none |
 | In a costume, or with a model look (actor kinds 2 to 5 and 8, see below) | none |
 | In the actor list of a running event, or not drawn | none |
 | Blacklisted | none, and no line |
@@ -28,6 +28,8 @@ The client tests the performer once. When the test fails, neither the performer 
 - The actor kind comes from the low three bits of the look size. Size 1 gives kind 0 or 1, and sizes 5 and 6 give
   kinds 6 and 7: these pass, the automatons among them. Size 0 gives kind 2, sizes 2 to 4 give kinds 3 to 5, and
   size 7 gives kind 8. Kuluu decodes sizes 1 and 7 to one equipped look, so a size 7 actor passes there.
+- The mask 0x4 is no crafting flag. The client sets it at pose stage 9 to 10, while an actor loads an emote file, and
+  clears it when the load ends. The stage 9 write found is an event VM opcode handler (0x100b7598).
 - Casting is not a test. A spell changes no status, so it does not stop the emote.
 - An emote that still plays does not stop the next one of a player.
 - A text-only emote has no motion. The name of a target and the distance do not matter.
@@ -66,7 +68,8 @@ Any other pet gets no emote file.
   seated, chair, automaton, Carbuncle, blacklist, event menu and sheathe agree with the read. Engaged alter egos of an
   idle performer play. A sit-down or stand-up holds the motion and does not drop it; the read of that path is wrong or
   incomplete.
-- Fishing, crafting, defeated, costume and model looks come from the read only.
+- Fishing, crafting (statuses set by GM command), defeated and costume agree with the read
+  (`docs/emote-blocking-states-untried-paired-implement-ae58-w63-20270102.json`). Model looks come from the read only.
 
 ## Where read
 
@@ -81,4 +84,4 @@ Any other pet gets no emote file.
 - Whether the event list bit of `+0x120` covers the own character in each event. It did in one menu event.
 - How the client holds an emote over a sit-down or stand-up. Kuluu drops it there.
 - Whether the routine `emot`, which the client also starts on the pet model, shows anything on a pet without an emote file.
-- Kuluu does not apply the crafting flag. For the event list it uses the participants of the event file and the deferred-task flag.
+- Kuluu does not apply the `+0x128` mask 0x4 test. For the event list it uses the participants of the event file and the deferred-task flag.
