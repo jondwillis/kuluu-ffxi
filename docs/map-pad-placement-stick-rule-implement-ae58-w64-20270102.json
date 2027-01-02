@@ -1,0 +1,48 @@
+{
+ "bead": "kuluu-next-rvly.73",
+ "date": "2027-01-02",
+ "reference": {
+  "build": "build/reference-vpad-4cb22de1",
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "settings": "run-reference.py --timing, baseline, --virtual-gamepad --controller-trial-seed, 1280x720",
+  "server": "shared xi-trial, zone 100 at !pos -127.7 -62 272.5, character Surveyref"
+ },
+ "static_reading": {
+  "source": "build/reference-november/generated through scripts/reference_function.py; evidence only",
+  "addresses": "host stick conversion 0x10005a40; axis getters 0x101220a0 and 0x101220d0; map update 0x101F0670; cursor move 0x101EF0C0; per-frame scale 8.0 set at 0x101FA0F7",
+  "stick_byte": "signed byte = trunc(raw x 127 / 32768); an axis under 42 reads 0; axis value = byte / 128",
+  "cursor_step": "axis value x 8 px x frame delta (1 at 30 Hz), each axis alone; the integer cursor position plus the step is truncated toward zero, so right and down move floor(|byte| / 16) px and left and up move ceil(|byte| / 16) px",
+  "zoom_step": "0.08 screen px per sheet px x axis value x frame delta; zoom keys supply axis value 1"
+ },
+ "method": "A frame hook recorded the stick bytes of every client frame, so the frame count is the count of non-zero records. Travel is the cursor glyph's move between two screenshots.",
+ "cursor_px_per_30hz_frame": [
+  {"raw": [32767, 0], "byte": [126, 0], "frames": 28, "px": [196, -1], "per_frame": [7, 0]},
+  {"raw": [24575, 0], "byte": [95, 0], "frames": 28, "px": [140, 0], "per_frame": [5, 0]},
+  {"raw": [16384, 0], "byte": [63, 0], "frames": 28, "px": [84, 0], "per_frame": [3, 0]},
+  {"raw": [13107, 0], "byte": [50, 0], "frames": 28, "px": [84, 0], "per_frame": [3, 0]},
+  {"raw": [8192, 0], "byte": [0, 0], "frames": 28, "px": [0, 0], "per_frame": [0, 0]},
+  {"raw": [-32767, 0], "byte": [-126, 0], "frames": 28, "px": [-223, -1], "per_frame": [-8, 0]},
+  {"raw": [-16384, 0], "byte": [-63, 0], "frames": 28, "px": [-112, 0], "per_frame": [-4, 0]},
+  {"raw": [0, -16384], "byte": [0, -63], "frames": 28, "px": [0, -112], "per_frame": [0, -4]},
+  {"raw": [0, 24575], "byte": [0, 95], "frames": 12, "px": [0, 59], "per_frame": [0, 5]},
+  {"raw": [24575, -16384], "byte": [95, -63], "frames": 20, "px": [101, -81], "per_frame": [5, -4]},
+  {"raw": [-16384, 24575], "byte": [-63, 95], "frames": 12, "px": [-48, 60], "per_frame": [-4, 5]},
+  {"key": "numpad6", "frames": 28, "px": [225, 0], "per_frame": [8, 0]}
+ ],
+ "raw_sign": "SDL: negative y is up; screen px y is positive down",
+ "zoom": {
+  "method": "from fit zoom, right_y full up or PageUp held; scale of the after frame against the before frame",
+  "stick_scale": {"30_frames": [1.944, 1.944], "15_frames": [1.504]},
+  "pageup_scale": {"30_frames": [1.958, 1.964], "15_frames": [1.51]},
+  "per_30hz_frame_of_fit": {"stick_full": 0.0315, "key": 0.032},
+  "kuluu_before": 0.040,
+  "fit_reading": "2.5 screen px per sheet px on a 1280-wide window, inferred from 0.08 per frame and the measured rate; it agrees with the event map's 4.375 = 1.75 x 2.5"
+ },
+ "limits": [
+  "Alt with a stick, the fast flag (0x200) and the cursor at the box edge were not observed on the reference.",
+  "The zoom limits of the reference were not measured."
+ ],
+ "markers": "No marker was placed; placement was always left with Escape.",
+ "evidence": "artifacts/implement-ae58-w64/"
+}

@@ -496,8 +496,9 @@ impl MapZoom {
     /// The November event map draws 4.375 screen pixels per sheet pixel at 1280-wide.
     /// See `docs/bastok-opening-map-observations.md`.
     pub const EVENT: f32 = 1.75;
-    /// Change per second while a zoom key is held: 0.04 per frame at 30 FPS.
-    pub const RATE_PER_SEC: f32 = 1.2;
+    /// Change per second while a zoom key is held. The reference adds 0.08 screen pixels per sheet
+    /// pixel each 30 Hz frame, and its fit is 2.5 of those on a 1280-wide window, so 0.032 of fit.
+    pub const RATE_PER_SEC: f32 = 0.96;
 
     pub fn get(self) -> f32 {
         self.0
@@ -556,9 +557,27 @@ pub const MAP_FOCUS_ANCHOR: Vec2 = Vec2::new(200.0 / 512.0, 0.5);
 /// reference frame: 8 px on a 1280-wide window (`FFXiMain.dll` 30261102_0 VA 0x101F0670).
 pub const MAP_CURSOR_WINDOW_PER_FRAME: f32 = 8.0 / 1280.0;
 
-/// Placement cursor speed at a full pad stick as a share of the movement-key speed, measured
-/// on the reference (`docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json`).
-pub const MAP_CURSOR_STICK_SCALE: f32 = 0.87;
+/// Steps the placement cursor's key speed is cut into for a pad stick: the reference moves the
+/// cursor whole pixels each 30 Hz frame, 8 at most.
+const MAP_CURSOR_STICK_STEPS: f32 = 8.0;
+
+/// The placement cursor speed a pad stick asks for, each axis as a share of the movement-key
+/// speed. `stick` is x right and y up, each axis its deflection after the dead zone. The
+/// reference truncates the cursor's new position toward zero, so a move right or down drops the
+/// part of a pixel and a move left or up rounds it up
+/// (`docs/map-pad-placement-stick-rule-implement-ae58-w64-20270102.json`).
+pub fn map_cursor_stick_dir(stick: Vec2) -> Vec2 {
+    let axis = |value: f32, drops_part: bool| {
+        let steps = value.abs() * MAP_CURSOR_STICK_STEPS;
+        let whole = if drops_part {
+            steps.floor()
+        } else {
+            steps.ceil()
+        };
+        value.signum() * whole / MAP_CURSOR_STICK_STEPS
+    };
+    Vec2::new(axis(stick.x, stick.x > 0.0), axis(stick.y, stick.y < 0.0))
+}
 
 /// The box the placement cursor stays in, as shares of the window from its top left
 /// (`FFXiMain.dll` 30261102_0 VA 0x101FA010).
@@ -2273,7 +2292,7 @@ mod tests {
         let mut zoom = MapZoom::default();
         assert_eq!(zoom.get(), MapZoom::DEFAULT);
         zoom.hold(1.0, 0.25);
-        assert!((zoom.get() - 2.3).abs() < 1e-5);
+        assert!((zoom.get() - 2.24).abs() < 1e-5);
         zoom.hold(1.0, 10.0);
         assert_eq!(zoom.get(), MapZoom::MAX);
         zoom.hold(-1.0, 10.0);
