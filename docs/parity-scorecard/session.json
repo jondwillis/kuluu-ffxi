@@ -119,22 +119,20 @@
   {
    "family": "session",
    "scenario": "PlayOnline status request at the lobby (cmd 4 sub 5)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Reference observation (pin 4cb22de, game 30261102_0, build/reference-pol-stub --pol-status stdio, local slot 0): the lobby status request follows the lobby TCP connect and precedes the 0x26 login, args (handle -2, chr -1, mode 0, openstat -2, friendauth -1, class 1); body 0x10..0x18 settled as handle, character found, character index, login mode, contents class, open status+1, friend auth, changed. Kuluu now sends the game's lobby form from LobbyClient::open after the view and data connects and before the 0x26 (unit tests), but the baseline local-server trial uses the LSB auth flavor and sends no PlayOnline status request; no automated check reaches the PlayOnline account hosts. Stays needs-fix open until a live PlayOnline check on the user's own account.",
+   "status": "matched",
+   "reason": "Kuluu, launcher sign-in on local slot 1, 2027-01-02: one status request after the lobby view and data connects and before the 0x26, body 0x10..0x19 = 00 00 00 01 01 00 01 00 01 01. The stored reference observation has the same order, and its arguments (-2,-1,0,-2,-1,1) give the same body by the settled field meanings. The service is synthetic (scripts/pol_fake_service.py), so acceptance by the real service is not shown.",
    "bead": "kuluu-next-7m8.27.20",
-   "evidence": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md; artifacts/implement-5f9d-w22/ref-pol.log; artifacts/implement-5f9d-w22/pol-reference.jsonl; artifacts/implement-5f9d-w22/kuluu-pre.log; artifacts/implement-5f9d-w22/kuluu-post.log",
-   "identity": "implement-5f9d-w22-f7c9d3355"
+   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md",
+   "identity": "implement-ae58-w22-31471b42"
   },
   {
    "family": "session",
    "scenario": "PlayOnline status request at character select (handle and character slot)",
-   "status": "missing",
-   "reason_class": "needs-fix",
-   "reason": "Reference observation (pin 4cb22de, game 30261102_0, build/reference-pol-stub --pol-status stdio, local slot 0, fixture pol-lobby.json with content record 0 linked to handle 0): the reference sends a second cmd 4 sub 5 at world entry after 0x07/0x0B with (handle 0, chr 0, mode 0, openstat -2, friendauth -1, class 1) and enters the zone. Kuluu keeps the PlayOnline session after sign-in and can send the character-select status for a linked Content ID (ffxi-pol and pol_inhouse mock tests), but no content-link source exists yet (kuluu-next-7m8.27.23), so nothing is sent at select in a live sign-in, and a local-server trial uses the LSB auth flavor. Stays missing open.",
+   "status": "matched",
+   "reason": "Kuluu, launcher sign-in on local slot 1, 2027-01-02, content ID linked to handle 0 position 0 as in the reference run: a second status request on the same sign-in after the 0x07 select and hand-off and before zone-in, body 0x10..0x19 = 00 01 00 01 01 00 01 00 01 01. The stored reference arguments (0,0,0,-2,-1,1) give the same body. Another handle was not run live. The service is synthetic (scripts/pol_fake_service.py), so acceptance by the real service is not shown.",
    "bead": "kuluu-next-7m8.27.21",
-   "evidence": "docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md; artifacts/implement-5f9d-w22/ref-pol.log; artifacts/implement-5f9d-w22/pol-reference.jsonl; artifacts/implement-5f9d-w22/kuluu-pre.log; artifacts/implement-5f9d-w22/kuluu-post.log",
-   "identity": "implement-5f9d-w22-f7c9d3355"
+   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; docs/playonline-status-request-fields-implement-5f9d-w22-20261228.md",
+   "identity": "implement-ae58-w22-31471b42"
   },
   {
    "family": "session",
@@ -190,6 +188,16 @@
    "bead": "kuluu-next-luq3",
    "evidence": "docs/transport-music-paired-observations-survey-b64a-w97-20261227.json",
    "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "session",
+   "scenario": "PlayOnline sign-in enters the world (map key seed)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu after a synthetic PlayOnline sign-in on a local server: select succeeds, then each map datagram is undecodable and the screen stays on Downloading data. The stored reference run on a local server entered its zone. Kuluu seeds the map key with a fixed value for PlayOnline sessions. Whether the real service needs the same rule is not known.",
+   "bead": "kuluu-next-7m8.27.31",
+   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; artifacts/implement-ae58-w22/kuluu-no-zone-in.png",
+   "identity": "implement-ae58-w22-31471b42"
   }
  ]
 }

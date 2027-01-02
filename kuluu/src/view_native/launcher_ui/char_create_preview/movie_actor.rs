@@ -14,6 +14,7 @@ use bevy::tasks::{AsyncComputeTaskPool, Task};
 use ffxi_dat::creation_actor::{ActorPart, CreationActor};
 use ffxi_dat::creation_model::ModelTexture;
 use ffxi_dat::creation_movie::CreationMovieError;
+use kuluu_render::scheduler_runtime::main_dll_for_root;
 
 use super::studio::CreationActorMaterial;
 use super::{CharCreatePreviewParent, CharCreatePreviewRoot, PreviewStyle};
@@ -48,6 +49,9 @@ impl Look {
 pub(super) struct MovieActor {
     look: Look,
     actor: CreationActor,
+    /// The install's scale for this race and head. The chosen size does not scale
+    /// the movie's actor.
+    scale: f32,
     meshes: Vec<Handle<Mesh>>,
 }
 
@@ -129,6 +133,9 @@ pub(super) fn load(
         .iter()
         .map(|part| materials.add(surface(part, &mut images)))
         .collect();
+    let scale = main_dll_for_root(install.root())
+        .and_then(|dll| dll.creation_actor_scale(look.race, look.head()))
+        .unwrap_or(1.0);
     commands
         .spawn((Transform::default(), Visibility::default(), ChildOf(root)))
         .with_children(|children| {
@@ -144,6 +151,7 @@ pub(super) fn load(
         .insert(MovieActor {
             look,
             actor,
+            scale,
             meshes: handles,
         });
 }
@@ -164,13 +172,11 @@ pub(super) fn hide_player_model(
     }
 }
 
-/// Poses the actor for the moment the camera shows. The player model's size
-/// scales it about the ground.
+/// Poses the actor for the moment the camera shows.
 pub(super) fn pose(
     view: Res<CreationView>,
     flight: Option<Res<MovieFlight>>,
-    models: Query<&Transform, With<CharCreatePreviewParent>>,
-    mut actors: Query<(&MovieActor, &mut Transform), Without<CharCreatePreviewParent>>,
+    mut actors: Query<(&MovieActor, &mut Transform)>,
     mut meshes: ResMut<Assets<Mesh>>,
 ) {
     let (CreationView::Playing(shot), Some(flight)) = (*view, flight) else {
@@ -193,8 +199,7 @@ pub(super) fn pose(
                 mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, posed.normals);
             }
         }
-        let scale = models.iter().next().map_or(1.0, |model| model.scale.y);
-        *transform = scaled_about(shot.mark, scale);
+        *transform = scaled_about(shot.mark, shown.scale);
     }
 }
 
@@ -255,7 +260,7 @@ mod tests {
     }
 
     #[test]
-    fn a_size_keeps_the_actor_on_its_mark() {
+    fn a_scale_keeps_the_actor_on_its_mark() {
         let mark = Vec3::new(3.0, 0.5, -2.0);
         let placed = scaled_about(mark, 1.25);
         assert!(placed.transform_point(mark).distance(mark) < 1.0e-5);
