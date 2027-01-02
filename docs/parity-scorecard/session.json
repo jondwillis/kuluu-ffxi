@@ -192,12 +192,12 @@
   {
    "family": "session",
    "scenario": "PlayOnline sign-in enters the world (map key seed)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu after a synthetic PlayOnline sign-in on a local server: select succeeds, then each map datagram is undecodable and the screen stays on Downloading data. The stored reference run on a local server entered its zone. Static read of game 30261102_0: one key rule serves each session, MD5 of the session value and the lobby md5key. Kuluu used a fixed value for PlayOnline; the fix is written and uncompiled. Needs a run with scripts/pol_fake_service.py. The real service was not contacted.",
+   "reason": "Kuluu ed1642174 after a synthetic PlayOnline sign-in on a local server, 2027-01-02: two sign-ins entered the world, one with a new character, and one zone change; no undecodable map datagram. The stored reference run on a local server entered its zone. The service is synthetic (scripts/pol_fake_service.py), so acceptance by the real service is not shown.",
    "bead": "kuluu-next-7m8.27.31",
-   "evidence": "docs/map-key-seed-static-read-implement-ae58-w34-20270102.md; docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; artifacts/implement-ae58-w22/kuluu-no-zone-in.png",
-   "identity": "implement-ae58-w22-31471b42"
+   "evidence": "docs/landed-fix-checks-implement-ae58-w53-20270102.md; docs/map-key-seed-static-read-implement-ae58-w34-20270102.md; artifacts/implement-ae58-w53/requests.jsonl; artifacts/implement-ae58-w53/kuluu-pol-run2.log; artifacts/implement-ae58-w53/kuluu-newchar-zonein.png; artifacts/implement-ae58-w53/kuluu-zonechange-234.png",
+   "identity": "implement-ae58-w53-ed1642174"
   }
  ]
 }

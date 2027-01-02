@@ -246,22 +246,22 @@
   {
    "family": "effects",
    "scenario": "Weapon skill finish whose only target is absent from the client: effect routine and action line (synthetic 0x028)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Synthetic. The reference starts no main and prints nothing. Kuluu plays the full effect and prints a line for the absent target.",
+   "reason": "Synthetic. Kuluu ed1642174, injected 2027-01-02, twice: no main, eis1, mdam or proc, no line and no number, as the stored reference run.",
    "bead": "kuluu-next-dwfc.4.83",
-   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
-   "identity": "implement-ae58-w29-9df2669e4"
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4; docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/effects",
+   "identity": "implement-ae58-w53-ed1642174"
   },
   {
    "family": "effects",
    "scenario": "Weapon skill finish with one present and one absent target: effect routine, lines and numbers (synthetic 0x028)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Synthetic. The reference starts no main and releases the present target's line and number at once. Kuluu plays the effect and also prints a line for the absent target.",
+   "reason": "Synthetic. Kuluu ed1642174, injected 2027-01-02, twice: no main; the present target's line and number 121 come at once; nothing for the absent target, as the stored reference run.",
    "bead": "kuluu-next-dwfc.4.83",
-   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
-   "identity": "implement-ae58-w29-9df2669e4"
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4; docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/effects",
+   "identity": "implement-ae58-w53-ed1642174"
   }
  ]
 }

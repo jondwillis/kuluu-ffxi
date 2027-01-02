@@ -3254,12 +3254,12 @@
   {
    "family": "combat",
    "scenario": "Weapon skill finish on several targets with two results on a later target: log lines and damage numbers (synthetic 0x028)",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Synthetic. The reference keeps the first result of each target. Kuluu prints every result and shows the extra number.",
+   "reason": "Synthetic. Kuluu ed1642174, injected 2027-01-02, twice: lines and numbers 141 and 142 only, as the stored reference run. A one-target two-result packet still gives two lines and two numbers. The late second number is kuluu-next-dwfc.4.85.",
    "bead": "kuluu-next-dwfc.4.84",
-   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4",
-   "identity": "implement-ae58-w29-9df2669e4"
+   "evidence": "docs/injected-finish-targets-paired-implement-ae58-w29-20270102.json; artifacts/implement-ae58-w29/run4; docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/effects",
+   "identity": "implement-ae58-w53-ed1642174"
   },
   {
    "family": "combat",

@@ -1139,11 +1139,11 @@
    "family": "lobby",
    "scenario": "PlayOnline content ID list reload after the lobby (cmd 1 sub 3)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The reference game sent the request (stub, w19) only after a new character was registered, and none at lobby sign-in. Kuluu run kuluu-batch3 sent one at sign-in; a reload after creation is now written, uncompiled and not run. Kuluu keeps the sign-in request: its character-select status needs the handle and position, which the reference game finds already in the PlayOnline core's content table. Whether the Viewer sends it at its own sign-in is unknown. From code, the game also reloads after lobby operations 5 and 6 (likely rename and race change); Kuluu does not. The service is synthetic (scripts/pol_fake_service.py).",
+   "reason_class": "undecided",
+   "reason": "Kuluu ed1642174 still sends one request at lobby sign-in; the reference game sent none there (stub, w19). Kuluu keeps it because its character-select status needs the handle and position, which the game finds already in the PlayOnline core's content table. Whether the Viewer sends it at its own sign-in is unknown. The reload after registration has its own row. From code, the game also reloads after lobby operations 5 and 6 (likely rename and race change); Kuluu does not.",
    "bead": "kuluu-next-7m8.27.23",
-   "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/requests.jsonl; artifacts/implement-ae58-w22/kuluu.log; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
-   "identity": "implement-ae58-w22-31471b42"
+   "evidence": "docs/playonline-content-id-list-implement-5f9d-w39-20261228.md; docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/requests.jsonl; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
+   "identity": "implement-ae58-w53-ed1642174"
   },
   {
    "family": "lobby",
@@ -1356,12 +1356,12 @@
   {
    "family": "lobby",
    "scenario": "PlayOnline sign-in form filled from a remembered account",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Kuluu launcher form, which has no reference counterpart in the game: a remembered account leaves PlayOnline ID empty and puts the PlayOnline ID in the Square Enix ID field. A fix is written and uncompiled; it needs a fresh Kuluu frame of the form.",
+   "reason": "Kuluu ed1642174 launcher form, which has no reference counterpart in the game: a remembered PlayOnline account fills PlayOnline ID with the username and Square Enix ID with the Square Enix ID. Seen on two launches.",
    "bead": "kuluu-next-7m8.27.32",
-   "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/kuluu-signin-form.png",
-   "identity": "implement-ae58-w22-31471b42"
+   "evidence": "docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/kuluu-signin-form.png; artifacts/implement-ae58-w53/kuluu-signin-form-relaunch.png",
+   "identity": "implement-ae58-w53-ed1642174"
   },
   {
    "family": "lobby",
@@ -1381,6 +1381,15 @@
    "bead": "kuluu-next-7m8.27.1.10",
    "evidence": "docs/creation-hair-highlight-implement-ae58-w37-20270102.json; artifacts/implement-ae58-w37/ref/",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "PlayOnline content ID list reload after a new character is registered (cmd 1 sub 3)",
+   "status": "matched",
+   "reason": "Kuluu ed1642174, synthetic service, 2027-01-02: after the 0x21 register reply it sent one content list request with no body, before the 0xA1 list request. The new character then had handle 0 index 1 in the select status. The stored reference run on the stub sent the request after a new character was registered.",
+   "bead": "kuluu-next-7m8.27.23",
+   "evidence": "docs/landed-fix-checks-implement-ae58-w53-20270102.md; artifacts/implement-ae58-w53/requests.jsonl; artifacts/implement-ae58-w53/kuluu-registered.png; docs/playonline-message-rows-implement-ae58-w19-20270102.md",
+   "identity": "implement-ae58-w53-ed1642174"
   }
  ]
 }
