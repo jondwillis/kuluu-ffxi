@@ -9,13 +9,15 @@
    "game": "30261006_0",
    "build": "2026-10-05",
    "reference_pin": "feca21f",
-   "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+   "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+   "FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
   },
   "november": {
    "game": "30261102_0",
    "build": "2026-11-02",
    "reference_pin": "4cb22de",
-   "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+   "FFXiMain.dll": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "FFXiMain.unpacked.dll": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869"
   }
  },
  "october_root_on_this_host": {
@@ -23,7 +25,7 @@
   "launches": false,
   "reason": "build/reference-october, build/game-installs/30261006_0 and the October FFXiMain image are absent. The stored October trial folders hold only dangling links to the MacBook clone /Users/jon/src/kuluu.",
   "macbook": "Not checked. The mini has no SSH host key for it, and none was accepted.",
-  "consequence": "October code was compared by function map, not by instruction. October menus were compared from stored frames."
+  "consequence": "October code was compared by function map, not by instruction. October menus were compared from stored frames. The later section october_image_comparison used the October image on the MacBook."
  },
  "method": [
   "The reference metadata files meta/FFXiMain.2026-10-05.meta.json and meta/FFXiMain.2026-11-02.meta.json list each function with its byte ranges. Both files are in the reference pin.",
@@ -32,7 +34,7 @@
   "Each function that did not align was read in the November image, with its references and window tables."
  ],
  "limits": [
-  "A changed constant or operand of equal length does not show in the function maps. Follow-up: kuluu-next-g7j8.18.",
+  "The function maps do not show a changed constant or operand of equal length. The section october_image_comparison closes this limit.",
   "Statements about October code are inferences from length and layout where the entry says so."
  ],
  "totals": {
@@ -346,9 +348,8 @@
   {
    "id": "layout-piece-keys",
    "class": "menu",
-   "observable": null,
-   "effect": "Unknown. The per-frame key handler for the piece being placed in Mog House > Layout (confirm, cancel, rotate, move) is 7 bytes longer.",
-   "why_unknown": "The October image is needed to find the added instruction.",
+   "observable": true,
+   "effect": "A wall furnishing can no longer be rotated while it is placed in Mog House > Layout. The two rotate actions (0x8d down, 0x8e up) now first test whether the piece is a wall furnishing, and do nothing if it is. Floor furnishings rotate as before.",
    "evidence": {
     "functions": [
      {
@@ -359,15 +360,21 @@
        828
       ]
      }
-    ]
+    ],
+    "method": "static read of both images; no client ran"
    },
    "kuluu": {
-    "status": "The Layout rows in docs/parity-scorecard/mog-house.json carry November identity and are matched.",
+    "status": "The Layout rows in docs/parity-scorecard/mog-house.json carry November identity and are matched. The November effect is already present: a wall furnishing takes its rotation from its wall slot only (kuluu-render-world/src/mog_layout.rs). Found in the same read: Kuluu has no key that rotates a floor furnishing. Both builds have it.",
     "beads": [
-     "kuluu-next-f6s0.24.3"
+     "kuluu-next-f6s0.24.3",
+     "kuluu-next-f6s0.154"
     ]
    },
-   "action": "kuluu-next-g7j8.18"
+   "action": "none for the November change: Kuluu has the effect. The floor rotation key is kuluu-next-f6s0.154 with its census gap.",
+   "october": "The rotate actions changed the stored rotation of a wall furnishing too. The same wall test came later and only skipped the redraw. So the piece did not turn on screen, but a confirm sent the changed rotation in c2s 0x0FA. A later move to another wall slot set the rotation again from the slot.",
+   "instruction_difference": "One wall test after both actions (October 0x101ce571) became one wall test inside each action (November 0x101cfafc and 0x101cfb2e). Nothing else differs except moved addresses. Net 7 bytes longer.",
+   "relation": "Fits the Square Enix resolved issue of 10 November 2026 about rotation of wall furnishings (docs/mog-house-storage-paired-observations-20261201.json, case wall-rotation).",
+   "input_binding": "Both builds are equal. Action 0x8d has the default key numpad minus (scan code 0x4A, no Ctrl or Alt) and one input-device callback that was not traced to a button. Action 0x8e has no default key and no callback. Earlier live probes did not try numpad minus."
   },
   {
    "id": "trust-ascension-packets",
@@ -472,9 +479,8 @@
   {
    "id": "attached-model-constructor",
    "class": "rendering",
-   "observable": null,
-   "effect": "Unknown. The constructor for models attached to an actor (chocobo, chair, fishing rod, magic circle, ranged weapon, ground target) is 5 bytes shorter.",
-   "why_unknown": "The October image is needed to find the removed instruction.",
+   "observable": false,
+   "effect": "None. The constructor links the model and its owner to each other through the same slot. November computes the slot offset once and reuses it; October computed it in each of three accesses. Same stores, same values, same calls in the same order.",
    "evidence": {
     "functions": [
      {
@@ -485,9 +491,11 @@
        394
       ]
      }
-    ]
+    ],
+    "method": "static read of both images; no client ran"
    },
-   "action": "kuluu-next-g7j8.18"
+   "action": "none: compiler output only",
+   "instruction_difference": "One address calculation added and three memory operands made shorter; one unrelated load moved a few instructions later. Net 5 bytes shorter. All other differences are moved addresses."
   },
   {
    "id": "shared-stubs-moved",
@@ -668,6 +676,347 @@
   "gap": "No stored October frame shows the unlocked Alter Ego Points path (level 99 with the key item)."
  },
  "follow_up_beads": [
-  "kuluu-next-g7j8.18"
- ]
+  "kuluu-next-g7j8.18",
+  "kuluu-next-f6s0.154"
+ ],
+ "october_image_comparison": {
+  "bead": "kuluu-next-g7j8.18",
+  "actor": "implement-ae58-w59",
+  "date": "2027-01-02",
+  "method": [
+   "The 21700 aligned pairs of this record were compared byte by byte, over 3063015 bytes of each image.",
+   "Masked: the 4 bytes of each operand in the .text relocation table, and the 4-byte relative operand of a call or jump that leaves the function. The relocation sites are at the same offsets in every pair.",
+   "Each differing instruction was decoded and its operands compared. Jumps inside a function were not masked; none changed its target.",
+   "The masked operands were then checked, because a mask can hide a change. Each masked call target and data address was mapped between the builds and the exceptions were read.",
+   "The initialised data (.rdata, .data, .data1) was compared from each referenced address to the next."
+  ],
+  "result": {
+   "pairs_compared": 21700,
+   "pairs_equal_after_mask": 21470,
+   "pairs_that_differ": 230,
+   "pairs_with_an_observable_effect_of_their_own": 0
+  },
+  "pair_format": [
+   "october entry",
+   "november entry",
+   "bytes"
+  ],
+  "differing_pairs": [
+   {
+    "id": "state_field_moved_0xb0",
+    "count": 222,
+    "observable": false,
+    "effect": "None. Every differing operand is a field offset that grew by exactly 0xb0, the size of the new 0x08F block in the player state.",
+    "action": "none: Kuluu does not use the guest layout",
+    "pairs": [
+     ["0x10004760", "0x10004760", 204],
+     ["0x10004830", "0x10004830", 159],
+     ["0x100048d0", "0x100048d0", 159],
+     ["0x10004970", "0x10004970", 159],
+     ["0x10004a10", "0x10004a10", 102],
+     ["0x10014220", "0x10014220", 123],
+     ["0x10076ff0", "0x10076ff0", 2270],
+     ["0x10078260", "0x10078260", 228],
+     ["0x100783c0", "0x100783c0", 224],
+     ["0x100784a0", "0x100784a0", 249],
+     ["0x10078720", "0x10078720", 224],
+     ["0x10078800", "0x10078800", 344],
+     ["0x10078960", "0x10078960", 344],
+     ["0x10078ac0", "0x10078ac0", 279],
+     ["0x10078be0", "0x10078be0", 402],
+     ["0x10078d80", "0x10078d80", 402],
+     ["0x10078f20", "0x10078f20", 224],
+     ["0x10079000", "0x10079000", 224],
+     ["0x1007a0b0", "0x1007a0b0", 154],
+     ["0x1007aaf0", "0x1007aaf0", 250],
+     ["0x1007abf0", "0x1007abf0", 325],
+     ["0x1007c570", "0x1007c570", 333],
+     ["0x1007d300", "0x1007d300", 45],
+     ["0x1007d330", "0x1007d330", 45],
+     ["0x1007d360", "0x1007d360", 45],
+     ["0x1007d390", "0x1007d390", 45],
+     ["0x10093db0", "0x10093db0", 114],
+     ["0x10094190", "0x10094190", 4578],
+     ["0x10096040", "0x10096040", 165],
+     ["0x10096640", "0x10096640", 1613],
+     ["0x10096c90", "0x10096c90", 1725],
+     ["0x10097b50", "0x10097b50", 105],
+     ["0x10097bc0", "0x10097bc0", 230],
+     ["0x10097d50", "0x10097d50", 33],
+     ["0x10098010", "0x10098010", 99],
+     ["0x100998d0", "0x100998d0", 208],
+     ["0x10099ae0", "0x10099ae0", 4072],
+     ["0x1009d0f0", "0x1009d0f0", 2255],
+     ["0x100a0200", "0x100a0200", 202],
+     ["0x100a02d0", "0x100a02d0", 230],
+     ["0x100a03c0", "0x100a03c0", 330],
+     ["0x100a21c0", "0x100a21c0", 465],
+     ["0x100ad7c0", "0x100ad7c0", 63],
+     ["0x100ae9e0", "0x100ae9e0", 81],
+     ["0x100b2280", "0x100b2280", 692],
+     ["0x100db930", "0x100db930", 21],
+     ["0x100db950", "0x100db950", 86],
+     ["0x100db9b0", "0x100db9b0", 21],
+     ["0x100db9d0", "0x100db9d0", 16],
+     ["0x100db9e0", "0x100db9e0", 109],
+     ["0x100dba50", "0x100dba50", 12],
+     ["0x100e0110", "0x100e0110", 65],
+     ["0x100e0160", "0x100e0160", 108],
+     ["0x100e0300", "0x100e0300", 80],
+     ["0x100e0350", "0x100e0350", 21],
+     ["0x100e0370", "0x100e0370", 116],
+     ["0x100e0400", "0x100e0400", 24],
+     ["0x100e0430", "0x100e0430", 201],
+     ["0x100e2d00", "0x100e2d00", 319],
+     ["0x100e3730", "0x100e3730", 20],
+     ["0x100e4f20", "0x100e4f90", 60],
+     ["0x100e4fd0", "0x100e5040", 249],
+     ["0x100e5140", "0x100e51b0", 72],
+     ["0x100e6050", "0x100e6190", 35],
+     ["0x100e6150", "0x100e6290", 46],
+     ["0x100e84c0", "0x100e8600", 163],
+     ["0x100e87c0", "0x100e8900", 256],
+     ["0x100e8930", "0x100e8a70", 527],
+     ["0x100e8b80", "0x100e8cc0", 227],
+     ["0x100e8df0", "0x100e8f30", 140],
+     ["0x100e9850", "0x100e9990", 81],
+     ["0x100e98b0", "0x100e99f0", 97],
+     ["0x100ea390", "0x100ea4d0", 318],
+     ["0x100ea4d0", "0x100ea610", 138],
+     ["0x100ea570", "0x100ea6b0", 342],
+     ["0x100ec080", "0x100ec1c0", 95],
+     ["0x100ec0e0", "0x100ec220", 95],
+     ["0x100ec140", "0x100ec280", 71],
+     ["0x100ec2a0", "0x100ec3e0", 119],
+     ["0x100ec320", "0x100ec460", 40],
+     ["0x100ec350", "0x100ec490", 104],
+     ["0x100ec3c0", "0x100ec500", 40],
+     ["0x100ec3f0", "0x100ec530", 115],
+     ["0x100ecb30", "0x100ecc70", 1049],
+     ["0x100ecf80", "0x100ed0c0", 1189],
+     ["0x100f0940", "0x100f0a80", 127],
+     ["0x100f1080", "0x100f11c0", 22],
+     ["0x100f9360", "0x100f94a0", 86],
+     ["0x100f93c0", "0x100f9500", 99],
+     ["0x100f9430", "0x100f9570", 70],
+     ["0x100f9480", "0x100f95c0", 38],
+     ["0x100f94b0", "0x100f95f0", 17],
+     ["0x100f94d0", "0x100f9610", 54],
+     ["0x100f9510", "0x100f9650", 76],
+     ["0x100f9560", "0x100f96a0", 115],
+     ["0x100f95e0", "0x100f9720", 20],
+     ["0x100f9600", "0x100f9740", 27],
+     ["0x100f9620", "0x100f9760", 45],
+     ["0x100f9680", "0x100f97c0", 71],
+     ["0x100f96e0", "0x100f9820", 36],
+     ["0x100f9710", "0x100f9850", 37],
+     ["0x100f9740", "0x100f9880", 28],
+     ["0x100f9760", "0x100f98a0", 31],
+     ["0x100f9780", "0x100f98c0", 28],
+     ["0x100f97c0", "0x100f9900", 36],
+     ["0x100f97f0", "0x100f9930", 36],
+     ["0x100f9820", "0x100f9960", 36],
+     ["0x100f9850", "0x100f9990", 36],
+     ["0x100f9880", "0x100f99c0", 30],
+     ["0x100f98a0", "0x100f99e0", 28],
+     ["0x100f98c0", "0x100f9a00", 30],
+     ["0x100f98e0", "0x100f9a20", 28],
+     ["0x100f9900", "0x100f9a40", 30],
+     ["0x100f9920", "0x100f9a60", 28],
+     ["0x100f9ca0", "0x100f9df0", 30],
+     ["0x100f9d70", "0x100f9ec0", 44],
+     ["0x100f9db0", "0x100f9f00", 60],
+     ["0x100fa150", "0x100fa2a0", 37],
+     ["0x100fa180", "0x100fa2d0", 789],
+     ["0x100fa5c0", "0x100fa710", 890],
+     ["0x100fa9c0", "0x100fab10", 36],
+     ["0x100fa9f0", "0x100fab40", 685],
+     ["0x100faca0", "0x100fadf0", 43],
+     ["0x100facd0", "0x100fae20", 31],
+     ["0x100facf0", "0x100fae40", 2384],
+     ["0x100fb730", "0x100fb880", 249],
+     ["0x100fb830", "0x100fb980", 230],
+     ["0x100fbb80", "0x100fbcd0", 163],
+     ["0x100fbc30", "0x100fbd80", 211],
+     ["0x100fbeb0", "0x100fc000", 566],
+     ["0x100fc0f0", "0x100fc240", 72],
+     ["0x100fc140", "0x100fc290", 25],
+     ["0x100fc160", "0x100fc2b0", 17],
+     ["0x100fc180", "0x100fc2d0", 290],
+     ["0x100fc2b0", "0x100fc400", 45],
+     ["0x100fc2e0", "0x100fc430", 21],
+     ["0x100fc300", "0x100fc450", 21],
+     ["0x100fc320", "0x100fc470", 22],
+     ["0x100fc340", "0x100fc490", 38],
+     ["0x100fc370", "0x100fc4c0", 38],
+     ["0x100fc3c0", "0x100fc510", 266],
+     ["0x100fc4e0", "0x100fc630", 36],
+     ["0x100fc510", "0x100fc660", 43],
+     ["0x100fc580", "0x100fc6d0", 191],
+     ["0x100fc6d0", "0x100fc820", 16],
+     ["0x100fc6e0", "0x100fc830", 78],
+     ["0x100fc770", "0x100fc8c0", 51],
+     ["0x100fc910", "0x100fca60", 131],
+     ["0x100fc9a0", "0x100fcaf0", 27],
+     ["0x100fcb70", "0x100fccc0", 79],
+     ["0x100fcbc0", "0x100fcd10", 135],
+     ["0x100fcc50", "0x100fcda0", 288],
+     ["0x100fcd70", "0x100fcec0", 79],
+     ["0x100fcdd0", "0x100fcf20", 72],
+     ["0x100fcf80", "0x100fd0d0", 303],
+     ["0x100fd100", "0x100fd250", 263],
+     ["0x100fd230", "0x100fd380", 242],
+     ["0x100fd350", "0x100fd4a0", 19],
+     ["0x100fd370", "0x100fd4c0", 47],
+     ["0x100fd3d0", "0x100fd520", 167],
+     ["0x100fd480", "0x100fd5d0", 30],
+     ["0x100fd4a0", "0x100fd5f0", 28],
+     ["0x100fd4c0", "0x100fd610", 45],
+     ["0x100fd4f0", "0x100fd640", 39],
+     ["0x1012af30", "0x1012c330", 825],
+     ["0x101389c0", "0x10139dc0", 370],
+     ["0x10140780", "0x10141b80", 149],
+     ["0x10141b80", "0x10142f80", 27],
+     ["0x10147ac0", "0x10148f90", 1002],
+     ["0x1014a280", "0x1014b6f0", 21],
+     ["0x1014b630", "0x1014cc00", 24],
+     ["0x101513d0", "0x101529a0", 482],
+     ["0x10157370", "0x10158940", 583],
+     ["0x101cc070", "0x101cd640", 41],
+     ["0x101d0ea0", "0x101d2470", 349],
+     ["0x101d3290", "0x101d4860", 46],
+     ["0x101d5fe0", "0x101d75b0", 27],
+     ["0x101d6000", "0x101d75d0", 30],
+     ["0x101d7e50", "0x101d9420", 689],
+     ["0x101d9080", "0x101da650", 124],
+     ["0x101da6a0", "0x101dbc70", 97],
+     ["0x101daa10", "0x101dbfe0", 420],
+     ["0x101dabd0", "0x101dc1a0", 420],
+     ["0x101e4e50", "0x101e6420", 302],
+     ["0x101e8000", "0x101e95d0", 39],
+     ["0x101e9110", "0x101ea6e0", 519],
+     ["0x101eaec0", "0x101ec490", 376],
+     ["0x101f7600", "0x101f8c10", 299],
+     ["0x101f7730", "0x101f8d40", 222],
+     ["0x101f7810", "0x101f8e20", 193],
+     ["0x101f7db0", "0x101f93c0", 268],
+     ["0x101f7ec0", "0x101f94d0", 275],
+     ["0x101f80b0", "0x101f96c0", 505],
+     ["0x101f82b0", "0x101f98c0", 164],
+     ["0x101f9a50", "0x101fb060", 2450],
+     ["0x101fa660", "0x101fbc70", 31],
+     ["0x101faaf0", "0x101fc100", 40],
+     ["0x101fc600", "0x101fdc10", 157],
+     ["0x101ff3e0", "0x102009f0", 1126],
+     ["0x101ffc20", "0x10201230", 399],
+     ["0x101ffdb0", "0x102013c0", 373],
+     ["0x102016e0", "0x10202cf0", 186],
+     ["0x10202530", "0x10203b40", 486],
+     ["0x10202720", "0x10203d30", 376],
+     ["0x10202cc0", "0x102042d0", 75],
+     ["0x10203310", "0x10204920", 60],
+     ["0x102033c0", "0x102049d0", 98],
+     ["0x10203c80", "0x10205290", 849],
+     ["0x10204940", "0x10205f50", 270],
+     ["0x10204fa0", "0x102065b0", 54],
+     ["0x102056c0", "0x10206cd0", 202],
+     ["0x10205890", "0x10206ea0", 260],
+     ["0x1020a600", "0x1020bc10", 117],
+     ["0x1020a740", "0x1020bd50", 641],
+     ["0x1020a9d0", "0x1020bfe0", 570],
+     ["0x1020c540", "0x1020db50", 608],
+     ["0x1020c9a0", "0x1020dfb0", 586],
+     ["0x1020cc90", "0x1020e2a0", 103],
+     ["0x1020e570", "0x1020fb80", 471],
+     ["0x1020ef00", "0x10210510", 712],
+     ["0x1021f410", "0x10220a20", 103],
+     ["0x1021fce0", "0x102212f0", 298]
+    ]
+   },
+   {
+    "id": "state_slots_total",
+    "count": 1,
+    "observable": false,
+    "effect": "None. The same 0xb0 move, in the function that handles all three player-state slots: offsets grew by 0xb0, 0x160 and 0x210.",
+    "action": "none: Kuluu does not use the guest layout",
+    "pairs": [
+     ["0x10004060", "0x10004060", 1739]
+    ]
+   },
+   {
+    "id": "state_copy_length",
+    "count": 2,
+    "observable": false,
+    "effect": "None. The same 0xb0 move, and the clear or copy length of the whole state grew by 0x2c dwords, which is 0xb0 bytes.",
+    "action": "none: Kuluu does not use the guest layout",
+    "pairs": [
+     ["0x100f9940", "0x100f9a80", 226],
+     ["0x100f9eb0", "0x100fa000", 406]
+    ]
+   },
+   {
+    "id": "record_0x074_array_cases",
+    "count": 1,
+    "observable": false,
+    "effect": "None. The s2c 0x074 handler of player-state-offsets. Its two array cases reach the same records 0xb0 bytes later; an offset addition is split differently. This confirms the inference in that entry.",
+    "action": "none: Kuluu does not use the guest layout",
+    "note": "This pair aligned by byte ranges. Its switch targets differ.",
+    "pairs": [
+     ["0x100ec190", "0x100ec2d0", 244]
+    ]
+   },
+   {
+    "id": "cell_kind_bound",
+    "count": 1,
+    "observable": false,
+    "effect": "None alone. The accepted window cell kinds were 0 to 76 and are now 0 to 77, for the new cell kind 77 of window-cell-icon.",
+    "action": "none: part of the Celestite list",
+    "pairs": [
+     ["0x101f4b20", "0x101f60f0", 52]
+    ]
+   },
+   {
+    "id": "thunk_order",
+    "count": 2,
+    "observable": false,
+    "effect": "None. Two adjustor thunks changed places; each new one equals the other old one.",
+    "action": "none: compiler and linker order",
+    "pairs": [
+     ["0x100745d0", "0x100745d0", 8],
+     ["0x100745f0", "0x100745e0", 8]
+    ]
+   },
+   {
+    "id": "register_load_order",
+    "count": 1,
+    "observable": false,
+    "effect": "None. Two adjacent loads from the stack changed order.",
+    "action": "none: compiler output only",
+    "pairs": [
+     ["0x10167f50", "0x10169520", 1286]
+    ]
+   }
+  ],
+  "masked_operands": {
+   "calls_and_jumps": "68435 checked. 19 distinct call targets differ from the map. 15 are destructor thunks in another order; the class tables lead to the same destructors. 4 are two pairs of count functions called in the opposite order (October 0x1012c660 and 0x10208b60); both callers only add the two counts, so the result is equal. Every other target is the same function.",
+   "data_addresses": "14839 distinct addresses checked. Each maps to the same object. Two exceptions (October 0x1035cbdc and one use of 0x1036c408) are tables addressed from a base below their first entry."
+  },
+  "data_changes": [
+   {
+    "id": "text-colour-9",
+    "observable": false,
+    "october": "0x103353ec",
+    "november": "0x10336534",
+    "effect": "Inline text colour 9 (text bytes 1E 09) changed from \"keep the default colour\" to dark grey, half-scale colour 0x60404040. Colours 0 to 8 and 10 to 16 are equal.",
+    "why_not_observable": "No installed string uses it. scripts/text_control_code_scan.py finds only colours 1, 2, 4 and 5 in the English tables of game 30261102_0. A byte scan of the event text in all languages and of both executables finds no 1E 09.",
+    "action": "none now: no text can show it. Kuluu draws colour 9 in the default colour (kuluu-render-windows/src/hud/event_query.rs). Add it when a game update ships text with 1E 09."
+   },
+   {
+    "id": "other-data",
+    "observable": false,
+    "effect": "None beyond this record. The rest is moved pointers, import addresses, the build date and time strings, the three new menu names and table entries, and the tables of the new windows.",
+    "action": "none"
+   }
+  ]
+ }
 }

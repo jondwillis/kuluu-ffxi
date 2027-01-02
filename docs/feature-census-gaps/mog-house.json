@@ -850,6 +850,17 @@
    "scorecard_rows": [
     "mog-house: Mog Menu: row of the cursor when the Layout view of a typed /layout is left"
    ]
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: numpad minus turns the floor furnishing being placed by a quarter turn, and the stored rotation follows",
+   "feature_id": "mog-house.mog-house-layout-numpad-minus-turns-the-ed6fbf",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.154",
+   "confidence": "static read",
+   "basis": "Static read of game 30261102_0 (handler 0x101cf930, action 0x8d, default key numpad minus) by implement-ae58-w59 2027-01-02. Kuluu has no rotation control while placing. docs/ffximain-november-changes-implement-0e8f-w4-20261224.json, layout-piece-keys",
+   "reachability": "Own Mog House 1F with a Simple Bed in Mog Safe; Layout > Mog Safe > bed, numpad minus, Enter; compare the preview and the stored extra bytes"
   }
  ]
 }
