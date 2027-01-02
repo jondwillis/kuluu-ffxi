@@ -1173,7 +1173,8 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.7.22",
    "basis": "Actors audit: a routine sound id resolves against model, weapon and face directories; the order is unestablished.",
-   "reachability": "Unknown. Scan installed actor directories for a shared id first."
+   "reachability": "Installed data reaches it: Hume M dual wield with rusty dagger 16447 main and fermion sword 20694 sub (skaz 6034 and 6193). Reference order unread.",
+   "evidence": "docs/routine-sound-id-directory-scan-implement-ae58-w74-20270102.json"
   }
  ]
 }

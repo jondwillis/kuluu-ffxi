@@ -1,0 +1,111 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-dwfc.7.22",
+ "actor": "implement-ae58-w74",
+ "date": "2027-01-02",
+ "game": "30261102_0",
+ "scan": {
+  "covered": "PC skeleton DAT and every face and equipment model table entry, races 1-8; battle animation DATs not scanned",
+  "conflicting_names": {
+   "1": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ],
+   "2": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ],
+   "3": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ],
+   "4": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ],
+   "5": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ],
+   "6": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "sdam",
+    "shit",
+    "sinr",
+    "skaz",
+    "sotr"
+   ],
+   "7": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ],
+   "8": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "shit",
+    "skaz"
+   ]
+  },
+  "full_output": "artifacts/implement-ae58-w74/sound-id-directory-scan.json"
+ },
+ "reached_cases": [
+  {
+   "actor": "any PC with main model 472 (Hume M file ROM/378/112.DAT)",
+   "names": [
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4"
+   ],
+   "face_ids_example": [
+    501003,
+    "ROM/27/87.DAT"
+   ],
+   "weapon_ids": [
+    381003,
+    381004,
+    381005,
+    381006
+   ],
+   "staging": "no LSB item has main model 472; needs an injected look"
+  },
+  {
+   "actor": "Hume M dual wield: rusty dagger 16447 main (skaz 6034), fermion sword 20694 sub (skaz 6193)",
+   "names": [
+    "skaz",
+    "shit"
+   ]
+  }
+ ],
+ "kuluu_rule": "collect_sound_assets keeps the first directory that holds a name (skeleton, then equipment in slot order, then battle directories); a sound in the routine own DAT wins before this",
+ "reference_rule": "not read"
+}

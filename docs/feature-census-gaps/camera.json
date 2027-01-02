@@ -154,11 +154,19 @@
    "family": "camera",
    "scenario": "Camera route start: current-pose substitution and zero-duration locked route",
    "feature_id": "camera.camera-route-start-current-pose-substitu-2a153d",
-   "state": "open",
+   "state": "charted 2027-01-02",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.7.21",
    "basis": "Actors audit contracts c38 and c41: Kuluu substitutes the operator camera state for START_AT_CURRENT_POS and hard-cuts a zero-duration locked route. Neither has a trial or static read.",
-   "reachability": "Unknown. Scan installed camera chunks first."
+   "reachability": "Installed data reaches both, for example the Southern San d'Oria opening scene ROM/62/82.DAT.",
+   "chart": "docs/charts/camera-route-start-rules.md#current-pose-start-and-zero-duration-locked-routes",
+   "chart_game": "30261102_0",
+   "chart_kuluu": "same",
+   "chart_unknowns": [
+    "No trial paired either rule",
+    "Progress of a zero-duration straight or spline route"
+   ],
+   "evidence": "docs/camera-route-start-rules-scan-implement-ae58-w74-20270102.json"
   }
  ]
 }

@@ -650,7 +650,8 @@
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.7.23",
    "basis": "Static read in docs/charts/targeting-keys-while-engaged.md: the reference selects in this state; Kuluu suppresses_retarget refuses.",
-   "reachability": "The state needs an engaged player whose target is invalid; how to stage it is unknown."
+   "reachability": "LSB disengages a player within a tick of the target death, so stage it with an injected despawn: s2c 0x00E UpdateMask 0x20 for the engaged mob on the shim, then press F1 before the next mob update.",
+   "evidence": "docs/charts/targeting-keys-while-engaged.md; Kuluu fix uncompiled on branch implement-ae58-w74"
   }
  ]
 }
