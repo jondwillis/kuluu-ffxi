@@ -614,6 +614,7 @@ impl Reactor {
             ev,
             AgentEvent::FishingCast { .. }
                 | AgentEvent::FishHooked { .. }
+                | AgentEvent::SelfServerStatus { .. }
                 | AgentEvent::FishingServerPhase { .. }
                 | AgentEvent::FishingEnded
         ) {
@@ -1086,6 +1087,9 @@ impl Reactor {
                 }),
                 FishingOut::Request { mode, para, para2 } => {
                     cmds.push(AgentCommand::FishingRequest { mode, para, para2 })
+                }
+                FishingOut::FightStarted { fish } => {
+                    events.push(AgentEvent::FishingFightStarted { params: fish })
                 }
                 FishingOut::Progress { fish_hp, arrow } => {
                     events.push(AgentEvent::FishingProgress { fish_hp, arrow })

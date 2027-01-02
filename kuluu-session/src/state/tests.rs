@@ -4673,6 +4673,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::CsMountArmed { .. } => (),
         AgentEvent::CsChocoboParts { .. } => (),
         AgentEvent::FishingPhaseChanged { .. } => (),
+        AgentEvent::FishingFightStarted { .. } => (),
         AgentEvent::FishingProgress { .. } => (),
         AgentEvent::FishingEnded { .. } => (),
         AgentEvent::CheckEquipReceived { .. } => (),
