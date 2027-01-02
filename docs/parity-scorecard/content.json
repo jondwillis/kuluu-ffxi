@@ -1101,8 +1101,7 @@
    "status": "matched",
    "bead": "kuluu-next-zdd.95",
    "evidence": "Kuluu 4bf93f87a (main merge, local synthetic server slot 1, --menu-profile baseline) artifacts/implement-3471-w236/y3_kuluu.png: lines 8048/8049 mode 142 with the continuation 'Deliver...unto me...' indented two spaces, row pitch 16 px; vs stored reference artifacts/zz71/ref/q1-r.png (same two-space indent, 16 px pitch). Two-row battle entry: Kuluu y6_kuluu.png and the reference y8_ref.png (live, same !synnpcfight fixture) both flush the critical-hit continuation; Kuluu chat state joins it as one mode 40 entry with \\n like ref_chat_s44.json",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "identity": "november"
   },
   {
    "family": "content",
