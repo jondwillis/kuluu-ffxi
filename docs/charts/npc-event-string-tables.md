@@ -39,5 +39,9 @@ The order of these packets and instructions, and the slot number of case 1.
 
 ### Unknowns
 
-- Whether an installed event runs case 1 after a World Pass reply, so whether a player can see the difference.
-- What the event dialog prints from each table. Only the opcode and the packet handlers were followed.
+- No installed event of game 30261102_0 that sends 0x87 or 0x88 reaches case 1; 47 event walks were cut short.
+
+### Trial
+
+A synthetic event confirmed the rule in both clients on 2027-01-02.
+The record is `docs/event-pending-string-paired-implement-ae58-w5-20270102.json`.

@@ -5719,6 +5719,15 @@
    "bead": "kuluu-next-dwfc.3.34",
    "evidence": "artifacts/implement-2d89/s87/keyitempage/event-sheet.png; artifacts/implement-2d89/s87/keyitempage/event_0_kuluu.png; artifacts/implement-2d89/s87/keyitempage/event_0_ref.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0xB4 case 1 after s2c 0x059: the work string is the last staged event string, not the World Pass text",
+   "status": "matched",
+   "reason": "Paired 2027-01-02 with a synthetic event: both clients read the string held before the s2c 0x059 reply through 0xB4 case 1, while the dialog message prints the World Pass code. Kuluu 9df2669e4.",
+   "bead": "kuluu-next-dwfc.6.6",
+   "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/e1_ref.png; artifacts/implement-ae58-w5/dwfc66/e1_kuluu.png",
+   "identity": "implement-ae58-w5-9df2669e4"
   }
  ]
 }

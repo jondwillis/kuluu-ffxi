@@ -1,0 +1,26 @@
+{
+ "record": "event-pending-string-paired-implement-ae58-w5-20270102",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w5",
+ "bead": "kuluu-next-dwfc.6.6",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "build": "build/reference-november", "profile": "baseline, 1280x720, 15 FPS"},
+ "kuluu": {"build": "kuluu-9df2669e4 (holds 184439ff3)", "profile": "baseline, minimal-ui, 1280x720 logical, 15 FPS"},
+ "server": "private local slot 2 (--why inject), Port San d'Oria (232)",
+ "synthetic_event": {
+  "installed_event_search": "event_dat_opcode_scan.py over game 30261102_0 found 0x87 or 0x88 in zone 232 event 710, zone 236 event 96 and zone 242 event 10000; none of the three reaches 0xB4 case 1 (47 walks truncated).",
+  "method": "A private game view, used by both clients, replaced ROM/21/41.DAT: the entry bytes of Ambleon (17727573) event 710 were overwritten in place. The install was not changed.",
+  "program": "B4 00 (literal PENDING-BEFORE to work string 0x30); B4 04 (to slot 0); 88 02; 88 01; B4 01 (slot 0 to work string 0x34); B4 02 (work string 0x34 on the Target window gauge, 100 percent); message 6743; 23; B4 03; 21 00",
+  "script": "artifacts/implement-ae58-w5/dwfc66/patch_event.py"
+ },
+ "reply": "Each character held a pass from !exec IssueWorldPass, so the server answered c2s 0x01B mode 3 with a real s2c 0x059. Reference packet tap: reply type 6, uses 1, hours 9, price 1000, code 2624279596.",
+ "observation": {
+  "event_string_slot_0": "Message 6743 prints the World Pass code: reference 2624279596, Kuluu 1100057792 (each character's own pass).",
+  "pending_string_slot_0": "Work string from 0xB4 case 1 reads PENDING-BEFORE in both clients, the string held before the 0x059 reply.",
+  "result": "matched"
+ },
+ "other_difference": {
+  "bead": "kuluu-next-4sugy",
+  "observation": "The reference Target window wraps the gauge name to two lines (PENDING- / BEFORE, and Goblin / Smithyyy in a second run). Kuluu keeps one line."
+ },
+ "evidence": "artifacts/implement-ae58-w5/dwfc66/ (e1_ref.png, e1_kuluu.png, w1_ref.png, w1_kuluu.png, w_sheet.png, tap.json, patch_event.py)"
+}

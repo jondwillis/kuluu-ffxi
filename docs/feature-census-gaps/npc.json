@@ -2058,7 +2058,7 @@
    "family": "npc",
    "scenario": "Event opcode 0xB4 case 1 after s2c 0x059: the work string is the last staged event string, not the World Pass text",
    "feature_id": "npc.event-opcode-0xb4-case-1-after-s2c-0x059-d96bb1",
-   "state": "charted 2026-12-29",
+   "state": "scored 2027-01-02",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.6",
    "basis": "Static read by implement-5f9d-w58 and survey-2c21",
@@ -2069,7 +2069,11 @@
     "Whether an installed event runs case 1 after a World Pass reply",
     "What the event dialog prints from each table"
    ],
-   "chart_kuluu": "differs"
+   "chart_kuluu": "same",
+   "chart_held": true,
+   "scorecard_rows": [
+    "npc: Event opcode 0xB4 case 1 after s2c 0x059: the work string is the last staged event string, not the World Pass text"
+   ]
   },
   {
    "family": "npc",
