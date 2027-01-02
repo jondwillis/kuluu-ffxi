@@ -4147,7 +4147,10 @@
    "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; docs/sun-residual-paired-observations-survey-131d-w42-20261205.json | docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
    "needs": "kuluu-next-fk50.90",
    "blocker_note": "Sun screen position waits on kuluu-next-fk50.90 (aspect) and kuluu-next-ray3 (saved zoom focal); flare and disc pixels stay unpaired behind the reference white-out",
-   "branch_review": "2026-12-09 survey-131d-n526: flare presence and disc pixels wait on kuluu-next-fk50.90, which is this gap's own needs; a residual would repeat that blocker."
+   "branch_review": "2026-12-09 survey-131d-n526: flare presence and disc pixels wait on kuluu-next-fk50.90, which is this gap's own needs; a residual would repeat that blocker.",
+   "feature_id_aliases": [
+    "world-render.textured-d3m-only-weather-sky-sheet-vert-e20330"
+   ]
   },
   {
    "family": "world-render",
@@ -6233,7 +6236,10 @@
     "Where the client rounds the colours to bytes"
    ],
    "chart_kuluu": "differs",
-   "chart_held": true
+   "chart_held": true,
+   "scorecard_rows": [
+    "world-render: Mount Zhayolm sun-glow sheets (lf02) in the dusk sky, 16:51, 17:54 and 18:15 Vana, weather 1, matched camera"
+   ]
   },
   {
    "family": "world-render",
@@ -6372,7 +6378,10 @@
    "scorecard_rows": [
     "world-render: Monster that stops fighting while another player's swing lands on it: the idle clip waits for the hit's hold"
    ],
-   "chart_held": true
+   "chart_held": true,
+   "feature_id_aliases": [
+    "world-render.monster-ntob-and-bton-start-time-while-a-8d8f6a"
+   ]
   },
   {
    "family": "world-render",
@@ -6396,7 +6405,7 @@
   {
    "family": "world-render",
    "scenario": "Monster ntob and bton start time while an action holds the monster",
-   "feature_id": "world-render.monster-ntob-and-bton-start-time-while-a-8d8f6a",
+   "feature_id": "world-render.a-monster-that-disengages-while-another-16db83",
    "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "Static: the reference runs both inside the busy-gated status change (0x1008ec50 to 0x1008c6c0); Kuluu started them on the received byte (code read, implement-2d89-w229)",
@@ -6415,7 +6424,7 @@
   {
    "family": "world-render",
    "scenario": "Textured D3m-only weather sky sheet vertex alpha and colour clamp",
-   "feature_id": "world-render.textured-d3m-only-weather-sky-sheet-vert-e20330",
+   "feature_id": "world-render.sun-position-and-flare-in-zone-291-reise-7bc1e9",
    "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 3,
    "basis": "Static D3m vertex doubling plus kuluu-next-fk50.162 paired layer contribution (reference about twice Kuluu at weather 1); Kuluu passed D3m colour unchanged into MMB units",

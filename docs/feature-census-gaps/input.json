@@ -671,7 +671,11 @@
    ],
    "chart_kuluu": "matches",
    "existing_row": "party: Level Sync question: direction keys",
-   "chart_held": true
+   "chart_held": true,
+   "scorecard_rows": [
+    "map: Wide Scan stop-tracking question: direction keys",
+    "party: Level Sync question: direction keys"
+   ]
   },
   {
    "family": "input",

@@ -591,7 +591,10 @@
    ],
    "chart_kuluu": "matches",
    "existing_row": "targeting: Server retarget (0x058) and /assist while another monster is locked: target and lock, Auto-target ON and OFF",
-   "chart_held": true
+   "chart_held": true,
+   "scorecard_rows": [
+    "targeting: Server retarget (0x058) and /assist while another monster is locked: target and lock, Auto-target ON and OFF"
+   ]
   },
   {
    "family": "targeting",

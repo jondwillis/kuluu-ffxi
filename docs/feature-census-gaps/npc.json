@@ -2099,7 +2099,11 @@
    ],
    "chart_kuluu": "differs",
    "existing_row": "Event map close: length of the fade and the wait before the script goes on",
-   "chart_held": true
+   "chart_held": true,
+   "scorecard_rows": [
+    "npc: Event map close: length of the fade and the wait before the script goes on",
+    "npc: Event map close: marker list, title and help bar during and after the fade"
+   ]
   },
   {
    "family": "npc",

@@ -888,7 +888,10 @@
     "npc: Dremi vorseal purchase chain: quantity prices, receipt and pulse lines, reopened list with silt 197600 and count 2/11 (vsScen 7) (synthetic provider)",
     "npc: Dremi vsStatus reactivation: glow line and status icon return after the effect wanes (synthetic provider)"
    ],
-   "bundle": "kuluu-next-9mxi"
+   "bundle": "kuluu-next-9mxi",
+   "feature_id_aliases": [
+    "content.escha-affi-dremi-shiftrix-alternate-menu-a047fd"
+   ]
   },
   {
    "family": "content",
@@ -3364,7 +3367,7 @@
   {
    "family": "content",
    "scenario": "Escha Affi/Dremi/Shiftrix alternate menu 7560 with Elvorseal teleport and area blessing rows",
-   "feature_id": "content.escha-affi-dremi-shiftrix-alternate-menu-a047fd",
+   "feature_id": "content.domain-invasion-dremi-teleport-to-the-ta-2b9fea",
    "state": "scored 2026-12-30 (implement-2d89)",
    "priority": 4,
    "owner_bead": "kuluu-next-f6s0.27.18.3",

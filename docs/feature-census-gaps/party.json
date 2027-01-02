@@ -654,7 +654,7 @@
    "owner_bead": "kuluu-next-dwfc.6.54",
    "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition prty* has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
    "scorecard_rows": [
-    "party: Party > Alliance: lit row when it opens again after a close on the second row"
+    "ui-menus: Party > Alliance: lit row when it opens again after a close on the second row"
    ]
   },
   {
@@ -666,7 +666,7 @@
    "owner_bead": "kuluu-next-dwfc.6.54",
    "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition prty* has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial.",
    "scorecard_rows": [
-    "party: Party > Distribution: lit row when it opens again after a close on the second row"
+    "ui-menus: Party > Distribution: lit row when it opens again after a close on the second row"
    ]
   }
  ]

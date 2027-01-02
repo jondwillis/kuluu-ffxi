@@ -645,6 +645,9 @@
    "evidence": "docs/two-client-party-filter-paired-observations-20261128.json case pc-armor-display",
    "scorecard_rows": [
     "config: PC Armor Display Normal/Static on a remote player's gear change"
+   ],
+   "feature_id_aliases": [
+    "config.pc-armor-display-static-draws-another-pl-6cad3d"
    ]
   },
   {
@@ -2864,7 +2867,7 @@
   {
    "family": "config",
    "scenario": "PC Armor Display Static draws another player in the fixed armour set at the next look",
-   "feature_id": "config.pc-armor-display-static-draws-another-pl-6cad3d",
+   "feature_id": "config.config-misc-pc-armor-display-normal-stat-991deb",
    "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.37",
