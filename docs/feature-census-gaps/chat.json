@@ -1299,6 +1299,17 @@
    "scorecard_rows": [
     "chat: Chat log frame fades out after the last row leaves and fades in with the next line"
    ]
+  },
+  {
+   "family": "chat",
+   "scenario": "A waited event message pushed out of a full log: own box above the log and a stopped idle hide",
+   "feature_id": "chat.a-waited-event-message-pushed-out-of-a-f-df26ad",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.166",
+   "basis": "Static read only, rule 4 of the 2026-12-28 compact log timer record; the event 427 frames show no box.",
+   "reachability": "Hold an NPC message open and send more than Maximum lines of chat lines.",
+   "confidence": "unsure"
   }
  ]
 }
