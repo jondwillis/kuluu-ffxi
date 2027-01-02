@@ -397,7 +397,7 @@
    "family": "ui-menus",
    "scenario": "Equipment grid and equipment set grid: each edge stops the cursor",
    "feature_id": "ui-menus.equipment-grid-and-equipment-set-grid-ea-86e3e0",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.55",
    "basis": "Static read docs/charts/ui-menus-cursor-ends.md: the entry links of equip and mcresed end at each edge and the handlers have no key code. Kuluu wrapped; changed on branch implement-2d89-w354, no trial. 2027-01-02: the live reference wraps at each edge in both grids, against the ids. Kuluu wraps again from the next build.",
@@ -407,13 +407,16 @@
    "chart_unknowns": [
     "No trial of these menus; the rows marked S in the chart are read only",
     "See the Unknowns of the chart"
+   ],
+   "scorecard_rows": [
+    "ui-menus: Equipment grid and equipment set grid: each edge wraps to the other side"
    ]
   },
   {
    "family": "ui-menus",
    "scenario": "Check window grid: a line wraps, a column leads to View Wares or stops, and the button leads to the first column",
    "feature_id": "ui-menus.check-window-grid-a-line-wraps-a-column-54f077",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02 (implement-2d89)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.55",
    "basis": "Static read docs/charts/ui-menus-cursor-ends.md: entry links of inspect. Kuluu wrapped each column and went back to the slot it left; changed on branch implement-2d89-w354, no trial.",
@@ -423,6 +426,9 @@
    "chart_unknowns": [
     "No trial of these menus; the rows marked S in the chart are read only",
     "See the Unknowns of the chart"
+   ],
+   "scorecard_rows": [
+    "ui-menus: Check window of a player with a bazaar: a line wraps, and the first column leads to View Wares at both ends"
    ]
   },
   {

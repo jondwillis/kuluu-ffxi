@@ -306,6 +306,25 @@
    "bead": "kuluu-next-f6s0.103",
    "evidence": "artifacts/implement-2d89/s89/piecehelp/sheet.png; docs/charts/ui-menus-equipment-set-editor.md",
    "identity": "implement-2d89-9fcd8fa9d"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment grid and equipment set grid: each edge wraps to the other side",
+   "status": "matched",
+   "reason": "g632 on Kuluu f61a908d1 and the reference: from Main, Left goes to Ammo and Up to Back in both grids and both clients, and a held arrow goes round.",
+   "bead": "kuluu-next-dwfc.6.55",
+   "evidence": "artifacts/implement-2d89/s89/cursorends/grids2.png; artifacts/implement-2d89/s89/cursorends/grids2.txt; docs/charts/ui-menus-cursor-ends.md",
+   "identity": "implement-2d89-9fcd8fa9d"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Equipment window: item card of an empty slot keeps a grey icon box",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "g632 on Kuluu f61a908d1: with the cursor on an empty slot the reference card shows a grey bevelled box; Kuluu's card is empty. Fixed on the next stage, uncompiled.",
+   "bead": "kuluu-next-dwfc.6.57",
+   "evidence": "artifacts/implement-2d89/s89/cursorends/emptyslot.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }
