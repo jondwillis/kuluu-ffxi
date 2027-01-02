@@ -81,4 +81,6 @@ Check the capture space there: `(172,156,135)` read as P3 is `(175,155,132)`.
 
 ## Rule until the fix lands
 
+`kuluu-next-2jj0.38` fixed the Kuluu window on 2027-01-02. The verify skill holds the current rule. This section applies to older builds.
+
 Compare colour between two in-client images only. Both clients give them: reference control-port `screenshot`, Kuluu key-drive `screenshot` or burst.
