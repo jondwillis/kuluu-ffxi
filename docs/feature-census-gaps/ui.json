@@ -214,7 +214,8 @@
    "chart_kuluu": "differs",
    "scorecard_rows": [
     "ui: Hold-to-confirm prompt (Records of Eminence cancel) open when a freeze lock starts: prompt, detail and menus close and nothing reopens at unlock (synthetic provider, not LSB-produced behaviour)"
-   ]
+   ],
+   "chart_held": true
   }
  ]
 }

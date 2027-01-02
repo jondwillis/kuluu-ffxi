@@ -345,7 +345,8 @@
    "scorecard_rows": [
     "hud: Search area list and GM tell window open: no compass or clock in view",
     "party: Party Member List open: compass and clock hidden"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "hud",
@@ -467,7 +468,10 @@
    "chart_kuluu": "same",
    "basis": "Static reading by implement-2d89-w335. Kuluu held 3.05 s, faded in 0.3 s and came back at once; fixed, uncompiled.",
    "reachability": "Close a menu to the world, wait 4 s, open a menu; film the help bar.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "chart_unknowns": [
+    "Nothing was run in either client after the changes."
+   ]
   },
   {
    "family": "hud",
@@ -484,7 +488,8 @@
    "confidence": "likely",
    "scorecard_rows": [
     "hud: Compass hide and show: scale, opacity and half-turn transition, and the clock cuts"
-   ]
+   ],
+   "chart_held": true
   },
   {
    "family": "hud",
@@ -498,7 +503,11 @@
    "chart_kuluu": "same",
    "basis": "Static reading by implement-2d89-w335. Kuluu showed the line again at once; fixed, uncompiled.",
    "reachability": "Injected s2c 0x075 with help ids; open and close a menu; film the help bar.",
-   "confidence": "likely"
+   "confidence": "likely",
+   "chart_unknowns": [
+    "Whether the objective call runs exactly once for each frame was not read.",
+    "Nothing was run in either client after the changes."
+   ]
   },
   {
    "family": "hud",
