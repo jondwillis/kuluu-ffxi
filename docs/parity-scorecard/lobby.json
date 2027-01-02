@@ -1377,9 +1377,9 @@
    "scenario": "Create Character: movie actor environment and gloss passes",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference draws an additive environment pass on skin and clothes and a gloss pass on the eyes of the movie actor. Kuluu draws neither. Skin medians are 0.94 to 1.11 of the reference, cloth 0.87 to 1.06.",
+   "reason": "The reference adds reflection maps to the skin, clothes and eyes of the movie actor. The rule is recorded and Kuluu has code for it that no build has checked. No Kuluu frame shows it yet.",
    "bead": "kuluu-next-7m8.27.1.10",
-   "evidence": "docs/creation-hair-highlight-implement-ae58-w37-20270102.json; artifacts/implement-ae58-w37/ref/",
+   "evidence": "docs/creation-sheen-implement-ae58-w54-20270102.json; docs/creation-hair-highlight-implement-ae58-w37-20270102.json",
    "identity": "november"
   }
  ]

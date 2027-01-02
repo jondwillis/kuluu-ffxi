@@ -81,6 +81,37 @@ pub struct ModelMaterial {
     texture: Option<usize>,
     strands: Option<Strands>,
     leaves_glow: Option<HairGlow>,
+    reflection: Option<Reflection>,
+}
+
+/// The axes on which a material mirrors the sight line to pick a texel of its
+/// reflection map
+/// (docs/creation-sheen-implement-ae58-w54-20270102.json).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum SheenAxes {
+    /// The third axis points toward the key light, and nothing shows where the
+    /// mirrored line runs away from it. `spread` scales the coordinate about
+    /// the centre of the map.
+    KeyLight {
+        spread: f32,
+    },
+    World,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Reflection {
+    map: usize,
+    axes: SheenAxes,
+    masked: bool,
+}
+
+/// The reflection that skin, clothes and eyes add over their own colour.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sheen<'a> {
+    pub map: &'a ModelTexture,
+    pub axes: SheenAxes,
+    /// Whether the alpha of the base texture scales the reflection.
+    pub masked: bool,
 }
 
 /// The way hair runs over its texture.
@@ -279,6 +310,15 @@ impl CreationModel {
 
     pub fn texture(&self, material: &ModelMaterial) -> Option<&ModelTexture> {
         self.textures.get(material.texture?)?.as_ref()
+    }
+
+    pub fn sheen(&self, material: &ModelMaterial) -> Option<Sheen<'_>> {
+        let reflection = material.reflection?;
+        Some(Sheen {
+            map: self.textures.get(reflection.map)?.as_ref()?,
+            axes: reflection.axes,
+            masked: reflection.masked,
+        })
     }
 
     /// The highlight of a hair material; the other kinds have none.
@@ -549,6 +589,65 @@ impl ModelFile {
     }
 }
 
+/// The reflection map of a skin or cloth material.
+fn parse_reflection(block: &[u8], skin: bool) -> Result<Option<Reflection>> {
+    const PART: &str = "materials";
+    const SKIN_MAP: usize = 0x54;
+    const SKIN_SPREAD: usize = 0x15c;
+    const SKIN_STRENGTH: usize = 0x160;
+    const SKIN_FLAGS: usize = 0x164;
+    const CLOTH_MAP: usize = 0x58;
+    const CLOTH_MASK: usize = 0x5c;
+    const CLOTH_SPREAD: usize = 0x80;
+    const CLOTH_FLAGS: usize = 0xa0;
+    const MASKED: u32 = 2;
+    const EYE_MAP: usize = 0x50;
+    const EYE_MASKED: u32 = 4;
+    const WIDEST: f32 = 1.3;
+    /// A skin map of this strength or less is not drawn.
+    const FAINTEST: f32 = 0.001;
+
+    let slot = |at: usize| -> Result<Option<usize>> {
+        let index = read_u32(block, at, PART)?;
+        Ok((index != FILLER).then_some(index as usize))
+    };
+    let flag = |at: usize, bit: u32| read_u32(block, at, PART).map(|flags| flags & bit != 0);
+    let key_light = |at: usize| -> Result<SheenAxes> {
+        Ok(SheenAxes::KeyLight {
+            spread: WIDEST - read_f32(block, at, PART)?,
+        })
+    };
+    if skin {
+        let strength = read_f32(block, SKIN_STRENGTH, PART)?;
+        return match slot(SKIN_MAP)? {
+            Some(map) if strength > FAINTEST => Ok(Some(Reflection {
+                map,
+                axes: key_light(SKIN_SPREAD)?,
+                masked: flag(SKIN_FLAGS, MASKED)?,
+            })),
+            _ => Ok(None),
+        };
+    }
+    if let Some(map) = slot(CLOTH_MAP)? {
+        // A mask map replaces the base's alpha. It is a grey image without an
+        // alpha of its own, so it lets the whole reflection through.
+        return Ok(Some(Reflection {
+            map,
+            axes: key_light(CLOTH_SPREAD)?,
+            masked: flag(CLOTH_FLAGS, MASKED)? && slot(CLOTH_MASK)?.is_none(),
+        }));
+    }
+    slot(EYE_MAP)?
+        .map(|map| {
+            Ok(Reflection {
+                map,
+                axes: SheenAxes::World,
+                masked: flag(CLOTH_FLAGS, EYE_MASKED)?,
+            })
+        })
+        .transpose()
+}
+
 fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
     const PART: &str = "materials";
     const TINT: usize = 0x28;
@@ -592,6 +691,10 @@ fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
             })
         })
         .transpose()?;
+    let reflection = match kind {
+        SKIN_KIND | CLOTH_KIND => parse_reflection(block, kind == SKIN_KIND)?,
+        _ => None,
+    };
     Ok(ModelMaterial {
         name: String::new(),
         tint: Reader::at(block, TINT).vec3(PART)?.to_array(),
@@ -601,6 +704,7 @@ fn parse_material(file: &mut Reader) -> Result<ModelMaterial> {
         texture: slot(texture)?,
         strands,
         leaves_glow,
+        reflection,
     })
 }
 
@@ -1057,6 +1161,65 @@ mod tests {
         assert_eq!(left(0x000f_0001, Some(0x50)), Some(HairGlow::Emissive));
         assert_eq!(left(0x000f_0001, None), None);
         assert_eq!(left(0x000f_0005, Some(0x58)), None);
+    }
+
+    /// A material whose slots are empty but for `words` and `values`.
+    fn material(kind: u32, words: &[(usize, u32)], values: &[(usize, f32)]) -> ModelMaterial {
+        let mut block = vec![FILLER; 0x180 / 4];
+        block[0] = kind;
+        for &(at, word) in words {
+            block[at / 4] = word;
+        }
+        for &(at, value) in values {
+            block[at / 4] = value.to_bits();
+        }
+        let bytes: Vec<u8> = block.iter().flat_map(|w| w.to_le_bytes()).collect();
+        parse_material(&mut Reader::new(&bytes)).unwrap()
+    }
+
+    #[test]
+    fn skin_and_cloth_mirror_toward_the_key_light() {
+        let spread = |material: ModelMaterial| match material.reflection.unwrap().axes {
+            SheenAxes::KeyLight { spread } => spread,
+            SheenAxes::World => panic!("world axes"),
+        };
+        let skin = |strength| {
+            material(
+                0x000f_0002,
+                &[(0x54, 1), (0x164, 2)],
+                &[(0x15c, 0.5), (0x160, strength)],
+            )
+        };
+        assert!((spread(skin(1.0)) - 0.8).abs() < 1.0e-6);
+        assert!(skin(1.0).reflection.unwrap().masked);
+        assert_eq!(skin(0.0).reflection, None);
+
+        let cloth = |mask: u32| {
+            material(
+                0x000f_0001,
+                &[(0x58, 1), (0x5c, mask), (0xa0, 2)],
+                &[(0x80, 0.0)],
+            )
+        };
+        assert!((spread(cloth(FILLER)) - 1.3).abs() < 1.0e-6);
+        assert!(cloth(FILLER).reflection.unwrap().masked);
+        assert!(!cloth(3).reflection.unwrap().masked);
+    }
+
+    #[test]
+    fn eyes_mirror_on_the_axes_of_the_world() {
+        let eye = material(0x000f_0001, &[(0x50, 1), (0xa0, 4)], &[]);
+        let wanted = Reflection {
+            map: 1,
+            axes: SheenAxes::World,
+            masked: true,
+        };
+        assert_eq!(eye.reflection, Some(wanted));
+        assert_eq!(decoded().sheen(&eye).unwrap().map.width, 1);
+        let plain = material(0x000f_0001, &[(0xa0, 0)], &[]);
+        assert_eq!(decoded().sheen(&plain), None);
+        let hair = material(0x000f_0005, &[(0x58, 1)], &[]);
+        assert_eq!(hair.reflection, None);
     }
 
     #[test]

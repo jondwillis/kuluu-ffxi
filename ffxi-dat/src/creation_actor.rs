@@ -4,7 +4,7 @@
 
 use crate::archive::DatRoot;
 use crate::creation_model::{
-    CreationModel, HairShine, ModelMaterial, ModelMesh, ModelTexture, PosedMesh,
+    CreationModel, HairShine, ModelMaterial, ModelMesh, ModelTexture, PosedMesh, Sheen,
 };
 use crate::creation_movie::{
     load_file, load_head_motion, race_block, CreationMovie, CreationMovieError, MotionChannels,
@@ -29,6 +29,7 @@ pub struct ActorPart<'a> {
     pub material: &'a ModelMaterial,
     pub texture: Option<&'a ModelTexture>,
     pub shine: Option<HairShine<'a>>,
+    pub sheen: Option<Sheen<'a>>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -75,6 +76,7 @@ impl CreationActor {
                         material,
                         texture: model.texture(material),
                         shine: model.hair_shine(material, variant),
+                        sheen: model.sheen(material),
                     }
                 })
             })
@@ -109,7 +111,7 @@ fn body_variant(race: u8, head: u8) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::creation_model::HairGlow;
+    use crate::creation_model::{HairGlow, SheenAxes};
 
     #[test]
     fn only_two_hume_female_heads_change_the_body() {
@@ -136,6 +138,32 @@ mod tests {
         // Hume female, Mithra and Galka, as the reference drew them.
         let wanted = [false, true, false, false, false, false, true, true];
         assert_eq!([1, 2, 3, 4, 5, 6, 7, 8].map(glow), wanted);
+    }
+
+    #[test]
+    fn every_installed_actor_reflects_on_its_skin_clothes_and_eyes() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        for race in 1..=8 {
+            let actor = CreationActor::load(&root, race, 0).unwrap();
+            let parts = actor.parts(0);
+            let worn = |eyes: bool| {
+                parts
+                    .iter()
+                    .filter_map(|part| part.sheen)
+                    .filter(|sheen| (sheen.axes == SheenAxes::World) == eyes)
+                    .count()
+            };
+            assert_eq!(worn(true), 2, "race {race} eyes");
+            assert!(worn(false) >= 3, "race {race} skin and clothes");
+            assert!(
+                parts
+                    .iter()
+                    .all(|part| part.shine.is_none() || part.sheen.is_none()),
+                "race {race}: hair has a highlight alone"
+            );
+        }
     }
 
     #[test]
