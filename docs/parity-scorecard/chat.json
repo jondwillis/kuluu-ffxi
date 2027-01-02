@@ -1937,6 +1937,16 @@
    "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/y7s.png; artifacts/implement-ae58-w10/y8_ref.png",
    "identity": "implement-ae58-w10-9df2669e4",
    "intent": "reference-defect"
+  },
+  {
+   "family": "chat",
+   "scenario": "NPC message that waits for a key while new lines push it out of a full chat log: own box, and whether rows still leave",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Maximum lines 10, Chenon two-row waited line, 13 /say lines 2 s apart. Reference moves the waited line to its own box and the other rows stop leaving (48 s). Kuluu drops the line from the log with no box; its rows also stay (over 2 min). In one reference run with a one-row waited line no box appeared and the rows left; that case is unexplained and was not run on Kuluu.",
+   "bead": "kuluu-next-zdd.166",
+   "evidence": "artifacts/survey-29e5-w1/l4/mr2.png artifacts/survey-29e5-w1/l4/mk.png artifacts/survey-29e5-w1/l4/m.png",
+   "identity": "survey-29e5-w1-9df2669e4"
   }
  ]
 }
