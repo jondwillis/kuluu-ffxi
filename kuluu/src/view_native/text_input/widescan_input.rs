@@ -78,7 +78,8 @@ pub(super) fn handle_widescan_key(
     }
     let rows = widescan_rows(&scene_state.snapshot);
     if let Some(dir) = nav_dir(bindings, key) {
-        map_state.cursor = wrap_cursor(map_state.cursor, rows.len(), dir);
+        // The list stops at both ends (docs/charts/ui-menus-cursor-ends.md).
+        map_state.cursor = page_cursor(map_state.cursor, rows.len(), dir, 1);
         return None;
     }
     if let Some(dir) = page_dir(bindings, key) {
@@ -271,6 +272,35 @@ mod tests {
             drain(&mut rx).as_slice(),
             [AgentCommand::WidescanRequest]
         ));
+    }
+
+    #[test]
+    fn the_list_cursor_stops_at_both_ends() {
+        let (tx, _rx) = tokio::sync::mpsc::channel(8);
+        let bindings = Bindings::default();
+        let mut scene = tracking(false);
+        scene.snapshot.widescan.entries = (1..=3)
+            .map(|act_index| kuluu_snapshot::WidescanEntry {
+                act_index,
+                level: 1,
+                kind: ffxi_proto::map::tracking::kind::MOB,
+                rel_x: 1,
+                rel_z: 1,
+                name: "Goblin Pathfinder".into(),
+            })
+            .collect();
+        let rows = kuluu_render::hud::map_screen::widescan_rows(&scene.snapshot);
+        let last = rows.len() - 1;
+        assert_eq!(last, 2);
+        for (start, key) in [(0, Key::ArrowUp), (last, Key::ArrowDown)] {
+            let mut map = MapScreenState {
+                mode: MapSubMode::WideScan,
+                cursor: start,
+                ..Default::default()
+            };
+            handle_widescan_key(&key, &bindings, &mut scene, &mut map, &tx);
+            assert_eq!(map.cursor, start, "{key:?}");
+        }
     }
 
     /// The reference sends c2s 0x0F6 only for Yes on the stop question and for an unfinished list.

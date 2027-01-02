@@ -78,23 +78,36 @@ impl CheckTarget {
         *self = Self::default();
     }
 
-    /// Move the cursor. The grid wraps like the Equipment window; leaving the
-    /// bottom row downwards lands on View Wares when the cursor can take it, and
-    /// the button hands focus back to the row it came from.
+    /// Move the cursor. A row wraps sideways. Up from the top row and Down from the bottom row
+    /// reach View Wares when the cursor can take it, and stay put otherwise. The button leads to
+    /// the bottom or the top of the first column (docs/charts/ui-menus-cursor-ends.md).
     pub fn move_focus(&mut self, dx: i32, dy: i32, wares_focusable: bool) {
+        let bottom = EQUIP_GRID.len() - 1;
         if self.on_wares {
-            if dy < 0 {
+            if dy != 0 {
                 self.on_wares = false;
+                self.slot = EQUIP_GRID[if dy < 0 { bottom } else { 0 }][0] as u8;
             }
             return;
         }
-        let bottom_row = EQUIP_GRID[EQUIP_GRID.len() - 1];
-        let leaving_grid = dy > 0 && bottom_row.iter().any(|&s| s as u8 == self.slot);
-        if leaving_grid && wares_focusable {
-            self.on_wares = true;
+        let edge = match dy {
+            0 => None,
+            _ if dy < 0 => Some(EQUIP_GRID[0]),
+            _ => Some(EQUIP_GRID[bottom]),
+        };
+        if edge.is_some_and(|row| row.iter().any(|&slot| slot as u8 == self.slot)) {
+            self.on_wares = wares_focusable;
             return;
         }
-        self.slot = crate::hud::equipment_screen::grid_move(self.slot, dx, dy);
+        let row = EQUIP_GRID
+            .iter()
+            .find(|row| row.iter().any(|&slot| slot as u8 == self.slot));
+        self.slot = match row {
+            Some(row) if dy == 0 => {
+                crate::hud::equipment_screen::step_among(&row.map(|slot| slot as u8), self.slot, dx)
+            }
+            _ => crate::hud::equipment_screen::grid_move(self.slot, dx, dy),
+        };
     }
 }
 
@@ -1009,14 +1022,18 @@ mod tests {
     }
 
     #[test]
-    fn grid_navigation_wraps_like_the_equipment_window() {
+    fn a_grid_row_wraps_sideways_and_a_column_stops() {
         let mut t = target();
         t.move_focus(1, 0, false);
         assert_eq!(t.slot, EquipmentIndex::Sub as u8);
         t.move_focus(-1, 0, false);
         assert_eq!(t.slot, EquipmentIndex::Main as u8);
+        t.move_focus(-1, 0, false);
+        assert_eq!(t.slot, EquipmentIndex::Ammo as u8, "left from the edge");
+        t.move_focus(1, 0, false);
+        assert_eq!(t.slot, EquipmentIndex::Main as u8, "right from the edge");
         t.move_focus(0, -1, false);
-        assert_eq!(t.slot, EquipmentIndex::Back as u8, "up from the top wraps");
+        assert_eq!(t.slot, EquipmentIndex::Main as u8, "up from the top");
     }
 
     #[test]
@@ -1024,17 +1041,22 @@ mod tests {
         let mut t = target();
         t.slot = EquipmentIndex::Back as u8;
         t.move_focus(0, 1, false);
-        assert!(!t.on_wares, "a bazaar-less target keeps the wrap");
-        assert_eq!(t.slot, EquipmentIndex::Main as u8);
+        assert!(!t.on_wares, "a bazaar-less target has no button");
+        assert_eq!(t.slot, EquipmentIndex::Back as u8);
 
         let mut t = target();
         t.slot = EquipmentIndex::Feet as u8;
         t.move_focus(0, 1, true);
         assert!(t.on_wares);
+        t.move_focus(0, 1, true);
+        assert!(!t.on_wares);
+        assert_eq!(t.slot, EquipmentIndex::Main as u8, "down from the button");
+        t.move_focus(0, -1, true);
+        assert!(t.on_wares, "up from the top row");
     }
 
     #[test]
-    fn wares_hands_focus_back_to_the_slot_it_came_from() {
+    fn wares_leads_up_to_the_first_slot_of_the_last_row() {
         let mut t = target();
         t.slot = EquipmentIndex::Waist as u8;
         t.move_focus(0, 1, true);
@@ -1043,7 +1065,7 @@ mod tests {
         assert!(t.on_wares, "sideways does not leave the button");
         t.move_focus(0, -1, true);
         assert!(!t.on_wares);
-        assert_eq!(t.slot, EquipmentIndex::Waist as u8);
+        assert_eq!(t.slot, EquipmentIndex::Back as u8);
     }
 
     #[test]

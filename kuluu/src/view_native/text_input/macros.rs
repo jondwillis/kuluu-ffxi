@@ -2242,11 +2242,11 @@ mod tests {
     }
 
     #[test]
-    fn option_keys_clamp_run_and_cancel() {
+    fn option_keys_wrap_run_and_cancel() {
         let bindings = Bindings::default();
         let (mut row, mut last) = (Some(0), 0);
         option_key(&Key::ArrowUp, &bindings, &mut row, &mut last);
-        assert_eq!(row, Some(0));
+        assert_eq!(row, Some(OPTION_DELETE));
         for _ in 0..3 {
             option_key(&Key::ArrowDown, &bindings, &mut row, &mut last);
         }

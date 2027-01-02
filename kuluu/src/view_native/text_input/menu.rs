@@ -1,4 +1,5 @@
 use super::*;
+use kuluu_render::hud::friend_list::FriendView;
 use kuluu_render::input_mode::SessionExit;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -655,6 +656,27 @@ pub(super) fn dispatch_menu_key(
     )
 }
 
+/// Lists whose cursor stays on the first and last row. Every other menu read here wraps
+/// (docs/charts/ui-menus-cursor-ends.md).
+fn stops_at_ends(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::Blacklist | MenuKind::FriendView(FriendView::ToList | FriendView::Messages)
+    )
+}
+
+/// The row one Up or Down leads to on a plain list of `count` rows.
+fn row_step(kind: MenuKind, cursor: usize, count: usize, down: bool) -> usize {
+    let last = count.saturating_sub(1);
+    match (down, stops_at_ends(kind)) {
+        (true, true) => (cursor + 1).min(last),
+        (true, false) if cursor >= last => 0,
+        (true, false) => cursor + 1,
+        (false, true) => cursor.saturating_sub(1),
+        (false, false) => cursor.checked_sub(1).unwrap_or(last),
+    }
+}
+
 /// Route one keypress in the open menu. In the sort pane, any key the pane
 /// does not own maps to SortPaneKey::Other so it can't leak into list
 /// navigation. Commands > Items opens on the inventory; only the Mog Menu
@@ -904,18 +926,13 @@ pub(super) fn handle_menu_key(
             return None;
         }
         let level = stack.current_mut()?;
-        let up = if cursor == 0 {
-            entry_count.saturating_sub(1)
-        } else {
-            cursor - 1
-        };
+        let up = row_step(kind, cursor, entry_count, false);
         level.cursor = kuluu_render::hud::menu::settle_cursor(kind, dlss_supported, up, false);
         return None;
     }
     if bindings.matches_logical(Action::NavDown, key) {
         let level = stack.current_mut()?;
-        let next = cursor + 1;
-        let down = if next >= entry_count { 0 } else { next };
+        let down = row_step(kind, cursor, entry_count, true);
         level.cursor = kuluu_render::hud::menu::settle_cursor(kind, dlss_supported, down, true);
         return None;
     }
@@ -1104,6 +1121,30 @@ mod menu_dispatch_tests {
             assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
             assert_eq!(stack.current().unwrap().cursor, 22);
         }
+    }
+
+    #[test]
+    fn only_the_player_lists_stop_at_their_ends() {
+        for kind in [
+            MenuKind::Blacklist,
+            MenuKind::FriendView(FriendView::ToList),
+            MenuKind::FriendView(FriendView::Messages),
+        ] {
+            assert!(stops_at_ends(kind), "{kind:?}");
+        }
+        for kind in [
+            MenuKind::BlacklistOptions,
+            MenuKind::FriendList,
+            MenuKind::Root,
+        ] {
+            assert!(!stops_at_ends(kind), "{kind:?}");
+        }
+        let step = |kind, cursor, down| row_step(kind, cursor, 3, down);
+        assert_eq!(step(MenuKind::Blacklist, 0, false), 0);
+        assert_eq!(step(MenuKind::Blacklist, 1, true), 2);
+        assert_eq!(step(MenuKind::Blacklist, 2, true), 2);
+        assert_eq!(step(MenuKind::FriendList, 0, false), 2);
+        assert_eq!(step(MenuKind::FriendList, 2, true), 0);
     }
 
     #[test]

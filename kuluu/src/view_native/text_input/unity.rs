@@ -240,7 +240,7 @@ fn pages(
     } else {
         MenuSurface::Generic
     };
-    let menu = page(
+    let mut menu = page(
         "Unity",
         vec![
             row(
@@ -267,6 +267,7 @@ fn pages(
         ],
         MenuSurface::Generic,
     );
+    menu.vertical = MenuVerticalPolicy::Wrap;
     let info =
         |id: MenuRowId, label: &str| row(id.0, label.into(), "", false, MenuRowAction::ReadOnly);
     let setting = |id, label: &str, current: bool, action| {
@@ -833,6 +834,7 @@ mod tests {
             .unwrap();
         let labels: Vec<_> = menu.rows.iter().map(|row| row.label.as_str()).collect();
         assert_eq!(labels, ["Unity Info", "Ranking Info", "Unity Lists"]);
+        assert_eq!(menu.vertical, MenuVerticalPolicy::Wrap);
         assert_eq!(menu.rows[0].action, MenuRowAction::OpenPage(INFO_PAGE));
         let info = info(&app);
         assert_eq!(info.title, "Information");
