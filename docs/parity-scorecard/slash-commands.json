@@ -3066,6 +3066,15 @@
    "bead": "kuluu-next-dwfc.6.32",
    "evidence": "artifacts/implement-2d89/s87/mountrefusal/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "slash-commands",
+   "scenario": "Emote List > /sitchair: a chair that the character does not have",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g492: the chair list of 13 rows is dim in both; Enter on /sitchair 12 prints the same line, and the list stays open on the row.",
+   "bead": "kuluu-next-dwfc.6.28",
+   "evidence": "artifacts/implement-2d89/s87/chairs/after_kuluu.png; artifacts/implement-2d89/s87/chairs/after_ref.png; artifacts/implement-2d89/s87/chairs/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
   }
  ]
 }

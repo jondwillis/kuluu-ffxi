@@ -819,9 +819,18 @@
    "scenario": "Blue Magic list: the Options box opens on the row where it last stood",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g586, second visit: two Downs reach Manual in the reference, because its box opens on Set Spells; they reach Set Spells in Kuluu, whose box opens on Auto.",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g586, visits 3 and 4: the reference's box opens on Manual and then on Set Spells, the rows last used; Kuluu's opens on Auto each time.",
    "bead": "kuluu-next-dwfc.6.54",
-   "evidence": "artifacts/implement-2d89/s87/bluespells2/editor_ref.png; artifacts/implement-2d89/s87/bluespells2/editor_kuluu.png",
+   "evidence": "artifacts/implement-2d89/s87/bluespells3/sheet.png; artifacts/implement-2d89/s87/bluespells3/result.txt",
+   "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells editor: slot row and spell row on a new visit",
+   "status": "matched",
+   "reason": "Game 30261102_0, both clients on a private local server, 2027-01-01. g586, visits 1, 3 and 4 of one session: both clients open on the slot where the cursor last stood and open the spell list on the row last used. The spells differ only because an earlier pass moved one in the reference's list by hand.",
+   "bead": "kuluu-next-dwfc.6.53",
+   "evidence": "artifacts/implement-2d89/s87/bluespells3/sheet.png; artifacts/implement-2d89/s87/bluespells3/result.txt",
    "identity": "implement-2d89-a3af4d0f1"
   }
  ]
