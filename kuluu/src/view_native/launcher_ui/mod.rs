@@ -31,7 +31,7 @@ mod updater;
 
 use std::sync::{Arc, Mutex};
 
-use crate::launcher_store::{AuthFlavorKind, ServerProfile};
+use crate::launcher_store::{AuthFlavorKind, LoginPrefill, ServerProfile};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use kuluu_session::auth_client::AuthClient;
@@ -358,6 +358,44 @@ impl LoginForm {
             &self.pol_id
         } else {
             &self.user
+        }
+    }
+
+    /// Fills the identity fields from a saved account. The account is keyed on
+    /// the identity its flavor always has, so a PlayOnline account names the
+    /// PlayOnline id and carries the Square Enix id beside it.
+    pub fn fill_identity(&mut self, playonline: bool, username: &str, square_enix_id: &str) {
+        if playonline {
+            self.pol_id = username.to_string();
+            self.user = square_enix_id.to_string();
+        } else {
+            self.user = username.to_string();
+        }
+    }
+
+    fn fill_remembered(&mut self, prefill: &LoginPrefill<'_>) {
+        self.fill_identity(
+            prefill.is_playonline(),
+            &prefill.account.username,
+            &prefill.account.square_enix_id,
+        );
+        self.remember_password = prefill.account.remember_password;
+    }
+
+    /// Fills the password fields from the two secret-store entries of a saved
+    /// account: the account key, and the Square Enix key that only a
+    /// PlayOnline account has.
+    pub fn fill_passwords(
+        &mut self,
+        playonline: bool,
+        account: Option<String>,
+        square_enix: Option<String>,
+    ) {
+        if playonline {
+            self.pol_pass = account.unwrap_or_default();
+            self.pass = square_enix.unwrap_or_default();
+        } else {
+            self.pass = account.unwrap_or_default();
         }
     }
 }
@@ -973,14 +1011,14 @@ fn decide_initial_screen(
     }
     let store = crate::launcher_store::load();
     if let Some(prefill) = store.login_prefill() {
-        form.user = prefill.account.username.clone();
-        form.remember_password = prefill.account.remember_password;
+        form.fill_remembered(&prefill);
         if prefill.account.remember_password {
             async_work::spawn_keyring_prefill(
                 &mut commands,
                 &rt,
                 prefill.account.server_name.clone(),
                 prefill.account.username.clone(),
+                prefill.is_playonline(),
             );
         }
 
@@ -1196,6 +1234,63 @@ mod tests {
         form.pol_pass = "polsecret".to_string();
         form.pass.clear();
         assert!(!form.is_complete(true));
+    }
+
+    fn form_of_remembered_account(
+        profile: crate::launcher_store::ServerProfile,
+        square_enix_id: &str,
+    ) -> LoginForm {
+        let store = crate::launcher_store::LauncherStore {
+            accounts: vec![crate::launcher_store::SavedAccount {
+                server_name: profile.name.clone(),
+                username: "XAAA0000".to_string(),
+                remember_password: true,
+                square_enix_id: square_enix_id.to_string(),
+            }],
+            last_used: Some((profile.name.clone(), "XAAA0000".to_string())),
+            servers: vec![profile],
+            ..default()
+        };
+        let prefill = store.login_prefill().expect("the account is remembered");
+        let playonline = prefill.is_playonline();
+        let mut form = LoginForm::default();
+        form.fill_remembered(&prefill);
+        form.fill_passwords(
+            playonline,
+            Some("accountsecret".to_string()),
+            playonline.then(|| "sqexsecret".to_string()),
+        );
+        assert_eq!(form.account_key(playonline), "XAAA0000");
+        form
+    }
+
+    #[test]
+    fn a_remembered_playonline_account_fills_both_identities() {
+        let profile = || {
+            crate::launcher_store::ServerProfile::playonline_defaults(
+                "PlayOnline",
+                ffxi_pol::hosts::LOBBY_HOST,
+            )
+        };
+        let form = form_of_remembered_account(profile(), "examplemember");
+        assert_eq!(form.pol_id, "XAAA0000");
+        assert_eq!(form.user, "examplemember");
+        assert_eq!(form.pol_pass, "accountsecret");
+        assert_eq!(form.pass, "sqexsecret");
+
+        let form = form_of_remembered_account(profile(), "");
+        assert_eq!(form.pol_id, "XAAA0000");
+        assert!(form.user.is_empty());
+    }
+
+    #[test]
+    fn a_remembered_account_of_another_flavor_fills_only_the_username() {
+        let profile = crate::launcher_store::ServerProfile::lsb_defaults("local", "127.0.0.1");
+        let form = form_of_remembered_account(profile, "");
+        assert_eq!(form.user, "XAAA0000");
+        assert_eq!(form.pass, "accountsecret");
+        assert!(form.pol_id.is_empty());
+        assert!(form.pol_pass.is_empty());
     }
 
     #[test]

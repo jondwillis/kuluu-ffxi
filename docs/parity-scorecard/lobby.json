@@ -1340,7 +1340,7 @@
    "scenario": "PlayOnline sign-in form filled from a remembered account",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu launcher form, which has no reference counterpart in the game: a remembered account leaves PlayOnline ID empty and puts the PlayOnline ID in the Square Enix ID field.",
+   "reason": "Kuluu launcher form, which has no reference counterpart in the game: a remembered account leaves PlayOnline ID empty and puts the PlayOnline ID in the Square Enix ID field. A fix is written and uncompiled; it needs a fresh Kuluu frame of the form.",
    "bead": "kuluu-next-7m8.27.32",
    "evidence": "docs/playonline-synthetic-sign-in-implement-ae58-w22-20270102.md; artifacts/implement-ae58-w22/kuluu-signin-form.png",
    "identity": "implement-ae58-w22-31471b42"

@@ -480,15 +480,11 @@ fn spawn_saved_accounts_row(
                             move |_ev: On<Activate>,
                                   mut login: ResMut<LoginForm>,
                                   mut dirty: ResMut<LoginUiDirty>| {
-                                // The saved account is keyed on whichever identity
-                                // the flavor always has, so a PlayOnline chip names
-                                // the PlayOnline id and carries the other beside it.
-                                if pick_playonline {
-                                    login.pol_id = pick_user.clone();
-                                    login.user = pick_square_enix_id.clone();
-                                } else {
-                                    login.user = pick_user.clone();
-                                }
+                                login.fill_identity(
+                                    pick_playonline,
+                                    &pick_user,
+                                    &pick_square_enix_id,
+                                );
                                 login.pass.clear();
                                 login.pol_pass.clear();
                                 login.remember_password = pick_remember;
@@ -501,12 +497,7 @@ fn spawn_saved_accounts_row(
                                         KEYRING_SERVICE,
                                         &keyring_square_enix_key(&pick_server, &pick_user),
                                     );
-                                    if pick_playonline {
-                                        login.pol_pass = primary.unwrap_or_default();
-                                        login.pass = secondary.unwrap_or_default();
-                                    } else {
-                                        login.pass = primary.unwrap_or_default();
-                                    }
+                                    login.fill_passwords(pick_playonline, primary, secondary);
                                 }
                                 login.focus = if login.pass.is_empty() {
                                     LoginField::Password
