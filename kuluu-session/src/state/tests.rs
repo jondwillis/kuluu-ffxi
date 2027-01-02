@@ -4266,7 +4266,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::ReportSubArea { .. } => (),
         AgentCommand::BattleStatusApplied { .. } => (),
         AgentCommand::CutsceneMotionDone { .. } => (),
-        AgentCommand::AdditionalEffectReached { .. } => (),
+        AgentCommand::ChainResultReleased { .. } => (),
         AgentCommand::EndEvent { .. } => (),
         AgentCommand::ZoneArrivalReady => (),
         AgentCommand::ZoneInPlacementRelease => (),

@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w10",
+ "title": "Party decline, per-character key-item viewed state, and treasure-pool Auto-Translate items",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "run-reference.py baseline, 15 FPS"},
+ "kuluu": {"commit": "9df2669e4", "exe_sha256": "0ae1cc652dbfc4439742a7a10d22534c96189213ff2a453be18d65cd05368758", "profile": "run-client.py baseline minimal-ui, 15 FPS, --chat-keep-visible"},
+ "server": "shared xi-trial",
+ "fixture": {"accounts": ["sv8ref1128 (Lobbyrone, Lobbyrtwo)", "sv8nat1128 (Lobbykone, Lobbyktwo)"], "restore": "keyitems of charid 26 and 28 restored byte for byte; pool items lost, none kept; party left"},
+ "evidence_root": "artifacts/implement-ae58-w10",
+ "cases": [
+  {"bead": "kuluu-next-7m8.33", "name": "party invite then /decline, both directions", "result": "matched", "reading": "The inviter gets 'Your invitation was declined.' in both clients. The invitee gets '<name> invites you to join a party.' and its /decline prints nothing.", "evidence": ["p1s.png"]},
+  {"bead": "kuluu-next-7m8.33", "name": "key-item viewed state per character in one process", "result": "matched", "reading": "Both characters held 1740 to 1743 unseen. The first character examined 'Job gesture: white mage' (1740); its row takes the small seen bullet. After /logout and the second character's login in the same process, the same row still has the new-item orb. Server seen bits change only for charid 26 and 28.", "evidence": ["k2s.png", "k34s.png", "k5s.png"]},
+  {"bead": "kuluu-next-0x8c.9", "name": "treasure-pool item by Tab completion", "result": "matched after an empty open", "reading": "Pool items from !exec player:addTreasure in a party of two. Before the pool window draws the item, Kuluu does not complete it. After the window draw Kuluu completes 'krak' and 'joye'. The reference completes them only after the list is opened again with no word; its Items count then goes from 33 to 35. Which of the draw and the 'lost' line adds Kraken Club in the reference was not isolated.", "evidence": ["z4s.png", "y7s.png", "y8_ref.png", "y9s.png", "y10s.png"]},
+  {"bead": "kuluu-next-0x8c.9", "name": "pool item lifetime across /logout and another character", "result": "matched", "reading": "After /logout and the first character's login in the same process, 'krak' and 'joye' still complete in both clients.", "evidence": ["r2s.png", "r3s.png"]},
+  {"bead": "kuluu-next-0x8c.25", "name": "Tab on an item looked up since the last empty open", "result": "different", "reading": "Reference: no match, the typed word is removed and the category list opens. Kuluu: completes the item.", "evidence": ["y7s.png"]}
+ ]
+}

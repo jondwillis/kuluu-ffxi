@@ -930,7 +930,7 @@ def hook_decision(tool_input, state):
         return False, text
     names = str(tool_input.get("prompt") or "") + " " + str(tool_input.get("description") or "")
     holder = next((actor for actor in (state.get("reservations") or {})
-                   if re.search(rf"(?<![\w.-]){re.escape(actor)}(?![\w.-])", names)), None)
+                   if re.search(rf"(?<![\w.-]){re.escape(actor)}(?![\w-]|\.\w)", names)), None)
     if holder:
         return False, text + f" The worker names {holder}, which holds a reservation, so its launches are admitted."
     launches = bool(CLIENT_PROMPT.search(str(tool_input.get("prompt") or "")))

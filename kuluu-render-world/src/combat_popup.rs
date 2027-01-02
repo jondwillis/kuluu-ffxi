@@ -816,7 +816,7 @@ pub(crate) fn is_damage_callback(ev: &SchedulerStageEvent) -> bool {
 
 /// Whether `stage` releases the number of an additional effect, which is where a chain effect
 /// shows its skillchain damage.
-fn releases_chain(stage: &SchedulerStage) -> bool {
+pub fn releases_chain(stage: &SchedulerStage) -> bool {
     stage.raw_type == RESULT_RELEASE_OPCODE
         && u32::from_le_bytes(stage.id) == RESULT_RELEASE_ADDITIONAL_SLOT
 }

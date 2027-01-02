@@ -307,23 +307,22 @@ pub struct ContentLink {
     pub content_id: u32,
     /// The handle index the content record is registered to.
     pub handle: u8,
-    /// The content record's index, which the game passes as the character.
+    /// The position among the handle's characters, which the game passes as
+    /// the character.
     pub position: u8,
 }
 
 /// The links the game can use from a content ID list: FFXI characters with a
-/// content ID that are registered to a handle. The record index is the
-/// position the character-select status carries.
+/// content ID that are registered to a handle.
 fn content_links(records: &[ffxi_pol::content::ContentRecord]) -> Vec<ContentLink> {
     records
         .iter()
-        .enumerate()
-        .filter_map(|(position, record)| {
+        .filter_map(|record| {
             let handle = record.linked_handle()?;
             Some(ContentLink {
                 content_id: record.content_id,
                 handle,
-                position: u8::try_from(position).ok()?,
+                position: record.handle_position,
             })
         })
         .collect()
@@ -847,7 +846,7 @@ mod tests {
                                 let table = table.unwrap_or_else(|| vec![0u8; 0x68 * 64]);
                                 let mut body = vec![0u8; 8];
                                 body[0] = (table.len() / 0x68) as u8;
-                                body.extend_from_slice(&ffxi_pol::profile::seal_body(&table));
+                                body.extend_from_slice(&table);
                                 self.reply(body);
                             }
                         } else {
@@ -950,23 +949,19 @@ mod tests {
         assert_eq!(lobby.value, [0x33; 16]);
     }
 
-    fn content_table(entries: &[(usize, u32, u8)]) -> Vec<u8> {
-        let mut table = vec![0u8; 0x68 * 64];
-        for &(index, content_id, handle) in entries {
-            let off = index * 0x68;
-            table[off] = 1;
-            table[off + 2..off + 4].copy_from_slice(&1u16.to_le_bytes());
-            table[off + 8..off + 12].copy_from_slice(&content_id.to_le_bytes());
-            let flags = (1u64 << 15) | (u64::from(handle) << 16);
-            table[off + 0x10..off + 0x18].copy_from_slice(&flags.to_le_bytes());
-        }
-        table
+    /// One wire record: content ID 77 at index 5, registered to handle 2 at
+    /// position 3.
+    fn content_table() -> Vec<u8> {
+        let mut record = vec![0u8; 0x68];
+        record[..0x14]
+            .copy_from_slice(&[5, 0, 0, 0, 1, 2, 3, 0, 1, 0, 0, 0, 7, 0, 7, 0, 77, 0, 0, 0]);
+        record
     }
 
     #[tokio::test]
     async fn content_list_fills_the_character_select_link() {
         let recorder = Arc::new(Mutex::new(Recorder::default()));
-        recorder.lock().unwrap().content_table = Some(content_table(&[(5, 77, 2)]));
+        recorder.lock().unwrap().content_table = Some(content_table());
         let session =
             PolSession::start_with(retained(), Box::new(MockConnector(Arc::clone(&recorder))));
         session.lobby_status().await.unwrap();
@@ -976,7 +971,7 @@ mod tests {
         assert_eq!(r.bodies.len(), 3);
         assert_eq!((r.bodies[1].0, r.bodies[1].1), (1, 3));
         assert_eq!((r.bodies[2].0, r.bodies[2].1), (4, 5));
-        assert_eq!(&r.bodies[2].2[0x10..0x14], &[2, 1, 5, 1]);
+        assert_eq!(&r.bodies[2].2[0x10..0x14], &[2, 1, 3, 1]);
         assert_eq!(&r.bodies[2].2[0x14..0x16], &[1, 0]);
         assert_eq!(r.bodies[2].2[0x16], 1);
         assert_eq!(&r.bodies[2].2[0x18..0x1A], &[1, 1]);

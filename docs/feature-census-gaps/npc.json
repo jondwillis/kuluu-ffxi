@@ -2479,10 +2479,14 @@
    "family": "npc",
    "scenario": "Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards",
    "feature_id": "npc.event-that-loaded-a-scene-map-ends-norma-1d1c23",
-   "state": "open",
+   "state": "scored 2027-01-02 (survey-29e5-w1)",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.21",
-   "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared."
+   "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared.",
+   "scored": "2027-01-02 survey-29e5-w1: paired, matched",
+   "scorecard_rows": [
+    "npc: Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards"
+   ]
   },
   {
    "family": "npc",
@@ -2501,12 +2505,40 @@
    "scenario": "A server update of an actor that an ended event keeps changes only its position",
    "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
    "state": "charted 2027-01-02",
-   "priority": 4,
+   "priority": "4",
    "owner_bead": "kuluu-next-dwfc.3.66",
-   "chart": "docs/charts/npc-event-scene-map-at-end.md",
+   "basis": "Static read, docs/charts/npc-kept-event-actor-update.md. No client ran.",
+   "reachability": "Event that keeps an NPC (find one with the opcode of handler 0x100BB180), then an injected s2c 0x00E with mask 0x07 and a new look on a local server.",
+   "chart": "docs/charts/npc-kept-event-actor-update.md#what-an-update-changes-on-a-kept-actor",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
-   "basis": "Static read by implement-2d89-w355 of game 30261102_0; no client ran. The s2c 0x00E handler 0x1009B550 leaves before the general block and before the look for a kept actor. Kuluu applies both."
+   "chart_unknowns": [
+    "What the player sees; no trial was run and no event was named",
+    "Whether a server sends such an update in normal play",
+    "How the mark ends when the script does not release the actor"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event 245/20089: time from Enter on a line to the next line, through a fade to black",
+   "feature_id": "npc.event-245-20089-time-from-enter-on-a-lin-185730",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.3.67",
+   "basis": "g611 2027-01-02 on stage 88: 11.5 s in Kuluu and about 3.9 s in the reference; an older run had the reference over 8 s. Not settled; an event trace of both clients decides."
+  },
+  {
+   "family": "npc",
+   "scenario": "Scene map left drawn after an event: a zone line of that map is walked onto",
+   "feature_id": "npc.scene-map-left-drawn-after-an-event-a-zo-9bb447",
+   "state": "scored 2027-01-02 (survey-29e5): different, zone line of the drawn map refused in the reference, ignored in Kuluu",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.56",
+   "basis": "survey-29e5-w1 2027-01-02: after Ru'Lude event 10008 left the zone 150 map drawn, the reference printed 'You could not enter the next area.' repeatedly (20 lines) once the player was !pos'd onto a zone 150 arrival point; Kuluu printed none. Seen once, not isolated. Evidence artifacts/survey-29e5-w1/l1/scene150_state.json",
+   "reachability": "!cs 10008 in zone 243, then !pos 261.35 -8.79 23.12 and walk",
+   "scorecard_rows": [
+    "npc: Scene map left drawn after an event: a zone line of that map is walked onto"
+   ]
   }
  ]
 }

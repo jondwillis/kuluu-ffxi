@@ -1,0 +1,18 @@
+{
+ "name": "party-invite-decline-inviter-line",
+ "specs": [
+  {
+   "name": "declined",
+   "path": "chat",
+   "contains": "our invitation was declined."
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1798884919,
+ "ref": {
+  "declined": true
+ },
+ "ref_missing": []
+}

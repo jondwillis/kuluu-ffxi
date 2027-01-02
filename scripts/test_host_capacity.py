@@ -369,6 +369,8 @@ class Reservations(unittest.TestCase):
         brief = {"description": "[standard] trial", "prompt": "BEADS_ACTOR=survey-w12 run-client.py"}
         self.assertEqual(capacity.hook_decision(brief, full)[0], False)
         self.assertIn("holds a reservation", capacity.hook_decision(brief, full)[1])
+        sentence = dict(brief, prompt="Actor: survey-w12. Launch run-client.py")
+        self.assertIn("holds a reservation", capacity.hook_decision(sentence, full)[1])
         self.assertTrue(capacity.hook_decision(dict(brief, prompt="BEADS_ACTOR=other run-client.py"), full)[0])
         short = state(load1=20, reservations={"survey-w1": ["kuluu"]})
         self.assertTrue(capacity.hook_decision(brief, short)[0])

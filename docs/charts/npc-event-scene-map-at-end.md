@@ -62,6 +62,14 @@ Evidence: `artifacts/implement-2d89/s81/eventcamera/`.
 
 Of 5889 events that take the camera in the event DATs, 110 have no case 0 or 3 of their own.
 
+An event that ends by its own script gives the same map. Ru'Lude Gardens (zone 243), event 10008, ends on the zone 150 map with no opcode `35`.
+Both clients keep that map in two frames about 12 s apart after the end. The camera follows in both, because the script runs opcode `46` case 0 itself.
+The zone lines are those of the drawn map: the player walked into box `z460` of zone 150, and the reference printed
+`You could not enter the next area.` and stopped at the edge of the box. Kuluu printed nothing and walked through.
+Evidence: `artifacts/survey-29e5-w1/l1/`.
+
+Of the events that load a scene map, 30 reach no opcode `35`. Many of them load their own zone map again with a second opcode `34`.
+
 ## Where it was read
 
 - Event end: `0x100AE960`, which sends c2s `0x05B` and runs the cleanup `0x100AE3F0`.
@@ -80,4 +88,5 @@ Of 5889 events that take the camera in the event DATs, 110 have no case 0 or 3 o
 - Whether the local player keeps its event scale. The cleanup resets it for each actor with a running script;
   Kuluu keeps it with the event look until the next own look.
 - Whether a normal end differs in a picture. Only the cancel was compared; the normal end is read from the code.
+- How the client asks for the zone change from a scene map. The refusal line was seen; the c2s packet was not captured.
 - Calls through a pointer would not show in the caller lists.
