@@ -57,6 +57,7 @@ Of the events that load a scene map, 30 reach no opcode `35`. Many of them load 
 - Map start: `0x1018C970`. Its callers are opcode `34` (`0x100B5A90`), opcode `35` (`0x100B5B70`), zone entry (`0x10094190`),
   an effect stage (`0x10057FB0`) and three functions in the `0x1023A000` to `0x1024F000` range.
 - Map teardown: `0x1018CBF0`. The event cleanup is not among its callers.
+- Actor scale at the event end: the actor loop of `0x100AE3F0` resets the scale `+0x204` to -1, except for an actor that the event keeps.
 
 ## Unknowns
 
