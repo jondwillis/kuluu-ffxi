@@ -44,8 +44,9 @@ Contents and order:
 - Items with a name that starts with `.` are left out, as are ids 0x7400 to 0xFFFE.
 - The category is absent when it has no item. It follows the dictionary categories and the Key Items category.
 - Neither category exists until the list has once been opened with no word before the caret. Until then a typed word
-  finds no item and no key item name. After that, a new item completes at once, without another empty open.
-  Kuluu does not copy this: it has both categories from the start.
+  finds no item and no key item name. A live trial on 2027-01-02 showed that a later new item also does not
+  complete until another empty open (`docs/input-items-paired-observations-20270102.json`, kuluu-next-0x8c.25).
+  Kuluu reads the cache at each Tab.
 - The Key Items category is separate: it lists the key items that the player holds, unsorted, without ids 0x181 to 0x183.
 
 Lifetime:

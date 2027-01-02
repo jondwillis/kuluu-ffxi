@@ -37,6 +37,9 @@
   "character/ground-shadow": [
    {"path": "artifacts/implement-084c-w468/ctw2/bare56b_normal.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720", "date": "2026-12-25", "record": "docs/observation-readings-reference-implement-084c-w468-20261225.json", "note": "Shadows Normal: partner blob 49x12 under status 56 with no rod equipped, 29x7 standing"}
   ],
+  "chat/auto-translate-items": [
+   {"path": "artifacts/implement-ae58-w10/y8_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2027-01-02", "record": "docs/input-items-paired-observations-20270102.json", "note": "Items category page with Joyeuse from a treasure pool drop"}
+  ],
   "chat/auto-translate-tab-matches": [
    {"path": "artifacts/implement-084c-w489/tab/p1.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Tab matches: last word only; Linkshell gives three rows"},
    {"path": "artifacts/implement-084c-w489/tab/p2.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 60 FPS", "date": "2026-12-25", "record": "docs/chat-key-tab-netarrow-reference-implement-084c-w489-20261225.json", "note": "Tab matches with key items and cached items"}
@@ -511,6 +514,9 @@
   ],
   "map/zone-change-marker": [
    {"path": "artifacts/implement-d433-w263/w239b_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "run-reference baseline --timing, 1280x720, local synthetic server", "date": "2026-12-27", "record": "docs/stage44-check-implement-d433-w263-20261227.json", "note": "Windurst Walls category 5 ring"}
+  ],
+  "menu/key-items": [
+   {"path": "artifacts/implement-ae58-w10/k2_ref.png", "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "settings": "baseline 1280x720", "date": "2027-01-02", "record": "docs/input-items-paired-observations-20270102.json", "note": "Permanent Key Items with seen and new-item markers"}
   ],
   "menu/main": [
    {"path": "artifacts/implement-084c-w87/mainmenu_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS", "date": "2026-12-24", "record": "docs/ui-size-alignment-paired-implement-084c-w87-20261224.json", "note": "Main menu and network bar"}

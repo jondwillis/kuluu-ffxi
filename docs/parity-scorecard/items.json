@@ -1123,6 +1123,15 @@
    "bead": "kuluu-next-dwfc.3.34",
    "evidence": "artifacts/implement-2d89/s87/keyitempage/sheet.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items: viewed state stays per character after /logout and a second character's login in one process",
+   "status": "matched",
+   "reason": "The key item examined on the first character keeps the new-item marker on the second, in both clients. Server seen bits change only for the viewing character.",
+   "bead": "kuluu-next-7m8.33",
+   "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/k34s.png; artifacts/implement-ae58-w10/k5s.png",
+   "identity": "implement-ae58-w10-9df2669e4"
   }
  ]
 }
