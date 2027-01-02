@@ -82,9 +82,13 @@ To see it: a peer in armour of other models changes one piece while the viewer i
 ## Alter ego emotes
 
 - An emote packet can name up to five alter egos. While emotions are linked, the client starts the motion on each one too.
-- An alter ego must be present, idle and visible. Emotes 0x7A and 0x7C never spread.
+- Only an actor with the alter ego flag (`+0x12c` bit 22) takes part. A named player plays nothing (paired trial).
+- An alter ego must be present, drawn and not defeated (status 2 or 3). A model field at `+0x8c4` that was not
+  identified must also be 0.
+- `/aim` and `/bell` never spread. The handler tests motion numbers 0x7A and 0x7C, which its table at `0x1035c880`
+  gives for emote ids 96 and 73.
 - `/emotetrust` unlinks them, and then only the player moves.
-- Kuluu decodes the five names and does not use them. The older gap said that the reference has no reader; it has one.
+- The older gap said that the reference has no reader; it has one.
 - LSB sends zeros there. The difference shows on the retail service or with an injected packet.
 
 ## Options whose effect a row proves

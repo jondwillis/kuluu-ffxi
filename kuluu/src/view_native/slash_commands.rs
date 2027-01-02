@@ -1393,9 +1393,10 @@ fn refuse_outside_conflict() -> SlashOutcome {
     ))
 }
 
-/// `/sprint` and `/scout` in a Conflict match ask the server for the action on
-/// the player, whatever the Petra count, and print nothing
-/// (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json, T3).
+/// `/quarry`, `/sprint` and `/scout` in a Conflict match ask the server for the
+/// action on the player, whatever the Petra count, and print nothing
+/// (docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json, T3;
+/// docs/charts/instances-quarry-command.md).
 /// Unverified lead: the reference was not observed with an argument, and Kuluu
 /// ignores one.
 fn conflict_self_action(c: &SlashCtx, kind: ActionKind) -> SlashOutcome {
@@ -1416,15 +1417,14 @@ fn conflict_self_action(c: &SlashCtx, kind: ActionKind) -> SlashOutcome {
 
 /// The Ballista commands. Outside Conflict the reference refuses each with
 /// one local line and sends nothing
-/// (docs/slash-command-november-retrial-observations.json). Unverified lead:
-/// `/quarry` was not observed inside a match, so Kuluu refuses it there too.
+/// (docs/slash-command-november-retrial-observations.json).
 pub(crate) const CONFLICT_COMMANDS: &[Command] = &[
     Command {
         names: &["quarry"],
         set: CommandSet::Retail,
         usage: "",
         summary: "Conflict: mark a quarry",
-        handler: |_| refuse_outside_conflict(),
+        handler: |c| conflict_self_action(c, ActionKind::Quarry),
     },
     Command {
         names: &["scout"],
@@ -6327,7 +6327,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn sprint_and_scout_act_on_the_player_in_a_conflict_match() {
+    fn conflict_words_act_on_the_player_in_a_conflict_match() {
         let mut app = App::new();
         app.add_plugins(ConflictCommandsPlugin);
         let registry = app.world().resource::<SlashCommandRegistry>();
@@ -6362,6 +6362,7 @@ pub(crate) mod tests {
             )
         };
         for (line, want) in [
+            ("/quarry", ActionKind::Quarry),
             ("/sprint", ActionKind::Sprint),
             ("/scout", ActionKind::Scout),
         ] {
@@ -6379,8 +6380,6 @@ pub(crate) mod tests {
             );
             assert!(refused(&at(line, 0)), "{line}");
         }
-        assert!(refused(&at("/quarry", 3)));
-        assert!(refused(&at("/quarry", 0)));
     }
 
     /// A second owner for the same party words is rejected.

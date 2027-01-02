@@ -3629,6 +3629,7 @@ impl CutsceneScope {
                     param,
                     mode: ffxi_proto::map::emote::mode::MOTION,
                     event_actor: Some(wire),
+                    alter_egos: [0; 5],
                 });
             }
         }

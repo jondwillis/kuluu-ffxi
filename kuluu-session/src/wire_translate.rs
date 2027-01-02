@@ -680,6 +680,31 @@ fn grid_to_wire(g: &crate::state::DialogGrid) -> wire::DialogGrid {
     }
 }
 
+fn emote_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
+    let AgentEvent::EntityEmoted {
+        actor_id,
+        target_id,
+        emote_id,
+        param,
+        mode,
+        event_actor,
+        alter_egos,
+        ..
+    } = ev
+    else {
+        return None;
+    };
+    Some(wire::ViewerEvent::EntityEmoted {
+        actor_id,
+        target_id,
+        emote_id,
+        param,
+        mode,
+        event_actor: event_actor.map(cutscene_actor_to_wire),
+        alter_egos,
+    })
+}
+
 pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
     match ev {
         AgentEvent::ZoneChanged { from, to, .. } => {
@@ -831,22 +856,7 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             first_value,
             first_resolution,
         }),
-        AgentEvent::EntityEmoted {
-            actor_id,
-            target_id,
-            emote_id,
-            param,
-            mode,
-            event_actor,
-            ..
-        } => Some(wire::ViewerEvent::EntityEmoted {
-            actor_id,
-            target_id,
-            emote_id,
-            param,
-            mode,
-            event_actor: event_actor.map(cutscene_actor_to_wire),
-        }),
+        ev @ AgentEvent::EntityEmoted { .. } => emote_to_viewer_event(ev),
         AgentEvent::EntityJumped { actor_id } => Some(wire::ViewerEvent::EntityJumped { actor_id }),
         AgentEvent::ZoneRoutineStart { key, zone_id } => {
             Some(wire::ViewerEvent::ZoneRoutineStarted { key, zone_id })
