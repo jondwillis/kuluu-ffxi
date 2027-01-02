@@ -2549,11 +2549,11 @@
   },
   {
    "family": "npc",
-   "scenario": "Event server wait with a dropped reply (submap number, registration, recipe): hold or cancel",
+   "scenario": "Event server wait with a dropped reply (submap number, registration): hold or cancel",
    "state": "open",
    "priority": 3,
-   "owner_bead": "kuluu-next-zdd.171",
-   "basis": "docs/charts/fish-ranking-transfer-timeout.md; docs/reference-citation-events-vm-contracts.json (static: the reference waits without limit)",
+   "owner_bead": "kuluu-next-zdd.173",
+   "basis": "Recipe (0x8C) and event update (0xA7) were scored 2027-01-02. 0xA6: LSB answers c2s 0x0EB with no check, so no stock route loses the reply (only zone 239 event 443 reaches 0xA6). Registration was not searched. docs/reference-citation-events-vm-contracts.json (static: the reference waits without limit)",
    "reachability": "LSB trial/private",
    "confidence": "exists",
    "feature_id": "npc.event-reply-lost"
@@ -2561,13 +2561,17 @@
   {
    "family": "npc",
    "scenario": "Escape during a recipe or Fish Ranking reply wait: ignored or cancels",
-   "state": "open",
+   "state": "scored 2027-01-02",
    "priority": 4,
    "owner_bead": "kuluu-next-zdd.172",
    "basis": "kuluu-next-zdd.170; static read of the reference late cancel branch reads no reply flag",
    "reachability": "LSB trial/private",
    "confidence": "exists",
-   "feature_id": "npc.event-reply-lost"
+   "feature_id": "npc.event-reply-lost",
+   "related_rows": [
+    "npc: Event wait with no server reply: recipe request (0x8C)",
+    "npc: Fish Ranking: Escape while the ranking request is unanswered"
+   ]
   }
  ]
 }
