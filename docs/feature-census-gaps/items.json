@@ -546,7 +546,10 @@
    "reachability": "Zone 1: !exec player:messageSpecial(6401, 605, 1); zone 230 !cs 37 or 90",
    "chart": "docs/charts/chat-text-control-codes-dropped.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "items",
@@ -559,7 +562,10 @@
    "reachability": "!zone 230 then !cs 3530 100 12448 5000 4 538379010 4608 0, or a two-page item in the Items list. Check: build/implement-2d89/checks/g379_pagekey.py",
    "chart": "docs/charts/npc-event-opcodes-stepped-over.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs"
+   "chart_kuluu": "differs",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "items",
@@ -571,8 +577,11 @@
    "basis": "Static read of game 30261102_0; no client ran. Kuluu asks the second question (uncompiled, unseen). Rule in Second drop question.",
    "chart": "docs/charts/chat-client-side-lines.md#second-drop-question",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs, fixed uncompiled",
-   "reachability": "!zone 230, !additem 4096, !additem 89. Check: build/implement-2d89/checks/g470_drop_twice.py"
+   "chart_kuluu": "same",
+   "reachability": "!zone 230, !additem 4096, !additem 89. Check: build/implement-2d89/checks/g470_drop_twice.py",
+   "chart_unknowns": [
+    "The chart names no open point for this rule; the rule is a static read."
+   ]
   },
   {
    "family": "items",
