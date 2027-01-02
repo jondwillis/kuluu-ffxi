@@ -1873,6 +1873,16 @@
    "bead": "kuluu-next-f6s0.154",
    "evidence": "artifacts/implement-ae58-w60/frames/p0_ref.png; artifacts/implement-ae58-w60/frames/p1_ref.png; artifacts/implement-ae58-w60/frames/p1_kuluu.png; docs/mog-house-layout-rotate-observations-implement-ae58-w60-20270102.json",
    "identity": "implement-ae58-w60-ed1642174"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: furnishings standing on a turned surface turn with it",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on xi-trial, 2027-01-02. On the reference a flowerpot on the Maple Table turns with it on each numpad minus and Enter stores its turned column, row and rotation. Kuluu stage 3 turns neither. The fix is committed uncompiled and not yet checked.",
+   "bead": "kuluu-next-f6s0.155",
+   "evidence": "artifacts/implement-ae58-w60/r155/a1_ref.png; artifacts/implement-ae58-w60/r155/a2_ref.png; artifacts/implement-ae58-w60/r155/a3_ref.png; artifacts/implement-ae58-w60/r155/a2_kuluu.png; docs/mog-house-layout-rider-turn-observations-implement-ae58-w60-20270102.json",
+   "identity": "implement-ae58-w60-4f942a321"
   }
  ]
 }

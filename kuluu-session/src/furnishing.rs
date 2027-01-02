@@ -2,10 +2,10 @@
 
 use std::collections::BTreeMap;
 
-use ffxi_dat::furnishing::FurnishingTable;
+use ffxi_dat::furnishing::{carried_footprint, FurnishingTable};
 use ffxi_proto::decode::{FlowerpotExtdata, FurnishingExtdata, ItemAttr, ItemList, ItemNum};
 use ffxi_proto::map::container::LOC_STORAGE;
-use kuluu_snapshot::{FurnishingPlacement, GardeningPot};
+use kuluu_snapshot::{FurnishingPlacement, GardeningPot, LayoutCell};
 use serde::{Deserialize, Serialize};
 
 /// Item ids the reference builds as furniture. Its furniture model map
@@ -369,6 +369,40 @@ impl SafeFurnishings {
         if self.table.is_none() && self.slots.values().any(stacked) {
             self.table = Some(open().unwrap_or_default());
         }
+    }
+
+    /// The column, row and rotation of `rider` after the furnishing `surface` under it moves from
+    /// `from` to `to`. Without the table it keeps its offset and rotation.
+    pub fn carried_cell(
+        &self,
+        surface: u16,
+        from: LayoutCell,
+        to: LayoutCell,
+        rider: &FurnishingPlacement,
+    ) -> (i8, i8, i8) {
+        let cells = |item, column, row, rotation| {
+            let record = self.table.as_ref()?.record(item)?;
+            Some(record.footprint_at(column, row, rotation))
+        };
+        let pair = cells(surface, from.column, from.row, from.rotation).zip(cells(
+            rider.item,
+            rider.column,
+            rider.row,
+            rider.rotation,
+        ));
+        let Some((surface, footprint)) = pair else {
+            return (
+                rider
+                    .column
+                    .saturating_add(to.column.saturating_sub(from.column)),
+                rider.row.saturating_add(to.row.saturating_sub(from.row)),
+                rider.rotation,
+            );
+        };
+        let quarters = from.rotation.wrapping_sub(to.rotation).rem_euclid(4);
+        let moved = carried_footprint(surface, (to.column, to.row), quarters, footprint);
+        let rotation = rider.rotation.wrapping_sub(quarters).rem_euclid(4);
+        (moved.column, moved.row, rotation)
     }
 
     /// Whether another furnishing of the same floor stands on `placed`: it is higher and shares a

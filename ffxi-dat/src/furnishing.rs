@@ -485,6 +485,40 @@ pub struct Footprint {
     pub depth: i8,
 }
 
+/// The cells of `rider`, standing on `surface`, after the surface moves its
+/// origin to `origin` and turns `quarters_down` quarter turns the way that
+/// lowers its rotation. The rider turns with it: counterclockwise seen from
+/// above with north up. Read with a 1x1 rider; a larger one follows the same
+/// geometry
+/// (docs/mog-house-layout-rider-turn-observations-implement-ae58-w60-20270102.json).
+pub fn carried_footprint(
+    surface: Footprint,
+    origin: (i8, i8),
+    quarters_down: i8,
+    rider: Footprint,
+) -> Footprint {
+    let mut along_column = rider.column.saturating_sub(surface.column);
+    let mut along_row = rider.row.saturating_sub(surface.row);
+    let (mut width, mut depth) = (rider.width, rider.depth);
+    let (mut surface_width, mut surface_depth) = (surface.width, surface.depth);
+    for _ in 0..quarters_down.rem_euclid(4) {
+        (along_column, along_row) = (
+            surface_depth
+                .saturating_sub(along_row)
+                .saturating_sub(depth),
+            along_column,
+        );
+        std::mem::swap(&mut width, &mut depth);
+        std::mem::swap(&mut surface_width, &mut surface_depth);
+    }
+    Footprint {
+        column: origin.0.saturating_add(along_column),
+        row: origin.1.saturating_add(along_row),
+        width,
+        depth,
+    }
+}
+
 impl Footprint {
     pub fn columns(self) -> std::ops::Range<i8> {
         self.column..self.column.saturating_add(self.width)
@@ -830,6 +864,33 @@ mod tests {
         assert_eq!(pos[1], 0.0);
         assert!((pos[2] + 1.8).abs() < 1e-5, "{pos:?}");
         assert_eq!(yaw, 0.0);
+    }
+
+    #[test]
+    fn a_rider_turns_with_its_surface() {
+        let cells = |column, row, width, depth| Footprint {
+            column,
+            row,
+            width,
+            depth,
+        };
+        // (surface before, origin after, quarters down, rider before, rider after)
+        let table = cells(1, 7, 3, 5);
+        let turned = cells(1, 7, 5, 3);
+        for (surface, origin, quarters, rider, after) in [
+            (table, (1, 7), 2, (1, 11), (3, 7)),
+            (table, (1, 7), 1, (3, 7), (5, 9)),
+            (turned, (15, 7), 2, (5, 9), (15, 7)),
+            (cells(15, 7, 5, 3), (15, 7), 3, (15, 7), (15, 11)),
+            (table, (2, 8), 4, (1, 11), (2, 12)),
+        ] {
+            let moved = carried_footprint(surface, origin, quarters, cells(rider.0, rider.1, 1, 1));
+            assert_eq!(
+                moved,
+                cells(after.0, after.1, 1, 1),
+                "{surface:?} {quarters}"
+            );
+        }
     }
 
     #[test]

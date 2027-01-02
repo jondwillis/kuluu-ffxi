@@ -1,0 +1,31 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.155",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w60",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, 15 FPS, no timing evidence"},
+ "kuluu": "build/implement-ae58/kuluu-stage3, baseline profile (no turn key)",
+ "server": "xi-trial shared",
+ "characters": "Surveythrr 13 (reference), Surveythrn 14 (Kuluu), own Southern San d'Oria Mog House 1F",
+ "fixture": "Staged with UPDATE: Maple Table (3x5) at column 1 row 7 rotation 0; Brass Flowerpot on it at column 1, level 10, row 11; Simple Bed unplaced; chars moved into the Mog House. Restored with UPDATE; the selected rows equal the saved ones.",
+ "observed": {
+  "preview": "Numpad minus during Rearrange of the table turns the flowerpot with it, a quarter turn counterclockwise seen from above per press: north-west corner, south-west, south-east.",
+  "confirm": "Enter sends c2s 0x0FA for the rider first, then the table. The rider's column, row and rotation are the turned ones; its level is unchanged.",
+  "rule": "Per quarter turn down, a 1x1 rider at offset (x, y) from the origin of a surface D cells deep goes to (D-1-y, x), and its rotation falls by one. The surface keeps its origin cell and swaps its edges.",
+  "wall_edge": "A turn that would pass the east edge moves the origin back onto the floor (column 17 to 15 for the 5-wide table), the rider follows the moved origin, and further turns keep column 15.",
+  "stored": [
+   {"after": "two turns from rotation 0", "table_col_level_row_rot": "01000702", "pot": "030A0702"},
+   {"after": "one more turn", "table_col_level_row_rot": "01000701", "pot": "050A0901"},
+   {"after": "one turn, right to column 17, one turn", "table_col_level_row_rot": "0F000703", "pot": "0F0A0703"},
+   {"after": "one turn, right three (to column 17), two turns", "table_col_level_row_rot": "0F000700", "pot": "0F0A0B00"}
+  ],
+  "kuluu_before": "Numpad minus changed nothing; Enter kept table 01000700 and pot 010A0B00."
+ },
+ "not_observed": [
+  "a rider larger than 1x1",
+  "two riders",
+  "a turn against the north wall",
+  "Escape after a turn with a rider"
+ ],
+ "evidence": "artifacts/implement-ae58-w60/r155/"
+}
