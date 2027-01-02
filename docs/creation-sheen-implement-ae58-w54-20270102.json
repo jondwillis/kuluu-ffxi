@@ -38,14 +38,20 @@
   "Hume F and Elvaan F were posed with the scale 0.96 about their place on the ground. The vertex error is then 0.012 and 0.025 units, against 0.004 to 0.006 in the other races.",
   "Only Face 1 was logged. Other heads follow from their material slots.",
   "The turn about the key light is not measured. Kuluu keeps the first axis level.",
-  "The reference computes the coordinate and the gate at each vertex. Kuluu computes them at each pixel.",
-  "Some base colours differ by more than the map adds, for example the face of Mithra and Tarutaru M and the hands of Tarutaru F. They were not examined.",
-  "The Kuluu code of this rule was not compiled or run when this record was written."
+  "The reference computes the coordinate and the gate at each vertex. Kuluu computes them at each pixel."
  ],
  "kuluu_before": {
   "method": "pair_sheen.py on the eight matched frames of the hair walk (Kuluu a70618135, no reflection maps). Logs in base_walk/. Menus and the help bar are left out of the measurement.",
   "out_of_tolerance_as_predicted": "Ratio Kuluu / reference. Hume F hands 0.83 0.81 0.76 and legs 0.90 0.90 0.87; Galka belt 0.92 0.90 0.89; one eye of Tarutaru F 0.84 0.83 0.89.",
-  "out_of_tolerance_for_another_reason": "Mithra body, hips, sleeve and face, Tarutaru M cloth and face, Hume M buckle (448 pixels), Elvaan F skin (479 pixels). The map does not explain them. The frames of the two clients can differ by 0.1 s in a moving pose; the cause was not examined.",
+  "out_of_tolerance_for_another_reason": "Mithra body, hips, sleeve and face, Tarutaru M cloth and face, Hume M buckle (448 pixels), Elvaan F skin (479 pixels). See kuluu_after.",
   "in_tolerance": "All other skin and cloth meshes, 0.96 to 1.08."
+ },
+ "kuluu_after": {
+  "method": "Kuluu 0adc25f33 (holds bc13ff903), baseline, --timing. Two race walks: walk/ (0.2 s) and dense/ (about 0.08 s near the logged moments). Logs in after/ and dense/. Ratios are Kuluu / reference.",
+  "deciding": "Hume F hands 0.97 0.96 0.96, legs 0.97 0.97 0.96. Galka belt 0.98 0.98 0.97. Tarutaru F eyes at 4.9 s: 1.02 1.00 1.00 and 1.00 1.00 1.00, the bright spot at the same place (after/eyes_ref_vs_kuluu.png).",
+  "eye_limits": "The eyes of Tarutaru F at 7.1 s are in a blink: 0.73 to 1.16 in one frame, 1.09 to 1.14 in another. The eye of Tarutaru M at 12.6 s is 98 pixels: reference 50 31 12, Kuluu 62 37 22, brightest twentieth 115 98 103 against 128 110 118, in a frame 0.08 s later. The median is out of tolerance on these few pixels; the highlight has the same shape, place and colour by eye (after/eye_taru_m.png).",
+  "hair": "0.91 to 1.02 in all eight races, at most 3 levels from before.",
+  "pose_time": "Explains the Hume M buckle and the Tarutaru M cloth: both are in tolerance in the nearer frame. The Mithra body, hips and sleeve change by over 10 percent within 0.2 s while she turns; no captured frame has all three in tolerance, so this is likely, not proved.",
+  "other_cause": "Skin at grazing angles and on sides turned from the key light is darker in the reference. This covers the faces of Tarutaru M and the Elvaan F skin strip, and probably the Mithra face. Bead kuluu-next-7m8.27.1.11."
  }
 }
