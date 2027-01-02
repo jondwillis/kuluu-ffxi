@@ -2479,10 +2479,14 @@
    "family": "npc",
    "scenario": "Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards",
    "feature_id": "npc.event-that-loaded-a-scene-map-ends-norma-1d1c23",
-   "state": "open",
+   "state": "scored",
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.21",
-   "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared."
+   "basis": "Static read: the event cleanup starts no map (docs/charts/npc-event-scene-map-at-end.md). Only a server cancel was compared.",
+   "scored": "2027-01-02 survey-29e5-w1: paired, matched",
+   "scorecard_rows": [
+    "npc: Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards"
+   ]
   },
   {
    "family": "npc",
@@ -2495,6 +2499,16 @@
    "scorecard_rows": [
     "npc: Event puppet after a played dance: it keeps the idle stance that the event gave it (zone 235 event 434, Valkeng)"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Scene map left drawn after an event: a zone line of that map is walked onto",
+   "feature_id": "npc.scene-map-left-drawn-after-an-event-a-zo-9bb447",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.21",
+   "basis": "survey-29e5-w1 2027-01-02: after Ru'Lude event 10008 left the zone 150 map drawn, the reference printed 'You could not enter the next area.' repeatedly (20 lines) once the player was !pos'd onto a zone 150 arrival point; Kuluu printed none. Seen once, not isolated. Evidence artifacts/survey-29e5-w1/l1/scene150_state.json",
+   "reachability": "!cs 10008 in zone 243, then !pos 261.35 -8.79 23.12 and walk"
   }
  ]
 }

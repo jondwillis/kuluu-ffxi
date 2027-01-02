@@ -5728,6 +5728,14 @@
    "bead": "kuluu-next-dwfc.6.6",
    "evidence": "docs/event-pending-string-paired-implement-ae58-w5-20270102.json; artifacts/implement-ae58-w5/dwfc66/e1_ref.png; artifacts/implement-ae58-w5/dwfc66/e1_kuluu.png",
    "identity": "implement-ae58-w5-9df2669e4"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event that loaded a scene map ends normally without a restore: the map drawn and the ground walked on afterwards",
+   "status": "matched",
+   "reason": "Ru'Lude Gardens event 10008 played to its own end (last map op 34 150, no 35): both keep the scene map (zone 150) drawn, with nothing around the event position, and the player cannot walk there. After !pos onto that map both walk it, stop at its walls and the camera follows. Walk distances are not compared: the camera yaw differs after the first step.",
+   "evidence": "artifacts/survey-29e5-w1/l1/m_end.png artifacts/survey-29e5-w1/l1/e10008c artifacts/survey-29e5-w1/l1/walk10008 artifacts/survey-29e5-w1/l1/w150 artifacts/survey-29e5-w1/l1/end_state.json artifacts/survey-29e5-w1/l1/scene150_state.json",
+   "identity": "survey-29e5-w1-9df2669e4"
   }
  ]
 }
