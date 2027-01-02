@@ -839,6 +839,15 @@
    "bead": "kuluu-next-dwfc.6.54",
    "evidence": "artifacts/implement-2d89/s88/menurows2/sheet.png; artifacts/implement-2d89/s88/menurows2/result.txt",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "jobs",
+   "scenario": "Blue Magic Set Spells with no server reply to c2s 0x102: re-send cadence, give-up time and editor state",
+   "status": "matched",
+   "reason": "s2c blackholed 30 s, Kuluu 9df2669e4 behind fault_proxy: 29 c2s 0x102 sends in 30.0 s, first repeat after 0.06 s, then intervals 0.46 s growing by 0.05 s to 1.76 s, no give-up in the window. Stored reference (survey-b64a-w111): 27 sends, 0.5 to 1.8 s. Kuluu sent Remove All, the reference one spell; both are c2s 0x102. Editor state matched on its own row.",
+   "bead": "kuluu-next-xfr0.9",
+   "evidence": "artifacts/implement-ae58-w15/xfr/sends.txt, artifacts/implement-ae58-w15/xfr/at29s.png, artifacts/survey-b64a-w111/xfr-blackhole-18s.png",
+   "identity": "implement-ae58-w15-9df2669e4"
   }
  ]
 }
