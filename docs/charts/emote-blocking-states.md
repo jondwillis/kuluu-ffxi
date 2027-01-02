@@ -67,6 +67,9 @@ Any other pet gets no emote file.
   idle performer play. A sit-down or stand-up holds the motion and does not drop it; the read of that path is wrong or
   incomplete.
 - Fishing, crafting, defeated, costume and model looks come from the read only.
+- A packet that arrives with the status change is answered in the posture before the change: a sit-down plays the
+  standing motion and then sits, and a stand-up plays nothing for an emote with no seated motion
+  (`docs/emote-held-and-turn-waist-paired-implement-ae58-w66-20270102.json`).
 
 ## Where read
 
@@ -79,6 +82,7 @@ Any other pet gets no emote file.
 ## Unknowns
 
 - Whether the event list bit of `+0x120` covers the own character in each event. It did in one menu event.
-- How the client holds an emote over a sit-down or stand-up. Kuluu drops it there.
+- How the client holds an emote over a sit-down or stand-up. Kuluu holds it until its sit or stand clip ends. The
+  reference starts the seated motion about 0.5 s later than that.
 - Whether the routine `emot`, which the client also starts on the pet model, shows anything on a pet without an emote file.
 - Kuluu does not apply the crafting flag. For the event list it uses the participants of the event file and the deferred-task flag.

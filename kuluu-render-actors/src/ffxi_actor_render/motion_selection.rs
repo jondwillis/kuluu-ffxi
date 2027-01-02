@@ -797,6 +797,20 @@ fn step_motion_slot(
     holds
 }
 
+/// The rest the phase machine follows: `asked`, except while a sit-down or stand-up waits for an
+/// emote motion, when the actor keeps the pose it is in.
+fn rest_to_follow(
+    asked: actor_state::RestKind,
+    waits: Option<u8>,
+    phase: RestPlayback,
+) -> actor_state::RestKind {
+    match (waits, phase) {
+        (None, _) => asked,
+        (Some(_), RestPlayback::Looping { kind }) => kind,
+        (Some(_), _) => actor_state::RestKind::None,
+    }
+}
+
 /// Steps this frame's selection state and names the pose. Both producers call it once per pose
 /// pass, so the state machines advance the same way whichever producer plays the result.
 pub(super) fn select_motion(
@@ -819,6 +833,7 @@ pub(super) fn select_motion(
     if let Some(prepared) = actor.prepared_motion.as_ref() {
         actor.base_replay.observe(&prepared.queue);
     }
+    actor.step_emote_motion(&mut action_id);
     let FfxiRenderActor {
         animations,
         battle_clips,
@@ -827,6 +842,7 @@ pub(super) fn select_motion(
         inputs,
         current_clip,
         rest_phase,
+        emote_before_sit_change,
         engage,
         action,
         base_pick,
@@ -991,7 +1007,7 @@ pub(super) fn select_motion(
             );
             let clip = advance_rest_phase(
                 rest_phase,
-                inputs.rest,
+                rest_to_follow(inputs.rest, *emote_before_sit_change, *rest_phase),
                 routines,
                 animations,
                 elapsed_frames,

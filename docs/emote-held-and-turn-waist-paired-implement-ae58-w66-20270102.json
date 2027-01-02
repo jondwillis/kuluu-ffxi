@@ -1,0 +1,73 @@
+{
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w66",
+ "beads": [
+  "kuluu-next-dwfc.43",
+  "kuluu-next-dwfc.42"
+ ],
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline --timing"
+ },
+ "kuluu": {
+  "build": "the commit that adds this record",
+  "binary_sha256": "99d3a6f1ef7b10aad705e96f3bdaa897b80a46cab4b2b2028d82ef46a0b98941",
+  "launch": "run-client.py --timing"
+ },
+ "server": "private local slot 1 on the MacBook; 0x05A packets injected (synthetic provider, not LSB-produced behaviour); statuses, events and NPC rotation set by GM commands",
+ "traces": "artifacts/implement-ae58-w66/; g- cases and k-k-* are the final build; host not quiet, no timing scored",
+ "held_emote": [
+  {
+   "case": "stand up, emote 12, packet during the change (reference 13a, 12a-d1000; Kuluu g-13a, g-12a-d1000)",
+   "both": "che0 starts as idl0 starts"
+  },
+  {
+   "case": "sit down, emote 4, packet during the change (reference 13c, 12c-d1000; Kuluu g-13c, g-12c-d1000)",
+   "both": "xe20 plays after si10 starts",
+   "delay_after_si10_seconds": {
+    "reference": 0.58,
+    "kuluu": [
+     0.07,
+     0.1
+    ]
+   }
+  },
+  {
+   "case": "sit down, status change and packet 100 ms apart, reference 3 runs (12c-d100-a,b,c)",
+   "reference": "standing lau0, then si00 within 0.07 s, 3 of 3",
+   "kuluu": "the same in every run where the chat line arrived with the change (g-12c-d100-a,b,c); where it arrived later the emote is held (g-12c-d100-d)"
+  },
+  {
+   "case": "stand up, status change and packet 100 ms apart, reference 3 runs (12a-d100-a,b,c)",
+   "reference": "no motion in 2 runs; che0 after idl0 in the run whose line arrived 0.5 s after the change",
+   "kuluu": "no motion (g-12a-d100-c,d) or che0 after idl0 when the line arrived during the change (g-12a-d100-a,b); never restarts si20"
+  },
+  {
+   "case": "idle performer, emotes 4 and 12",
+   "both": "lau0 and che0"
+  },
+  {
+   "case": "draw and sheathe with an emote 12 packet, Kuluu with a selected target (k-k-13d-draw, k-k-13b-sheathe)",
+   "both": "draw and sheathe clips only"
+  }
+ ],
+ "turn_waist": [
+  {
+   "case": "zone 252 !cs 189 first run after a zone-in, Ryoma 17809466 (k-42-fix-first, k-42-fix-rezoned, k-42-final2-first)",
+   "both": "wlk2 and lau2 in slot 2"
+  },
+  {
+   "case": "zone 234 Proud Beard 17735795 turned with setRotation (turn-a, turn-b, turn-c before the fix; turn-fix-a, turn-fix-b after)",
+   "reference": "wlk0, wlk1, wlk2",
+   "kuluu_before": "wlk0, wlk1, slot 2 kept idl2",
+   "kuluu_after": "wlk0, wlk1, wlk2"
+  },
+  {
+   "case": "the same NPC, 0x038 sswh (20-sswh-stance1)",
+   "both": "slot 2 stays idl2"
+  }
+ ],
+ "cause_dwfc42": "The walk of the event is the turn routine @tl0, played before opcode 0x95 on the natural stance 1 model. The stance gate closed the waist role for it. The 0x95 rebuild publishes 35 to 66 ms after its request, so load time was not the cause. Later runs in one session had wlk2 because the event variant 0 was still held.",
+ "not_covered": "A Kuluu draw or sheathe driven by a GM status with no selected target plays no motion; the reference plays it (k-13d-draw-a, k-h-13d-draw-stage3: the same on 24cf7e073)."
+}
