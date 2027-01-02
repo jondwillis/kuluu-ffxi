@@ -2823,7 +2823,11 @@
    "chart_unknowns": [
     "Which alter ego states refuse the emote on screen"
    ],
-   "chart_kuluu": "different"
+   "chart_kuluu": "different",
+   "scorecard_rows": [
+    "config: /emotetrust effect: a 0x05A emote plays on the named alter ego while linked and only on the performer while unlinked (equipped-look alter ego, synthetic provider, not LSB-produced behaviour)",
+    "config: Emote packet names an alter ego with an NPC model: it plays the emote motion while linked (synthetic provider, not LSB-produced behaviour)"
+   ]
   },
   {
    "family": "config",

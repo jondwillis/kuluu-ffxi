@@ -3736,6 +3736,24 @@
    "bead": "kuluu-next-vxne.23.5",
    "evidence": "artifacts/implement-2d89/s69/area-ring-castable/sheet.png; artifacts/implement-2d89/s69/area-ring-castable/result.txt",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "config",
+   "scenario": "/emotetrust effect: a 0x05A emote plays on the named alter ego while linked and only on the performer while unlinked (equipped-look alter ego, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "Local slot 1, zone 100, injected s2c 0x05A naming two trusts and a second player, both clients. Linked: /bow and /cheer start bow0/che0 on the performer and the trust with an equipped look in both; the named player plays nothing in both. Unlinked (/emotetrust off): performer only in both. Shantotto given an equipped look by the fixture's sql_staging. The NPC-model trust row is separate.",
+   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json, fix1-ref.json, fix1-kuluu.json, fixoff12-ref.json, fixoff12-kuluu.json, fix12_ref.png, fix12_kuluu.png",
+   "identity": "implement-ae58-w4-100198ac7"
+  },
+  {
+   "family": "config",
+   "scenario": "Emote packet names an alter ego with an NPC model: it plays the emote motion while linked (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Zazarg (NPC model 3028) plays bow0/che0 in the reference and nothing in Kuluu: a standard look has no race, so no emote file is resolved.",
+   "bead": "kuluu-next-dwfc.40",
+   "evidence": "artifacts/implement-ae58-w4/fix12-ref.json, fix12-kuluu.json",
+   "identity": "implement-ae58-w4-100198ac7"
   }
  ]
 }

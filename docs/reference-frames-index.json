@@ -60,6 +60,10 @@
   "combat/recovery-echo-dark": [
    {"path": "artifacts/implement-d433-w272/cure/f000245.jpg", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 30 FPS", "date": "2026-12-27", "record": "docs/stage45-reference-readings-implement-d433-w272-20261227.json", "note": "Cure echo over a dark background"}
   ],
+  "command-menu/ballista-self": [
+   {"path": "artifacts/implement-ae58-w4/quarry_row_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2027-01-02", "record": "docs/parity-scorecard/instances.json", "note": "Quarry row help line, allegiance 3, PetraCount 3"},
+   {"path": "artifacts/implement-ae58-w4/scout_row_ref.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, --timing", "date": "2027-01-02", "record": "docs/parity-scorecard/instances.json", "note": "Scout row help line, allegiance 3, PetraCount 3"}
+  ],
   "commands/equipset-window-refusal": [
    {"path": "artifacts/implement-084c-w461/c04.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Items window: close-window line"},
    {"path": "artifacts/implement-084c-w461/c02.png", "pin": "4cb22de1", "game": "30261102_0", "settings": "baseline, 1280x720, 15 FPS, private local server", "date": "2026-12-25", "record": "docs/mog-2f-equipset-window-and-settings-save-reference-implement-084c-w461-20261225.json", "note": "/equipset 1 over the Status screen: close-window line"}
