@@ -2,7 +2,7 @@
 //! range it puts on a sub-target cursor
 //! (docs/sub-target-range-colour-research-implement-d433-w345-20261228.md).
 
-/// Yalms by range code (`FFXiMain.dll` 30261102_0 VA 0x103654A8).
+/// Yalms by range code, index 0 to 15.
 const RANGE_YALMS: [u8; 16] = [0, 1, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 25, 30, 255];
 
 /// The range of a record's code. A code past the table has none.
