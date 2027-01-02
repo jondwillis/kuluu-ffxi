@@ -5775,11 +5775,10 @@
   {
    "family": "npc",
    "scenario": "Event-rebuilt actor plays its slot 2 walk and event motion clips (zone 252 !cs 189, Ryoma)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2027-01-02, Kuluu 24cf7e073: lau2 now plays. The first walk after a zone-in has no wlk2 in slot 2 (2 of 2); later runs have it. The reference has wlk2 on the first run.",
+   "status": "matched",
+   "reason": "2027-01-02: wlk2 and lau2 in slot 2 on three first runs after a zone-in, as the stored reference run. The walk is the turn routine @tl0, which the stance gate no longer closes.",
    "bead": "kuluu-next-dwfc.42",
-   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "evidence": "docs/emote-held-and-turn-waist-paired-implement-ae58-w66-20270102.json; artifacts/implement-ae58-w66/",
    "identity": "november"
   },
   {
@@ -5854,6 +5853,15 @@
    "reason": "Map server paused at the Yes key. Escape at about 1.7 s (before the repeat) and 5 s (during the retry) did nothing in either client: no movement and the event stayed. The reference printed its refusal line by 21 s. This row does not score the Kuluu timeout: kuluu-stage3 lacks the zdd.167 code.",
    "bead": "kuluu-next-zdd.172",
    "evidence": "artifacts/implement-ae58-w65/ (rk-hold1_*, rk-hold2_*, rk-hold3_*, rk-before-*.json, rk-during-*.json, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage3, private local server with the map container paused, Selbina event 10006, implement-ae58-w65 2027-01-02",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "NPC turn routine on a stance 1 actor plays its slot 2 turn clip (zone 234 Proud Beard, server rotation change)",
+   "status": "matched",
+   "reason": "2027-01-02 paired: both play wlk0, wlk1 and wlk2. Before the fix Kuluu kept idl2 in slot 2.",
+   "bead": "kuluu-next-dwfc.42",
+   "evidence": "docs/emote-held-and-turn-waist-paired-implement-ae58-w66-20270102.json; artifacts/implement-ae58-w66/",
    "identity": "november"
   }
  ]

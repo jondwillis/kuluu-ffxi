@@ -2317,11 +2317,10 @@
   {
    "family": "communication",
    "scenario": "Emote packet during a sit-down or stand-up: the motion starts after the change of pose (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. The reference holds the emote: it starts as the stand-up ends (3 of 3) or about 0.6 s into the seated loop (4 of 4). Kuluu drops it.",
+   "status": "matched",
+   "reason": "2027-01-02, ref 4cb22de1, injected packet. Both hold the emote and play che0 or xe20 after the change; with the status 100 ms apart both play standing lau0 before a sit-down. The later seated start is a separate row.",
    "bead": "kuluu-next-dwfc.43",
-   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "evidence": "docs/emote-held-and-turn-waist-paired-implement-ae58-w66-20270102.json; artifacts/implement-ae58-w66/",
    "identity": "november"
   },
   {
@@ -2331,6 +2330,26 @@
    "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073. Fishing and crafting are statuses 56 and 44 set by GM command, with no cast or synthesis. Alter egos stay still except when defeated, where they are gone.",
    "bead": "kuluu-next-dwfc.45",
    "evidence": "docs/emote-blocking-states-untried-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/dwfc45/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet held over a sit-down: the delay from the seated loop to the seated motion (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "2027-01-02: reference xe20 starts 0.58 s after si10, Kuluu 0.07 to 0.10 s after.",
+   "bead": "kuluu-next-dwfc.46",
+   "evidence": "docs/emote-held-and-turn-waist-paired-implement-ae58-w66-20270102.json; artifacts/implement-ae58-w66/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Self draw and sheathe motion on a server status change with no selected target (GM-forced status)",
+   "status": "different",
+   "reason_class": "undecided",
+   "reason": "2027-01-02: the reference plays ink0 and otk0; Kuluu plays nothing, on 24cf7e073 too. With a selected target Kuluu plays both.",
+   "bead": "kuluu-next-dwfc.47",
+   "evidence": "docs/emote-held-and-turn-waist-paired-implement-ae58-w66-20270102.json; artifacts/implement-ae58-w66/",
    "identity": "november"
   }
  ]

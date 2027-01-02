@@ -2550,6 +2550,13 @@ pub struct FfxiRenderActor {
 
     rest_phase: RestPlayback,
 
+    /// The passes a held sit-down or stand-up still waits for its emote motion to start
+    /// ([`Self::follow_emote_motion`]).
+    emote_before_sit_change: Option<u8>,
+
+    /// The next Motion stage is an emote's.
+    emote_motion_due: bool,
+
     death_phase: actor_state::DeathPhase,
 
     /// The idle a dead actor holds ([`actor_state::corpse_idle`]). The `dead` routine's final
@@ -2943,6 +2950,8 @@ impl FfxiRenderActor {
         self.action_clips.clear();
         self.event_idle = None;
         self.rest_phase = RestPlayback::Inactive;
+        self.emote_before_sit_change = None;
+        self.emote_motion_due = false;
         self.death_phase = actor_state::DeathPhase::Unobserved;
         self.corpse_hold = None;
         self.routine_corpse = false;
@@ -3378,14 +3387,79 @@ impl FfxiRenderActor {
         )
     }
 
-    /// A draw, a sheathe, sitting down or standing up is under way. A server emote starts no
+    /// A draw, a sheathe, kneeling or rising from a kneel is under way. A server emote starts no
     /// motion on its performer then (docs/charts/emote-blocking-states.md).
     pub fn changes_pose(&self) -> bool {
         self.engage_transition_in_progress()
             || matches!(
                 self.rest_phase,
-                RestPlayback::Starting { .. } | RestPlayback::Stopping { .. }
+                RestPlayback::Starting { kind, .. } | RestPlayback::Stopping { kind, .. }
+                    if kind != RestKind::Sit
             )
+    }
+
+    /// Sitting down on the ground or standing up from it is under way. A server emote waits for
+    /// the change to end (docs/charts/emote-blocking-states.md).
+    pub fn sits_down_or_stands_up(&self) -> bool {
+        matches!(
+            self.rest_phase,
+            RestPlayback::Starting {
+                kind: RestKind::Sit,
+                ..
+            } | RestPlayback::Stopping {
+                kind: RestKind::Sit,
+                ..
+            }
+        )
+    }
+
+    /// Ends the drawn emote motion when the actor is about to sit down or stand up, and counts
+    /// down a held change that no emote motion came for. The pass that ends the motion also
+    /// clears its `action_id`.
+    fn step_emote_motion(&mut self, action_id: &mut Option<DatId>) {
+        let sit_wanted = self.inputs.rest == RestKind::Sit;
+        let sit_held = matches!(
+            self.rest_phase,
+            RestPlayback::Starting {
+                kind: RestKind::Sit,
+                ..
+            } | RestPlayback::Looping {
+                kind: RestKind::Sit
+            }
+        );
+        let Some(action) = self.action.as_mut().filter(|a| a.ends_on_sit_change) else {
+            self.emote_before_sit_change = self
+                .emote_before_sit_change
+                .and_then(|passes| passes.checked_sub(1));
+            return;
+        };
+        if action.drawn && sit_wanted != sit_held {
+            self.action = None;
+            self.action_clips.clear();
+            *action_id = None;
+            self.emote_before_sit_change = None;
+        } else {
+            action.drawn = true;
+        }
+    }
+
+    /// The status this actor still holds when `status` is about to sit it down or stand it up.
+    /// An emote that arrives with that change is answered in the posture before it.
+    pub fn status_before_sit_change(&self, status: u8) -> Option<u8> {
+        use ffxi_proto::decode::animation::{NONE, SIT};
+        matches!((self.wire_animation, status), (NONE, SIT) | (SIT, NONE))
+            .then_some(self.wire_animation)
+    }
+
+    /// Marks the next Motion stage as an emote's: a sit-down or stand-up that follows it ends
+    /// it. With `change_is_pending`, the change also waits until the motion has been drawn.
+    pub fn follow_emote_motion(&mut self, change_is_pending: bool) {
+        self.emote_motion_due = true;
+        if change_is_pending {
+            self.action = None;
+            self.action_clips.clear();
+            self.emote_before_sit_change = Some(EMOTE_BEFORE_SIT_CHANGE_PASSES);
+        }
     }
 
     /// Starts a knockback on this actor: `shove` moves it, and the knock-down clip holds until the
@@ -4037,6 +4111,8 @@ impl FfxiRenderActor {
             yields_to_status: false,
             turn: false,
             unended_from: None,
+            ends_on_sit_change: std::mem::take(&mut self.emote_motion_due),
+            drawn: false,
             routine: None,
         });
     }
@@ -4634,6 +4710,10 @@ struct ActionPlayback {
     /// ([`FfxiRenderActor::begin_unended_motion`]). `None` for every other playback.
     unended_from: Option<u8>,
 
+    /// An emote motion, which a sit-down or stand-up ends once it has been drawn.
+    ends_on_sit_change: bool,
+    drawn: bool,
+
     /// The running routine whose Motion stage started this playback
     /// ([`FfxiRenderActor::tag_action_routine`]). `None` when no routine did.
     routine: Option<[u8; 4]>,
@@ -4800,6 +4880,10 @@ impl ActionPlayback {
         self.chain = [None; 2];
     }
 }
+
+/// The passes an emote motion has to start in: its routine's Motion stage runs on the frame it is
+/// queued or the next one, and a routine with no motion for the model never does.
+const EMOTE_BEFORE_SIT_CHANGE_PASSES: u8 = 3;
 
 #[derive(Clone, Copy, PartialEq)]
 enum RestPlayback {
@@ -5268,6 +5352,8 @@ pub fn make_render_actor(
         registered_slots: [None; 8],
         pending_idle_registrations: [None; 8],
         rest_phase: RestPlayback::Inactive,
+        emote_before_sit_change: None,
+        emote_motion_due: false,
         death_phase: actor_state::DeathPhase::Unobserved,
         corpse_hold: None,
         event_hold: false,
@@ -11466,6 +11552,8 @@ pub fn dispatch_action_overlay(
                     yields_to_status: action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK,
                     turn: false,
                     unended_from: None,
+                    ends_on_sit_change: false,
+                    drawn: false,
                     routine: None,
 
                     clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -17302,6 +17390,76 @@ mod pose_resolution_tests {
         }
     }
 
+    /// docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json: an emote that arrives
+    /// with the sit-down plays standing before the actor sits.
+    #[test]
+    fn a_pending_sit_down_starts_after_the_emote_motion_and_ends_it() {
+        use ffxi_proto::decode::animation;
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"lau0", 0, 30),
+            keyed_test_anim(b"si00", 0, 30),
+        ]);
+        let select = |actor: &mut FfxiRenderActor| {
+            motion_selection::select_motion(actor, 1.0, false, None)
+                .id
+                .as_str()
+        };
+        select(&mut actor);
+        assert_eq!(
+            actor.status_before_sit_change(animation::SIT),
+            Some(animation::NONE)
+        );
+        assert_eq!(actor.status_before_sit_change(animation::ATTACK), None);
+
+        actor.follow_emote_motion(true);
+        actor.inputs.rest = RestKind::Sit;
+        assert_eq!(select(&mut actor), "idl?", "the change waits");
+        let lau = || CompletionMotion {
+            local_clips: &[],
+            duration_frames: 60.0,
+            max_loops: 1,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+            clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
+        };
+        actor.begin_completion_motion(DatId::from_str("lau?"), lau());
+        assert_eq!(select(&mut actor), "lau?");
+        assert_eq!(select(&mut actor), "si0?");
+        assert!(actor.sits_down_or_stands_up());
+        assert!(!actor.changes_pose());
+        assert_eq!(actor.active_action_clip(), None);
+
+        // A sit-down that comes later ends the emote that plays.
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"lau0", 0, 30),
+            keyed_test_anim(b"si00", 0, 30),
+        ]);
+        actor.follow_emote_motion(false);
+        actor.begin_completion_motion(DatId::from_str("lau?"), lau());
+        for _ in 0..3 {
+            assert_eq!(select(&mut actor), "lau?");
+        }
+        actor.inputs.rest = RestKind::Sit;
+        assert_eq!(select(&mut actor), "si0?");
+
+        // With no motion to play the change starts after a few passes.
+        let mut actor = render_actor_stub(1);
+        actor.animations = Arc::new(vec![
+            keyed_test_anim(b"idl0", 0, 100),
+            keyed_test_anim(b"si00", 0, 30),
+        ]);
+        actor.follow_emote_motion(true);
+        actor.inputs.rest = RestKind::Sit;
+        for _ in 0..EMOTE_BEFORE_SIT_CHANGE_PASSES + 1 {
+            select(&mut actor);
+        }
+        assert_eq!(select(&mut actor), "si0?");
+    }
+
     /// docs/motion-standup-turn-ready-paired-implement-084c-w422-20261225.json
     /// `stand_up_by_movement_key`: with a movement key held, the first base pick after `rx20` is
     /// `run0`, and no `idl0` starts between them in 10 of 10 reference runs.
@@ -18737,6 +18895,8 @@ mod pose_resolution_tests {
             yields_to_status: false,
             turn: false,
             unended_from: None,
+            ends_on_sit_change: false,
+            drawn: false,
             routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
@@ -18793,6 +18953,8 @@ mod pose_resolution_tests {
             yields_to_status: false,
             turn: false,
             unended_from: None,
+            ends_on_sit_change: false,
+            drawn: false,
             routine: None,
 
             clip_range: ffxi_dat::scheduler::MotionClipRange::Whole,
