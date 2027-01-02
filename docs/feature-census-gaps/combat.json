@@ -1759,6 +1759,17 @@
    ],
    "chart_kuluu": "same",
    "evidence": "docs/charts/effects-stages-and-commands-ignored.md; artifacts/implement-2d89-w293/effect-case-counts.json"
+  },
+  {
+   "family": "combat",
+   "scenario": "Player status hold while a monster TP move targets the player",
+   "feature_id": "combat.player-status-hold-while-a-monster-tp-mo-e60ad9",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-f6s0.67.86.15",
+   "basis": "One Kuluu engage with a 4.8 s hold; no reference observation.",
+   "reachability": "Any monster TP move on the player.",
+   "evidence": "docs/own-engage-busy-hold-paired-implement-ae58-w2-20270102.json"
   }
  ]
 }

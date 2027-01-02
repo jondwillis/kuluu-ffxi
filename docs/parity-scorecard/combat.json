@@ -2570,12 +2570,11 @@
   {
    "family": "combat",
    "scenario": "Delay from a command to the own character's engage and cast clip",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu b6d61345e check 2026-12-28 (implement-5f9d-w10, shared xi-trial, Surveyfivn charid 18, five /attack <t> engages on a held Forest Funguar, motion_trace id 18 plus map_packet=trace): the fix 493aec13f holds: first ink0 starts 0.015-0.050 s after the s2c 0x037 status 1 (median 0.034 s), never before 0x037, and no longer on 0x058. The reference (13 engages, docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json) starts ink0 0.09-0.71 s after 0x037, median 0.62 s (bimodal about 0.1 and 0.68 s). Kuluu is still 0.59 s sooner at the median; the row stays different until the reference's 0x037-to-ink0 delay is matched.",
+   "status": "matched",
+   "reason": "Paired 2027-01-02 (implement-ae58-w2, Kuluu a38d70d99, shared server, Forest Hare 17186880 that swings fast). The draw waits until no action holds the player. From the 0x037, or from the end of the hold when one runs, to ink0: reference 0.086-0.119 s (25 engages), Kuluu 0.00-0.08 s (9 of 10 engages). The tenth started 4.36 s late behind a 4.8 s hold, probably a monster TP move (not confirmed, kuluu-next-f6s0.67.86.15). The immediate 0x01A send stays intentional (kuluu-next-yxn4.136). Cast input to clip: reference 0.726 s, Kuluu 0.728 s (implement-084c-w752).",
    "bead": "kuluu-next-f6s0.67.86.7",
-   "evidence": "artifacts/implement-5f9d-w10/engage/summary.json; artifacts/implement-5f9d-w10/engage/engage_trace.json; docs/solo-combat-paired-observations-survey-b64a-w10-20261226.json",
-   "identity": "implement-5f9d-w10-b6d61345e"
+   "evidence": "docs/own-engage-busy-hold-paired-implement-ae58-w2-20270102.json; artifacts/implement-ae58-w2/engage/",
+   "identity": "implement-ae58-w2-a38d70d99"
   },
   {
    "family": "combat",
@@ -3209,6 +3208,16 @@
    "bead": "kuluu-next-dwfc.33.8",
    "evidence": "artifacts/implement-2d89/s87/selfnumber/cast0.png; artifacts/implement-2d89/s87/selfnumber/cast1.png",
    "identity": "implement-2d89-a3af4d0f1"
+  },
+  {
+   "family": "combat",
+   "scenario": "Own first swing that arrives in one frame with the engaged status",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Client paused across the 0x037 and the own first swing 0x028. Reference (5 engages): no swing clip, busy count 0, ink0 0.086-0.119 s after the 0x037. Kuluu (1 run with both in one frame, build before a38d70d99): at00 at 0.07 s, then ink0 at 1.31 s.",
+   "bead": "kuluu-next-f6s0.67.86.14",
+   "evidence": "docs/own-engage-busy-hold-paired-implement-ae58-w2-20270102.json; artifacts/implement-ae58-w2/engage/",
+   "identity": "implement-ae58-w2-a38d70d99"
   }
  ]
 }
