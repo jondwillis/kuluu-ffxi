@@ -1,0 +1,50 @@
+{
+ "title": "Create Character: paired race walk at equal movie times",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w9",
+ "beads": ["kuluu-next-7m8.27.1.9"],
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, --timing, 1280x720, window capture at 4 fps",
+  "kuluu": "9df2669e4 (build/implement-ae58/kuluu-9df2669e4), baseline, --timing, key-drive screenshots 2560x1440 halved, 3 fps",
+  "server": "shared xi-trial; Surveythrr (reference) and Surveythrn (Kuluu); no character created"
+ },
+ "evidence": "artifacts/implement-ae58-w9/ (sheets/, pairs/, walk2/, best.json, reg6.log)",
+ "anchor": {
+  "method": "Race key press on both clients, then the constant offset per race that minimizes the frame difference over 35 s.",
+  "error_s": 0.25,
+  "reference_race_order": "The reference cursor started at Hume female, so its Enter opened Hume female and its last Down wrapped to Hume male.",
+  "offsets_kuluu_minus_reference_s": {"hume_m": 1.5, "hume_f": -2.4, "elvaan_m": -0.1, "elvaan_f": -0.5, "taru_m": -0.5, "taru_f": -0.4, "mithra": -0.2, "galka": 0.3},
+  "note": "The two large offsets are the first creation entry of each client, which loads the field."
+ },
+ "matches": [
+  "All eight races play the same movie: same cuts, shots and poses at equal movie times.",
+  "Outfits match. A face change, a job change and the Galka tail match.",
+  "Face, hair, size and job stages keep the movie running. The nation stage matches: city scene, framing and crest."
+ ],
+ "differences": {
+  "horizontal_projection": {
+   "reference_over_kuluu": {"x": 1.333, "y": 1.0},
+   "meaning": "The reference draws the race movie with a 4:3 horizontal field of view stretched over the 16:9 window. Kuluu uses square pixels. The nation scene is not stretched.",
+   "sample": "Hume M movie 3 s, one mountain: 240 px wide in the reference, 180 px in Kuluu, equal height (1280x720)."
+  },
+  "actor_size": {
+   "meaning": "Kuluu scales the movie actor by the player model size factor (pc_size_scale). The reference actor is not scaled down at size S.",
+   "kuluu_factor_size_s": {"hume": 0.95, "elvaan": 0.95, "taru": 0.82, "mithra": 0.89, "galka": 0.92},
+   "measured_reference_over_kuluu_after_x_correction": {"hume_m": 1.056, "hume_f": 1.0, "elvaan_m": 1.05, "elvaan_f": 1.06, "taru": 1.2, "mithra": 1.1, "galka": 1.1},
+   "size_l": "Hume M at size L: Kuluu (factor 1.05) is about 6 percent taller than the reference. The reference factor for size L was not isolated from one distant frame."
+  },
+  "hair_rgb_reference_vs_kuluu": {
+   "hume_f": [[100, 79, 54], [88, 61, 38]],
+   "elvaan_f": [[189, 173, 149], [166, 146, 119]],
+   "elvaan_m": [[87, 87, 89], [71, 71, 71]],
+   "taru_f": [[126, 62, 38], [123, 55, 25]],
+   "mithra": [[81, 48, 38], [85, 45, 36]]
+  },
+  "field": {
+   "meaning": "Kuluu draws the title flyover filter (four-row bands and tint) over the creation movie. The reference does not.",
+   "sky_rgb": [[142, 141, 183], [102, 100, 168]],
+   "grass_rgb": [[123, 134, 86], [96, 110, 70]]
+  }
+ },
+ "not_observed": ["Reference size factors for M and L at a close shot", "Hair colour for Galka and Tarutaru male", "Job outfits other than Warrior and Monk", "Retail client behaviour for the 4:3 projection"]
+}
