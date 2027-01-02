@@ -761,6 +761,12 @@ impl EntityMotion {
         self.steps.get(&id).is_some_and(|step| !step.moved)
     }
 
+    /// Whether the last actor update that the drawn steps show moved the actor. An actor that
+    /// has not been observed has not moved.
+    fn last_step_moved(&self, id: u32) -> bool {
+        self.steps.get(&id).is_some_and(|step| step.moved)
+    }
+
     /// The travel a player's swing takes, or `None` for an actor that is not a player. A relayed
     /// player swings standing even while it moves: its moving byte reads clear on those frames
     /// (docs/melee-swing-travel-pick-paired-implement-2d89-w188-20261229.json).
@@ -769,7 +775,7 @@ impl EntityMotion {
     }
 
     /// Reads one host frame of `dt` seconds of rendered displacement for every sampled actor.
-    pub(crate) fn observe_steps(&mut self, dt: f32) {
+    pub fn observe_steps(&mut self, dt: f32) {
         self.steps.retain(|id, _| self.by_id.contains_key(id));
         for (&id, sample) in &self.by_id {
             let step = self.steps.entry(id).or_insert(ActorStep {
@@ -1030,6 +1036,25 @@ pub fn track_entity_motion_system(
         let travel = own_swing_travel(&intent, previous.0, current.0);
         motion.player_travel.insert(world.id, travel);
     }
+}
+
+/// Whether the last update of actor `id` moved it, as the clip pick of a hit reaction reads it
+/// (docs/charts/combat-flinch-clip-family.md). `own_step` is the local player's two drawn
+/// positions. A relayed player answers from its report position, which rests between reports
+/// while the drawn point still closes on it. Every other actor answers from its drawn steps.
+pub fn last_update_moved(
+    id: u32,
+    own_step: Option<(Vec3, Vec3)>,
+    motion: Option<&EntityMotion>,
+    prediction: Option<&EntityPrediction>,
+) -> bool {
+    if let Some((previous, current)) = own_step {
+        return previous.distance(current) > ACTOR_STEP_YALMS;
+    }
+    prediction
+        .and_then(|prediction| prediction.by_id.get(&id))
+        .and_then(PredictSample::report_moving)
+        .unwrap_or_else(|| motion.is_some_and(|motion| motion.last_step_moved(id)))
 }
 
 /// The frame rate the relayed-player motion was observed at
@@ -1450,6 +1475,17 @@ impl PredictSample {
         matches!(self.mover, Mover::Client { .. }).then(|| self.relay_position())
     }
 
+    /// Whether a relayed player's report position moved in its last reference update, or `None`
+    /// for an actor the server walks. It moves only during the ramp to a new report.
+    fn report_moving(&self) -> Option<bool> {
+        matches!(self.mover, Mover::Client { .. }).then(|| {
+            let previous = (self.relay_elapsed - 1.0 / RELAY_BASIS_FPS).max(0.0);
+            self.relay_position()
+                .distance(self.relay_position_at(previous))
+                > ACTOR_STEP_YALMS
+        })
+    }
+
     /// Draws a relayed player `dt` on. The report position moves to the latest report, and the
     /// drawn point closes a fixed share of its gap to where that position was on the previous
     /// reference frame, so the player surges and settles once for each report
@@ -1517,6 +1553,15 @@ pub struct EntityPrediction {
 }
 
 impl EntityPrediction {
+    /// Steps one actor's prediction as a host frame of `dt` seconds does, for tests in the
+    /// crates that consume it.
+    #[doc(hidden)]
+    pub fn advance_for_test(&mut self, id: u32, dt: f32) {
+        if let Some(sample) = self.by_id.get_mut(&id) {
+            advance_prediction(sample, dt, false);
+        }
+    }
+
     /// Takes the heading change that a counter-timed actor made at rest, as `(old, new)`.
     pub fn take_turn_at_rest(&mut self, id: u32) -> Option<(u8, u8)> {
         self.by_id.get_mut(&id)?.npc_arrival.as_mut()?.turn.take()

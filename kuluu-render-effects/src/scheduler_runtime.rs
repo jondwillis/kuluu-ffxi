@@ -2491,8 +2491,9 @@ fn server_animation(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<u8>
 // routines are sound-only, so without this consumer a hit lands as SE and attacker-side sparks
 // while the victim stands still. The reaction is refused by the status byte and by the animation
 // lock, not by the motion that plays: the prepared queue lays it over a cast or a swing
-// (docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json). A clip that
-// replaces the whole pose still waits for an idle one.
+// (docs/reaction-knockback-getup-static-read-implement-d433-w340-20261228.json). The native motion
+// producer of the enhanced profile replaces the whole pose, so it still waits for an idle one and
+// keeps its fallback between clip families.
 // The 0x5A/0x5B defend-pose stage of a PC's `gurd` (Guard), `gur1` (Block) and `pary` (Parry) routines is the same
 // reaction with the guard or parry clip. FFXiMain.dll retail-2026-09 sends both to one pose player (RVA 0xCD920):
 // the flinch through RVA 0xCDD60, the guard and parry poses through RVA 0xCDE70 and 0xCDF00. The defend
@@ -2501,6 +2502,14 @@ fn server_animation(snap: &kuluu_snapshot::SceneSnapshot, id: u32) -> Option<u8>
 pub fn dispatch_flinch_stages(
     state: Option<Res<kuluu_render_core::snapshot::SceneState>>,
     prediction: Option<Res<kuluu_render_actors::combat_stance::EntityPrediction>>,
+    motion: Option<Res<kuluu_render_actors::combat_stance::EntityMotion>>,
+    q_own_step: Query<
+        (
+            &kuluu_render_core::components::PrevRenderPos,
+            &kuluu_render_core::components::CurrRenderPos,
+        ),
+        With<kuluu_render_core::components::IsSelf>,
+    >,
     positions: Query<&Transform>,
     mut events: MessageReader<SchedulerStageEvent>,
     q_children: Query<&Children>,
@@ -2509,7 +2518,7 @@ pub fn dispatch_flinch_stages(
     q_kind: Query<&kuluu_render_core::components::WorldEntity>,
     q_target: Query<&ActionTarget>,
 ) {
-    use kuluu_render_actors::ffxi_actor_render::ReactionMotion;
+    use kuluu_render_actors::ffxi_actor_render::{ReactionHit, ReactionMotion};
     for ev in events.read() {
         let stage = &ev.stage.stage;
         let host = match stage.kind {
@@ -2575,7 +2584,7 @@ pub fn dispatch_flinch_stages(
                 } else {
                     Some(ev.actor)
                 };
-                let rear = source.is_some_and(|source| {
+                let source_behind = source.is_some_and(|source| {
                     source_is_behind(
                         source,
                         host,
@@ -2585,33 +2594,33 @@ pub fn dispatch_flinch_stages(
                         prediction.as_deref(),
                     )
                 });
-                match stage.defend_pose {
-                    // A flinch asks for `dfi?` or `dbi?` and never falls back to `dfm?`: an
-                    // idle player-race NPC has no battle files, so it plays nothing
-                    // (docs/flare-lantern-target-clip-specs-implement-8d80-w6-20261223.json).
-                    None => {
-                        actor.request_reaction(
-                            rear,
-                            ReactionMotion::flinch(
-                                flinch_level,
-                                stage.flinch_blend,
-                                stage.max_loops,
-                                stage.flinch_duration.unwrap_or(0.0),
-                            ),
-                        );
-                        continue;
-                    }
-                    Some(pose)
-                        if pose.motion == ffxi_dat::scheduler::DefendMotion::Guard
-                            && actor.request_reaction(
-                                rear,
-                                ReactionMotion::guard(stage.max_loops, pose),
-                            ) =>
-                    {
-                        continue;
-                    }
-                    Some(_) => {}
-                }
+                let moving = q_kind.get(host).is_ok_and(|w| {
+                    kuluu_render_actors::combat_stance::last_update_moved(
+                        w.id,
+                        q_own_step
+                            .get(host)
+                            .ok()
+                            .map(|(previous, current)| (previous.0, current.0)),
+                        motion.as_deref(),
+                        prediction.as_deref(),
+                    )
+                });
+                let reaction = match stage.defend_pose {
+                    None => ReactionMotion::flinch(
+                        flinch_level,
+                        stage.flinch_blend,
+                        stage.max_loops,
+                        stage.flinch_duration.unwrap_or(0.0),
+                    ),
+                    Some(pose) => ReactionMotion::defend(stage.max_loops, pose),
+                };
+                let hit = ReactionHit {
+                    moving,
+                    source_behind,
+                };
+                let played = actor.request_reaction(hit, reaction);
+                tracing::debug!(target: "combat", "COMBAT_FLINCH host={} {hit:?} {reaction:?} played={played}", host.index());
+                continue;
             }
             // The clip below replaces the whole pose.
             if !actor.is_pose_idle() {

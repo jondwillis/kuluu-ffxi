@@ -444,6 +444,27 @@ fn installed_baseline_pose(
     (actor.world_pose().to_vec(), body_clips(&actor))
 }
 
+/// Bronze Sword is Hume M main-hand model 268. Its main block holds `pym1` and no standing parry.
+#[test]
+fn a_sword_load_carries_the_standing_parry_of_its_waist_block() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let dll =
+        kuluu_render_core::dat_root::main_dll_for_root(root.root()).expect("FFXiMain.dll loads");
+    let sword = crate::look_resolver::equipment_dat_id(&dll, 6, 268, 1).expect("sword resolves");
+    let loaded = load_pc(&root, 1, false, &[sword], None, Some(sword), None).expect("load Hume M");
+    for id in ["pym1", "pyi6"] {
+        assert!(
+            loaded
+                .battle_clips
+                .iter()
+                .any(|clip| clip.id.as_str() == id),
+            "{id}"
+        );
+    }
+}
+
 #[test]
 fn installed_bee_and_hume_idle_and_run_leave_the_bind_pose() {
     let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -562,7 +583,7 @@ fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
         step(&mut actor, 1);
         let idle = body(&actor)[0].id;
         let motion = if guard {
-            ReactionMotion::guard(
+            ReactionMotion::defend(
                 loops,
                 ffxi_dat::scheduler::DefendPose {
                     motion: ffxi_dat::scheduler::DefendMotion::Guard,
@@ -573,7 +594,11 @@ fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
         } else {
             ReactionMotion::flinch(3, None, loops, duration)
         };
-        assert!(actor.request_reaction(rear, motion));
+        let hit = ReactionHit {
+            moving: false,
+            source_behind: rear,
+        };
+        assert!(actor.request_reaction(hit, motion));
         let overlay = actor
             .prepared_motions()
             .unwrap()
@@ -595,6 +620,113 @@ fn reaction_overlay_keeps_the_body_and_retires_on_its_own_role() {
     }
 }
 
+fn queued_reactions(actor: &FfxiRenderActor) -> Vec<(String, usize)> {
+    (0..7)
+        .flat_map(|index| {
+            actor
+                .prepared_motions()
+                .unwrap()
+                .nodes(role(index))
+                .map(move |node| (node.clip.as_str().to_owned(), index))
+        })
+        .filter(|(clip, _)| !clip.starts_with("idl"))
+        .collect()
+}
+
+fn reaction_of(own: &[&str], hit: ReactionHit, motion: ReactionMotion) -> Vec<(String, usize)> {
+    let mut actor = baseline_actor(own, &[]);
+    step(&mut actor, 1);
+    actor.request_reaction(hit, motion);
+    queued_reactions(&actor)
+}
+
+fn flinch_from(side: ffxi_dat::scheduler::HitSide) -> ReactionMotion {
+    let blend = ffxi_dat::scheduler::FlinchBlend {
+        strength: 1.0,
+        blend_in: 1.0,
+        side,
+    };
+    ReactionMotion::flinch(3, Some(blend), 1, 8.0)
+}
+
+/// docs/charts/combat-flinch-clip-family.md, the rule table.
+#[test]
+fn a_flinch_picks_its_family_from_movement_and_side() {
+    use ffxi_dat::scheduler::HitSide::{Back, BySource, Front};
+    let own = ["idl0", "dfi6", "dbi6", "dfm1", "dbm1"];
+    for (moving, side, source_behind, want) in [
+        (false, BySource, false, "dfi6"),
+        (false, BySource, true, "dbi6"),
+        (false, Front, false, "dfi6"),
+        (false, Front, true, "dfi6"),
+        (false, Back, false, "dbi6"),
+        (false, Back, true, "dbi6"),
+        (true, BySource, false, "dfm1"),
+        (true, BySource, true, "dfm1"),
+        (true, Front, false, "dfm1"),
+        (true, Front, true, "dfm1"),
+        (true, Back, false, "dbm1"),
+        (true, Back, true, "dbm1"),
+    ] {
+        let hit = ReactionHit {
+            moving,
+            source_behind,
+        };
+        assert_eq!(
+            reaction_of(&own, hit, flinch_from(side)),
+            [(want.to_owned(), 5)],
+            "moving={moving} side={side:?} behind={source_behind}"
+        );
+    }
+}
+
+/// docs/charts/combat-flinch-clip-family.md, guard and parry.
+#[test]
+fn a_guard_or_parry_picks_its_family_from_movement() {
+    use ffxi_dat::scheduler::DefendMotion::{Guard, Parry};
+    let own = ["idl0", "gdi6", "gdm1", "pyi6", "pym1"];
+    for (motion, moving, want) in [
+        (Guard, false, ("gdi6", 6)),
+        (Guard, true, ("gdm1", 5)),
+        (Parry, false, ("pyi6", 6)),
+        (Parry, true, ("pym1", 5)),
+    ] {
+        let pose = ffxi_dat::scheduler::DefendPose {
+            motion,
+            blend_in: 1.0,
+            animation_duration: 8.0,
+        };
+        for source_behind in [false, true] {
+            let hit = ReactionHit {
+                moving,
+                source_behind,
+            };
+            assert_eq!(
+                reaction_of(&own, hit, ReactionMotion::defend(1, pose)),
+                [(want.0.to_owned(), want.1)],
+                "{motion:?} moving={moving}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_reaction_family_that_the_model_lacks_plays_nothing() {
+    use ffxi_dat::scheduler::HitSide::BySource;
+    for (own, moving) in [
+        (["idl0", "dfm1", "dbm1"], false),
+        (["idl0", "dfi0", "dbi0"], true),
+    ] {
+        for source_behind in [false, true] {
+            let hit = ReactionHit {
+                moving,
+                source_behind,
+            };
+            assert_eq!(reaction_of(&own, hit, flinch_from(BySource)), []);
+        }
+    }
+}
+
 /// The influence the reference trace reports for `dfi6` at each reaction level, and the blend-in
 /// of an authored stage (docs/melee-reaction-motion-20261217.json `strength`).
 #[test]
@@ -611,9 +743,10 @@ fn a_flinch_moves_the_body_by_the_share_of_its_reaction_level() {
         let blend = ffxi_dat::scheduler::FlinchBlend {
             strength: authored,
             blend_in: 1.0,
+            side: ffxi_dat::scheduler::HitSide::BySource,
         };
         let motion = ReactionMotion::flinch(level, Some(blend), 2, 24.0);
-        assert!(actor.request_reaction(false, motion));
+        assert!(actor.request_reaction(ReactionHit::default(), motion));
         let node = actor
             .prepared_motions()
             .unwrap()

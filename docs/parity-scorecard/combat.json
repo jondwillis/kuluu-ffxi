@@ -2588,12 +2588,11 @@
   {
    "family": "combat",
    "scenario": "Flinch motion on a PC and a monster hit from front and back, while idle and while casting or swinging: clip and admission",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu 30935b64b live 2026-12-27: idle PC from behind plays dbi6 on 87 to 207 point hits and none on 0 and 1 point hits, as the reference rule. Not tried in this build: the monster side, a PC hit from the front, casting and swinging.",
+   "status": "matched",
+   "reason": "Still victims, casting and the swing tail are matched in their own rows. Moving victim, authored side and guard or parry are matched 2027-01-02. A running other player is an open census gap.",
    "bead": "kuluu-next-dwfc.7.4",
-   "evidence": "artifacts/implement-084c-w828/case2.3/, artifacts/implement-084c-w775/rear_ref2.json, docs/knockback-self-heading-paired-observations-20261226.json",
-   "identity": "november"
+   "evidence": "artifacts/implement-ae58-w11/self-run-kuluu.json, artifacts/implement-ae58-w11/hare-still-kuluu.json, artifacts/implement-ae58-w11/authored-back-kuluu.json, docs/solo-combat-paired-observations-survey-b64a-w109-20261227.json",
+   "identity": "implement-ae58-w11-3b650958c"
   },
   {
    "family": "combat",
@@ -3224,6 +3223,33 @@
    "bead": "kuluu-next-f6s0.67.86.15",
    "evidence": "docs/mob-skill-busy-hold-paired-implement-ae58-w17-20270102.json; artifacts/implement-ae58-w17/",
    "identity": "implement-ae58-w17-e8ad35a52"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of a moving own player and a chasing monster",
+   "status": "matched",
+   "reason": "Own player running: dfm1 in both (Kuluu 4/4). Chasing Forest Hare: dfm0 in both; Kuluu played one more dfm0 than the reference on the frame the hare started to move. Still hare dbi0 and still player behind dbi6 in both.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-ae58-w11/self-run-kuluu.json, artifacts/implement-ae58-w11/chase2-kuluu.json, artifacts/implement-ae58-w11/chase2-ref.json, artifacts/implement-ae58-w11/self-still-kuluu.json, artifacts/implement-ae58-w11/hare-still-kuluu.json, artifacts/implement-ae58-w11/hare-still-ref.json",
+   "identity": "implement-ae58-w11-3b650958c"
+  },
+  {
+   "family": "combat",
+   "scenario": "Flinch clip of a hit that authors the side, against the attacker's bearing",
+   "status": "matched",
+   "reason": "Still player. Mob skill 3146 authors back from ahead and mob skill 478 authors front from behind: both clients play the same clip sets (dfi6, dbi6, gdi6). LSB magic sets no hit distortion, so Stone III and Aspir flinch in neither client.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-ae58-w11/authored-back-kuluu.json, artifacts/implement-ae58-w11/authored-back-ref.json, artifacts/implement-ae58-w11/authored-front-kuluu.json, artifacts/implement-ae58-w11/authored-front-ref.json",
+   "identity": "implement-ae58-w11-3b650958c"
+  },
+  {
+   "family": "combat",
+   "scenario": "Guard and parry clip while the defender stands and moves",
+   "status": "matched",
+   "reason": "s2c 0x038 gurd and pary on the own player: moving gdm1 and pym1 on slot 5, still gdi6 and pyi6 on slot 6, in both clients.",
+   "bead": "kuluu-next-dwfc.7.4",
+   "evidence": "artifacts/implement-ae58-w11/guard-run-kul-kuluu.json, artifacts/implement-ae58-w11/guard-run-ref-ref.json, artifacts/implement-ae58-w11/guard-still-ref-ref.json, artifacts/implement-ae58-w11/parry-run-kul-kuluu.json, artifacts/implement-ae58-w11/parry-run-ref-ref.json, artifacts/implement-ae58-w11/parry-still-ref-ref.json, artifacts/implement-ae58-w11/parry-still-kul2-kuluu.json",
+   "identity": "implement-ae58-w11-3b650958c"
   }
  ]
 }

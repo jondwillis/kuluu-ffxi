@@ -1850,7 +1850,8 @@ fn load_equipment_meshes(
 
 /// The waist-slot clips of the waist/cloth blocks: the battle stance's own `btl2` and the swings' waist parts
 /// (at02/at12/at22, and al02/al12/al22 for the off hand). Race-wide 9672 carries btl0/btl1 only. Their keyed bones
-/// take precedence over lower base layers.
+/// take precedence over lower base layers. The standing guard and parry are `gdi6` and `pyi6` from these blocks:
+/// a sword's main block holds only the moving `pym1`.
 fn waist_slot_clips(
     root: &DatRoot,
     blocks: combat_stance::BattleMotionBlocks,
@@ -1860,7 +1861,11 @@ fn waist_slot_clips(
         .flatten()
         .filter_map(|file| read_dat(root, file))
         .flat_map(|bytes| ResourceDir::from_bytes(bytes).collect_animations())
-        .filter(|clip| clip.id.final_digit() == Some(WAIST_SLOT))
+        .filter(|clip| {
+            clip.id.final_digit() == Some(WAIST_SLOT)
+                || (clip.id.final_digit() == Some(STANDING_DEFEND_SLOT)
+                    && STANDING_DEFEND.contains(&clip.id.as_str().get(..3).unwrap_or_default()))
+        })
         .collect()
 }
 
@@ -3483,9 +3488,10 @@ impl FfxiRenderActor {
         })
     }
 
-    /// The flinch clip this model plays: dfm? for PCs, dfi? otherwise (XIM's `model is PcModel`
-    /// test), falling back to the other family when only one ships - HumeM carries no dfi?, and
-    /// a mob hit by a PC must still flinch. None when the model carries neither.
+    /// The flinch clip of the native motion producer, which only the enhanced profile uses:
+    /// dfm? for PCs, dfi? otherwise (XIM's `model is PcModel` test), falling back to the other
+    /// family when only one ships. None when the model carries neither. The baseline producer
+    /// picks by movement and authored side ([`Self::request_reaction`]).
     pub fn flinch_clip(&self, pc: bool) -> Option<DatId> {
         self.reaction_clip(if pc { ["dfm", "dfi"] } else { ["dfi", "dfm"] })
     }
@@ -5995,6 +6001,9 @@ const BODY_SLOTS: usize = 3;
 
 /// The waist's motion slot: the last digit of a waist clip's id (`run2`, `btl2`).
 const WAIST_SLOT: u32 = 2;
+/// The slot of the standing guard and parry clips in the waist/cloth blocks.
+const STANDING_DEFEND_SLOT: u32 = 6;
+const STANDING_DEFEND: [&str; 2] = ["gdi", "pyi"];
 
 /// Let go of the slots a new selection names no clip for. A body slot left out keeps playing what it had:
 /// retail adds the requested motion only to the slots that motion has a clip in (`FFXiMain.dll retail-2026-09`
@@ -23447,7 +23456,7 @@ mod base_replay;
 mod baseline_motion;
 use baseline_motion::request_baseline_motion;
 #[cfg(not(target_arch = "wasm32"))]
-pub use baseline_motion::ReactionMotion;
+pub use baseline_motion::{ReactionHit, ReactionMotion};
 #[path = "ffxi_actor_render/eye_blink.rs"]
 mod eye_blink;
 #[path = "ffxi_actor_render/mouth_talk.rs"]

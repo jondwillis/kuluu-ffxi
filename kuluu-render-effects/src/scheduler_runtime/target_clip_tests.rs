@@ -6,7 +6,11 @@ use super::*;
 use ffxi_actor::motion_queue::MotionRole;
 use kuluu_render_actors::ffxi_actor_render::{FfxiRenderActor, FfxiRenderRoot, SelfKnockback};
 
+const HUME_M_RACE: u8 = 1;
 const TARUTARU_RACE: u8 = 5;
+const FOREST_HARE_MODEL: u16 = 268;
+/// Ships `dbi?`, `dfm?` and `dbm?` but no `dfi?`.
+const MODEL_WITHOUT_STILL_FRONT: u16 = 1106;
 const FILE_200: u32 = 3000;
 const FILE_1000: u32 = 3800;
 const CASTER_ID: u32 = 1;
@@ -30,9 +34,13 @@ fn stage_of(routine: &ActiveScheduler, kind: StageKind) -> TimedStage {
 }
 
 fn tarutaru(root: &ffxi_dat::DatRoot, npc_default_motion: bool) -> FfxiRenderActor {
+    player_race(root, TARUTARU_RACE, npc_default_motion)
+}
+
+fn player_race(root: &ffxi_dat::DatRoot, race: u8, npc_default_motion: bool) -> FfxiRenderActor {
     let loaded = kuluu_render_actors::ffxi_actor_render::load_pc_with_motion_family(
         root,
-        TARUTARU_RACE,
+        race,
         false,
         &[],
         None,
@@ -42,7 +50,7 @@ fn tarutaru(root: &ffxi_dat::DatRoot, npc_default_motion: bool) -> FfxiRenderAct
         None,
         npc_default_motion,
     )
-    .expect("the Tarutaru loads");
+    .expect("the player race loads");
     let mut actor = kuluu_render_actors::ffxi_actor_render::make_render_actor(
         &loaded,
         0,
@@ -57,6 +65,162 @@ fn tarutaru(root: &ffxi_dat::DatRoot, npc_default_motion: bool) -> FfxiRenderAct
     );
     assert!(actor.is_pose_idle(), "the settled actor is pose-idle");
     actor
+}
+
+fn monster(root: &ffxi_dat::DatRoot, model: u16) -> FfxiRenderActor {
+    let file = kuluu_render_actors::look_resolver::npc_dat_id(model);
+    let loaded =
+        kuluu_render_actors::ffxi_actor_render::load_npc(root, file).expect("the model loads");
+    kuluu_render_actors::ffxi_actor_render::make_render_actor(
+        &loaded,
+        0,
+        Vec::new(),
+        TARGET_ID,
+        0.0,
+        1.0,
+    )
+}
+
+fn settled_monster(root: &ffxi_dat::DatRoot, model: u16) -> FfxiRenderActor {
+    let mut actor = monster(root, model);
+    kuluu_render_actors::ffxi_actor_render::settle_baseline_idle_for_test(&mut actor, false);
+    actor
+}
+
+/// The two drawn positions of the target's last update, `step` yalms apart.
+fn own_step(app: &mut App, target: Entity, step: f32) {
+    app.world_mut().entity_mut(target).insert((
+        kuluu_render_core::components::IsSelf,
+        kuluu_render_core::components::PrevRenderPos(Vec3::ZERO),
+        kuluu_render_core::components::CurrRenderPos(Vec3::new(step, 0.0, 0.0)),
+    ));
+}
+
+/// The drawn steps of the target as a monster: one 30 Hz update that moved it `step` yalms.
+fn drawn_step(app: &mut App, step: f32) {
+    use kuluu_render_actors::combat_stance::{EntityMotion, MotionSample};
+    const UPDATE_SECS: f32 = 1.0 / 30.0;
+    let mut motion = EntityMotion::default();
+    let mut sample = MotionSample::default();
+    motion.by_id.insert(TARGET_ID, sample);
+    motion.observe_steps(UPDATE_SECS);
+    sample.last_pos.x += step;
+    motion.by_id.insert(TARGET_ID, sample);
+    motion.observe_steps(UPDATE_SECS * 2.0);
+    app.insert_resource(motion);
+}
+
+fn flinch_app() -> App {
+    let mut app = App::new();
+    app.add_message::<SchedulerStageEvent>()
+        .add_systems(Update, dispatch_flinch_stages);
+    app
+}
+
+/// A stage of file 200, which authors no side.
+fn by_source_flinch(root: &ffxi_dat::DatRoot) -> TimedStage {
+    stage_of(&main_routine(root, FILE_200), StageKind::FlinchOnTarget)
+}
+
+#[test]
+fn a_moving_victim_plays_the_moving_family() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let stage = by_source_flinch(&root);
+
+    for (step, want) in [(0.1, "dfm1"), (0.0, "dbi6")] {
+        let mut app = flinch_app();
+        let actor = player_race(&root, HUME_M_RACE, false);
+        let (caster, target, child) = scene(&mut app, actor, -2.0);
+        own_step(&mut app, target, step);
+        fire(&mut app, caster, target, 0, stage);
+        assert_eq!(reaction_clips(&app, child), [want], "own step {step}");
+    }
+
+    for (step, want) in [(0.1, "dfm0"), (0.0, "dbi0")] {
+        let mut app = flinch_app();
+        let actor = settled_monster(&root, FOREST_HARE_MODEL);
+        let (caster, target, child) = scene(&mut app, actor, -2.0);
+        drawn_step(&mut app, step);
+        fire(&mut app, caster, target, 0, stage);
+        assert_eq!(reaction_clips(&app, child), [want], "hare step {step}");
+    }
+
+    for step in [0.1, 0.0] {
+        let mut app = flinch_app();
+        let actor = player_race(&root, HUME_M_RACE, true);
+        let (caster, target, child) = scene(&mut app, actor, -2.0);
+        own_step(&mut app, target, step);
+        fire(&mut app, caster, target, 0, stage);
+        assert!(reaction_clips(&app, child).is_empty(), "NPC step {step}");
+    }
+}
+
+/// A relayed player's flag follows its report position, which ramps for four reference frames
+/// after a report.
+#[test]
+fn a_relayed_player_is_moving_only_while_its_report_ramps() {
+    use kuluu_render_actors::combat_stance::{EntityPrediction, Mover};
+    const FRAME_SECS: f32 = 1.0 / 30.0;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let stage = by_source_flinch(&root);
+    let mover = Mover::Client { mounted: false };
+
+    for frames in 1..=8 {
+        let mut app = flinch_app();
+        let actor = player_race(&root, HUME_M_RACE, false);
+        let (caster, target, child) = scene(&mut app, actor, -2.0);
+        let mut prediction = EntityPrediction::default();
+        prediction.observe_moved_by(TARGET_ID, Vec3::ZERO, 0, 50, 50, mover);
+        prediction.observe_moved_by(TARGET_ID, Vec3::X, 0, 50, 50, mover);
+        for _ in 0..frames {
+            prediction.advance_for_test(TARGET_ID, FRAME_SECS);
+        }
+        app.insert_resource(prediction);
+        fire(&mut app, caster, target, 0, stage);
+
+        let want = if frames <= 4 { "dfm1" } else { "dbi6" };
+        assert_eq!(reaction_clips(&app, child), [want], "frame {frames}");
+    }
+}
+
+/// The baseline producer has no fallback between clip families. The native producer of the
+/// enhanced profile keeps one.
+#[test]
+fn only_the_native_producer_falls_back_to_the_other_family() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let stage = by_source_flinch(&root);
+
+    for (baseline, want) in [(true, None), (false, Some("dfm?"))] {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .init_resource::<PendingKnockbacks>()
+            .init_resource::<SelfKnockback>()
+            .add_systems(Update, dispatch_flinch_stages);
+        let actor = if baseline {
+            settled_monster(&root, MODEL_WITHOUT_STILL_FRONT)
+        } else {
+            monster(&root, MODEL_WITHOUT_STILL_FRONT)
+        };
+        assert_eq!(actor.prepared_motions().is_some(), baseline);
+        let (caster, target, child) = scene(&mut app, actor, 2.0);
+        fire(&mut app, caster, target, 0, stage);
+
+        let actor = app.world().get::<FfxiRenderActor>(child).expect("actor");
+        assert_eq!(
+            actor.active_action_clip().map(|id| id.as_str().to_owned()),
+            want.map(str::to_owned),
+            "baseline {baseline}"
+        );
+        if baseline {
+            assert!(reaction_clips(&app, child).is_empty());
+        }
+    }
 }
 
 fn reaction_clips(app: &App, child: Entity) -> Vec<String> {
