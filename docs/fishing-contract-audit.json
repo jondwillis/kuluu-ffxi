@@ -534,8 +534,8 @@
       ],
       "native_contract": "Dead,engaged,self_fishing or dialog snapshots produce Busy before equipment or geometry.",
       "verdict": "partial",
-      "canonical_coverage": "Second /fish while status 56 cast is refused and original cast continues. Static November read: a repeat /fish while the reference busy flag is set is silent with no packet; the Kuluu Busy gate prints its refusal line during Casting.",
-      "unresolved": "Dead/engaged/dialog branches and externally forced target while busy not observed; the cast-pending busy branch differs and is owned by kuluu-next-dwfc.2.21.",
+      "canonical_coverage": "Second /fish while status 56 cast is refused and original cast continues. Static November read: a repeat /fish while the reference busy flag is set is silent with no packet; the Kuluu Busy gate prints its refusal line during Casting. Paired 2027-01-02 (artifacts/survey-29e5-w2): K.O. /fish prints the unconscious refusal (mode 123) and dialog /fish from the chat line prints the at-this-time refusal (mode 123) on both clients, with no c2s 0x01A.",
+      "unresolved": "Externally forced target while busy not observed; the cast-pending busy branch differs and is owned by kuluu-next-dwfc.2.21.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-7m8.9.17",
@@ -550,12 +550,14 @@
         "cast_busy_specification"
       ],
       "review_20270102": {
-        "verdict": "needs-live-trial",
-        "basis": "Busy, resting and engaged match. K.O. and dialog are unobserved; fixture and inputs are on the Bead.",
+        "verdict": "same",
+        "basis": "Busy, resting and engaged match. K.O. and NPC dialog observed and matched on 2027-01-02.",
         "scorecard_rows": [
           "Fishing: /fish action with no server confirmation keeps the reference busy; Kuluu recasts after 6 s",
           "/fish while resting",
-          "/fish while engaged"
+          "/fish while engaged",
+          "/fish while K.O.",
+          "/fish during an NPC dialog"
         ],
         "beads": [
           "kuluu-next-dwfc.2.27"

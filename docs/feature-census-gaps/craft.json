@@ -1367,11 +1367,16 @@
    "family": "craft",
    "scenario": "/fish while K.O. and during an NPC dialog",
    "feature_id": "craft.fish-while-k-o-and-during-an-npc-dialog-61d2b0",
-   "state": "open",
+   "state": "scored 2027-01-02",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.2.27",
    "basis": "Contract fishing.busy-eligibility, docs/fishing-contract-audit.json",
-   "reachability": "Local server, Selbina fishing spot, !hp 0 and any talking NPC"
+   "reachability": "Local server, Selbina fishing spot, !hp 0 and any talking NPC",
+   "scorecard_rows": [
+    "slash-commands: /fish while K.O.",
+    "slash-commands: /fish during an NPC dialog"
+   ],
+   "evidence": "artifacts/survey-29e5-w2/; both clients refuse with mode 123 and send no 0x01A."
   }
  ]
 }
