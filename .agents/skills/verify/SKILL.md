@@ -465,8 +465,8 @@ The reference pans under real OS pointer events at the window edge. Kuluu with I
 ### Paired window recording for motion trials
 
 Footage for the sizzle reel uses the same tools at full size on a quiet host. [docs/reel.md](../../../docs/reel.md) gives the quality bar; file each capture with `scripts/reel.py take`.
-Window captures made before 2027-01-02 hold Display P3 values on a P3 screen: do not compare their colours with a screenshot from a client.
-Compare colour only between two in-client screenshots, or two window captures from one host.
+Compare colour only between two in-client screenshots. On a P3 screen the reference window is colour managed and the Kuluu window is not,
+so two window captures are not comparable either ([audit](../../../docs/colour-capture-space-audit-implement-ae58-w38-20270102.md)).
 
 Use `scripts/capture_windows.py` for rotation, swing, and timing trials. Single screenshots give about 5 fps.
 The script uses ScreenCaptureKit. It does not change focus. It records occluded windows.

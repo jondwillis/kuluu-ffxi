@@ -1,4 +1,5 @@
 {
+ "capture_space_note": "Mixed colour capture spaces (a MacBook reference window frame against a Kuluu image): near-neutral fade luma, not recomputed. See docs/colour-capture-space-audit-implement-ae58-w38-20270102.md.",
  "schema": "kuluu.paired-observation/1",
  "beads": ["kuluu-next-f6s0.67.59", "kuluu-next-f6s0.67.61"],
  "actor": "implement-b978-w24",

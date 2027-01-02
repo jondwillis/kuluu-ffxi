@@ -253,7 +253,8 @@
     {"date": "2026-12-30", "change": "`synthetic_provider.py local N lock acquire` by the current holder restarts the 20-minute idle time of the stack, though it still exits as held. Cause: the idle cleanup removed a held server 2 s before its clients logged in, after a 30-minute build. Check: no `reaped: idle` stop within 5 minutes of a holder's acquire."},
     {"date": "2027-01-01", "change": "Five stacked write-ahead stages (83 to 87) build and test as one stage; their live lists run one after another on one binary"},
     {"date": "2027-01-02", "change": "The Agent capacity hook matches a reserved actor at the end of a sentence; 'Actor: NAME.' was denied at 0 slots although NAME held a reservation"},
-    {"date": "2027-01-02", "change": "Window captures ask for sRGB buffers; earlier ones held Display P3 values, so colour ratios against in-client screenshots are invalid"}
+    {"date": "2027-01-02", "change": "Window captures ask for sRGB buffers; earlier ones held Display P3 values, so colour ratios against in-client screenshots are invalid"},
+    {"date": "2027-01-02", "change": "Colour is compared only between two in-client screenshots. On a P3 screen the reference window is colour managed and the Kuluu window is not, so window pairs are invalid too"}
   ],
   "verdict": {"decision": "keep", "date": "2026-12-15"},
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

@@ -45,6 +45,16 @@
    "bead": "kuluu-next-dwfc.27",
    "evidence": "docs/stage46-checks-implement-d433-w312-20261227.json",
    "identity": "implement-d433-w312-e4e3d7744"
+  },
+  {
+   "family": "render",
+   "scenario": "Wide-gamut display: on-screen colours of the whole client (Display P3 screen)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "On a Display P3 screen the reference window is converted from sRGB to the display and Kuluu's is not: Kuluu's window shows its values raw as P3, so saturated colours draw more saturated than the reference's. In-client screenshots match, so paired trials did not see it. No difference on an sRGB display.",
+   "bead": "kuluu-next-2jj0.38",
+   "evidence": "docs/colour-capture-space-audit-implement-ae58-w38-20270102.md; artifacts/implement-ae58-w38/live/patches.txt",
+   "identity": "november"
   }
  ]
 }
