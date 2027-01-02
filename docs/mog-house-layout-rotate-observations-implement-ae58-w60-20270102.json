@@ -1,0 +1,35 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.154",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w60",
+ "reference": {"pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "profile": "baseline, 15 FPS, no timing evidence"},
+ "kuluu": "build/implement-ae58/kuluu-stage2, baseline profile",
+ "server": "xi-trial shared",
+ "characters": "Surveythrr 13 (reference), Surveythrn 14 (Kuluu), own Southern San d'Oria Mog House 1F",
+ "fixture": "Staged with UPDATE: Simple Bed (Mog Safe slot 2) unplaced; Maple Table in slot 3 changed to Vana'clock (3706, a wall furnishing); chars moved into the Mog House. Restored with UPDATE; the chars, char_inventory and char_equip rows then differed from the saved dump only in playtime, last_logout and lastupdate.",
+ "inputs": {
+  "rotate_down": "numpad minus (control key name subtract), in the placement state of Layout, both for a new placement and for Rearrange",
+  "rotate_up": "no key found. The static read gives action 0x8e no default key. numpad multiply did nothing; numpad plus opens the log window (record 20261216). The control port has no numpad divide or decimal."
+ },
+ "observed": {
+  "step_and_direction": "Each press lowers the rotation by one: 0, 3, 2, 1, 0. Seen from above with north up, the bed headboard goes north, west, south, east, north: a quarter turn counterclockwise. Four presses return the preview.",
+  "footprint": "Odd rotations swap width and depth (Simple Bed 4x6 and 6x4).",
+  "origin_cell": "The column and row of the footprint origin stay unchanged. The centre moves, and the view follows the new footprint centre. This replaces the static-read statement that the footprint turns about its centre. Origins seen away from the east and north walls only.",
+  "escape": "Escape after a turn leaves the stored rotation: the piece is drawn as before and nothing is sent.",
+  "stored_and_sent": [
+   {"action": "New placement after one press and moves", "c2s_0x0FA": "fa08aa00020002010000000803000000", "stored_extra": "004000000000000008030000000000000000000000000000", "note": "column 0, row 8, rotation 3"},
+   {"action": "Rearrange with turns and moves", "c2s_0x0FA": "fa082b01020002010000000501000000", "stored_extra": "004000000000000005010000000000000000000000000000", "note": "column 0, row 5, rotation 1"}
+  ],
+  "wall_furnishing": "Numpad minus changed nothing on a Vana'clock on the east wall; Enter sent fa0853017a0e03010000000001000000 (slot 0, rotation 1, the wall slot rotation).",
+  "kuluu_before": "Numpad minus changed nothing in the preview. Kuluu has no rotation input."
+ },
+ "not_observed": [
+  "furnishings that stand on a turned piece (the static read says they turn with it)",
+  "a turn against the east or north wall (does the footprint shift to stay on the floor?)",
+  "a held numpad minus (repeat)",
+  "a sound for a turn",
+  "a turn on the second floor"
+ ],
+ "evidence": "artifacts/implement-ae58-w60/"
+}

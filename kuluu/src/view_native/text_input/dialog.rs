@@ -378,6 +378,14 @@ pub(crate) fn dialog_input_system(
             continue;
         }
         if let Some(layout) = layout.as_deref_mut() {
+            if layout_turn_key(
+                ev,
+                ctrl_or_alt_held(events.held.as_deref()),
+                &scene_state,
+                layout,
+            ) {
+                continue;
+            }
             let view = layout_view.as_deref().copied().unwrap_or_default();
             let before = layout_spot(layout);
             if layout_placing_key(
@@ -517,6 +525,32 @@ fn ranking_window_key(
     ]
     .into_iter()
     .any(|action| bindings.matches_logical(action, &ev.logical_key))
+}
+
+/// Numpad minus without Ctrl or Alt, while a furnishing is placed or
+/// rearranged, lowers its rotation by one quarter turn, once per press. No
+/// default key raises it
+/// (docs/mog-house-layout-rotate-observations-implement-ae58-w60-20270102.json).
+/// Returns whether the key was taken here.
+fn layout_turn_key(
+    ev: &KeyboardInput,
+    ctrl_or_alt: bool,
+    scene_state: &SceneState,
+    layout: &mut kuluu_render::mog_layout::MogLayoutCursor,
+) -> bool {
+    let placing = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .and_then(|dialog| dialog.mog_house_menu_level())
+        == Some(kuluu_snapshot::MogHouseMenuLevel::LayoutPlacing);
+    if !placing || ctrl_or_alt || ev.key_code != KeyCode::NumpadSubtract {
+        return false;
+    }
+    if !ev.repeat {
+        layout.turn(-1);
+    }
+    true
 }
 
 /// Keys of the Mog House Layout placement grid and of the view with no menu
@@ -2161,6 +2195,50 @@ mod plugin_tests {
             [2, 4]
         );
         assert_eq!(cues_of(place(), &[Key::Escape]), [3]);
+    }
+
+    #[test]
+    fn numpad_minus_turns_the_furnishing_only_while_placing() {
+        use kuluu_snapshot::{MogHouseMenuLevel, MOG_MENU_NPC_ID};
+        let scene = |level: MogHouseMenuLevel| {
+            let mut scene = SceneState::default();
+            scene.snapshot.dialog = Some(DialogState {
+                npc_id: MOG_MENU_NPC_ID,
+                prompt: Some(level.prompt().into()),
+                ..Default::default()
+            });
+            scene
+        };
+        let press = |key_code, repeat| KeyboardInput {
+            key_code,
+            logical_key: Key::Character("-".into()),
+            state: ButtonState::Pressed,
+            text: None,
+            repeat,
+            window: Entity::PLACEHOLDER,
+        };
+        let mut layout = kuluu_render::mog_layout::MogLayoutCursor {
+            footprint: Some(kuluu_render::mog_layout::Footprint {
+                column: 0,
+                row: 0,
+                width: 4,
+                depth: 6,
+            }),
+            ..Default::default()
+        };
+        let placing = scene(MogHouseMenuLevel::LayoutPlacing);
+        let minus = press(KeyCode::NumpadSubtract, false);
+        let selecting = scene(MogHouseMenuLevel::LayoutPlace);
+        assert!(!layout_turn_key(&minus, false, &selecting, &mut layout));
+        assert!(!layout_turn_key(&minus, true, &placing, &mut layout));
+        let dash = press(KeyCode::Minus, false);
+        assert!(!layout_turn_key(&dash, false, &placing, &mut layout));
+        assert_eq!(layout.rotation(), 0);
+        assert!(layout_turn_key(&minus, false, &placing, &mut layout));
+        assert_eq!(layout.rotation(), 3);
+        let held = press(KeyCode::NumpadSubtract, true);
+        assert!(layout_turn_key(&held, false, &placing, &mut layout));
+        assert_eq!(layout.rotation(), 3);
     }
 
     #[test]

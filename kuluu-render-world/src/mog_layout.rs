@@ -219,6 +219,8 @@ pub struct MogLayoutCursor {
     pub edit: Option<LayoutEdit>,
     /// Where the furnishing would go.
     pub footprint: Option<Footprint>,
+    /// The quarter turns this edit added to the facing it started with.
+    pub turns: i8,
     /// The other furnishings on this floor, without those that move with the
     /// placed one.
     pub others: Vec<Standing>,
@@ -313,14 +315,32 @@ impl MogLayoutCursor {
         self.focus = view_point(objects[next].position);
     }
 
-    /// The facing the placement keeps: Rearrange's stored rotation, else 0.
+    /// Turns a floor furnishing by `quarters`. The footprint keeps its origin
+    /// cell and swaps its edges on an odd turn
+    /// (docs/mog-house-layout-rotate-observations-implement-ae58-w60-20270102.json).
+    /// A wall furnishing has no footprint and keeps its slot's facing.
+    pub fn turn(&mut self, quarters: i8) {
+        let Some(mut footprint) = self.footprint else {
+            return;
+        };
+        if quarters & 1 != 0 {
+            std::mem::swap(&mut footprint.width, &mut footprint.depth);
+        }
+        self.turns = (self.turns + quarters).rem_euclid(4);
+        self.footprint = Some(step(footprint, 0, 0, self.floor));
+    }
+
+    /// The facing the placement takes: a wall slot's own, else Rearrange's
+    /// stored rotation, or 0, with the turns of this edit.
     pub fn rotation(&self) -> i8 {
         if let Some(wall) = &self.wall {
             return ffxi_dat::furnishing::wall_rotation(self.floor, wall.slot).unwrap_or(0);
         }
-        self.edit
+        let stored = self
+            .edit
             .and_then(|edit| edit.from)
-            .map_or(0, |cell| cell.rotation)
+            .map_or(0, |cell| cell.rotation);
+        (stored + self.turns).rem_euclid(4)
     }
 
     /// The level the furnishing being placed stands at.
@@ -1662,6 +1682,32 @@ mod tests {
         assert_eq!((turned.width, turned.depth), (6, 4));
         let twice = bed.footprint_at(8, 9, 2);
         assert_eq!((twice.width, twice.depth), (4, 6));
+    }
+
+    #[test]
+    fn a_turn_lowers_the_rotation_and_keeps_the_origin_cell() {
+        let bed = Footprint {
+            column: 3,
+            row: 8,
+            width: 4,
+            depth: 6,
+        };
+        let mut cursor = MogLayoutCursor {
+            footprint: Some(bed),
+            ..Default::default()
+        };
+        for (rotation, width, depth) in [(3, 6, 4), (2, 4, 6), (1, 6, 4), (0, 4, 6)] {
+            cursor.turn(-1);
+            assert_eq!(cursor.rotation(), rotation);
+            assert_eq!(
+                cursor.footprint,
+                Some(Footprint {
+                    width,
+                    depth,
+                    ..bed
+                })
+            );
+        }
     }
 
     #[test]

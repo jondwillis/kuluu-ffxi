@@ -1863,6 +1863,16 @@
    "bead": "kuluu-next-dwfc.6.54",
    "evidence": "artifacts/implement-2d89/s88/meritlayout/sheet.png; artifacts/implement-2d89/s88/meritlayout/result.txt",
    "identity": "implement-2d89-4073231b1"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House Layout: numpad minus turns the floor furnishing being placed by a quarter turn, and the stored rotation follows",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Game 30261102_0, both clients on xi-trial, 2027-01-02. On the reference each numpad minus lowers the rotation (0, 3, 2, 1, 0) and a wall furnishing ignores it; Enter stores the turned byte. Kuluu ed1642174 does not turn the preview. The fix is committed uncompiled and not yet checked.",
+   "bead": "kuluu-next-f6s0.154",
+   "evidence": "artifacts/implement-ae58-w60/frames/p0_ref.png; artifacts/implement-ae58-w60/frames/p1_ref.png; artifacts/implement-ae58-w60/frames/p1_kuluu.png; docs/mog-house-layout-rotate-observations-implement-ae58-w60-20270102.json",
+   "identity": "implement-ae58-w60-ed1642174"
   }
  ]
 }
