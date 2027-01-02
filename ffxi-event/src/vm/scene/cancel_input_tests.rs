@@ -4,7 +4,8 @@
 
 use super::*;
 use crate::vm::{
-    CompletionPhase, MESSAGE_OPEN_AWAITING, MESSAGE_OPEN_NONE, OP_END, OP_SENDTAG, OP_YIELD_FOREVER,
+    CompletionPhase, MESSAGE_OPEN_AWAITING, MESSAGE_OPEN_NONE, OP_END, OP_FRIENDPASS_87,
+    OP_SENDTAG, OP_YIELD_FOREVER,
 };
 use crate::EVENT_CANCELLED_END_PARA;
 
@@ -69,6 +70,28 @@ fn press_cancels_after_the_actor_pass() {
 
     assert_eq!(vm.step(), StepResult::Cancelled);
     assert_eq!(vm.completion_result(), Some(EVENT_CANCELLED_END_PARA));
+}
+
+#[test]
+fn a_world_pass_reply_hold_in_any_task_drops_the_press() {
+    let request = vec![OP_FRIENDPASS_87, 0, OP_FRIENDPASS_87, 1, OP_END];
+    let idle = vec![OP_YIELD_FOREVER, OP_YIELD_FOREVER, OP_END];
+    for (first, second) in [(request.clone(), idle), (vec![OP_YIELD_FOREVER], request)] {
+        let mut vm = controller(first, second);
+        for _ in 0..3 {
+            assert_eq!(vm.step(), StepResult::Waiting);
+        }
+        assert!(vm.held_for_server_reply());
+        vm.press_cancel_input();
+        assert!(!vm.cancel_input_pending(), "dropped at once");
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(phase(&vm), CompletionPhase::Running);
+
+        vm.apply_world_pass_reply(&crate::vm::WorldPassReply::default());
+        assert!(!vm.held_for_server_reply());
+        vm.press_cancel_input();
+        assert!(vm.cancel_input_pending(), "a later press is read");
+    }
 }
 
 #[test]

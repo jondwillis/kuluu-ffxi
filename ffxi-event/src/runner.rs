@@ -759,6 +759,11 @@ impl DialogRunner {
         self.vm.set_submap_num(num);
     }
 
+    /// See [`EventVm::held_for_server_reply`](crate::vm::EventVm::held_for_server_reply).
+    pub fn held_for_server_reply(&self) -> bool {
+        self.vm.held_for_server_reply()
+    }
+
     /// The pending tag the VM holds on its case-1 poll, if any.
     pub fn pending_tag(&self) -> Option<PendingTag> {
         self.vm.pending_tag()

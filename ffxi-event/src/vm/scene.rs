@@ -1455,6 +1455,22 @@ impl EventVm {
         })
     }
 
+    pub(super) fn any_child_vm(&self, test: impl Fn(&EventVm) -> bool) -> bool {
+        let Some(scene) = self.scene.as_ref().filter(|s| s.scheduler.is_owner()) else {
+            return false;
+        };
+        let Some(scheduler) = scene.scheduler.get() else {
+            return false;
+        };
+        let scheduler = scheduler.lock().unwrap();
+        scheduler.actors.values().any(|queue| {
+            queue
+                .records
+                .iter()
+                .any(|record| matches!(&record.body, Some(TaskBody::Vm(vm)) if test(vm)))
+        })
+    }
+
     pub(super) fn child_pending_tag(&self) -> Option<PendingTag> {
         let scene = self.scene.as_ref()?;
         if !scene.scheduler.is_owner() {
