@@ -10,14 +10,22 @@ use crate::processed_frame_order::{configure_processed_frame_order, ProcessedFra
 #[derive(Component, ExtractComponent, Clone, Copy, Default, ShaderType, PartialEq)]
 #[extract_app(RenderApp)]
 pub struct LauncherFilter {
-    roster: u32,
+    mode: u32,
 }
+
+const ROSTER: u32 = 1;
+const OFF: u32 = 2;
 
 impl LauncherFilter {
     pub fn for_roster(roster: bool) -> Self {
         Self {
-            roster: u32::from(roster),
+            mode: if roster { ROSTER } else { 0 },
         }
+    }
+
+    /// Leaves the scene as it is drawn.
+    pub fn off() -> Self {
+        Self { mode: OFF }
     }
 }
 

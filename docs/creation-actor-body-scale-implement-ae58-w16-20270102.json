@@ -1,0 +1,37 @@
+{
+ "title": "Create Character: which factor scales the movie actor",
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w16",
+ "beads": ["kuluu-next-7m8.27.1.9"],
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0; generated code read as evidence, not run",
+  "install": "build/game-installs/30261102_0/FFXiMain.dll, .data"
+ },
+ "read": {
+  "table": "64 floats in .data, one for each of 8 heads of each of the 8 races in lobby order (Hume M, Hume F, Elvaan M, Elvaan F, Tarutaru M, Tarutaru F, Mithra, Galka). Values 0.96, 1.0, 1.04. It is the only run of exactly 64 such floats that is not all 1.0.",
+  "size": "The size choice is stored on the creation movie object and passed back at load. No read of it scales a model. The body model takes the table value for the race and head; the head model keeps 1.0."
+ },
+ "observed": {
+  "record": "docs/creation-race-walk-paired-observations-implement-ae58-w9-20270102.json",
+  "check": "At size S the measured reference over Kuluu heights equal the inverse of Kuluu's old size factor: Hume M 1.056 (1/0.95 = 1.05), Elvaan M 1.05, Mithra 1.1 (1/0.89 = 1.12), Tarutaru 1.2 (1/0.82 = 1.22), Galka 1.1 (1/0.92 = 1.09), Hume F 1.0 (0.96/0.95 = 1.01). At size L Hume M the reference is 6 percent shorter than Kuluu's 1.05."
+ },
+ "kuluu": "The movie actor is scaled whole by the table value about its mark. The chosen size no longer scales it.",
+ "verified": {
+  "method": "Kuluu-only walk of all eight races against the stored reference frames of the observed record, at equal movie times. Each Kuluu frame was stretched 1.333 in x, then fitted to the reference frame by one scale and an offset.",
+  "evidence": "artifacts/implement-ae58-w16/ (pairs/, reg.py, best.json)",
+  "fitted_scale": "Median 1.00 for all eight races at movie 3, 7, 11 and 15 s. Poorly fitted frames (error over 15) were 0.95 to 1.16.",
+  "field": "The Kuluu creation field has no row bands. Sky and grass medians are within 13 percent of the reference in every channel, and most within 10.",
+  "hair_rgb_reference_vs_kuluu": {
+   "hume_f": [[97, 77, 55], [80, 56, 36]],
+   "elvaan_m": [[99, 99, 101], [74, 74, 74]],
+   "elvaan_f": [[172, 156, 135], [126, 110, 91]],
+   "taru_f": [[127, 70, 42], [111, 53, 24]],
+   "taru_m": [[171, 159, 121], [163, 138, 98]],
+   "mithra": [[83, 49, 39], [85, 45, 36]]
+  },
+  "hair_cause": "The title filter was not the cause: the actor's camera is not filtered. The reference adds a roughly equal amount to each channel, which fits the highlight and environment passes Kuluu does not draw (inferred). The passes need the material's other map slots, which ffxi-dat does not decode."
+ },
+ "open": [
+  "The head keeps 1.0 in the reference; Kuluu scales it with the body, a 4 percent difference on the 0.96 and 1.04 heads. Read only; no frame separates it."
+ ]
+}
