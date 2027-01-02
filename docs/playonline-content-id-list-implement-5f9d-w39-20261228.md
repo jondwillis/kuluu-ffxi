@@ -108,6 +108,8 @@ Tests:
 
 ## Next check
 
+Later result: `playonline-message-rows-implement-ae58-w19-20270102.md` shows the request after character creation, not at sign-in.
+
 Drive the reference through the mode 19 path (the PlayOnline operation that
 queues mode 19, or the lobby flow with its nonzero flag) under
 `--pol-status stdio` and confirm `[pol-req] begin <id> contentlist ` appears
