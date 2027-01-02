@@ -6777,6 +6777,8 @@ pub enum FishingInput {
     Right,
     /// Abandon the active fight.
     Cancel,
+    /// The water ahead is gone. Gives up after mode 2 and in the fight, and is ignored before.
+    WaterLost,
 }
 
 /// The fish stats from a s2c 0x115 GP_SERV_COMMAND_FISH, normalized into the values the

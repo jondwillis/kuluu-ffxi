@@ -51,10 +51,28 @@ The reference sent mode 3 with 100 and intuition 100, so it used the early packe
 - In the fight, the reference repeats the water test of `/fish` every 64 frames. On failure it sends mode 3 (200).
   Trial: a move to the dry spot three seconds into the fight. The reference sent mode 3 (200) about three seconds later. Kuluu sent nothing until mode 3 (300) at the time limit.
   Moves to `(40,1.04142,-44.5)` and to heading 192 at the fishing spot gave up in neither client; both spots accept `/fish`.
-- Not compared: the reference also tests water from mode 2 while it waits for the bite data. Kuluu tests only from the fight start.
-  The server here answers mode 2 at once, so no trial separates the two.
+- The reference also tests water from mode 2 while it waits for the bite data. [Bite-wait trial](#water-test-in-the-bite-wait).
 - `/fish` on the dry spot directly after a zone-in. The reference refused its first accepted `/fish` and each later one.
   Kuluu cast, because its gate passes while the zone collision is not loaded, in two of two zone-ins. In the first it later printed "You didn't catch anything.", and then it refused.
+
+## Water test in the bite wait
+
+Paired trial 2027-01-02, Bead `kuluu-next-dwfc.2.28`. Evidence: `artifacts/implement-ae58-w55/`.
+
+- Reference: the pin and game above, `--timing`. Kuluu `ed1642174` (`build/implement-ae58/kuluu-stage2`), `--timing`.
+- Server: local slot, every zone loaded. `FISHING_ENABLE = false` was set after the cast and before mode 2, then reloaded.
+  The server then rejects every c2s 0x110, so it sends no s2c 0x115 and no status change, and it logs one line for each rejection.
+- Characters: Surveyfour (reference) and Surveyfoun (Kuluu). Six seconds or more after both mode 2 packets, both moved with `!exec player:setPos`.
+
+| Move in the bite wait | Reference c2s 0x110 | Kuluu c2s 0x110 |
+| --- | --- | --- |
+| Dry spot `(20,-7,-10)` | Mode 3 (para 200) 318 frames after mode 2, then mode 4 24 frames later | None in 47 s |
+| Wet spot `(40,1.04142,-44.5)` (control) | None in 47 s | None in 47 s |
+
+- The mode 3 packet reached the server about 2 s after the move command. 318 frames at 30 FPS is five 64-frame periods.
+- The reference stayed at status 56. It sent mode 4 without a status change from the server, 0.8 s after mode 3.
+- One trial for each move. The host was loaded, so no time above is a timing measurement.
+- Not observed: Esc or Enter between mode 2 and s2c 0x115.
 
 ## Kuluu check of the fixes
 

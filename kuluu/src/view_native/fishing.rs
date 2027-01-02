@@ -35,25 +35,25 @@ impl Plugin for FishingInputPlugin {
     }
 }
 
-/// Gives the fish up when the water ahead is gone, with the input Esc sends. This is a
-/// protocol rule, not manual input, so it does not belong to [`FishingInputPlugin`].
+/// Tells the session that the water ahead is gone. This is a protocol rule, not manual input,
+/// so it does not belong to [`FishingInputPlugin`].
 pub struct FishingGroundPlugin;
 
 impl Plugin for FishingGroundPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<FishingWaterLost>().add_systems(
             Update,
-            give_up_dry_fight
+            report_dry_water
                 .after(FishingEligibilitySet)
                 .run_if(in_state(AppPhase::InGame)),
         );
     }
 }
 
-fn give_up_dry_fight(mut lost: MessageReader<FishingWaterLost>, cmd_tx: Res<CommandTx>) {
+fn report_dry_water(mut lost: MessageReader<FishingWaterLost>, cmd_tx: Res<CommandTx>) {
     if lost.read().count() > 0 {
         let _ = cmd_tx.0.try_send(AgentCommand::FishingInput {
-            input: FishingInput::Cancel,
+            input: FishingInput::WaterLost,
         });
     }
 }
@@ -236,17 +236,17 @@ mod plugin_tests {
     }
 
     #[test]
-    fn lost_water_gives_the_fish_up() {
+    fn lost_water_reaches_the_session() {
         let (tx, mut rx) = channel(4);
         let mut app = App::new();
         app.insert_resource(CommandTx(tx))
             .add_message::<FishingWaterLost>()
-            .add_systems(Update, give_up_dry_fight);
+            .add_systems(Update, report_dry_water);
         app.update();
         assert!(fishing_inputs(&mut rx).is_empty());
         app.world_mut().write_message(FishingWaterLost);
         app.update();
-        assert_eq!(fishing_inputs(&mut rx), [FishingInput::Cancel]);
+        assert_eq!(fishing_inputs(&mut rx), [FishingInput::WaterLost]);
     }
 
     fn fishing_inputs(rx: &mut Receiver<AgentCommand>) -> Vec<FishingInput> {

@@ -4606,6 +4606,17 @@
    "host": "laptop, heavily loaded; no timing scored",
    "date": "2027-01-02"
   },
+  "implement-ae58-w55-ed1642174": {
+   "reference_commit": "4cb22de",
+   "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "reference_profile": "run-reference.py baseline, --timing",
+   "kuluu_commit": "ed1642174",
+   "kuluu_profile": "run-client.py baseline, --timing, kuluu-stage2",
+   "server": "private local slot 1, --why fishing, stock image; FISHING_ENABLE = false after the cast",
+   "host": "laptop, heavily loaded; no timing scored",
+   "date": "2027-01-02"
+  },
   "implement-ae58-w43-1404ed96f": {
    "reference_commit": "4cb22de",
    "baseline_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",

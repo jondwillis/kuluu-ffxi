@@ -549,6 +549,11 @@ impl FishingMachine {
                 _ => Vec::new(),
             };
         }
+        // The reference tests the water from mode 2, before any 0x115
+        // (`docs/fishing-packet-state-observations.md`, Ground checks).
+        if input == FishingInput::WaterLost && matches!(self.state, State::CheckingHook) {
+            return self.give_up();
+        }
         // Snapshot the bits we need so the borrow on `self.state` ends before we mutate it.
         let (sub, next_arrow_left) = match &self.state {
             State::Fighting(f) => (f.sub, f.next_arrow_left),
@@ -556,17 +561,11 @@ impl FishingMachine {
         };
 
         match input {
-            FishingInput::Cancel => {
+            FishingInput::Cancel | FishingInput::WaterLost => {
                 if matches!(&self.state, State::Fighting(fight) if fight.pending_confirm) {
                     return Vec::new();
                 }
-                // Force-exit: para=200, para2=0. XiPackets 0x0110 mode 3.
-                self.state = State::Ending;
-                vec![FishingOut::Request {
-                    mode: FishingMode::EndMiniGame,
-                    para: 200,
-                    para2: 0,
-                }]
+                self.give_up()
             }
             FishingInput::Confirm | FishingInput::Hook => {
                 if let State::Fighting(fight) = &mut self.state {
@@ -605,6 +604,16 @@ impl FishingMachine {
                 }
             }
         }
+    }
+
+    fn give_up(&mut self) -> Vec<FishingOut> {
+        // Force-exit: para=200, para2=0. XiPackets 0x0110 mode 3.
+        self.state = State::Ending;
+        vec![FishingOut::Request {
+            mode: FishingMode::EndMiniGame,
+            para: 200,
+            para2: 0,
+        }]
     }
 
     fn end_early(&mut self) -> Vec<FishingOut> {
@@ -1500,6 +1509,24 @@ mod tests {
         assert!(release);
         m.on_server_status(0);
         assert!(!m.is_active());
+    }
+
+    #[test]
+    fn lost_water_gives_up_after_mode_2_and_not_before() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(15);
+        assert!(m.input(FishingInput::WaterLost).is_empty());
+        assert_eq!(
+            requests(&m.tick(15.0)),
+            vec![(FishingMode::CheckHook, 0, 0)]
+        );
+        assert_eq!(
+            requests(&m.input(FishingInput::WaterLost)),
+            vec![(FishingMode::EndMiniGame, 200, 0)]
+        );
+        assert!(m.input(FishingInput::WaterLost).is_empty());
+        assert!(m.on_hooked(fish(50, 0)).is_empty());
     }
 
     #[test]
