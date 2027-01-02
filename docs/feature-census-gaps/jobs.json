@@ -352,6 +352,15 @@
    "chart_kuluu": "missing",
    "basis": "Static read. Built in Kuluu, uncompiled. No trial.",
    "reachability": "Shared server; a Blue Mage, Set Spells, the window key in each list."
+  },
+  {
+   "family": "jobs",
+   "scenario": "Spell lists except Blue Magic: the Options box opens on the row where it last stood, in any of these lists",
+   "feature_id": "jobs.spell-lists-except-blue-magic-the-option-26437a",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read (docs/charts/ui-menus-remembered-row.md): all these lists use the definition mgcsortw, which has one stored row. Kuluu dropped the row when the lists were published again. No trial."
   }
  ]
 }

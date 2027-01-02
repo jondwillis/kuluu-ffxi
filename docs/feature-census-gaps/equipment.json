@@ -271,6 +271,15 @@
    "basis": "docs/charts/ui-menus-equipment-comparison.md (static read, game 30261102_0). No client ran. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Left: the two cards keep their own heights, and the worn card has no augments and no second page.",
    "chart": "docs/charts/ui-menus-equipment-comparison.md",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Puppetmaster Master / Automaton choice: lit row when it opens again after a close on Automaton",
+   "feature_id": "equipment.puppetmaster-master-automaton-choice-lit-ea4b8c",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition pupequip has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial."
   }
  ]
 }

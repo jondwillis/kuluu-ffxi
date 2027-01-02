@@ -376,6 +376,15 @@
    "basis": "docs/charts/input-window-gamepad.md (static read, game 30261102_0). No client ran. An open text edit is cancelled first; the first and last button refuse. Kuluu follows it on branch implement-2d89-w338, uncompiled and without a trial. Unknown: whether the reference keeps the text of the open edit, and the sound.",
    "chart": "docs/charts/input-window-gamepad.md#macro-windows",
    "chart_game": "30261102_0"
+  },
+  {
+   "family": "macros",
+   "scenario": "Macros menu (Edit Macro, Edit Equip. Set): lit row when it opens again after a close on row 2",
+   "feature_id": "macros.macros-menu-edit-macro-edit-equip-set-li-421aa9",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read of game 30261102_0 (docs/charts/ui-menus-remembered-row.md): the definition mcrmenu has no flag 0x10000 and its opener sets no row, so the row stored at the close is lit again. Kuluu opened it on row 1 before implement-2d89-w352. No trial."
   }
  ]
 }

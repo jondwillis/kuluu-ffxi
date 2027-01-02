@@ -794,6 +794,15 @@
    "priority": 3,
    "owner_bead": "kuluu-next-dwfc.6.54",
    "basis": "g381 2027-01-01 on stage 87: after the no-flowerpot line the reference menu stands on Delivery Box, a row used earlier in that visit, and Kuluu's on Gardening. One sample: whether the reference keeps the last row is not known."
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog Menu: row of the cursor when the Layout view of a typed /layout is left",
+   "feature_id": "mog-house.mog-menu-row-of-the-cursor-when-the-layo-6c72ea",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-dwfc.6.54",
+   "basis": "Static read (docs/charts/ui-menus-remembered-row.md): the Mog Menu opens on its stored row. Kuluu named Layout after /layout before implement-2d89-w352. No trial."
   }
  ]
 }
