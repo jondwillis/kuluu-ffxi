@@ -225,8 +225,11 @@ objc2 = { version = "0.6", optional = true, default-features = false, features =
 objc2-app-kit = { version = "0.3", optional = true, default-features = false, features = [
     "std",
     "NSApplication",
+    "NSColorSpace",
     "NSImage",
     "NSResponder",
+    "NSView",
+    "NSWindow",
 ] }
 objc2-foundation = { version = "0.3", optional = true, default-features = false, features = [
     "std",
