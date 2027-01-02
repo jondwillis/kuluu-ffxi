@@ -841,7 +841,7 @@ fn page(title: &str, rows: Vec<MenuProviderRow>) -> MenuPageContent {
     MenuPageContent {
         title: title.into(),
         rows,
-        vertical: MenuVerticalPolicy::Clamp,
+        vertical: MenuVerticalPolicy::Wrap,
         presentation: MenuPresentation {
             untitled_list: true,
             ..default()
@@ -1521,6 +1521,7 @@ mod tests {
     #[test]
     fn the_submenu_has_three_rows_with_their_help_entries() {
         let page = root_page(|index| index.to_string());
+        assert_eq!(page.vertical, MenuVerticalPolicy::Wrap);
         let rows: Vec<_> = page
             .rows
             .iter()

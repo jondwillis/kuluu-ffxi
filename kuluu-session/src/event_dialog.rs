@@ -1450,15 +1450,38 @@ impl DialogSession {
         self.event_strings[1][0] = 0;
     }
 
-    /// Begin the Fish Ranking fetch for a 0xB3 request case.
-    pub fn start_fish_ranking(&mut self, request: &ffxi_event::RankingRequest) {
-        self.fish_ranking.start(request);
+    /// Begin the Fish Ranking fetch for a 0xB3 request case and return its
+    /// first request.
+    pub fn start_fish_ranking(
+        &mut self,
+        request: &ffxi_event::RankingRequest,
+    ) -> crate::fish_ranking::RankingNextRequest {
+        self.fish_ranking.start(request, std::time::Instant::now())
+    }
+
+    /// Runs the fetch's reply clocks and returns the request to send again. A
+    /// fetch that got no reply lands its failed result in the VM descriptor.
+    pub fn ranking_tick(
+        &mut self,
+        now: std::time::Instant,
+    ) -> Option<crate::fish_ranking::RankingNextRequest> {
+        match self.fish_ranking.tick(now) {
+            crate::fish_ranking::RankingTick::Idle => None,
+            crate::fish_ranking::RankingTick::Send(request) => Some(request),
+            crate::fish_ranking::RankingTick::Fail(reply) => {
+                tracing::warn!("fish ranking request got no reply");
+                self.apply_ranking_reply(&reply);
+                None
+            }
+        }
     }
 
     /// Feed one s2c 0x04D body to the Fish Ranking fetch. A completed list
     /// lands in the VM descriptor before the next step.
     pub fn ranking_fragment(&mut self, data: &[u8]) -> crate::fish_ranking::RankingFragmentOutcome {
-        let outcome = self.fish_ranking.on_fragment(data);
+        let outcome = self
+            .fish_ranking
+            .on_fragment(data, std::time::Instant::now());
         if let crate::fish_ranking::RankingFragmentOutcome::Complete(reply) = &outcome {
             self.apply_ranking_reply(reply);
         }
@@ -3457,7 +3480,7 @@ impl CutsceneScope {
                     });
                 }
                 // Another actor has no server mount state to hold the write, so
-                // the session keeps it with the event looks.
+                // the session keeps it until the event ends.
                 if let CutsceneCue::Mount {
                     target: CutsceneActor::Entity { server_id },
                     status_event,
@@ -9843,9 +9866,9 @@ pub(crate) mod tests {
     }
 
     /// 0xB6 case 0x0A changes the ranged word and no other, a second word keeps the first, and the
-    /// event end drops both.
+    /// event end keeps both.
     #[test]
-    fn a_look_word_opcode_replaces_only_its_word_until_the_event_ends() {
+    fn a_look_word_opcode_replaces_only_its_word_past_the_event_end() {
         use ffxi_proto::decode::LookData;
         let look = |sub, ranged| LookData::Equipped {
             face: 5,
@@ -9863,11 +9886,11 @@ pub(crate) mod tests {
         let ranged_only = vec![0xB6, 0x0A, 0, 0x80, 0x26];
         assert_eq!(
             event_looks_of_script(look(0, 0), ranged_only, vec![0x1F]),
-            [Some(look(0, 0x1F)), None]
+            [Some(look(0, 0x1F)); 2]
         );
         assert_eq!(
             event_looks_of_script(look(0, 0), script, vec![0x1F, 0x13D]),
-            [Some(look(0x13D, 0x1F)), None]
+            [Some(look(0x13D, 0x1F)); 2]
         );
     }
 

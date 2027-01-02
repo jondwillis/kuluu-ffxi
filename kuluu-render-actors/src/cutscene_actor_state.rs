@@ -533,7 +533,7 @@ pub fn release_cutscene_actors(
         commands.entity(e).remove::<CutsceneHidden>();
     }
     // Drop every 0x6C fade and the opacity it set, so the actors draw opaque
-    // again, as the session drops the event look and scale overrides. The
+    // again, as the session drops the event scale overrides. The
     // reference opacity after an event ends is not observed yet.
     for e in q_faded.iter() {
         commands.entity(e).remove::<(

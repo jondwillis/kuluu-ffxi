@@ -63,6 +63,23 @@ pub fn set_body_armour_waist_for_test(actor: &mut FfxiRenderActor, waist: u8) {
     actor.body_armour_waist = waist;
 }
 
+/// Puts a test actor in the middle of a weapon draw or of sitting down, or in neither.
+pub fn set_pose_change_for_test(actor: &mut FfxiRenderActor, draws: bool, sits_down: bool) {
+    actor.engage = if draws {
+        EngageMachine::Drawing { remaining: 1.0 }
+    } else {
+        EngageMachine::NotEngaged
+    };
+    actor.rest_phase = if sits_down {
+        super::RestPlayback::Starting {
+            kind: ffxi_actor::actor_state::RestKind::Sit,
+            remaining: 1.0,
+        }
+    } else {
+        super::RestPlayback::Inactive
+    };
+}
+
 /// A stub actor carrying the skeleton's clip set, the way load_pc fills
 /// `animations` from the race skeleton DAT, for the cutscene cast tests.
 pub fn render_actor_with_skeleton_clips(

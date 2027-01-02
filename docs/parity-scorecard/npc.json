@@ -5757,29 +5757,27 @@
   {
    "family": "npc",
    "scenario": "Event script opens a door of its scene map (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "The script sends opcode 2C 'open' and 'clos' to the door of the room. On the first page the reference shows the double door open and the player in the doorway. Kuluu shows it shut behind the player. Observed by implement-2d89.",
+   "status": "matched",
+   "reason": "g408 on Kuluu 9fcd8fa9d and the reference in one launch: on the first page the double door behind the player stands open in both clients.",
    "bead": "kuluu-next-dwfc.3.64",
-   "evidence": "artifacts/survey-29e5/s88/cancelwalk_page_ref.png; artifacts/survey-29e5/s88/cancelwalk_page_kuluu.png",
-   "identity": "implement-2d89-4073231b1"
+   "evidence": "artifacts/implement-2d89/s89/cancelplace/sheet.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   },
   {
    "family": "npc",
    "scenario": "Event cancelled by the server after it gave an NPC another body: the body that the NPC shows afterwards (zone 256 event 185)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Event 185 gives Logan a Tarutaru look and the name Chalvava. After s2c 0x052 case 2 the reference keeps the Tarutaru body 3, 8 and 20 s later. Kuluu keeps the name but draws Logan's own body at once. A zone-in restores it in both. Observed by implement-2d89.",
+   "status": "matched",
+   "reason": "g408 on Kuluu 9fcd8fa9d and the reference: 3, 8 and 20 s after the cancel the NPC keeps the Tarutaru body and the name Chalvava in both clients.",
    "bead": "kuluu-next-dwfc.3.65",
-   "evidence": "artifacts/survey-29e5/s88/cancelplace_sheet.png; artifacts/survey-29e5/s88/cancelwalk_after_ref.png; artifacts/survey-29e5/s88/cancelwalk_after_kuluu.png",
-   "identity": "implement-2d89-4073231b1"
+   "evidence": "artifacts/implement-2d89/s89/cancelplace/sheet.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   },
   {
    "family": "npc",
    "scenario": "Event-rebuilt actor plays its slot 2 walk and event motion clips (zone 252 !cs 189, Ryoma)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference plays wlk2 and lau2; Kuluu keeps idl2 while slots 0 and 1 match (wlk0/1, lau0/1, extent 45).",
+   "reason": "The reference plays wlk2 and lau2; Kuluu 1404ed96f keeps idl2 while slots 0 and 1 match (wlk0/1, lau0/1, extent 45). Cause: the waist gate read the spawn stance 1 in place of the event variant 0. A fix is written and not compiled or tried.",
    "bead": "kuluu-next-dwfc.42",
    "evidence": "artifacts/implement-ae58-w44/r-ev189.json, k-ev189.json",
    "identity": "implement-ae58-w44-1404ed96f"
@@ -5788,11 +5786,33 @@
    "family": "npc",
    "scenario": "Fish Ranking: View ranking board on a server with no board data (refusal line and event end)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Selbina event 10006, stock LSB: the reference prints 'I must apologize. I was unable to access the ranking board.' about 5 s after Yes and waits for a key. Kuluu 1404ed96f prints nothing and the event still holds the player after 60 s.",
+   "reason_class": "undecided",
+   "reason": "The premise was wrong: stock LSB answers the ranking request, and its list has no ranked entry. Kuluu opens the empty board and Escape closes it; the earlier run did not press Escape. The reference refuses because its datagrams left about 2 s apart: it repeated the request, and the second answer failed its transfer (docs/charts/fish-ranking-transfer-timeout.md). Kuluu gets answers in milliseconds. To decide: keep the board on a fast link, or print the refusal as the reference did here.",
+   "bead": "kuluu-next-zdd.169",
+   "evidence": "artifacts/implement-ae58-w51/tap-s2c-yes.json; artifacts/implement-ae58-w51/r7_ref.png; artifacts/implement-ae58-w51/k8_board.png; docs/charts/fish-ranking-transfer-timeout.md",
+   "identity": "implement-ae58-w51-8f3b555d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Fish Ranking: a second answer to the repeated ranking request ends the transfer (refusal line, menu, event end)",
+   "status": "matched",
+   "reason": "Reference on its own slow link: refusal 5.3 s and 8.0 s after Yes, then the menu. Kuluu with 4.5 s s2c delay: same line at 9.4 s, same menu, 'Nothing.' ends the event and the player walks. The time follows the link delay. With no reply at all Kuluu refuses at 15.4 s; the reference was not observed in that case (static rule).",
    "bead": "kuluu-next-zdd.167",
-   "evidence": "artifacts/implement-ae58-w27/t_wait3_ref.png; artifacts/implement-ae58-w45/s_wait_kuluu.png; artifacts/implement-ae58-w45/kuluu.log",
-   "identity": "implement-ae58-w45-1404ed96f"
+   "evidence": "artifacts/implement-ae58-w51/r7_ref.png; artifacts/implement-ae58-w51/k7_slow.png; artifacts/implement-ae58-w51/k14_moved.png; docs/charts/fish-ranking-transfer-timeout.md",
+   "identity": "implement-ae58-w51-8f3b555d5"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event wait with no server reply: World Pass request (0x87, 0x88)",
+   "needs": [
+    "kuluu-next-zdd.170"
+   ],
+   "status": "different",
+   "reason_class": "needs-fix",
+   "reason": "Reply lost because the injected event has no server event, so LSB rejects c2s 0x01B. Reference: 0x87 held more than 150 s and 0x88 more than 140 s, no movement, no menu; Enter, Escape and the menu key did nothing; a late s2c 0x059 resumed the event. Kuluu (0x87 only; 0x88 not run, same handler): movement and menu also held; Escape ends the event at once (needs-fix, kuluu-next-zdd.170); with no key it cancels with an error after 90 s (intentional part, reference-defect: the reference holds without limit); a late 0x059 then does nothing. Control with the reply delivered: both print the same line.",
+   "bead": "kuluu-next-zdd.170",
+   "evidence": "artifacts/implement-ae58-w58/ (h88_ref, late88_ref, wp7_ref, kcancel_kuluu, klate_kuluu, ctl_ref, ctl_kuluu, map-invalid.log, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage2, private local server, Port San d'Oria event 710, implement-ae58-w58 2027-01-02",
+   "identity": "november"
   }
  ]
 }

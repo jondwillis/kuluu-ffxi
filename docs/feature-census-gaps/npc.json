@@ -2569,6 +2569,24 @@
   },
   {
    "family": "npc",
+   "scenario": "A server update of an actor that an ended event keeps changes only its position",
+   "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
+   "state": "charted 2027-01-02",
+   "priority": "4",
+   "owner_bead": "kuluu-next-dwfc.3.66",
+   "basis": "Static read, docs/charts/npc-kept-event-actor-update.md. No client ran.",
+   "reachability": "Event that keeps an NPC (find one with the opcode of handler 0x100BB180), then an injected s2c 0x00E with mask 0x07 and a new look on a local server.",
+   "chart": "docs/charts/npc-kept-event-actor-update.md#what-an-update-changes-on-a-kept-actor",
+   "chart_game": "30261102_0",
+   "chart_unknowns": [
+    "What the player sees; no trial was run and no event was named",
+    "Whether a server sends such an update in normal play",
+    "How the mark ends when the script does not release the actor"
+   ],
+   "chart_kuluu": "differs"
+  },
+  {
+   "family": "npc",
    "scenario": "Event 245/20089: time from Enter on a line to the next line, through a fade to black",
    "feature_id": "npc.event-245-20089-time-from-enter-on-a-lin-185730",
    "state": "open",
@@ -2591,24 +2609,6 @@
   },
   {
    "family": "npc",
-   "scenario": "A server update of an actor that an ended event keeps changes only its position",
-   "feature_id": "npc.a-server-update-of-an-actor-that-an-ende-674b6e",
-   "state": "charted 2027-01-02",
-   "priority": "4",
-   "owner_bead": "kuluu-next-dwfc.3.66",
-   "basis": "Static read, docs/charts/npc-kept-event-actor-update.md. No client ran.",
-   "reachability": "Event that keeps an NPC (find one with the opcode of handler 0x100BB180), then an injected s2c 0x00E with mask 0x07 and a new look on a local server.",
-   "chart": "docs/charts/npc-kept-event-actor-update.md#what-an-update-changes-on-a-kept-actor",
-   "chart_game": "30261102_0",
-   "chart_unknowns": [
-    "What the player sees; no trial was run and no event was named",
-    "Whether a server sends such an update in normal play",
-    "How the mark ends when the script does not release the actor"
-   ],
-   "chart_kuluu": "differs"
-  },
-  {
-   "family": "npc",
    "scenario": "Actor that an event keeps and scales: its size after the event end",
    "feature_id": "npc.actor-that-an-event-keeps-and-scales-its-2da541",
    "state": "charted 2027-01-02",
@@ -2622,6 +2622,26 @@
     "No event that scales and keeps an actor was named"
    ],
    "reachability": "Find an event with opcode B6 case 0F and opcode AC case 2 on one actor"
+  },
+  {
+   "family": "npc",
+   "scenario": "Routine motion of an equipped-look NPC in stance 2 or 3: the waist slot plays its clip",
+   "feature_id": "npc.routine-motion-of-an-equipped-look-npc-i-123305",
+   "state": "open",
+   "priority": 4,
+   "owner_bead": "kuluu-next-dwfc.44",
+   "basis": "Static read of game 30261102_0 by implement-ae58-w48: the model build takes the NPC motion set for variant 1 alone; no client ran. Kuluu closes slot 2 for stance 1, 2 and 3"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event server wait with a dropped reply (submap number, registration, recipe): hold or cancel",
+   "state": "open",
+   "priority": 3,
+   "owner_bead": "kuluu-next-zdd.171",
+   "basis": "docs/charts/fish-ranking-transfer-timeout.md; docs/reference-citation-events-vm-contracts.json (static: the reference waits without limit)",
+   "reachability": "LSB trial/private",
+   "confidence": "exists",
+   "feature_id": "npc.event-reply-lost"
   }
  ]
 }

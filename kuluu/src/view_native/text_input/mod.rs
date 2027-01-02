@@ -4205,10 +4205,10 @@ fn handle_link_menu_key(
     }
 
     if bindings.matches_logical(Action::NavUp, key) {
-        state.link_row = cursor.saturating_sub(1);
+        state.link_row = (cursor + LINK_ROWS.len() - 1) % LINK_ROWS.len();
         state.link_menu = Some(state.link_row);
     } else if bindings.matches_logical(Action::NavDown, key) {
-        state.link_row = (cursor + 1).min(LINK_ROWS.len() - 1);
+        state.link_row = (cursor + 1) % LINK_ROWS.len();
         state.link_menu = Some(state.link_row);
     } else if bindings.matches_logical(Action::NavCancel, key) {
         state.link_menu = None;
@@ -4249,6 +4249,7 @@ fn handle_link_menu_key(
 mod chat_window_tests {
     use super::*;
     use kuluu_render::hud::chat_panel::ChatKind;
+    use kuluu_render::hud::link_menu::LINK_ROWS;
     use kuluu_render::hud_settings::ChatLayout;
     use kuluu_render::input_mode::PassiveCursorState;
 
@@ -4480,7 +4481,6 @@ mod chat_window_tests {
         assert_eq!(state.link_menu, Some(0));
         send(&mut state, Key::ArrowDown);
         send(&mut state, Key::ArrowUp);
-        send(&mut state, Key::ArrowUp);
         assert_eq!(state.link_menu, Some(0));
         send(&mut state, Key::ArrowDown);
         send(&mut state, Key::Escape);
@@ -4594,6 +4594,30 @@ mod chat_window_tests {
             assert!(out.is_none(), "row {row}");
             assert_eq!(state.link_action, want, "row {row}");
             assert_eq!(state.link_menu, Some(row), "the menu stays on row {row}");
+        }
+    }
+
+    #[test]
+    fn the_link_menu_cursor_wraps_at_both_ends() {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let last = LINK_ROWS.len() - 1;
+        for (from, key, to) in [(0, Key::ArrowUp, last), (last, Key::ArrowDown, 0)] {
+            let mut state = PassiveCursorState {
+                chat_expanded: true,
+                link_menu: Some(from),
+                link_row: from,
+                ..PassiveCursorState::fresh_chat()
+            };
+            handle_link_menu_key(
+                &key,
+                &bindings,
+                &mut state,
+                from,
+                (ChatKind::Social, ChatLayout::Unified, false),
+                &Default::default(),
+                &SceneState::default(),
+            );
+            assert_eq!((state.link_menu, state.link_row), (Some(to), to), "{key:?}");
         }
     }
 

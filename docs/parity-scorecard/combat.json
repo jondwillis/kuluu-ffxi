@@ -3190,12 +3190,11 @@
   {
    "family": "combat",
    "scenario": "Event that puts the player in the fighting stance: no HP, MP and TP panel (zone 51 !cs 518)",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu shows the engaged HP/MP/TP panel at the top left from the player's stance to the end of the event. The reference shows none.",
+   "status": "matched",
+   "reason": "g334 on Kuluu 9fcd8fa9d and the reference, one picture a second through the event: no HP, MP and TP panel in either client, from before the stance to after the end.",
    "bead": "kuluu-next-dwfc.6.50",
-   "evidence": "artifacts/implement-2d89/s82/zoneroutine/zoom.png",
-   "identity": "implement-2d89-9c89204d5"
+   "evidence": "artifacts/implement-2d89/s89/zoneroutine/panel_area.png; artifacts/implement-2d89/s89/zoneroutine/sheet-routine.png",
+   "identity": "implement-2d89-9fcd8fa9d"
   },
   {
    "family": "combat",

@@ -973,6 +973,14 @@ impl<'a> Keepalive<'a> {
         }
         .readiness();
         self.dialog_session.set_delivery_readiness(delivery);
+        // Before the event tick, so a failed fetch is read in the same pass.
+        inbound_services::fish_ranking_tick(
+            self.map,
+            &mut self.sub_seq,
+            self.server_last_seq,
+            &mut self.dialog_session,
+        )
+        .await;
         // Carry a scene holding on a timed wait (0x1C/0x6F). Without
         // this the VM runs a ctx.cutscene to its end in the tick the player
         // answers, and every cue lands on one frame.

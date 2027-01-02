@@ -1202,6 +1202,15 @@
    "bead": "kuluu-next-zqlo.31.195",
    "evidence": "artifacts/implement-2d89/s69/delivery-sender/rare_box_ref.png; artifacts/implement-2d89/s69/delivery-sender/rare_box_kuluu.png",
    "identity": "implement-2d89-d0c9c82d4"
+  },
+  {
+   "family": "ui",
+   "scenario": "Wide Scan list: Up on the first row and Down on the last row leave the cursor",
+   "status": "matched",
+   "reason": "g628 on Kuluu 9fcd8fa9d and the reference, zone 100: Up on the first row moves nothing; after the last row one more Down moves nothing, in both clients.",
+   "bead": "kuluu-next-dwfc.6.55",
+   "evidence": "artifacts/implement-2d89/s89/cursorends/sheet.png; docs/charts/ui-menus-cursor-ends.md",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }

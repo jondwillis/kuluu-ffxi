@@ -208,9 +208,26 @@ fn the_end_of_the_routine_shows_what_its_callbacks_left() {
     pending.hit(PLAYER, 1.0, &mut out);
     assert_eq!(pending.awaiting_routine_end(), vec![PLAYER]);
     out.clear();
-    pending.routine_ended(PLAYER, 1.5, &mut out);
+    pending.routine_ended(PLAYER, true, 1.5, &mut out);
     assert_eq!(out, vec![damage(OTHER, 328), damage(PLAYER, 331)]);
     assert!(pending.is_empty());
+}
+
+#[test]
+fn a_batch_without_a_callback_waits_for_the_lingering_routine_to_leave() {
+    let mut pending = PendingCombatPopups::default();
+    pending.park(
+        PLAYER,
+        ffxi_proto::melee::CATEGORY_SKILL_FINISH,
+        &[damage(HARE, 131), damage(OTHER, 132)],
+        0.0,
+    );
+    pending.arm(PLAYER);
+    let mut out = Vec::new();
+    pending.routine_ended(PLAYER, true, 1.0, &mut out);
+    assert!(out.is_empty());
+    pending.routine_ended(PLAYER, false, 2.0, &mut out);
+    assert_eq!(out, vec![damage(HARE, 131), damage(OTHER, 132)]);
 }
 
 #[test]

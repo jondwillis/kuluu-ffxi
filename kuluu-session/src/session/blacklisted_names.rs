@@ -1,7 +1,8 @@
 //! The names on the player's Blacklist, as this map connection received them.
 //!
 //! The reference refuses a `/vote` for a poll whose proposer is on the list, and every
-//! `/vote` until it has the whole list (docs/charts/packet-request-bytes.md, Polls).
+//! `/vote` until it has the whole list (docs/charts/packet-request-bytes.md, Polls). It also
+//! drops the emote of a listed performer (docs/charts/emote-blocking-states.md).
 
 use ffxi_proto::blacklist::{BlacklistList, BlacklistOutcome, BlacklistResult, LIST_CAPACITY};
 
@@ -42,7 +43,7 @@ impl BlacklistedNames {
         self.known && !self.contains(proposer)
     }
 
-    fn contains(&self, name: &str) -> bool {
+    pub(super) fn contains(&self, name: &str) -> bool {
         self.names
             .iter()
             .any(|held| held.eq_ignore_ascii_case(name))

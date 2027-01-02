@@ -1,6 +1,6 @@
 # Cursor at the first and last row of a menu
 
-Read from game 30261102_0 (image base 0x10000000). Static read; each observation names its source.
+Read from game 30261102_0 (image base 0x10000000). Static read, with live runs of both clients on 2027-01-02; each observation names its source.
 
 ## Question
 
@@ -38,35 +38,37 @@ The resource of a list window stops at both ends. Its handler adds one of two ru
   The ids follow the order on screen, also where the ids are not in that order (`statcom2`, `configwi`, `missionm`, `charlnk`, `searchma`).
 - Stop with Up and Down, Left and Right inert: each list window of 5, 8, 10, 11, 12 or 15 lines.
 - Left and Right wrap, Up and Down inert: `comyn`, `merityn`, `post2`, `olstat` and the macro bars.
-- Grids that stop at each edge: `equip`, `mcresed`. `trade`, `handover` and `delivery` add buttons beside and above the grid.
+- Grids whose ids stop at each edge: `equip`, `mcresed`. Their cursor still wraps, see [the live runs](#live-runs).
+- `trade`, `handover` and `delivery` add buttons beside and above the grid.
 - Grids that wrap: `automato` within its column and line; `inspect` within its line.
 - Check window (`inspect`): Up from the top line and Down from the bottom line go to View Wares.
   Up from the button goes to the bottom of the first column, and Down to its top.
 
 ## Audit
 
-Basis: M is a matched parity row, O is a stored observation, S is this static read alone.
+Basis: M is a matched parity row, L is a live run, O is a stored observation, S is this static read alone.
 
 | Definition | Kuluu window | Reference rule | Kuluu before | Basis |
 | --- | --- | --- | --- | --- |
 | `menuwind`, `socialme` | Commands | wrap, inside the page | the same | M: Gamepad: holding a D-pad direction |
 | `statcom2`, `missionm`, `configwi`, `commenu`, `mcrmenu` | Status, Missions, Config, Communication, Macros | wrap | the same | O: two Downs on two rows, and S |
-| `merit1` | Merit Points | wrap | stop | S |
+| `merit1` | Merit Points | wrap | stop | L |
 | `merit2`, `merit3` | Mode Switch, the spend choice | wrap | stop | S |
 | `meritcat`, `merit2ca`, `jbpcat` | Merit and job point categories | scroll list, stops | the same | S |
-| `region` | Region Info | wrap | stop | S |
+| `region` | Region Info | wrap | stop | L |
 | `ut_menu` | Unity | wrap | stop | S |
 | `mp_pmode` | Monstrosity | wrap | stop | S |
 | `charlnk` | Link menu of the log | wrap | stop | S |
 | `cmbhwin` | Synthesis History, Options box | wrap | stop | S |
-| `mcrbedit`, `mcrledit` | Edit Macros, Options boxes | wrap | stop | S |
+| `mcrbedit` | Edit Macros, Options box of the grid | wrap | stop | L |
+| `mcrledit` | Edit Macros, Options box of the book list | wrap | stop | S |
 | `gmtell` | Question of a game master | stops | wrap | S |
-| `scanlist` | Wide Scan list | scroll list, stops | wrap | S |
+| `scanlist` | Wide Scan list | scroll list, stops | wrap | L |
 | `shop` | Shop list | scroll list, stops | the same | S |
 | `shop` | Bazaar of another player | scroll list, stops | wrap | S |
 | `blklist`, `friend`, `msglist` | Blacklist, friend and message lists | scroll list, stops | wrap | S |
-| `equip` | Equipment grid | stops at each edge | wrap | S |
-| `mcresed` | Equipment set grid | stops at each edge | wrap | S |
+| `equip` | Equipment grid | wraps at each edge, against its ids | the same | L |
+| `mcresed` | Equipment set grid | wraps at each edge, against its ids | the same | L |
 | `inspect` | Check | see Groups | line and column wrap; View Wares led back to the slot left | S |
 | `inventor`, `loot`, `bank` | Items, treasure, storage | scroll list, stops | the same | M: the same gamepad row, for Items |
 | `maplist`, `mapv3` | Change Map, Markers | stops; wrap | the same | M: Map: Change Map page step |
@@ -84,9 +86,20 @@ Basis: M is a matched parity row, O is a stored observation, S is this static re
 The windows whose Kuluu column differs now follow the reference, except for the held key of the catalogue lists.
 `MenuVerticalPolicy` of the page holds the rule of a provider page. `stops_at_ends` in `text_input/menu.rs` holds it for the others.
 
-Where a matched row and this read disagree, the matched row holds:
+Where an observation and this read disagree, the observation holds:
 
+- `equip` and `mcresed`: the ids stop at the edges, yet the cursor wraps.
 - Quests: the links of `quest00` wrap over all five entries, yet the dim Vana'Bout row never keeps the cursor.
+
+## Live runs
+
+Evidence: `artifacts/implement-2d89/s89/cursorends/` (`result.txt`, `sheet.png`, `grids.txt`, `grids.png`) and `artifacts/implement-2d89/s89/meritends/`.
+
+- `equip` and `mcresed`: from Main, Left goes to Ammo and Up to Back. From Back, Down goes to Main. From Feet, Right goes to Back.
+- A held arrow in both grids wraps too: Down held for 0.9, 1.3, 1.7 and 2.1 s ends on lines 4, 1, 3 and 1.
+- `inspect`: opens on View Wares. Left from Main goes to Ammo, and Up from Main goes to View Wares.
+- `region`, `merit1` and `mcrbedit`: the first and the last row lead to each other.
+- `scanlist`: Up on the first line and Down on the last line move nothing.
 
 ## Inputs
 
@@ -111,6 +124,7 @@ Where a matched row and this read disagree, the matched row holds:
 ## Unknowns
 
 - Rows marked S have no trial.
+- What makes `equip` and `mcresed` wrap. Neither their ids nor their window handlers, as far as read, hold it.
 - Whether View Wares is hidden or dim on a target without a bazaar. Kuluu takes it as hidden, so the column then stops.
 - The bazaar window of a seller opens the `shop` window. That the buyer's list is the same window was read from its opener, not seen.
 - `faqmain` (Help Desk), `buff` (status icons), `fe_equip`, `bluesibo` and the sort pickers: their Kuluu windows were not compared.

@@ -10,6 +10,8 @@
 //! `evst`/`eved` routines run effects instead of posing leaves
 //! (docs/door-type-lamp-light-routines-static-research-20261205.md).
 
+mod event_routine;
+
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -33,8 +35,9 @@ use crate::target_cursor::TargetCursorAnchor;
 use kuluu_render_actors::scene::TrackedEntities;
 use kuluu_render_core::snapshot::{effective_zone_file_id, SceneState};
 use kuluu_render_effects::scheduler_runtime::{
-    flush_active_scheduler_inserts, parse_action_tree, ActionAssets, ActiveScheduler,
-    ActiveSchedulers, RoutineTree, SchedulerStageEvent, ROUTINE_FPS,
+    cutscene_actor_server_id, flush_active_scheduler_inserts, parse_action_tree, ActionAssets,
+    ActiveScheduler, ActiveSchedulers, CutsceneMotionDone, RoutineTree, SchedulerStageEvent,
+    ROUTINE_FPS,
 };
 use kuluu_render_gfx::weather_transition::{
     reset_weather_table, WeatherTableSelection, REAL_SECS_PER_VANA_MINUTE,
@@ -305,6 +308,9 @@ pub struct ZoneDoors {
     platform_heights: HashMap<u32, f32>,
     collision_rects: Vec<ZoneInteraction>,
     load: Option<Task<DoorZoneData>>,
+    /// Set when a map's directories have loaded, until the doors on hand take their arrival
+    /// pose in that map.
+    arrivals_due: bool,
 }
 
 #[derive(Default)]
@@ -599,6 +605,7 @@ pub fn sync_zone_door_dirs(
     doors.dirs = data.dirs;
     doors.collision_rects = data.collision_rects;
     doors.load = None;
+    doors.arrivals_due = true;
 }
 
 /// Starts a door's routine when the status it selects changes: the running event's status
@@ -608,6 +615,11 @@ pub fn sync_zone_door_dirs(
 /// door that is already open when it comes into view takes the on-arrival pose
 /// directly rather than swinging (and without its 0x0B sound). A prop runs its
 /// arrival routine.
+///
+/// A scene map or the return from one is an arrival for each swinging door on hand, because
+/// the reference builds every actor again for it. The door arrives with the server's status; a
+/// status that the running event holds then swings it. A prop keeps the routine it runs: no
+/// map change ends it here, so a second start would double its effects.
 ///
 /// The enqueue is insert-or-push like the other dispatchers: a door routine
 /// alongside another running routine on the same entity runs concurrently. Each
@@ -625,6 +637,10 @@ pub fn trigger_zone_doors(
     if doors.dirs.is_empty() {
         return;
     }
+    let arrivals_due = doors.arrivals_due;
+    if arrivals_due {
+        doors.arrivals_due = false;
+    }
     for wire in &scene_state.snapshot.entities {
         let Some(four_cc) = door_four_cc(wire.look.as_ref()) else {
             continue;
@@ -632,21 +648,32 @@ pub fn trigger_zone_doors(
         let Some(&entity) = tracked.by_id.get(&wire.id) else {
             continue;
         };
+        let arrives_again = arrivals_due
+            && doors
+                .dirs
+                .get(&four_cc)
+                .is_some_and(|dir| dir.kind == DoorKind::Swing);
         let (on_arrival, status) = match q_npc.get_mut(entity) {
             Ok(mut npc) => {
                 if npc.animation != wire.animation {
                     npc.animation = wire.animation;
                     npc.kept_status = None;
                 }
+                if arrives_again {
+                    npc.applied = npc.kept_status.unwrap_or(npc.animation);
+                }
                 let selected = npc
                     .event_animation
                     .or(npc.kept_status)
                     .unwrap_or(npc.animation);
-                if selected == npc.applied {
+                if arrives_again {
+                    (true, npc.applied)
+                } else if selected == npc.applied {
                     continue;
+                } else {
+                    npc.applied = selected;
+                    (false, selected)
                 }
-                npc.applied = selected;
-                (false, selected)
             }
             Err(_) => {
                 commands.entity(entity).try_insert(ZoneDoorNpc {
@@ -846,9 +873,17 @@ pub fn anchor_mog_house_door_cursor(
     }
 }
 
-/// Enqueue `routine` on `entity`, carrying the directory's assets so its sound, particle and
-/// stage 0x73 stages resolve against the directory. A routine the directory does not hold
-/// enqueues nothing.
+/// The directory's `routine` aimed at `target`, carrying the directory's assets so its sound,
+/// particle and stage 0x73 stages resolve against the directory.
+fn door_routine(dir: &DoorDir, routine: &[u8; 4], target: Entity) -> Option<ActiveScheduler> {
+    Some(
+        dir.active(routine)?
+            .with_target(Some(target))
+            .with_assets(dir.assets.clone()),
+    )
+}
+
+/// Enqueue `routine` on `entity`. A routine the directory does not hold enqueues nothing.
 fn swing_door(
     dir: &DoorDir,
     routine: &[u8; 4],
@@ -856,16 +891,9 @@ fn swing_door(
     target: Entity,
     commands: &mut Commands,
 ) {
-    let Some(active) = dir.active(routine) else {
-        return;
-    };
-    kuluu_render_effects::scheduler_runtime::enqueue_routine(
-        commands,
-        entity,
-        active
-            .with_target(Some(target))
-            .with_assets(dir.assets.clone()),
-    );
+    if let Some(active) = door_routine(dir, routine, target) {
+        kuluu_render_effects::scheduler_runtime::enqueue_routine(commands, entity, active);
+    }
 }
 
 /// Records authored event door state (research/XiEvents/OpCodes/0x004C.md).
@@ -935,10 +963,7 @@ pub fn trigger_event_doors(
         if !EVENT_DOOR_STATUSES.contains(&status) {
             continue;
         }
-        let Some(id) = kuluu_render_effects::scheduler_runtime::cutscene_actor_server_id(
-            table.self_id(),
-            target,
-        ) else {
+        let Some(id) = cutscene_actor_server_id(table.self_id(), target) else {
             continue;
         };
         let Some(wire) = scene_state.snapshot.entities.iter().find(|e| e.id == id) else {
@@ -1086,6 +1111,7 @@ impl Plugin for ZoneDoorsPlugin {
                     .after(reset_weather_table),
             )
             .add_message::<MogHouseExitChosen>()
+            .add_message::<CutsceneMotionDone>()
             .add_systems(
                 Update,
                 (
@@ -1094,6 +1120,7 @@ impl Plugin for ZoneDoorsPlugin {
                         .before(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
                     trigger_event_doors,
                     trigger_server_door_routines,
+                    event_routine::trigger_event_door_routines,
                     trigger_zone_doors
                         .before(kuluu_render_effects::scheduler_runtime::tick_active_schedulers),
                     apply_zone_door_stages
@@ -1113,6 +1140,7 @@ mod tests {
     use ffxi_dat::scheduler::{ModelTransform, Scheduler, SchedulerStage, TimedStage};
     use kuluu_render_gfx::dat_mzb::placement_bevy_transform;
 
+    mod event_door_routine;
     mod weather_door;
 
     const SSANDY_ZONE_DAT: u32 = 330;

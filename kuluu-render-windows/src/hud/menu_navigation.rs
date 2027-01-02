@@ -17,7 +17,10 @@ use super::menu::DynamicMenu;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MenuVerticalPolicy {
+    /// The cursor stops on the first and last row, as in the reference's item and player lists
+    /// (docs/charts/ui-menus-cursor-ends.md).
     Clamp,
+    /// The cursor goes round and rests on dim rows too, as in the reference's command menus.
     Wrap,
     /// The rows lie side by side. Left and Right move the cursor and wrap;
     /// Up and Down do nothing.

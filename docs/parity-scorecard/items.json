@@ -1108,12 +1108,11 @@
   {
    "family": "items",
    "scenario": "Items > Drop: No on 'Dispose of item?' leaves the Use and Drop box open",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "reason": "After No the reference still shows Use and Drop with the cursor on Drop; Kuluu returns to the item list. Fixed on the stage 86 branch, not built.",
+   "status": "matched",
+   "reason": "g470 on Kuluu f61a908d1 and the reference: after No and after Escape on 'Dispose of item?' the Use and Drop box is open on Drop, in both clients.",
    "bead": "kuluu-next-dwfc.6.22",
-   "evidence": "artifacts/survey-8409-l/ref/q04-drop-cancel.png; artifacts/survey-8409-l/kul/q04-drop-cancel.png",
-   "identity": "november"
+   "evidence": "artifacts/implement-2d89/s89/dropquestion/sheet.png; artifacts/implement-2d89/s89/dropquestion/result.txt; docs/charts/chat-client-side-lines.md",
+   "identity": "implement-2d89-9fcd8fa9d"
   },
   {
    "family": "items",
@@ -1132,6 +1131,15 @@
    "bead": "kuluu-next-7m8.33",
    "evidence": "docs/input-items-paired-observations-20270102.json; artifacts/implement-ae58-w10/k34s.png; artifacts/implement-ae58-w10/k5s.png",
    "identity": "implement-ae58-w10-9df2669e4"
+  },
+  {
+   "family": "items",
+   "scenario": "Items > Drop of an Ex item: a second question on No, and only its Yes drops the item",
+   "status": "matched",
+   "reason": "g470 on Kuluu f61a908d1 and the reference in one launch: a Fire Crystal goes at the first Yes; for the Wastebasket (Ex) both ask 'Really dispose of the Wastebasket?' on No, No and Escape keep it and leave the Use and Drop box open, and only Yes sends c2s 0x028.",
+   "bead": "kuluu-next-dwfc.6.22",
+   "evidence": "artifacts/implement-2d89/s89/dropquestion/sheet.png; artifacts/implement-2d89/s89/dropquestion/result.txt; docs/charts/chat-client-side-lines.md",
+   "identity": "implement-2d89-9fcd8fa9d"
   }
  ]
 }
