@@ -1522,12 +1522,12 @@
   {
    "family": "craft",
    "scenario": "Fishing: K.O. during the fight ends the fight with no packet and the K.O. status stays",
-   "status": "different",
+   "status": "matched",
    "reason_class": "needs-fix",
-   "reason": "Reference sent no c2s 0x110 after !hp 0 in the fight, hid the gauge and stayed K.O. Kuluu 1404ed96f sent modes 5, 3 and 4 and left K.O. (status 62, then 0). Fix written, not compiled.",
+   "reason": "Kuluu 24cf7e073, two trials (status 3 for 20 s and 52 s after !hp 0): gauge hidden, K.O. kept; the debug-log run sent no c2s 0x110 after !hp 0. Normal fights still sent modes 2, 3 (200), 4 on Escape and 2, 5, 3 (300), 4 on time-out. Reference half as recorded.",
    "bead": "kuluu-next-dwfc.2.22",
-   "evidence": "artifacts/implement-ae58-w43/ko-ref.log; artifacts/implement-ae58-w43/ko-fight-ref-tap.json; artifacts/implement-ae58-w43/frames/ref-ko-fight.jpg; artifacts/implement-ae58-w43/ko-k.log; artifacts/implement-ae58-w43/kuluu.log",
-   "identity": "implement-ae58-w43-1404ed96f"
+   "evidence": "artifacts/implement-ae58-w64/ko.log; artifacts/implement-ae58-w64/run2.log; artifacts/implement-ae58-w64/fishing-sends.log; artifacts/implement-ae58-w64/ko-sheet.png; artifacts/implement-ae58-w64/ko2-sheet.png; artifacts/implement-ae58-w43/ko-ref.log",
+   "identity": "implement-ae58-w64-24cf7e073"
   },
   {
    "family": "craft",

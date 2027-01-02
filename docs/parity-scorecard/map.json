@@ -1155,10 +1155,10 @@
    "scenario": "Map: during marker placement the pad left stick moves the cursor and the right stick up and down zooms",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu 1404ed96f: the left stick does nothing during placement; the reference moves the cursor toward the stick at a rate that follows the deflection. The right stick matches (up zooms in, down out, X nothing).",
+   "reason": "Kuluu 24cf7e073 over 31 to 33 counted frames: the left stick now moves the cursor; full stick is 0.86 of the keys (reference 0.87), the diagonal moves toward the stick, the map stays, right stick matches. Half stick is 0.497 of full (reference 0.43), similarity 0.86, outside 0.9. Fix: per axis trunc(deflection x 8) px per 30 Hz frame.",
    "bead": "kuluu-next-rvly.73",
-   "evidence": "docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json; artifacts/implement-ae58-w49/",
-   "identity": "implement-ae58-w49-1404ed96f-vpad"
+   "evidence": "docs/map-pad-placement-cursor-kuluu-check-implement-ae58-w64-20270102.json; artifacts/implement-ae58-w64/; artifacts/implement-ae58-w49/",
+   "identity": "implement-ae58-w64-24cf7e073"
   },
   {
    "family": "map",

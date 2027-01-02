@@ -1209,39 +1209,48 @@
    "family": "communication",
    "scenario": "Emote packet for a performer seated on the ground or on a chair: eight emotes play a seated motion and every other one plays none",
    "feature_id": "communication.emote-packet-for-a-performer-seated-on-t-1376ed",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02 (implement-ae58-w63): emotes 4 and 12 only",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.41",
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "unknown",
+   "chart_kuluu": "same",
    "chart_unknowns": [
-    "No seated performer was run in either client",
-    "How long each change of pose stops an emote"
+    "Seated emote ids 5 to 9, 13 and 37 were not run"
+   ],
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json",
+   "chart_held": true,
+   "scorecard_rows": [
+    "communication: Emote packet for a performer seated on the ground or on a chair: seated motion for /laugh, none for /cheer, alter egos play the standing emote (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
    "family": "communication",
    "scenario": "Emote packet while the performer rests, rides, fishes, crafts or lies defeated, or wears a costume: no motion on the performer or its named alter egos",
    "feature_id": "communication.emote-packet-while-the-performer-rests-r-293945",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02 (implement-ae58-w63)",
    "priority": 4,
-   "owner_bead": "kuluu-next-dwfc.41",
+   "owner_bead": "kuluu-next-dwfc.45",
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
    "chart": "docs/charts/emote-blocking-states.md",
    "chart_game": "30261102_0",
-   "chart_kuluu": "differs",
+   "chart_kuluu": "same",
    "chart_unknowns": [
-    "No performer in these states was run in either client",
-    "An engaged alter ego with an idle performer was not observed"
-   ]
+    "When a real synthesis or fishing cast is running, whether entity +0x128 mask 0x4 is set (not run)"
+   ],
+   "evidence": "docs/emote-blocking-states-untried-paired-implement-ae58-w63-20270102.json",
+   "scorecard_rows": [
+    "communication: Emote packet while the performer rests or rides a mount: no motion on the performer, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+    "communication: Emote packet while the performer fishes, crafts, lies defeated or wears a costume: no motion, the chat line prints (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "chart_held": true
   },
   {
    "family": "communication",
    "scenario": "Emote packet: the pet of the performer plays too, a blacklisted performer plays and prints nothing, and a pose change or a running event stops the motion",
    "feature_id": "communication.emote-packet-the-pet-of-the-performer-pl-06049e",
-   "state": "charted 2027-01-02",
+   "state": "scored 2027-01-02 (implement-ae58-w63): sit-down and stand-up defer the motion, against the chart",
    "priority": 4,
    "owner_bead": "kuluu-next-dwfc.43",
    "basis": "Static read of game 30261102_0 by implement-ae58-w48; no client ran",
@@ -1249,9 +1258,17 @@
    "chart_game": "30261102_0",
    "chart_kuluu": "differs",
    "chart_unknowns": [
-    "Whether the event list bit covers the own character in each event",
-    "How long each change of pose stops an emote",
-    "Whether the emot routine shows anything on a pet without an emote file"
+    "How the reference holds an emote over a sit-down or stand-up",
+    "NPC model 24 pets were not run"
+   ],
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json",
+   "chart_held": false,
+   "scorecard_rows": [
+    "communication: Emote packet: an automaton plays the performer's emote and a Carbuncle does not (synthetic provider, not LSB-produced behaviour)",
+    "communication: Emote packet from a blacklisted performer: no motion and no chat line (synthetic provider, not LSB-produced behaviour)",
+    "communication: Emote packet for a performer in an event menu: no motion, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+    "communication: Emote packet during a weapon sheathe: no motion (synthetic provider, not LSB-produced behaviour)",
+    "communication: Emote packet during a sit-down or stand-up: the motion starts after the change of pose (synthetic provider, not LSB-produced behaviour)"
    ]
   }
  ]

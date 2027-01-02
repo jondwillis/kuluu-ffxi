@@ -2254,12 +2254,84 @@
   {
    "family": "communication",
    "scenario": "Emote packet while the performer or named alter ego is engaged: no emote motion (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Both: an engaged performer moves nobody; engaged alter egos of an idle performer do play (the row title is wrong for that part). Chat lines print. No timing scored.",
+   "bead": "kuluu-next-dwfc.41",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet while the performer rests or rides a mount: no motion on the performer, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Status 33 and 85.",
+   "bead": "kuluu-next-dwfc.41",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet for a performer seated on the ground or on a chair: seated motion for /laugh, none for /cheer, alter egos play the standing emote (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Status 47 and 63: same clips on the performer and both alter egos.",
+   "bead": "kuluu-next-dwfc.41",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet: an automaton plays the performer's emote and a Carbuncle does not (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Automaton che0 in both; Carbuncle stays on idle in both.",
+   "bead": "kuluu-next-dwfc.43",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet from a blacklisted performer: no motion and no chat line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Other player as performer; motion and line return after /blacklist delete.",
+   "bead": "kuluu-next-dwfc.43",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet for a performer in an event menu: no motion, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Explorer Moogle menu; own character as performer.",
+   "bead": "kuluu-next-dwfc.43",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet during a weapon sheathe: no motion (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Five runs, neither client plays it.",
+   "bead": "kuluu-next-dwfc.43",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet during a sit-down or stand-up: the motion starts after the change of pose (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference plays no emote motion on the engaged player or engaged alter egos; Kuluu 1404ed96f plays che0-2 on all of them. The static read says that the performer's state alone stops all three (docs/charts/emote-blocking-states.md). A gate is written and not compiled or tried.",
-   "bead": "kuluu-next-dwfc.41",
-   "evidence": "artifacts/implement-ae58-w44/r-busy-eng.json, k-busy-eng.json",
-   "identity": "implement-ae58-w44-1404ed96f"
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. The reference holds the emote: it starts as the stand-up ends (3 of 3) or about 0.6 s into the seated loop (4 of 4). Kuluu drops it.",
+   "bead": "kuluu-next-dwfc.43",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Emote packet while the performer fishes, crafts, lies defeated or wears a costume: no motion, the chat line prints (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073. Fishing and crafting are statuses 56 and 44 set by GM command, with no cast or synthesis. Alter egos stay still except when defeated, where they are gone.",
+   "bead": "kuluu-next-dwfc.45",
+   "evidence": "docs/emote-blocking-states-untried-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/dwfc45/",
+   "identity": "november"
   }
  ]
 }

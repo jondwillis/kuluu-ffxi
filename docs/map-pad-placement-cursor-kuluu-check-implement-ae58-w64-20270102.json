@@ -1,0 +1,42 @@
+{
+ "bead": "kuluu-next-rvly.73",
+ "date": "2027-01-02",
+ "kuluu": {
+  "commit": "24cf7e073",
+  "binary": "build/implement-ae58/kuluu-stage3",
+  "settings": "run-client.py --timing, baseline, key-drive synthetic gamepad, 1280x720 frames",
+  "server": "local server (full), zone 100 at !pos -127.7 -62 272.5, fit zoom"
+ },
+ "reference_half": "docs/map-pad-placement-zoom-rate-implement-ae58-w49-20270102.json and artifacts/implement-ae58-w49/v_*",
+ "method": "Holds counted with the routine_clock query (2 routine frames per client frame at 30 FPS); host seconds read with the same query.",
+ "cursor": {
+  "frames_held": "31 to 33",
+  "stick_full_px_per_s": [206.3, 206.0],
+  "stick_half_px_per_s": [102.5, 102.2],
+  "numpad6_px_per_s": [239.1, 240.0],
+  "stick_full_over_keys": 0.86,
+  "stick_half_over_full": 0.497,
+  "reference_full_over_keys": 0.87,
+  "reference_half_over_full": 0.43,
+  "half_similarity": 0.86,
+  "verdict": "full stick within 0.9; half stick outside 0.9",
+  "diagonal": "up and left move equally, (-225,-225) and (-231,-231) px; toward the stick as in the reference",
+  "box_edge": "stick and keys stop at the same box (x 904 right, 100 and 104 up-left, y 430 down); past the top and bottom of the box the map scrolls, and the stick and key end frames are equal (0 and 0.00017 of map pixels differ). Edge not observed in the reference.",
+  "map_pan": "no map pixels change while the cursor stays inside the box (share at most 0.0003)"
+ },
+ "integer_rate_reading": {
+  "status": "inference from two reference values and one diagonal; not read from code",
+  "rule": "reference pixels per 30 Hz frame per axis = trunc(deflection x 8), deflection = axis byte / 128",
+  "fits": "full right byte 127 gives 7 (126 px in 18 frames); half byte 63 gives 3 (54 px in 18 frames); full up in the diagonal run gave 145 px, 8 per frame (byte 128)"
+ },
+ "zoom": {
+  "kuluu_frames_held": "31 to 33",
+  "kuluu_stick_full_scale_minus_1_per_frame": [0.04061, 0.04037],
+  "kuluu_zoom_in_key_scale_minus_1_per_frame": [0.0409, 0.04037],
+  "stick_over_key": 1.0,
+  "reference_stick_per_frame_if_18_frames_were_held": [0.027, 0.031],
+  "limit": "No reference zoom-key control, and the reference zoom holds were not frame counted apart from control-port latency."
+ },
+ "markers": "No marker was placed; placement was always left with Escape.",
+ "evidence": "artifacts/implement-ae58-w64/"
+}

@@ -5777,10 +5777,10 @@
    "scenario": "Event-rebuilt actor plays its slot 2 walk and event motion clips (zone 252 !cs 189, Ryoma)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "The reference plays wlk2 and lau2; Kuluu 1404ed96f keeps idl2 while slots 0 and 1 match (wlk0/1, lau0/1, extent 45). Cause: the waist gate read the spawn stance 1 in place of the event variant 0. A fix is written and not compiled or tried.",
+   "reason": "2027-01-02, Kuluu 24cf7e073: lau2 now plays. The first walk after a zone-in has no wlk2 in slot 2 (2 of 2); later runs have it. The reference has wlk2 on the first run.",
    "bead": "kuluu-next-dwfc.42",
-   "evidence": "artifacts/implement-ae58-w44/r-ev189.json, k-ev189.json",
-   "identity": "implement-ae58-w44-1404ed96f"
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -5812,6 +5812,15 @@
    "reason": "Reply lost because the injected event has no server event, so LSB rejects c2s 0x01B. Reference: 0x87 held more than 150 s and 0x88 more than 140 s, no movement, no menu; Enter, Escape and the menu key did nothing; a late s2c 0x059 resumed the event. Kuluu (0x87 only; 0x88 not run, same handler): movement and menu also held; Escape ends the event at once (needs-fix, kuluu-next-zdd.170); with no key it cancels with an error after 90 s (intentional part, reference-defect: the reference holds without limit); a late 0x059 then does nothing. Control with the reply delivered: both print the same line.",
    "bead": "kuluu-next-zdd.170",
    "evidence": "artifacts/implement-ae58-w58/ (h88_ref, late88_ref, wp7_ref, kcancel_kuluu, klate_kuluu, ctl_ref, ctl_kuluu, map-invalid.log, kuluu.log); reference pin 4cb22de1, game 30261102_0, Kuluu kuluu-stage2, private local server, Port San d'Oria event 710, implement-ae58-w58 2027-01-02",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Routine motion of an equipped-look NPC in stance 2 or 3: the waist slot plays its clip (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "reason": "2027-01-02 paired, ref 4cb22de1, Kuluu 24cf7e073, injected packet. Proud Beard, 0x038 sswh: slot 2 idles for sub 1 and plays mw12/mw22 for sub 2 and 3 in both.",
+   "bead": "kuluu-next-dwfc.44",
+   "evidence": "docs/emote-blocking-states-paired-implement-ae58-w63-20270102.json; artifacts/implement-ae58-w63/",
    "identity": "november"
   }
  ]

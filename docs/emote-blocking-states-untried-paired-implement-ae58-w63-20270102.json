@@ -1,0 +1,48 @@
+{
+ "date": "2027-01-02",
+ "actor": "implement-ae58-w63",
+ "reference": {
+  "pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "profile": "baseline --timing"
+ },
+ "kuluu": {
+  "commit": "24cf7e073",
+  "binary_sha256": "957097531dbe2b9d83c9321dd1eda66d88e57e7caacf907e3189055abe98a9e1"
+ },
+ "server": "private local slot 0 on the MacBook; 0x05A /cheer (emote 12) injected (synthetic provider, not LSB-produced behaviour)",
+ "traces": "artifacts/implement-ae58-w63/dwfc45/{r,k}-<case>.json, chat-<case>.json, state-<case>.json; host not quiet, no timing scored",
+ "cases": [
+  {
+   "case": "00 idle control, two idle alter egos",
+   "both": "performer and both alter egos play che0-2; line prints"
+  },
+  {
+   "case": "01 fishing, status 56 set by !exec player:setAnimation(56), no real cast",
+   "both": "no motion on performer or alter egos; line prints"
+  },
+  {
+   "case": "02 crafting, status 44 set by !exec player:setAnimation(44), no synthesis and no 0x030",
+   "both": "no motion on performer or alter egos; line prints"
+  },
+  {
+   "case": "03 costume, !costume 256, status 0",
+   "both": "no motion on performer or alter egos; line prints"
+  },
+  {
+   "case": "03b costume removed",
+   "both": "performer and alter egos play che0-2 again"
+  },
+  {
+   "case": "04b defeated, real death by setHP(0), status 3; alter egos are gone",
+   "both": "performer stays on cor0-2; line prints",
+   "note": "the reference refuses a typed !inject while unconscious, so the Kuluu client sent its packet with injectPacket"
+  }
+ ],
+ "reference_entity_readback": {
+  "fields": "status +0x170, pose stage +0x1bc, flag dword +0x128; the handler 0x100a06e0 blocks on +0x128 mask 0x4",
+  "values": "+0x128 = 0xa0020001 (mask 0x4 clear) and pose stage 0 in the idle start, fishing, crafting, costume and defeated reads",
+  "static": "mask 0x4 is set at pose stage 9 to 10 (0x1008bdfa) and cleared when the stage 10 load ends (0x1008be3b) or the model is released (0x1009296f). The immediate write of stage 9 found is an event VM opcode handler (0x100b7598). No synthesis path to it was found."
+ },
+ "side_observation": "with status 44 and no 0x030, Kuluu plays rx10-rx12 on both characters and the reference stays on idl0-idl2; a server does not send this state, so it is not scored"
+}
